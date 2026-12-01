@@ -157,7 +157,8 @@
 				"prescriptions": [
 					{ "kind": "freeText", "text": "1.5 mi easy, no faster than 10:04/mi. The first 10 min is the warm-up, slower than the rest. RPE 4 or less, full sentences from the first step; the talk test overrides the pace, and there is no too slow. Walk breaks are fine." },
 					{ "kind": "freeText", "text": "Fever, chest symptoms or illness aches (not muscle soreness): no session, skill and trunk included. Not fully recovered from Monday's illness: 1 mi or the bike, 10 min, all at warm-up pace. Pain or calf tightness: stop and walk home." },
-					{ "kind": "freeText", "text": "The run miles stand. Short of time: trunk work goes first, then skill." }
+					{ "kind": "freeText", "text": "The run miles stand. Short of time: trunk work goes first, then skill." },
+					{ "kind": "freeText", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." }
 				],
 				"coach": "first",
 				"detail": [
@@ -230,12 +231,25 @@
 				]
 			},
 			{
-				"name": "Deadlift",
+				"name": "Clean and jerk single",
 				"kind": "strength",
-				"minutes": 21,
+				"minutes": 12,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "Clean and jerk: build by feel from the empty bar in small jumps (3, 2, 2, then singles, rest 60-90 s) to one sound single at about RPE 8. Stop at the first slow rep or any miss. Log it. It sets metcon loads; it is not a max. No previous clean and jerk max is used as a target. Then deadlift main sets. Fast lift before slow, on a light deadlift day. If not back to normal, or Thu's run went above RPE 4, skip the single, log nothing for it and do the main sets; the metcons' rule for a skipped single covers it." },
+					{ "kind": "freeText", "text": "Build by feel from the empty bar in small jumps (3, 2, 2, then singles, rest 60-90 s) to one sound single at about RPE 8. Stop at the first slow rep or any miss. Log it. Not back to normal, or Thursday's run went above RPE 4: skip it, log nothing for it, do the main sets. Still unwell: rest, the whole session; dropped, not made up." },
+					{ "kind": "fixedSets", "movement": "clean_and_jerk", "sets": 1, "reps": 1, "enterLoad": true }
+				],
+				"coach": "wendler",
+				"detail": [
+					{ "label": "Purpose", "text": "It sets metcon loads; it is not a max. No previous clean and jerk max is used as a target. Fast lift before slow, on a light deadlift day." }
+				]
+			},
+			{
+				"name": "Deadlift",
+				"kind": "strength",
+				"minutes": 9,
+				"hard": false,
+				"prescriptions": [
 					{
 						"kind": "percentSets",
 						"lift": "deadlift",
@@ -245,7 +259,8 @@
 							{ "pct": 0.75, "reps": 5, "amrap": false },
 							{ "pct": 0.85, "reps": 5, "amrap": false }
 						]
-					}
+					},
+					{ "kind": "freeText", "text": "Log every set as clean or not. One missed or ugly rep: the next training max does not rise." }
 				],
 				"coach": "wendler",
 				"detail": [
@@ -307,7 +322,8 @@
 				"hard": false,
 				"prescriptions": [
 					{ "kind": "freeText", "text": "5 mi easy, no faster than 10:04/mi, flat or rolling. Never more than 10% past your longest run of the last 30 days. RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine." },
-					{ "kind": "freeText", "text": "Fever, chest symptoms or illness aches (not muscle soreness): no session. If Fri's deadlift left the back tight, or you are not fully recovered: stop at 4 mi or use the bike. Pain or calf tightness: stop, walk home, log it." }
+					{ "kind": "freeText", "text": "Fever, chest symptoms or illness aches (not muscle soreness): no session. If Fri's deadlift left the back tight, or you are not fully recovered: stop at 4 mi or use the bike. Pain or calf tightness: stop, walk home, log it." },
+					{ "kind": "freeText", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." }
 				],
 				"coach": "first",
 				"detail": [
