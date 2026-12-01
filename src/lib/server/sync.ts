@@ -3,8 +3,8 @@ import { isActivityRecord, isSessionRecord, isSetRecord, isTimeOffRecord, SyncRe
 import type { Database } from './db/ready.ts';
 import type { UrlScheme } from './db/url.ts';
 import { allActivities, allTimeOff, dayRecordsReadable, upsertActivities, upsertTimeOff } from './db/day-records.ts';
-import { allLogRecords, logEntriesReadable, upsertLogRecords } from './db/log-entries.ts';
-import { allSessionRecords, sessionLogsReadable, upsertSessionRecords } from './db/session-logs.ts';
+import { logEntriesReadable, upsertLogRecords } from './db/log-entries.ts';
+import { sessionLogsReadable, upsertSessionRecords } from './db/session-logs.ts';
 
 export interface SyncDeps {
 	token: string | undefined;
@@ -64,7 +64,7 @@ export async function handlePull(request: Request, deps: SyncDeps): Promise<Resp
 	const database = await deps.database();
 	if (database.status !== 'ready') return failure(503, notReady[database.status]);
 	const { db } = database;
-	const found = await Promise.all([allLogRecords(db), allSessionRecords(db), allTimeOff(db), allActivities(db)]);
+	const found = await Promise.all([allTimeOff(db), allActivities(db)]);
 	const response: PullResponse = { records: found.flat() };
 	return Response.json(response);
 }

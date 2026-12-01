@@ -104,7 +104,7 @@ export const syncBatchLimit = 100;
 export const SyncRequest = z.strictObject({ records: z.array(AnyRecord).min(1).max(syncBatchLimit) });
 export type SyncRequest = z.infer<typeof SyncRequest>;
 
-export const PullResponse = z.strictObject({ records: z.array(AnyRecord) });
+export const PullResponse = z.strictObject({ records: z.array(z.union([TimeOffRecord, ActivityRecord])) });
 export type PullResponse = z.infer<typeof PullResponse>;
 
 export const SyncResponse = z.strictObject({ accepted: z.array(LogEntryId) });
