@@ -14,6 +14,7 @@ const BlockText = z.strictObject({
 	replace: byName.optional(),
 	extend: byName.optional(),
 	more: byName.optional(),
+	rewrite: byName.optional(),
 	swap: z.record(z.string(), z.array(z.tuple([z.string().min(1), z.string()]))).optional()
 });
 type BlockText = z.infer<typeof BlockText>;
@@ -46,7 +47,14 @@ function editBlock(block: Block, edit: BlockText, where: string): Block {
 	for (const [start, text] of Object.entries(edit.extend ?? {})) prescriptions = editLine(prescriptions, start, where, (line) => `${line} ${text}`);
 	const detail = new Map((block.detail ?? []).map((d) => [d.label, d.text]));
 	for (const [label, swaps] of Object.entries(edit.swap ?? {})) detail.set(label, swapped(detail.get(label) ?? '', swaps, `${where}, ${label}`));
-	for (const [label, text] of Object.entries(edit.more ?? {})) detail.set(label, text);
+	for (const [label, text] of Object.entries(edit.rewrite ?? {})) {
+		if (!detail.has(label)) throw new Error(`${where}: no line "${label}" to rewrite`);
+		detail.set(label, text);
+	}
+	for (const [label, text] of Object.entries(edit.more ?? {})) {
+		if (detail.has(label)) throw new Error(`${where}: "${label}" is already there`);
+		detail.set(label, text);
+	}
 	const { notes, ...rest } = block;
 	if (edit.dropNote && notes === undefined) throw new Error(`${where}: no note to drop`);
 	return {

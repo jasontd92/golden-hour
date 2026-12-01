@@ -113,7 +113,9 @@
 				],
 				"more": {
 					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
-					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY.",
+					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
+				},
+				"rewrite": {
 					"Scaling": "Fever, chest symptoms or illness aches (not muscle soreness): no session. If Fri's deadlift left the back tight, or you are not fully recovered: stop at 4 mi or use the bike. Pain or calf tightness: stop, walk home, log it."
 				}
 			}
