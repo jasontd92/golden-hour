@@ -45,7 +45,7 @@ test('the default view at desktop width is Plan, with today open in the pane', a
 	await expect(grid(page).getByRole('rowheader').filter({ hasText: /\w/ })).toHaveText(['Leader', 'Max test', 'Anchor', 'Deload', 'Retest']);
 	await expect(page.getByRole('link', { name: 'Plan' })).toHaveAttribute('aria-current', 'page');
 	await expect(page.getByRole('link', { name: 'Start' })).toHaveCount(0);
-	const today = cell(page, /^Wed Dec 9, 8 x 200, hard, scaled, today$/);
+	const today = cell(page, /^Wed Dec 9, 8 x 200, hard, today$/);
 	await expect(today).toHaveAttribute('aria-pressed', 'true');
 	await expect(today).toHaveCSS('box-shadow', /rgb\(47, 216, 198\)/);
 	await expect(cell(page, /^Mon Dec 7, .*, logged$/)).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.05)');
@@ -60,6 +60,39 @@ test('the default view at desktop width is Plan, with today open in the pane', a
 	await page.keyboard.press('Escape');
 	await expect(pane(page)).toHaveCount(0);
 	await captureEvidence(page, testInfo, 'plan');
+});
+
+test('a week 1 or 2 hard day looks the same as a later one, and nothing says scaled (rules out a hollow dot, legend entry or label)', async ({ page }) => {
+	await openOn(page, '2026-12-01');
+	const dot = async (name: RegExp) => {
+		const mark = cell(page, name).locator('.dot');
+		await expect(mark).toHaveCount(1);
+		return mark.evaluate((el) => {
+			const { backgroundColor, borderColor, borderWidth, borderStyle, opacity, width, height } = getComputedStyle(el);
+			return { backgroundColor, borderColor, borderWidth, borderStyle, opacity, width, height };
+		});
+	};
+	const later = await dot(/^Wed Dec 23, Mile test, hard/);
+	expect(later.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+	for (const name of [/^Wed Dec 2, 4 x 4 min, hard$/, /^Fri Dec 4, Deadlift \+ Metcon, hard$/, /^Wed Dec 9, 8 x 200, hard$/]) expect(await dot(name)).toEqual(later);
+	await expect(cell(page, /^Thu Dec 3, /).locator('.dot')).toHaveCount(0);
+	await expect(page.locator('.key > span')).toHaveText(['Hard', 'Logged']);
+	await expect(page.locator('.key')).not.toContainText(/scaled/i);
+	await expect(cell(page, /scaled/i)).toHaveCount(0);
+});
+
+test('the pane shows the go/no-go line of the selected day, and only the day and minutes on a day without one (rules out a line left over from the last day)', async ({ page }) => {
+	await openOn(page, '2026-12-01');
+	await cell(page, /^Wed Dec 2, /).click();
+	await expect(
+		pane(page).getByText(
+			'Fever in the last 24 h, chest symptoms or worse than Tuesday: rest. Any other symptom, or Tuesday skipped or cut short because of how you felt: easy run only. In doubt: easy.',
+			{ exact: true }
+		)
+	).toBeVisible();
+	await cell(page, /^Thu Dec 3, /).click();
+	const header = pane(page).locator('header').filter({ has: page.getByRole('heading', { level: 2 }) });
+	await expect(header.locator('p')).toHaveText(['Thursday, Dec 3', /^\d+ min$/]);
 });
 
 test('clicking a day opens the pane with that session', async ({ page }, testInfo) => {

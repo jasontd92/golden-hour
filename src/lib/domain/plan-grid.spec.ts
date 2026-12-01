@@ -32,10 +32,26 @@ describe('planGrid', () => {
 		expect(planGrid([])).toEqual([]);
 	});
 
-	it('marks hard days, introductory weeks, tests, holidays and rest', () => {
-		expect(day('2026-12-02')).toMatchObject({ hard: true, scaled: true, test: undefined });
-		expect(day('2026-12-03')).toMatchObject({ hard: false, scaled: false });
-		expect(day('2026-12-14')).toMatchObject({ hard: true, scaled: false });
+	it('shows every day signed HARD as hard, weeks 1 and 2 included (rules out softening the introductory weeks)', () => {
+		const signedHard = (week: number) =>
+			[...readFileSync(`team/evo5/weeks/week-${String(week).padStart(2, '0')}.md`, 'utf8').matchAll(/^## (?:Mon|Tue|Wed|Thu|Fri|Sat) (\d\d-\d\d).*HARD/gm)].map((m) => m[1]);
+		expect([1, 2].map(signedHard)).toEqual([
+			['12-02', '12-04'],
+			['12-07', '12-09', '12-11']
+		]);
+		for (const { week, days } of planGrid(plan)) {
+			expect(days.filter((d) => d.hard).map((d) => d.date.slice(5)), `week ${week}`).toEqual(signedHard(week));
+		}
+	});
+
+	it('gives no day a scaled mark (rules out a flag kept for the grid to read)', () => {
+		for (const d of planGrid(plan).flatMap((w) => w.days)) expect(d, d.date).not.toHaveProperty('scaled');
+	});
+
+	it('marks hard days, tests, holidays and rest', () => {
+		expect(day('2026-12-02')).toMatchObject({ hard: true, test: undefined });
+		expect(day('2026-12-03')).toMatchObject({ hard: false });
+		expect(day('2026-12-14')).toMatchObject({ hard: true });
 		expect(day('2026-12-23')).toMatchObject({ hard: true, test: 'Mile' });
 		expect(day('2027-02-16')).toMatchObject({ session: undefined, hard: false, label: undefined });
 	});

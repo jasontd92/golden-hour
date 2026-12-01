@@ -146,7 +146,9 @@ test('three sets logged offline survive a reload and reach the API once online',
 
 const planWeekDays = Array.from({ length: 6 }, (_, i) => new Date(Date.parse(`${logDate}T00:00:00Z`) + i * 86_400_000).toISOString().slice(0, 10));
 const stepTitle = (page: Page) => page.locator('header .title');
-const sessionRpe = (page: Page) => page.getByText('RPE', { exact: true }).locator('xpath=preceding-sibling::span');
+const efforts = (page: Page) => page.getByRole('group', { name: 'RPE' }).getByRole('button');
+const effort = (page: Page, value: number) => page.getByRole('group', { name: 'RPE' }).getByRole('button', { name: String(value), exact: true });
+const chosenEffort = (page: Page) => page.getByRole('group', { name: 'RPE' }).getByRole('button', { pressed: true });
 const scoreBox = (page: Page) => page.getByRole('textbox', { name: /^(Time|Rounds \+ reps)$/ });
 
 async function logDays(page: Page): Promise<{ date: string; sets: boolean }[]> {
@@ -175,13 +177,44 @@ async function throughTheSets(page: Page): Promise<string> {
 
 async function sessionStep(page: Page): Promise<{ rpe: number }> {
 	await expect(stepTitle(page)).toHaveText('Session');
-	const rpe = Number(await sessionRpe(page).textContent());
-	expect(rpe).toBeGreaterThanOrEqual(1);
-	await expect(page.getByRole('button', { name: 'Harder' })).toHaveCSS('transition-duration', '0s');
-	await page.getByRole('button', { name: rpe < 10 ? 'Harder' : 'Easier' }).click();
-	const chosen = rpe < 10 ? rpe + 1 : rpe - 1;
-	await expect(sessionRpe(page)).toHaveText(String(chosen));
-	return { rpe: chosen };
+	await expect(efforts(page)).toHaveText(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
+	const before = await chosenEffort(page).allTextContents();
+	const rpe = before[0] === '6' ? 8 : 6;
+	await effort(page, rpe).click();
+	await expect(chosenEffort(page)).toHaveText([String(rpe)]);
+	return { rpe };
+}
+
+for (const [kind, date] of [
+	['hard', '2026-12-02'],
+	['easy', '2026-12-05']
+] as const) {
+	test(`a ${kind} day offers ten efforts, none chosen, and Done waits for one that can change (rules out a default on ${kind} days)`, async ({ page }, testInfo) => {
+		await openOn(page, date, `/log/${date}`);
+		await expect(stepTitle(page)).toHaveText('Session');
+		await expect(efforts(page)).toHaveText(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
+		await expect(chosenEffort(page)).toHaveCount(0);
+		const done = page.getByRole('button', { name: 'Done' });
+		await expect(done).toBeDisabled();
+		await settled(page.locator('.session-fields'));
+		await captureEvidence(page, testInfo, `session-effort-${kind}`);
+		expect(await localRecords(page)).toEqual([]);
+
+		for (const value of [1, 10, 4]) {
+			await effort(page, value).click();
+			await expect(chosenEffort(page)).toHaveText([String(value)]);
+		}
+		await expect(done).toBeEnabled();
+		await done.click();
+		await expect(page.getByTestId('saved')).toContainText('RPE 4');
+		expect((await localRecords(page)).map((r) => r.record.rpe)).toEqual([4]);
+
+		await page.reload();
+		await expect(page.getByTestId('saved')).toContainText('RPE 4');
+		await page.getByRole('button', { name: 'Undo' }).click();
+		await expect(chosenEffort(page)).toHaveText(['4']);
+		await expect(done).toBeEnabled();
+	});
 }
 
 test('a session with no sets is started from Today, logged offline with its RPE, and reaches the server', async ({ page, context }, testInfo) => {
@@ -245,7 +278,7 @@ test('logging a session twice on a day keeps one record with the second values',
 	await expect(page.getByRole('button', { name: 'Done' })).toBeVisible();
 	await page.reload();
 	await expect(stepTitle(page)).toHaveText('Session');
-	await expect(sessionRpe(page)).toHaveText(String(first.rpe));
+	await expect(chosenEffort(page)).toHaveText([String(first.rpe)]);
 	await settled(page.locator('.session-fields'));
 	await captureEvidence(page, testInfo, 'session-prefilled');
 	const second = await sessionStep(page);
@@ -297,6 +330,7 @@ test('a scored session takes its score in the right keyboard and quietly refuses
 
 	const box = scoreBox(page);
 	await expect(box).toBeVisible();
+	await effort(page, 7).click();
 	const time = (await page.getByRole('textbox', { name: 'Time' }).count()) > 0;
 	await expect(box).toHaveAttribute('inputmode', time ? 'numeric' : 'tel');
 	await expect(box).toHaveCSS('font-size', '16px');

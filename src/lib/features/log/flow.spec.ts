@@ -1,15 +1,19 @@
 import 'fake-indexeddb/auto';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import week from '../../../../plan/week-08.json' with { type: 'json' };
 import retestWeek from '../../../../plan/week-13.json' with { type: 'json' };
-import { PlanSession, PlanWeek } from '#lib/domain/plan.ts';
+import { isHardSession, PlanSession, PlanWeek } from '#lib/domain/plan.ts';
 import { LogFlow } from './flow.svelte.ts';
 import type { Rest } from './rest.ts';
 import { openLogStore, type LogStore } from './store.ts';
 
 const [monday] = PlanWeek.parse(week);
 const [, skillTests] = PlanWeek.parse(retestWeek);
-const t0 = Date.parse('2027-01-18T09:00:00Z');
+const plannedSessions = readdirSync('plan')
+	.filter((file) => /^week-\d+\.json$/.test(file))
+	.flatMap((file) => PlanWeek.parse(JSON.parse(readFileSync(`plan/${file}`, 'utf8'))));
+const t0 =Date.parse('2027-01-18T09:00:00Z');
 let dbCount = 0;
 
 const easyRun = PlanSession.parse({
@@ -188,12 +192,9 @@ describe('LogFlow', () => {
 		await flow.resume();
 		expect(flow.onSession).toBe(true);
 		expect(flow.scored).toBeUndefined();
-		expect(flow.sessionRpe).toBe(4);
-		for (let i = 0; i < 5; i++) flow.easier();
-		expect(flow.sessionRpe).toBe(1);
-		for (let i = 0; i < 12; i++) flow.harder();
-		expect(flow.sessionRpe).toBe(10);
-		flow.easier();
+		expect(flow.sessionRpe).toBeUndefined();
+		flow.sessionRpe = 4;
+		flow.sessionRpe = 9;
 		flow.note = ' legs heavy ';
 		await flow.done();
 
@@ -217,6 +218,7 @@ describe('LogFlow', () => {
 		const reopened = h.flow();
 		await reopened.resume();
 		expect(reopened.savedSession?.id).toBe(flow.savedSession?.id);
+		expect(reopened.sessionRpe).toBe(9);
 		await reopened.undo();
 		expect([...(await store.sessions()).values()]).toEqual([]);
 		expect(reopened.savedSession).toBeUndefined();
@@ -234,10 +236,11 @@ describe('LogFlow', () => {
 		flow.advance();
 		expect(flow.onSession).toBe(true);
 		expect(flow.step).toBeUndefined();
-		expect(flow.sessionRpe).toBe(7);
+		expect(flow.sessionRpe).toBeUndefined();
 		expect(h.rest()).toBeUndefined();
 		expect(flow.scored).toEqual({ blockIndex: 1, prescriptionIndex: 0, type: 'time' });
 
+		flow.sessionRpe = 7;
 		flow.score = '4:75';
 		expect(flow.scoreInvalid).toBe(true);
 		await flow.done();
@@ -283,7 +286,7 @@ describe('LogFlow', () => {
 		first.advance();
 		await first.done();
 		first.advance();
-		first.harder();
+		first.sessionRpe = 8;
 		first.score = '4:05';
 		first.note = 'paced it';
 		await first.done();
@@ -297,7 +300,7 @@ describe('LogFlow', () => {
 		expect(again.onSession).toBe(true);
 		expect(again.savedSession).toBeUndefined();
 		expect([again.sessionRpe, again.score, again.note]).toEqual([8, '4:05', 'paced it']);
-		again.harder();
+		again.sessionRpe = 9;
 		again.score = '3:58';
 		await again.done();
 
@@ -316,6 +319,76 @@ describe('LogFlow', () => {
 			}
 		]);
 		expect(again.savedSession?.id).toBe(id);
+	});
+
+	const onTheSessionStep = async (session: PlanSession) => {
+		const h = harness(session);
+		const flow = h.flow();
+		await flow.resume();
+		if (!flow.onSession) flow.finishEarly();
+		expect(flow.onSession).toBe(true);
+		return { h, flow };
+	};
+
+	it('preselects no effort on any planned day, hard or easy (rules out a default kept for easy days, or for weeks past the first)', async () => {
+		expect(plannedSessions.filter(isHardSession).length).toBeGreaterThan(20);
+		expect(plannedSessions.filter((s) => !isHardSession(s)).length).toBeGreaterThan(20);
+		for (const session of plannedSessions) {
+			const { flow } = await onTheSessionStep(session);
+			expect(flow.sessionRpe, session.id).toBeUndefined();
+		}
+	});
+
+	it.each([
+		['easy', easyRun],
+		['hard', pullUpsThenFran]
+	])('calling done on an %s day with no effort writes nothing, then saves the last effort chosen (rules out only disabling the button, or saving a fallback)', async (_kind, session) => {
+		const { h, flow } = await onTheSessionStep(session);
+		flow.note = 'legs heavy';
+		await flow.done();
+		const store = await h.store;
+		expect(flow.savedSession).toBeUndefined();
+		expect(await store.pending(10)).toEqual([]);
+		expect(h.syncRequests()).toBe(0);
+		expect(flow.note).toBe('legs heavy');
+
+		flow.sessionRpe = 3;
+		flow.sessionRpe = 6;
+		await flow.done();
+		expect([...(await store.sessions()).values()]).toMatchObject([{ rpe: 6, note: 'legs heavy' }]);
+	});
+
+	it('a score alone does not stand in for an effort (rules out checking only that the score parses)', async () => {
+		const { h, flow } = await onTheSessionStep(pullUpsThenFran);
+		flow.score = '4:05';
+		await flow.done();
+		expect(flow.savedSession).toBeUndefined();
+		expect(await (await h.store).pending(10)).toEqual([]);
+	});
+
+	it('reopening a session that was finished early shows its saved effort (rules out a blank effort when sets are left)', async () => {
+		const { h, flow } = await onTheSessionStep(pullUpsThenFran);
+		flow.sessionRpe = 5;
+		await flow.done();
+		const reopened = h.flow();
+		await reopened.resume();
+		if (!reopened.onSession) reopened.finishEarly();
+		expect(reopened.savedSession?.rpe).toBe(5);
+		expect(reopened.sessionRpe).toBe(5);
+	});
+
+	it('after Undo the previous saved effort is still chosen, can be changed, and saves (rules out a blank after Undo that loses a right choice)', async () => {
+		const { h, flow } = await onTheSessionStep(easyRun);
+		flow.sessionRpe = 4;
+		await flow.done();
+		await flow.undo();
+		expect(flow.sessionRpe).toBe(4);
+		await flow.done();
+		expect([...(await (await h.store).sessions()).values()]).toMatchObject([{ rpe: 4 }]);
+		await flow.undo();
+		flow.sessionRpe = 7;
+		await flow.done();
+		expect([...(await (await h.store).sessions()).values()]).toMatchObject([{ rpe: 7 }]);
 	});
 });
 

@@ -25,6 +25,35 @@ test('week 1 Tuesday: press 90/100/115 x 5, then 3 x 5 at 90', async ({ page }, 
 	await captureEvidence(page, testInfo, 'today-week-1');
 });
 
+for (const [date, title, line] of [
+	[
+		'2026-12-02',
+		'4 x 4 min',
+		'Fever in the last 24 h, chest symptoms or worse than Tuesday: rest. Any other symptom, or Tuesday skipped or cut short because of how you felt: easy run only. In doubt: easy.'
+	],
+	['2026-12-04', 'Deadlift + Metcon', 'Still unwell: rest, the whole session.']
+] as const) {
+	test(`${date}: the go/no-go line is in view under the title with every block closed (rules out a line inside a block or under the blocks)`, async ({ page }, testInfo) => {
+		await openOn(page, date);
+		const heading = page.getByRole('heading', { level: 1, name: title });
+		const check = page.getByText(line, { exact: true });
+		await expect(check).toBeInViewport({ ratio: 1 });
+		await expect(page.locator('details[open]')).toHaveCount(0);
+		const top = async (of: typeof check) => (await of.boundingBox())!.y;
+		expect(await top(check)).toBeGreaterThan(await top(heading));
+		expect(await top(check)).toBeLessThan(await top(page.locator('main summary').filter({ visible: true }).first()));
+		await captureEvidence(page, testInfo, `go-no-go-${date}`);
+	});
+}
+
+test('Dec 1, 3 and 5 show only the day and minutes with the title (rules out an empty or default go/no-go line)', async ({ page }) => {
+	for (const date of ['2026-12-01', '2026-12-03', '2026-12-05']) {
+		await openOn(page, date);
+		const header = page.locator('header').filter({ has: page.getByRole('heading', { level: 1 }) });
+		await expect(header.locator('p')).toHaveText([/day/, /^\d+ min$/]);
+	}
+});
+
 test('coach detail opens behind More, inside its block, without closing the block', async ({ page }, testInfo) => {
 	await openOn(page, '2026-12-01');
 	const detail = page.getByText(/Every rep clean, bar speed steady/);
