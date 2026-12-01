@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { PlanInputs } from '#lib/domain/evolution.ts';
 import { isHardSession, sessionMinutes, type Block, type PlanSession, type PlanWeek } from '#lib/domain/plan.ts';
 import { RulesPage } from '#lib/domain/rules.ts';
+import { runLines } from '#lib/features/log/session-step.ts';
 import { readInputs } from './plan-generate.ts';
 import { generatePlan } from './plan-sessions.ts';
 
@@ -39,9 +40,20 @@ describe('names the athlete has to know', () => {
 		}
 	});
 
-	it('are not explained in Why this session (rules out spending the first use on text outside the blocks)', () => {
-		expect(sessions.filter((s) => /Joker|PR set/.test(s.why)).length).toBeGreaterThan(2);
-		expect(sessions.filter((s) => Object.values(explained).some((meaning) => s.why.includes(meaning))).map((s) => s.id)).toEqual([]);
+	it.each(['PR set', 'Joker'] as const)('%s is explained in Why this session, at its first use there, only when no block uses the name (rules out spending the explanation on Why, leaving a Why-only name unexplained, or one check for both names)', (name) => {
+		const named = new RegExp(String.raw`\b${name}\b( \([^)]*\))?`, 'g');
+		const inBlocks = new Set(uses(name).map((s) => s.id));
+		const whys = sessions.map((s) => ({ id: s.id, marks: [...s.why.matchAll(named)].map((m) => m[1]?.trim()) })).filter((w) => w.marks.length > 0);
+		const whyOnly = whys.filter((w) => !inBlocks.has(w.id));
+		expect(whyOnly.map((w) => w.id)).toEqual(name === 'Joker' ? ['evo5-w10-mon', 'evo5-w10-fri'] : ['evo5-w10-thu', 'evo5-w10-sat']);
+		for (const { id, marks } of whyOnly) expect(marks, id).toEqual([explained[name], ...marks.slice(1).map(() => undefined)]);
+		for (const { id, marks } of whys.filter((w) => inBlocks.has(w.id))) expect(marks, id).toEqual(marks.map(() => undefined));
+	});
+
+	it.each(['PR set', 'Joker'] as const)('every session naming %s explains it exactly once, wherever the text is (rules out once in blocks and again in Why or a note)', (name) => {
+		const naming = sessions.map((s) => [s.id, JSON.stringify(s)] as const).filter(([, all]) => new RegExp(String.raw`\b${name}\b`).test(all));
+		expect(naming.length).toBeGreaterThan(5);
+		expect(naming.filter(([, all]) => all.split(`${name} ${explained[name]}`).length !== 2).map(([id]) => id)).toEqual([]);
 	});
 
 	it('Leader, Anchor and 5/3/1 week reach no plan text, while the signed weeks do say them (rules out dropping the check with the words)', () => {
@@ -219,20 +231,34 @@ describe('measured runs change paces on their day and after', () => {
 		expect(work(sprint, 'evo5-w10-wed')).toContain(`500 in ${Math.round(2500 * (estimate / 1609.34 + 64 / 400)) / 10} s`);
 	});
 
-	const noted = (plan: PlanWeek[], text: string) => plan.flat().filter((s) => s.blocks.some((b) => b.notes?.includes(text))).map((s) => s.id);
-	const mileNote = 'Estimate: your measured mile is not entered';
-	const sprintNote = 'Uses 70 s: your Week 8 400 is not entered';
+	const mileLine = 'Estimate: your measured mile is not entered';
+	const sprintLine = 'Uses 70 s: your Week 8 400 is not entered';
+	const estimates = (lines: string[]) => lines.filter((t) => t === mileLine || t === sprintLine);
+	const anywhere = (plan: PlanWeek[], text: string) => plan.flat().filter((s) => JSON.stringify(s).includes(text)).map((s) => s.id);
 
-	it('the notes show on the named days until that run is entered (rules out one input clearing both, or a note on the test itself)', () => {
+	it('the estimate lines show on the named days until that run is entered (rules out one input clearing both, or a line on the test itself)', () => {
 		const mileDays = ['evo5-w06-wed', 'evo5-w10-wed', 'evo5-w12-wed', 'evo5-w13-thu'];
 		const sprintDays = ['evo5-w10-wed', 'evo5-w13-sat'];
-		expect([noted(base, mileNote), noted(base, sprintNote)]).toEqual([mileDays, sprintDays]);
-		expect([noted(mile, mileNote), noted(mile, sprintNote)]).toEqual([[], sprintDays]);
-		expect([noted(sprint, mileNote), noted(sprint, sprintNote)]).toEqual([mileDays, []]);
+		expect([anywhere(base, mileLine), anywhere(base, sprintLine)]).toEqual([mileDays, sprintDays]);
+		expect([anywhere(mile, mileLine), anywhere(mile, sprintLine)]).toEqual([[], sprintDays]);
+		expect([anywhere(sprint, mileLine), anywhere(sprint, sprintLine)]).toEqual([mileDays, []]);
 	});
 
-	it('are on the run, not on the skill or Grace beside it (rules out a note on every block of the day)', () => {
-		expect(find(base, 'evo5-w13-sat').blocks.filter((b) => b.notes?.includes(sprintNote)).map((b) => b.name)).toEqual(['400 test']);
+	it.each([
+		['evo5-w06-wed', 'Descending ladder', [mileLine]],
+		['evo5-w10-wed', 'Bombolini', [mileLine, sprintLine]],
+		['evo5-w12-wed', '4 x 200', [mileLine]],
+		['evo5-w13-thu', 'Mile test', [mileLine]],
+		['evo5-w13-sat', '400 test', [sprintLine]]
+	])('%s: the estimate lines come right after the run lines of %s, once each, and are in the run text after Start (rules out a note the log screen drops, lines joined in one, a line on the skill or Grace, or a line and a note)', (id, name, expected) => {
+		const session = find(base, id);
+		const run = face(blockOf(base, id, name));
+		const last = run.findIndex((t) => t.startsWith('Total '));
+		expect(last).toBeGreaterThan(run.findIndex((t) => t.startsWith('Main')));
+		expect(run.slice(last + 1, last + 1 + expected.length)).toEqual(expected);
+		expect(session.blocks.flatMap((b) => estimates(face(b)).map((t) => [b.name, t]))).toEqual(expected.map((t) => [name, t]));
+		expect(estimates(runLines(session))).toEqual(expected);
+		for (const text of expected) expect(JSON.stringify(session).split(text).length - 1, text).toBe(1);
 	});
 });
 
