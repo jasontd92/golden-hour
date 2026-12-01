@@ -99,6 +99,7 @@ export const PlanSession = z.strictObject({
 	why: z.string().min(1).max(280),
 	label: z.string().min(1).max(24).optional(),
 	tests: z.array(z.string().min(1)).optional(),
+	check: z.string().min(1).max(200).optional(),
 	signedBy: z.array(Coach),
 	location: z.enum(['home', 'rec']),
 	blocks: z.array(Block).min(1)

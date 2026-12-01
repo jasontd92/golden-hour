@@ -68,12 +68,12 @@
 			{:else}
 				<div class="swap session-fields">
 					<div class="stepper">
-						<button type="button" class="step" aria-label="Easier" disabled={flow.sessionRpe <= minRpe} onclick={() => flow.easier()}>−</button>
+						<button type="button" class="step" aria-label="Easier" disabled={flow.sessionRpe !== undefined && flow.sessionRpe <= minRpe} onclick={() => flow.easier()}>−</button>
 						<div class="count">
-							<span class="num" aria-live="polite">{flow.sessionRpe}</span>
+							<span class="num" aria-live="polite">{flow.sessionRpe ?? '–'}</span>
 							<span class="count-label">RPE</span>
 						</div>
-						<button type="button" class="step" aria-label="Harder" disabled={flow.sessionRpe >= maxRpe} onclick={() => flow.harder()}>+</button>
+						<button type="button" class="step" aria-label="Harder" disabled={flow.sessionRpe !== undefined && flow.sessionRpe >= maxRpe} onclick={() => flow.harder()}>+</button>
 					</div>
 					{#if flow.scored}
 						{@const field = scoreField[flow.scored.type]}
@@ -103,7 +103,7 @@
 		{/if}
 		<footer>
 			{#if !flow.savedSession}
-				<button type="button" class="primary" disabled={flow.scoreInvalid} onclick={done}>Done</button>
+				<button type="button" class="primary" disabled={flow.scoreInvalid || flow.sessionRpe === undefined} onclick={done}>Done</button>
 				<button
 					type="button"
 					class="secondary"

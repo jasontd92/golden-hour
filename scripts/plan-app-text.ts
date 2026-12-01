@@ -18,7 +18,7 @@ const BlockText = z.strictObject({
 });
 type BlockText = z.infer<typeof BlockText>;
 
-const AppText = z.record(z.string(), z.record(z.string(), BlockText));
+const AppText = z.record(z.string(), z.strictObject({ check: z.string().min(1).optional(), blocks: z.record(z.string(), BlockText).optional() }));
 export type AppText = z.infer<typeof AppText>;
 
 export const readAppText = (file = appTextFile): AppText => AppText.parse(JSON.parse(readFileSync(file, 'utf8')));
@@ -58,12 +58,14 @@ function editBlock(block: Block, edit: BlockText, where: string): Block {
 }
 
 export function withAppText(session: PlanSession, texts: AppText): PlanSession {
-	const edits = texts[session.id];
-	if (!edits) return session;
+	const text = texts[session.id];
+	if (!text) return session;
+	const edits = text.blocks ?? {};
 	const missing = Object.keys(edits).filter((name) => !session.blocks.some((b) => b.name === name));
 	if (missing.length > 0) throw new Error(`${session.id}: no block named ${missing.join(', ')}`);
 	return {
 		...session,
+		...(text.check ? { check: text.check } : {}),
 		blocks: session.blocks.map((block) => {
 			const edit = edits[block.name];
 			return edit ? editBlock(block, edit, `${session.id}, ${block.name}`) : block;

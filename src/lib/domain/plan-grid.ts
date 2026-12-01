@@ -1,12 +1,11 @@
 import { addDays, holidayName, mondayOf } from './calendar.ts';
-import { dayFocus, introductoryWeeks, mainLifts, phaseName, weekdays, type MainLift, type Phase } from './evolution.ts';
+import { dayFocus, mainLifts, phaseName, weekdays, type MainLift, type Phase } from './evolution.ts';
 import { isHardSession, type PlanSession } from './plan.ts';
 
 export interface GridDay {
 	date: string;
 	session: PlanSession | undefined;
 	hard: boolean;
-	scaled: boolean;
 	test: string | undefined;
 	label: string | undefined;
 	holiday: string | undefined;
@@ -42,8 +41,6 @@ export function nextAttempt(
 	return attemptDates(plan, kind, id).find((s) => s.date >= today)?.week;
 }
 
-const isScaled = (session: PlanSession) => isHardSession(session) && introductoryWeeks.has(session.week);
-
 export function planGrid(plan: readonly PlanSession[]): GridWeek[] {
 	const weeks = [...new Set(plan.map((s) => s.week))].toSorted((a, b) => a - b);
 	return weeks.map((week, i) => {
@@ -60,7 +57,6 @@ export function planGrid(plan: readonly PlanSession[]): GridWeek[] {
 				date,
 				session,
 				hard: session ? isHardSession(session) : false,
-				scaled: session ? isScaled(session) : false,
 				test,
 				label: session?.label ?? holiday,
 				holiday
