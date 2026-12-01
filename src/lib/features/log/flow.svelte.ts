@@ -120,13 +120,13 @@ export class LogFlow {
 	}
 
 	skip(): void {
-		if (!this.step?.enterLoad || this.saved) return;
+		if (this.#busy || !this.step?.enterLoad || this.saved) return;
 		this.#deps.keepRest(undefined);
 		this.#next();
 	}
 
 	finishEarly(): void {
-		this.#showSession();
+		if (!this.#busy) this.#showSession();
 	}
 
 	less(): void {
