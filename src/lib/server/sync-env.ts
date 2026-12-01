@@ -2,7 +2,7 @@ import { SYNC_TOKEN, TURSO_AUTH_TOKEN, TURSO_DATABASE_URL, VERCEL_GIT_COMMIT_SHA
 import { openDb } from './db/client.ts';
 import { normalizeDbUrl, urlScheme } from './db/url.ts';
 import { migratedOnFirstUse } from './db/ready.ts';
-import { handleSync, syncHealth, type SyncDeps } from './sync.ts';
+import { handlePull, handleSync, syncHealth, type SyncDeps } from './sync.ts';
 
 export const syncDatabase = migratedOnFirstUse(async () => {
 	const url = normalizeDbUrl(TURSO_DATABASE_URL);
@@ -16,3 +16,5 @@ export function syncDeps(): SyncDeps {
 export const sync = (request: Request) => handleSync(request, syncDeps());
 
 export const health = () => syncHealth(syncDeps());
+
+export const pull = (request: Request) => handlePull(request, syncDeps());

@@ -101,6 +101,10 @@ export class LogFlow {
 		this.ready = true;
 	}
 
+	finishEarly(): void {
+		this.#showSession();
+	}
+
 	less(): void {
 		this.reps = Math.max(0, this.reps - 1);
 	}

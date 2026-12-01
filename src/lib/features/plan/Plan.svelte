@@ -3,6 +3,7 @@
 	import { addDays, dateRange, monthDay, weekdayName, weekdayShort } from '#lib/domain/calendar.ts';
 	import { planWeeks, type PlanSession } from '#lib/domain/plan.ts';
 	import { columnHeader, columnNames, planGrid, type GridDay } from '#lib/domain/plan-grid.ts';
+	import { stateLabel, type DayState } from '#lib/domain/time-off.ts';
 	import { focusDate, pickToday } from '#lib/domain/schedule.ts';
 	import { viewport } from '#lib/ui/viewport.svelte.ts';
 	import WeekSummary from './WeekSummary.svelte';
@@ -11,11 +12,15 @@
 		plan,
 		today,
 		logged,
-		session
+		stateOf,
+		session,
+		actions
 	}: {
 		plan: PlanSession[];
 		today: string;
 		logged: ReadonlySet<string>;
+		stateOf: (date: string, session: PlanSession | undefined) => DayState;
+		actions: Snippet<[date: string, session: PlanSession | undefined]>;
 		session: Snippet<[session: PlanSession, dayLabel: string, status: string | undefined]>;
 	} = $props();
 
@@ -43,14 +48,14 @@
 
 	function status(date: string): string | undefined {
 		if (logged.has(date)) return 'Logged';
-		return date < today ? 'Not logged' : undefined;
+		return stateLabel(stateOf(date, plan.find((s) => s.date === date)));
 	}
 
 	function dayAria(day: GridDay): string {
 		const parts = [`${weekdayShort(day.date)} ${monthDay(day.date)}`, day.session?.title ?? day.holiday ?? 'Rest'];
 		if (day.hard) parts.push(day.scaled ? 'hard, scaled' : 'hard');
 		if (day.date === today) parts.push('today');
-		const state = day.session ? status(day.date) : undefined;
+		const state = status(day.date);
 		if (state) parts.push(state.toLowerCase());
 		return parts.join(', ');
 	}
@@ -152,7 +157,9 @@
 								onclick={() => select(row, col)}
 							>
 								{#if day.hard}<i class="dot" class:hollow={day.scaled}></i>{/if}
-								{#if day.label}
+								{#if stateOf(day.date, day.session).kind === 'off'}
+									<span class="trunc muted off">{status(day.date)}</span>
+								{:else if day.label}
 									<span class="trunc" class:muted={!day.test && !day.moved}>{day.label}</span>
 								{/if}
 							</button>
@@ -181,6 +188,7 @@
 						<p class="day-label">{label}</p>
 						<h2>Rest</h2>
 					{/if}
+					{#key selectedDay.date}{@render actions(selectedDay.date, selectedDay.session)}{/key}
 				{/if}
 			</div>
 		</aside>
@@ -188,6 +196,10 @@
 </div>
 
 <style>
+	.off {
+		font-style: italic;
+	}
+
 	.plan {
 		flex: 1;
 		min-height: 0;

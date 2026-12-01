@@ -1,4 +1,4 @@
-import { syncBatchLimit, SyncResponse, type SyncRequest } from '#lib/domain/log.ts';
+import { PullResponse, syncBatchLimit, SyncResponse, type SyncRequest } from '#lib/domain/log.ts';
 import type { LogStore } from './store.ts';
 
 export type Transport = (request: SyncRequest) => Promise<Response>;
@@ -42,5 +42,22 @@ export async function syncOutbox(store: LogStore, send: Transport, batchSize = s
 		const marked = await store.acknowledge(records, body.data.accepted);
 		if (marked === 0 && (await store.stillPending(records)) > 0) return { kind: 'failed', status: response.status };
 		count += marked;
+	}
+}
+
+export type Puller = () => Promise<Response>;
+
+export function httpPuller(token: string, fetcher: typeof fetch = fetch, url = '/api/sync/records'): Puller {
+	return () => fetcher(url, { headers: { authorization: `Bearer ${token}` } });
+}
+
+export async function pullRecords(store: LogStore, fetchRecords: Puller): Promise<number> {
+	try {
+		const response = await fetchRecords();
+		if (!response.ok) return 0;
+		const body = PullResponse.safeParse(await response.json());
+		return body.success ? await store.merge(body.data.records) : 0;
+	} catch {
+		return 0;
 	}
 }

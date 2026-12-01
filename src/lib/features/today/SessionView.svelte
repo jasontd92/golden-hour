@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import type { DayLog } from '#lib/domain/log.ts';
 	import { sessionMinutes, type PlanSession } from '#lib/domain/plan.ts';
@@ -10,7 +11,8 @@
 		startable = false,
 		nested = false,
 		status,
-		log
+		log,
+		actions
 	}: {
 		session: PlanSession;
 		dayLabel: string;
@@ -18,6 +20,7 @@
 		nested?: boolean;
 		status?: string;
 		log?: DayLog;
+		actions?: Snippet;
 	} = $props();
 
 	const rpe = $derived(log?.session ? ` · RPE ${log.session.rpe}` : '');
@@ -46,6 +49,7 @@
 			<a href={resolve('/log/[date]', { date: session.date })}>Start</a>
 		</div>
 	{/if}
+	{@render actions?.()}
 </div>
 
 <style>

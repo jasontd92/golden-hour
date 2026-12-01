@@ -15,6 +15,13 @@
       "when": 1794989503017,
       "tag": "0001_session_logs",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796105737006,
+      "tag": "0002_time_off",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { ScoreType } from './history.ts';
 import { MovementId } from './movements.ts';
+import { ActivityRecord, TimeOffRecord } from './time-off.ts';
 
 const index = z.int().nonnegative();
 const note = z.string().min(1).max(500);
@@ -59,15 +60,21 @@ export type SessionRecord = z.infer<typeof SessionRecord>;
 export const SyncRecord = z.union([LogRecord, SessionRecord]);
 export type SyncRecord = z.infer<typeof SyncRecord>;
 
-export const isSessionRecord = (record: SyncRecord): record is SessionRecord => 'kind' in record;
-const isSetRecord = (record: SyncRecord): record is LogRecord => !isSessionRecord(record);
+export const AnyRecord = z.union([LogRecord, SessionRecord, TimeOffRecord, ActivityRecord]);
+export type AnyRecord = z.infer<typeof AnyRecord>;
+
+const hasKind = (record: AnyRecord, kind: string) => 'kind' in record && record.kind === kind;
+export const isSessionRecord = (record: AnyRecord): record is SessionRecord => hasKind(record, 'session');
+export const isTimeOffRecord = (record: AnyRecord): record is TimeOffRecord => hasKind(record, 'timeOff');
+export const isActivityRecord = (record: AnyRecord): record is ActivityRecord => hasKind(record, 'activity');
+export const isSetRecord = (record: AnyRecord): record is LogRecord => !('kind' in record);
 
 export type SessionsByDate = ReadonlyMap<string, SessionRecord>;
 
-const byLoggedAt = (a: SyncRecord, b: SyncRecord) => Date.parse(a.loggedAt) - Date.parse(b.loggedAt);
+const byLoggedAt = (a: AnyRecord, b: AnyRecord) => Date.parse(a.loggedAt) - Date.parse(b.loggedAt);
 const preferred = (a: SessionRecord, b: SessionRecord) => Number(!a.deletedAt) - Number(!b.deletedAt) || byLoggedAt(a, b);
 
-export function sessionsByDate(records: readonly SyncRecord[]): SessionsByDate {
+export function sessionsByDate(records: readonly AnyRecord[]): SessionsByDate {
 	const byDate = new Map<string, SessionRecord>();
 	for (const record of records.filter(isSessionRecord)) {
 		const kept = byDate.get(record.sessionDate);
@@ -94,8 +101,11 @@ export function dayLog(records: readonly SyncRecord[], date: string): DayLog {
 
 export const syncBatchLimit = 100;
 
-export const SyncRequest = z.strictObject({ records: z.array(SyncRecord).min(1).max(syncBatchLimit) });
+export const SyncRequest = z.strictObject({ records: z.array(AnyRecord).min(1).max(syncBatchLimit) });
 export type SyncRequest = z.infer<typeof SyncRequest>;
+
+export const PullResponse = z.strictObject({ records: z.array(z.union([TimeOffRecord, ActivityRecord])) });
+export type PullResponse = z.infer<typeof PullResponse>;
 
 export const SyncResponse = z.strictObject({ accepted: z.array(LogEntryId) });
 export type SyncResponse = z.infer<typeof SyncResponse>;

@@ -173,6 +173,7 @@
 					aria-controls="note"
 					onclick={() => (noteOpen = !noteOpen)}>{noteOpen ? 'Hide note' : 'Add a note'}</button
 				>
+				{#if noteOpen}<button type="button" class="secondary" onclick={() => ((noteOpen = false), flow.finishEarly())}>Finish early</button>{/if}
 			{:else}
 				<button type="button" class="primary" onclick={() => flow.advance()}>Next: {flow.next}</button>
 				<button type="button" class="secondary" onclick={() => flow.undo()}>Undo</button>

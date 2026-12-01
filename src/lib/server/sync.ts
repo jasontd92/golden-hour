@@ -1,7 +1,8 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { isSessionRecord, SyncRequest, type LogRecord, type SyncResponse } from '#lib/domain/log.ts';
+import { isActivityRecord, isSessionRecord, isSetRecord, isTimeOffRecord, SyncRequest, type PullResponse, type SyncResponse } from '#lib/domain/log.ts';
 import type { Database } from './db/ready.ts';
 import type { UrlScheme } from './db/url.ts';
+import { allActivities, allTimeOff, dayRecordsReadable, upsertActivities, upsertTimeOff } from './db/day-records.ts';
 import { logEntriesReadable, upsertLogRecords } from './db/log-entries.ts';
 import { sessionLogsReadable, upsertSessionRecords } from './db/session-logs.ts';
 
@@ -26,11 +27,17 @@ const notReady = {
 	unmigrated: 'The log database could not be migrated; nothing was stored.'
 };
 
-export async function handleSync(request: Request, deps: SyncDeps): Promise<Response> {
+function refusal(request: Request, deps: SyncDeps): Response | undefined {
 	if (!deps.token) return failure(503, 'SYNC_TOKEN is not set on this deployment.');
 	if (!bearerMatches(request.headers.get('authorization'), deps.token)) {
 		return failure(401, 'Wrong or missing sync token.');
 	}
+	return undefined;
+}
+
+export async function handleSync(request: Request, deps: SyncDeps): Promise<Response> {
+	const refused = refusal(request, deps);
+	if (refused) return refused;
 	const database = await deps.database();
 	if (database.status !== 'ready') return failure(503, notReady[database.status]);
 	let body: unknown;
@@ -43,15 +50,28 @@ export async function handleSync(request: Request, deps: SyncDeps): Promise<Resp
 	if (!parsed.success) return failure(400, parsed.error.message);
 	const receivedAt = new Date().toISOString();
 	const { records } = parsed.data;
-	await upsertLogRecords(database.db, records.filter((record): record is LogRecord => !isSessionRecord(record)), receivedAt);
+	await upsertLogRecords(database.db, records.filter(isSetRecord), receivedAt);
 	await upsertSessionRecords(database.db, records.filter(isSessionRecord), receivedAt);
+	await upsertTimeOff(database.db, records.filter(isTimeOffRecord), receivedAt);
+	await upsertActivities(database.db, records.filter(isActivityRecord), receivedAt);
 	const response: SyncResponse = { accepted: parsed.data.records.map((record) => record.id) };
+	return Response.json(response);
+}
+
+export async function handlePull(request: Request, deps: SyncDeps): Promise<Response> {
+	const refused = refusal(request, deps);
+	if (refused) return refused;
+	const database = await deps.database();
+	if (database.status !== 'ready') return failure(503, notReady[database.status]);
+	const { db } = database;
+	const found = await Promise.all([allTimeOff(db), allActivities(db)]);
+	const response: PullResponse = { records: found.flat() };
 	return Response.json(response);
 }
 
 export async function syncHealth(deps: SyncDeps): Promise<Response> {
 	const database = await deps.database();
-	const readable = database.status !== 'ready' || ((await logEntriesReadable(database.db)) && (await sessionLogsReadable(database.db)));
+	const readable = database.status !== 'ready' || ((await logEntriesReadable(database.db)) && (await sessionLogsReadable(database.db)) && (await dayRecordsReadable(database.db)));
 	const status = readable ? database.status : 'unmigrated';
 	const token = Boolean(deps.token);
 	const reason = database.status === 'unmigrated' ? { reason: database.reason } : {};

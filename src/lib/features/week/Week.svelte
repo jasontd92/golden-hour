@@ -5,7 +5,11 @@
 	import { weekView } from '#lib/domain/schedule.ts';
 	import HardDot from '#lib/ui/HardDot.svelte';
 
-	let { plan, highlighted }: { plan: PlanSession[]; highlighted: string } = $props();
+	let {
+		plan,
+		highlighted,
+		mark
+	}: { plan: PlanSession[]; highlighted: string; mark?: (date: string, session: PlanSession | undefined) => string | undefined } = $props();
 
 	const view = $derived(weekView(plan, highlighted));
 </script>
@@ -18,10 +22,12 @@
 	<main>
 		{#each view.days as day (day.date)}
 			{@const current = day.date === highlighted}
+			{@const state = mark?.(day.date, day.session)}
 			{#if day.session}
 				<a class="row" class:current href={current ? resolve('/') : resolve('/day/[date]', { date: day.date })} aria-current={current ? 'date' : undefined}>
 					<span class="day">{weekdayShort(day.date)}</span>
 					<span class="title">{day.session.title}</span>
+					{#if state}<span class="state">{state}</span>{/if}
 					{#if isHardSession(day.session)}<HardDot />{/if}
 				</a>
 			{:else}
@@ -35,6 +41,11 @@
 {/if}
 
 <style>
+	.state {
+		font-size: 13px;
+		color: var(--text-muted);
+	}
+
 	header {
 		padding: 24px 24px 28px;
 		display: flex;

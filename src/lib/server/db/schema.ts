@@ -37,3 +37,31 @@ export const sessionLogs = sqliteTable('session_logs', {
 });
 
 export type SessionLogRow = typeof sessionLogs.$inferSelect;
+
+export const timeOff = sqliteTable('time_off', {
+	id: text('id').primaryKey(),
+	fromDate: text('from_date').notNull(),
+	toDate: text('to_date'),
+	reason: text('reason').notNull(),
+	gear: text('gear'),
+	note: text('note'),
+	loggedAt: text('logged_at').notNull(),
+	deviceId: text('device_id').notNull(),
+	revision: integer('revision').notNull(),
+	deletedAt: text('deleted_at'),
+	receivedAt: text('received_at').notNull()
+});
+
+export const activities = sqliteTable('activities', {
+	id: text('id').primaryKey(),
+	date: text('date').notNull(),
+	name: text('name').notNull(),
+	minutes: integer('minutes').notNull(),
+	rpe: integer('rpe').notNull(),
+	note: text('note'),
+	loggedAt: text('logged_at').notNull(),
+	deviceId: text('device_id').notNull(),
+	revision: integer('revision').notNull(),
+	deletedAt: text('deleted_at'),
+	receivedAt: text('received_at').notNull()
+});
