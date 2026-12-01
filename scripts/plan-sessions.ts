@@ -252,7 +252,7 @@ function estimated(ctx: Context): string[] {
 
 function pieceBlock(ctx: Context, piece: Piece, structured: Structured | undefined): Block {
 	const { lines, rest } = workLines(ctx, piece);
-	const notes = [structured?.notes, ...unwellNote(ctx, piece), ...estimated(ctx)].filter(Boolean).join(' · ');
+	const notes = [structured?.notes, ...unwellNote(ctx, piece), ...(piece.heading.startsWith('Run') ? estimated(ctx) : [])].filter(Boolean).join(' · ');
 	const work = structured ? [...(structured.keepText ? lines : []), ...structured.work] : lines;
 	const shown = structured?.keepText || !structured ? rest : piece.fields;
 	return {

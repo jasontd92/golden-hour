@@ -188,7 +188,7 @@
 			"Pacing metcon": {
 				"after": [
 					"RPE 7 for the day.",
-					"Fatigue rule fired, so easy practice today: RPE 4 or less, no clock, no runs at 10k pace; bike 0.3 mi easy for each.",
+					"If the fatigue rule fired: easy practice today, RPE 4 or less, no clock, no runs at 10k pace; bike 0.3 mi easy for each. The deadlift stands.",
 					"Runs on pace; lose time elsewhere."
 				],
 				"more": {
@@ -251,7 +251,7 @@
 				"after": [
 					"RPE 8 for the day.",
 					"Drop to 2 reps if sets slow.",
-					"Easy runs in weeks 1-4 above RPE 4, the fatigue rule fired in weeks 3-4, or the Week 4 checkpoint failed: 2 rounds in part C.",
+					"Easy runs in weeks 1-4 above RPE 4, the fatigue rule fired in weeks 3-4, or the Week 4 checkpoint failed: 2 rounds of the toes-to-bar and bike piece.",
 					"No clean and jerk logged: use a load you could cycle for 10 unbroken cleans."
 				],
 				"more": {
@@ -357,7 +357,7 @@
 			"Pacing metcon": {
 				"after": [
 					"RPE 7 for the day.",
-					"Fatigue rule fired, so easy practice today: RPE 4 or less, no clock, no runs at 10k pace; bike 0.3 mi easy for each.",
+					"If the fatigue rule fired by Week 9 Wed: easy practice replaces the metcon, RPE 4 or less, no clock, no runs at 10k pace; bike 0.3 mi easy for each. The deadlift stands.",
 					"Runs on pace; lose time elsewhere."
 				],
 				"more": {
@@ -459,7 +459,7 @@
 		"blocks": {
 			"Barbell practice": {
 				"after": [
-					"RPE 4 or less, no clock.",
+					"RPE 4 or less, no clock score.",
 					"No clean and jerk logged: use a load you could cycle for 10 unbroken cleans."
 				],
 				"more": {
@@ -657,7 +657,15 @@
 			"Pull-ups": {
 				"after": [
 					"If the easy run is done, it comes last."
-				]
+				],
+				"reword": {
+					"Rest 75 s": [
+						[
+							" Easy run last.",
+							""
+						]
+					]
+				}
 			}
 		},
 		"check": "Run only if Weeks 5-6 runs were pain-free and easy."

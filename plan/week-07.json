@@ -146,7 +146,7 @@
 				"hard": false,
 				"prescriptions": [
 					{ "kind": "fixedSets", "movement": "pull_up", "sets": 4, "reps": 7 },
-					{ "kind": "freeText", "text": "Rest 75 s. Easy run last. RPE 6 or less; stop when a rep slows." },
+					{ "kind": "freeText", "text": "Rest 75 s. RPE 6 or less; stop when a rep slows." },
 					{ "kind": "freeText", "text": "If the easy run is done, it comes last." }
 				],
 				"coach": "glassman",
