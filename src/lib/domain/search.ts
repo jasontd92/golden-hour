@@ -1,7 +1,6 @@
 import { monthDay, weekdayName, weekdayShort } from './calendar.ts';
-import type { LiftEvidence, LiftsFile, Result, Workout } from './history.ts';
 import type { PlanSession } from './plan.ts';
-import { benchmarkDetail, liftDetail, type ProgressDetail } from './progress-detail.ts';
+import type { ProgressDetail } from './progress-detail.ts';
 
 export interface SearchEntry {
 	key: string;
@@ -33,21 +32,6 @@ export function planEntries(plan: readonly PlanSession[]): SearchEntry[] {
 			...session.blocks.flatMap((b) => [b.name, ...strings(b.prescriptions)])
 		].join(' ')
 	}));
-}
-
-export function historyEntries(workouts: readonly Workout[], results: readonly Result[], lifts: LiftsFile, firstMonday: string): HistoryEntry[] {
-	return [
-		...workouts.map((w) => ({
-			...benchmarkDetail(w, results, firstMonday),
-			aliases: w.aliases ?? [],
-			words: [w.description ?? w.descriptions?.[0] ?? '', w.kind, ...(w.tags?.movements ?? [])].join(' ')
-		})),
-		...Object.entries(lifts).map(([id, evidence]: [string, LiftEvidence[]]) => ({
-			...liftDetail(id, evidence, firstMonday),
-			aliases: [],
-			words: 'lift'
-		}))
-	];
 }
 
 export function historySearch(entries: readonly HistoryEntry[]): SearchEntry[] {
