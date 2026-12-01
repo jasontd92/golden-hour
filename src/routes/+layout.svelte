@@ -4,6 +4,7 @@
 	import '#lib/ui/tokens.css';
 	import { page } from '$app/state';
 	import { keepSyncing } from '#lib/features/log/effects.svelte.ts';
+	import HeaderSearch from '#lib/features/search/HeaderSearch.svelte';
 	import { trackToday } from '#lib/ui/clock.svelte.ts';
 	import { appUpdate, watchServiceWorker } from '#lib/ui/service-worker.svelte.ts';
 	import DeskNav from '#lib/ui/DeskNav.svelte';
@@ -13,18 +14,23 @@
 	import UpdatePrompt from '#lib/ui/UpdatePrompt.svelte';
 	import type { LayoutProps } from './$types';
 
-	let { children }: LayoutProps = $props();
+	let { children, data }: LayoutProps = $props();
 
 	trackHydration();
 	trackToday();
 	watchServiceWorker();
 	keepSyncing();
 
+	const scope = $derived(page.route.id?.startsWith('/progress') ? 'history' : 'plan');
+	const phoneSearch = $derived(page.route.id === '/week' || page.route.id === '/progress');
 	const midSession = $derived(page.url.pathname.startsWith('/log'));
 </script>
 
 <div class="shell" class:mid-session={midSession}>
-	{#if !midSession}<Viewport only="desk"><DeskNav /></Viewport>{/if}
+	{#if !midSession}<Viewport only="desk"><DeskNav>{#key scope}<HeaderSearch plan={data.plan} {scope} />{/key}</DeskNav></Viewport>{/if}
+	{#if phoneSearch}
+		<Viewport only="phone"><div class="phone-search">{#key scope}<HeaderSearch plan={data.plan} {scope} phone />{/key}</div></Viewport>
+	{/if}
 	{@render children()}
 	{#if !midSession}<Viewport only="phone"><TabBar /></Viewport>{/if}
 	{#if appUpdate.ready && !midSession}<UpdatePrompt />{/if}
@@ -32,6 +38,7 @@
 
 <style>
 	.shell {
+		position: relative;
 		--tab-bar-height: 48px;
 		--shell-width: 100%;
 		width: 100%;
@@ -41,6 +48,13 @@
 		padding-bottom: calc(var(--tab-bar-height) + 12px);
 		display: flex;
 		flex-direction: column;
+	}
+
+	.phone-search {
+		position: absolute;
+		z-index: 5;
+		top: 12px;
+		right: 12px;
 	}
 
 	.mid-session {
