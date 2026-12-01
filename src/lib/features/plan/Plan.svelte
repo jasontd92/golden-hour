@@ -47,9 +47,8 @@
 	const isSelectedDay = (day: GridDay) => selection?.kind === 'day' && selection.date === day.date;
 
 	function status(date: string): string | undefined {
-		const day = stateOf(date, plan.find((s) => s.date === date));
-		if (logged.has(date)) return day.kind === 'partly' ? 'Partly done' : 'Logged';
-		return stateLabel(day);
+		if (logged.has(date)) return 'Logged';
+		return stateLabel(stateOf(date, plan.find((s) => s.date === date)));
 	}
 
 	function dayAria(day: GridDay): string {

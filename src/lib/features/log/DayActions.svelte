@@ -46,7 +46,7 @@
 				<button type="button" class="quiet" onclick={() => (sheet = { step: 'reason' })}>Missed</button>
 			</p>
 		{:else if day.kind === 'planned'}
-			<button type="button" class="quiet" onclick={() => (sheet = { step: 'reason' })}>{date === today ? 'Not today' : 'Time off'}</button>
+			<button type="button" class="quiet" onclick={() => (sheet = { step: 'reason' })}>{date === today ? 'Skip' : 'Time off'}</button>
 		{:else}
 			<p class="choices">
 				{#if date <= today}<button type="button" onclick={() => (sheet = { step: 'activity' })}>Add activity</button>{/if}
