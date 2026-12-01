@@ -1,0 +1,7 @@
+{
+	"at": "2026-12-01T14:24:03.530Z",
+	"what": "App conversion of the coaches' plan dropped stop rules, conditions, load rules and a block; coaches were not asked to check the app text",
+	"found_by": "coaches, after the user asked for consultation",
+	"should_have_caught": "oracle",
+	"introduced_in": 41
+}

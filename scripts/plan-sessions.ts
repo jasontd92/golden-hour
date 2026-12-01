@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { evolutionWeeks, sessionDate, sessionId, type MainLift, type PlanInputs, type Weekday } from '#lib/domain/evolution.ts';
 import { type Block, type BlockKind, type PercentSet, type PlanSession, type PlanWeek, type Prescription } from '#lib/domain/plan.ts';
+import { readAppText, withAppText } from './plan-app-text.ts';
 import { evaluate, planVariables, resolveText, type Variables } from './plan-formula.ts';
 import { sessionTests, structuredWork, type Structured } from './plan-metcons.ts';
 import { assertPlain, parseWeek, plainWords, type Day, type Field, type Piece } from './plan-text.ts';
@@ -291,10 +292,14 @@ function buildSession(inputs: PlanInputs, week: number, day: Day): PlanSession {
 }
 
 export function generatePlan(inputs: PlanInputs): PlanWeek[] {
-	return Array.from({ length: evolutionWeeks }, (_, i) => {
+	const texts = readAppText();
+	const plan = Array.from({ length: evolutionWeeks }, (_, i) => {
 		const week = i + 1;
 		const days = parseWeek(readFileSync(weekSource(week), 'utf8'));
-		return days.filter((day) => !isRest(day)).map((day) => buildSession(inputs, week, day));
+		return days.filter((day) => !isRest(day)).map((day) => withAppText(buildSession(inputs, week, day), texts));
 	});
+	const ids = new Set(plan.flat().map((s) => s.id));
+	const unused = Object.keys(texts).filter((id) => !ids.has(id));
+	if (unused.length > 0) throw new Error(`no session for ${unused.join(', ')}`);
+	return plan;
 }
-

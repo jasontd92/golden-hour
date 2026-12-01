@@ -1,0 +1,110 @@
+{
+	"evo5-w01-tue": {
+		"Shoulder press": {
+			"after": [
+				"Not back to normal: main sets only, no back-off sets · Still unwell: rest, the whole session; dropped, not made up.",
+				"Log every set as clean or not. One missed or ugly rep: the next training max does not rise."
+			],
+			"swap": {
+				"Scaling": [
+					[
+						"Still unwell: rest; dropped, not made up.",
+						"Still unwell: rest, the whole session; dropped, not made up."
+					]
+				]
+			},
+			"dropNote": true
+		},
+		"Pull-ups": {
+			"after": [
+				"Pain: stop."
+			]
+		},
+		"Accessory": {
+			"after": [
+				"Per hand: choose the pair that gives 8-10 clean reps; round 1 is RPE 6, so it can be the lighter pair. If the 80s give under 8 clean reps and the 45s give 10 below RPE 6, do push-ups in the vest instead, same sets and reps; log the vest lb, 0 if none, and say so. Log dumbbells per hand. Pain: stop."
+			]
+		}
+	},
+	"evo5-w01-wed": {
+		"4 x 4 min": {
+			"before": [
+				"First, the first yes decides. Fever in the last 24 h, chest symptoms, or worse than Tuesday: rest, no run. Any other symptom this morning, or Tuesday was skipped or cut short because of how you felt: 20-25 min easy, full sentences, RPE 4 or less, label EASY; the 4 x 4 is dropped, not moved. In doubt: easy. Heavy legs, no symptoms: 3 x 4 min. Symptoms come back during the reps: stop, walk home. Pain: stop."
+			],
+			"extend": {
+				"4 x 4 min": "If the pace needs more than RPE 7, run slower. A rep more than 5% slower than rep 1: stop the reps."
+			},
+			"swap": {
+				"5% fade rule": [
+					[
+						"(slower than 5% over your first rep)",
+						""
+					]
+				]
+			},
+			"more": {
+				"Fatigue rule": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on."
+			},
+			"after": [
+				"Write pace per rep, minutes and label in the note."
+			],
+			"dropNote": true
+		}
+	},
+	"evo5-w01-thu": {
+		"Easy run": {
+			"replace": {
+				"1.5 mi easy": "1.5 mi easy, no faster than 10:04/mi. The first 10 min is the warm-up, slower than the rest. RPE 4 or less, full sentences from the first step; the talk test overrides the pace, and there is no too slow. Walk breaks are fine."
+			},
+			"after": [
+				"Fever, chest symptoms or illness aches (not muscle soreness): no session, skill and trunk included. Not fully recovered from Monday's illness: 1 mi or the bike, 10 min, all at warm-up pace. Pain or calf tightness: stop and walk home.",
+				"The run miles stand. Short of time: trunk work goes first, then skill."
+			],
+			"swap": {
+				"Scaling": [
+					[
+						"Fever, chest symptoms or aches: no session.",
+						"Fever, chest symptoms or illness aches (not muscle soreness): no session."
+					]
+				]
+			},
+			"more": {
+				"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
+				"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
+			},
+			"dropNote": true
+		},
+		"Skill practice": {
+			"after": [
+				"Pain: stop."
+			]
+		},
+		"Trunk": {
+			"after": [
+				"Pain: stop."
+			]
+		}
+	},
+	"evo5-w01-fri": {
+		"Metcon": {
+			"after": [
+				"RPE 6 for the whole day. Pull-ups unbroken; if not, one rep fewer per set. Pain: stop."
+			]
+		}
+	},
+	"evo5-w01-sat": {
+		"Long run": {
+			"extend": {
+				"5 mi easy": "RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine."
+			},
+			"after": [
+				"Fever, chest symptoms or illness aches (not muscle soreness): no session. If Fri's deadlift left the back tight, or you are not fully recovered: stop at 4 mi or use the bike. Pain or calf tightness: stop, walk home, log it."
+			],
+			"more": {
+				"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
+				"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY.",
+				"Scaling": "Fever, chest symptoms or illness aches (not muscle soreness): no session. If Fri's deadlift left the back tight, or you are not fully recovered: stop at 4 mi or use the bike. Pain or calf tightness: stop, walk home, log it."
+			}
+		}
+	}
+}

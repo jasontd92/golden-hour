@@ -1,0 +1,72 @@
+import { readFileSync } from 'node:fs';
+import { z } from 'zod';
+import type { Block, PlanSession, Prescription } from '#lib/domain/plan.ts';
+
+export const appTextFile = 'team/evo5/app-text.json';
+
+const lines = z.array(z.string().min(1));
+const byName = z.record(z.string(), z.string().min(1));
+
+const BlockText = z.strictObject({
+	dropNote: z.literal(true).optional(),
+	before: lines.optional(),
+	after: lines.optional(),
+	replace: byName.optional(),
+	extend: byName.optional(),
+	more: byName.optional(),
+	swap: z.record(z.string(), z.array(z.tuple([z.string().min(1), z.string()]))).optional()
+});
+type BlockText = z.infer<typeof BlockText>;
+
+const AppText = z.record(z.string(), z.record(z.string(), BlockText));
+export type AppText = z.infer<typeof AppText>;
+
+export const readAppText = (file = appTextFile): AppText => AppText.parse(JSON.parse(readFileSync(file, 'utf8')));
+
+const spoken = (text: string): Prescription => ({ kind: 'freeText', text });
+
+function editLine(prescriptions: Prescription[], start: string, where: string, edit: (text: string) => string) {
+	const found = prescriptions.filter((p) => p.kind === 'freeText' && p.text.startsWith(start));
+	if (found.length !== 1) throw new Error(`${where}: ${found.length} lines start with "${start}"`);
+	return prescriptions.map((p) => (p === found[0] && p.kind === 'freeText' ? spoken(edit(p.text)) : p));
+}
+
+function swapped(text: string, swaps: [string, string][], where: string) {
+	let out = text;
+	for (const [from, to] of swaps) {
+		if (!out.includes(from)) throw new Error(`${where}: "${from}" not found`);
+		out = out.replace(from, () => to);
+	}
+	return out.replaceAll(/ {2,}/g, ' ').replaceAll(/\s+([.,;])/g, '$1');
+}
+
+function editBlock(block: Block, edit: BlockText, where: string): Block {
+	let prescriptions = block.prescriptions;
+	for (const [start, text] of Object.entries(edit.replace ?? {})) prescriptions = editLine(prescriptions, start, where, () => text);
+	for (const [start, text] of Object.entries(edit.extend ?? {})) prescriptions = editLine(prescriptions, start, where, (line) => `${line} ${text}`);
+	const detail = new Map((block.detail ?? []).map((d) => [d.label, d.text]));
+	for (const [label, swaps] of Object.entries(edit.swap ?? {})) detail.set(label, swapped(detail.get(label) ?? '', swaps, `${where}, ${label}`));
+	for (const [label, text] of Object.entries(edit.more ?? {})) detail.set(label, text);
+	const { notes, ...rest } = block;
+	if (edit.dropNote && notes === undefined) throw new Error(`${where}: no note to drop`);
+	return {
+		...rest,
+		prescriptions: [...(edit.before ?? []).map(spoken), ...prescriptions, ...(edit.after ?? []).map(spoken)],
+		...(notes === undefined || edit.dropNote ? {} : { notes }),
+		...(detail.size > 0 ? { detail: [...detail].map(([label, text]) => ({ label, text })) } : {})
+	};
+}
+
+export function withAppText(session: PlanSession, texts: AppText): PlanSession {
+	const edits = texts[session.id];
+	if (!edits) return session;
+	const missing = Object.keys(edits).filter((name) => !session.blocks.some((b) => b.name === name));
+	if (missing.length > 0) throw new Error(`${session.id}: no block named ${missing.join(', ')}`);
+	return {
+		...session,
+		blocks: session.blocks.map((block) => {
+			const edit = edits[block.name];
+			return edit ? editBlock(block, edit, `${session.id}, ${block.name}`) : block;
+		})
+	};
+}
