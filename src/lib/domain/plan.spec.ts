@@ -13,20 +13,26 @@ describe('plan/week-01.json', () => {
 		expect(week).toStrictEqual(weekOne);
 	});
 
-	it('is Mon 2026-12-07 to Sat 2026-12-12; Sunday is rest', () => {
-		expect(week.map((s) => s.date)).toStrictEqual([
-			'2026-12-07',
-			'2026-12-08',
-			'2026-12-09',
-			'2026-12-10',
-			'2026-12-11',
-			'2026-12-12'
-		]);
+	it('is Tue 2026-12-01 to Sat 2026-12-05; the dropped Monday and Sunday have no session', () => {
+		expect(week.map((s) => s.date)).toStrictEqual(['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05']);
 		expect(week.map(sessionMinutes)).toSatisfy((minutes: number[]) => minutes.every((m) => m > 0));
 	});
 
-	it('uses freeText only in warm-ups and cool-downs', () => {
-		expect(freeTextInWorkBlocks(week)).toStrictEqual([]);
+	it('finds the coaches’ own words in work blocks, never in a warm-up or cool-down', () => {
+		const used = freeTextInWorkBlocks(week);
+		expect(used.map((u) => u.block)).toContain('Long run');
+		expect(used.filter((u) => /^(?:Warm-up|Cool-down)$/.test(u.block))).toStrictEqual([]);
+	});
+});
+
+describe('PlanSession identity', () => {
+	const session = PlanSession.parse((weekOne as unknown[])[0]);
+
+	it('needs an id and a list of signing coaches (rules out sessions identified by date alone)', () => {
+		expect(PlanSession.safeParse({ ...session, id: undefined }).success).toBe(false);
+		expect(PlanSession.safeParse({ ...session, id: '2026-12-01' }).success).toBe(false);
+		expect(PlanSession.safeParse({ ...session, signedBy: undefined }).success).toBe(false);
+		expect(PlanSession.safeParse({ ...session, signedBy: ['galloway'] }).success).toBe(false);
 	});
 });
 
@@ -53,9 +59,9 @@ describe('PlanSession rejects what the debate must not emit', () => {
 		expect(PlanSession.safeParse(amrap({ meters: 200, seconds: 60 })).success).toBe(false);
 	});
 
-	it('a week outside the 17-week evolution', () => {
-		expect(PlanSession.safeParse({ ...session, week: 17 }).success).toBe(true);
-		expect(PlanSession.safeParse({ ...session, week: 18 }).success).toBe(false);
+	it('a week outside the 13-week evolution', () => {
+		expect(PlanSession.safeParse({ ...session, week: 13 }).success).toBe(true);
+		expect(PlanSession.safeParse({ ...session, week: 14 }).success).toBe(false);
 		expect(PlanSession.safeParse({ ...session, week: 0 }).success).toBe(false);
 	});
 

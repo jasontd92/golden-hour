@@ -370,6 +370,25 @@ describe('hold-the-line A: no log entry is ever lost', () => {
 		expectConverged(result);
 	});
 
+	it('session ids reach the server and old records without one round-trip unchanged (rules out a dropped column and a null or undefined id)', async () => {
+		const { db, post } = await freshServer();
+		const store = await openLogStore(`session-id-${run++}`);
+		const at = (n: number) => ({ id: v7({ msecs: Date.UTC(2026, 11, 1, 17) + n, seq: 0 }), loggedAt: new Date(Date.UTC(2026, 11, 1, 17, n)).toISOString(), deviceId: 'phone-1' });
+		const set = { sessionDate: '2026-12-01', blockIndex: 1, prescriptionIndex: 0, setIndex: 0, movement: 'shoulder_press' as const, load: 90, reps: 5 };
+		const records = [
+			await store.save({ ...at(0), ...set }),
+			await store.save({ ...at(1), ...set, sessionId: 'evo5-w01-tue' }),
+			await store.saveSession({ kind: 'session', ...at(2), sessionDate: '2026-11-18', rpe: 7 }),
+			await store.saveSession({ kind: 'session', ...at(3), sessionDate: '2026-12-01', sessionId: 'evo5-w01-tue', rpe: 5 })
+		];
+		expect(await syncOutbox(store, new Network(post).transport)).toEqual({ kind: 'synced', count: 4 });
+		expect([...(await allLogRecords(db)), ...(await allSessionRecords(db))].sort(byId)).toStrictEqual(records.toSorted(byId));
+		for (const record of records.slice(0, 2)) await store.amend(record.id, { rpe: 8 });
+		await syncOutbox(store, new Network(post).transport);
+		expect((await allLogRecords(db)).sort(byId)).toStrictEqual(records.slice(0, 2).map((r) => ({ ...r, rpe: 8, revision: 2 })).toSorted(byId));
+		store.close();
+	});
+
 	it('one clean sync drains an outbox larger than the batch limit', async () => {
 		const { db, post } = await freshServer();
 		const store = await openLogStore(`drain-${run++}`);

@@ -1,17 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { PlanWeek, type PlanSession } from './plan.ts';
-import {
-	attemptDates,
-	testIds,
-	columnHeader,
-	columnNames,
-	loggedDates,
-	nextAttempt,
-	planGrid,
-	trainingMaxByWeek,
-	weekSummary
-} from './plan-grid.ts';
+import { attemptDates, columnNames, loggedDates, nextAttempt, planGrid, testIds, trainingMaxByWeek, weekSummary } from './plan-grid.ts';
 import { planSessions } from './schedule.ts';
 import { testBattery, testsOutsideCatalog } from './battery.ts';
 import { WorkoutsFile } from './history.ts';
@@ -23,84 +13,69 @@ const plan: PlanSession[] = planSessions(
 );
 
 const day = (date: string) => planGrid(plan).flatMap((w) => w.days).find((d) => d.date === date);
+const labels = (week: number) =>
+	planGrid(plan)
+		.find((w) => w.week === week)
+		?.days.map((d) => d.label ?? '');
 
 describe('planGrid', () => {
-	it('lays out every plan week as Mon–Sat rows grouped by phase', () => {
+	it('lays out 13 weeks of Mon–Sat grouped by phase, week 1 from the dropped Mon 11-30 (rules out rows that start on the first session)', () => {
 		const grid = planGrid(plan);
-		expect(grid.map((w) => w.week)).toEqual(Array.from({ length: 17 }, (_, i) => i + 1));
+		expect(grid.map((w) => w.week)).toEqual(Array.from({ length: 13 }, (_, i) => i + 1));
 		expect(grid.every((w) => w.days.length === 6)).toBe(true);
-		expect(grid.filter((w) => w.firstOfPhase).map((w) => `${w.week} ${w.phase}`)).toEqual([
-			'1 Leader',
-			'7 Deload',
-			'8 Anchor',
-			'11 TM test',
-			'12 Anchor',
-			'15 Deload',
-			'16 Retest'
-		]);
+		expect(grid[0]?.days.map((d) => d.session?.id)).toEqual([undefined, 'evo5-w01-tue', 'evo5-w01-wed', 'evo5-w01-thu', 'evo5-w01-fri', 'evo5-w01-sat']);
+		expect(grid.filter((w) => w.firstOfPhase).map((w) => `${w.week} ${w.phase}`)).toEqual(['1 Leader', '7 Max test', '8 Anchor', '11 Deload', '12 Retest']);
 	});
 
 	it('renders only the weeks that exist', () => {
-		const firstWeek = plan.filter((s) => s.week === 1);
-		expect(planGrid(firstWeek).map((w) => w.week)).toEqual([1]);
+		expect(planGrid(plan.filter((s) => s.week === 1)).map((w) => w.week)).toEqual([1]);
 		expect(planGrid([])).toEqual([]);
 	});
 
-	it('marks hard days, scaled weeks, tests and holidays', () => {
-		expect(day('2026-12-07')).toMatchObject({ hard: true, scaled: true, test: undefined });
-		expect(day('2026-12-08')).toMatchObject({ hard: false, scaled: false });
-		expect(day('2026-12-28')).toMatchObject({ hard: true, scaled: false, test: 'Grace' });
-		expect(day('2026-12-29')?.test).toBe('Submax');
-		expect(day('2026-12-31')?.test).toBe('Mile TT');
-		expect(day('2026-12-25')).toMatchObject({ session: undefined, holiday: 'Christmas' });
-		expect(day('2027-01-01')).toMatchObject({ session: undefined, holiday: "New Year's" });
-		expect(day('2027-03-22')?.test).toBe('CFT');
-		expect(day('2026-12-24')).toMatchObject({ test: undefined, moved: 'Deadlift' });
-		expect(day('2026-12-23')?.moved).toBe('Gymnastics');
-		expect(day('2026-12-11')?.moved).toBeUndefined();
-		expect(day('2027-04-02')?.session).toBeUndefined();
+	it('marks hard days, introductory weeks, tests, holidays and rest', () => {
+		expect(day('2026-12-02')).toMatchObject({ hard: true, scaled: true, test: undefined });
+		expect(day('2026-12-03')).toMatchObject({ hard: false, scaled: false });
+		expect(day('2026-12-14')).toMatchObject({ hard: true, scaled: false });
+		expect(day('2026-12-23')).toMatchObject({ hard: true, test: 'Mile' });
+		expect(day('2027-02-16')).toMatchObject({ session: undefined, hard: false, label: undefined });
+	});
+
+	it('keeps the holiday lifts, which are easy, and still names the holiday (rules out treating a holiday as rest)', () => {
+		expect(day('2026-12-25')).toMatchObject({ session: { id: 'evo5-w04-fri' }, hard: false, holiday: 'Christmas', label: 'Christmas' });
+		expect(day('2027-01-01')).toMatchObject({ session: { id: 'evo5-w05-fri' }, hard: false, holiday: "New Year's" });
 	});
 });
 
 describe('cell labels', () => {
-	const labels = (week: number) =>
-		planGrid(plan)
-			.find((w) => w.week === week)
-			?.days.map((d) => d.label ?? '');
-
-	it('show a test beside the session that moved in with it', () => {
-		expect(labels(3)).toEqual(['', '', 'Gymnastics', 'Deadlift', 'Christmas', '']);
-		expect(labels(4)).toEqual(['Grace', 'Submax', 'Gymnastics', 'Mile TT · DL', "New Year's", '']);
-		expect(labels(8)).toEqual(['Fran', 'Submax', '', '', 'Mile TT', '']);
+	it('name each test on its own day, and nothing on ordinary days (rules out a label from the title)', () => {
+		expect(labels(2)).toEqual(['Fran', 'HSPU max', '', 'Dip + L-sit max', '', '']);
+		expect(labels(3)).toEqual(['', '', '', '', '', '']);
+		expect(labels(8)).toEqual(['', '', '400', '', 'Row 5k', '']);
+		expect(labels(10)).toEqual(['WOD #3', '', '', '', '', '']);
 	});
 
-	it('keep retest labels alone, since their sessions replace the week', () => {
-		expect(labels(16)).toEqual(['CFT', 'Submax', '400 m, Grace', 'Bike 2 mi', 'Mile, Cindy', 'Cunningham']);
+	it('mark the three week 7 max-rep sets without making them battery tests', () => {
+		expect(labels(7)).toEqual(['Max-rep set', 'Max-rep set', '', '', 'Max-rep set', '']);
+		expect(day('2027-01-11')?.test).toBeUndefined();
 	});
 
-	it('fall back to the title when a moved session matches no column', () => {
-		const week = plan.filter((s) => s.week === 1);
-		const moved = week.map((s) => (s.date === '2026-12-10' ? { ...s, title: 'Swim' } : s));
-		expect(planGrid([...moved, ...plan.filter((s) => s.week !== 1)])[0]?.days[3]?.label).toBe('Swim');
-	});
-});
-
-describe('columnHeader', () => {
-	it('keeps the words that fit a cell header', () => {
-		expect(columnNames(plan).map(columnHeader)).toEqual(['Squat', 'Press', 'Threshold', 'Gymnastics', 'Deadlift', 'Long run']);
+	it('show every retest in weeks 11 to 13, and blanks on the rest and easy days', () => {
+		expect(labels(11)).toEqual(['Fight Gone Bad', '', '', '', 'Fran', '']);
+		expect(labels(12)).toEqual(['CrossFit Total', '', '', '', '', '10k']);
+		expect(labels(13)).toEqual(['Bike 2 mi', 'Skill maxes', '', 'Mile', '', '400 + Grace']);
 	});
 });
 
 describe('columnNames', () => {
-	it("names each weekday's constant session from the titles", () => {
-		expect(columnNames(plan)).toEqual(['Squat', 'Press', 'Threshold intervals', 'Gymnastics', 'Deadlift', 'Long run']);
+	it('are fixed: Squat, Press, Hard run, Easy run, Deadlift, Long run', () => {
+		expect(columnNames).toEqual(['Squat', 'Press', 'Hard run', 'Easy run', 'Deadlift', 'Long run']);
 	});
 });
 
 describe('weekSummary', () => {
-	it('gives the scheme, the three training maxes, the long run and the planned count', () => {
-		expect(weekSummary(plan, 1)).toEqual({
-			week: 1,
+	it('gives the scheme, the training maxes, the long run and the planned count', () => {
+		expect(weekSummary(plan, 2)).toEqual({
+			week: 2,
 			phase: 'Leader',
 			monday: '2026-12-07',
 			sunday: '2026-12-13',
@@ -110,55 +85,61 @@ describe('weekSummary', () => {
 				{ lift: 'shoulder_press', value: 135 },
 				{ lift: 'deadlift', value: 280 }
 			],
-			longRunMinutes: 58,
-			tests: 0,
+			longRunMinutes: 61,
+			tests: 3,
 			planned: 6
 		});
-		expect(weekSummary(plan, 8)?.scheme).toBe('65/75/85% × 5+');
 		expect(weekSummary(plan, 10)?.scheme).toBe('75/85/95% × 5/3/1+');
-		expect(weekSummary(plan, 17)).toMatchObject({ scheme: undefined, longRunMinutes: undefined, tests: 5, planned: 5 });
-		expect(weekSummary(plan, 18)).toBeUndefined();
+		expect(weekSummary(plan, 14)).toBeUndefined();
+	});
+
+	it('leaves the dropped Monday lift out of week 1 (rules out a squat training max with no squat)', () => {
+		expect(weekSummary(plan, 1)).toMatchObject({ monday: '2026-11-30', planned: 5, trainingMaxes: [{ lift: 'shoulder_press', value: 135 }, { lift: 'deadlift', value: 280 }] });
+	});
+
+	it('gives the retest weeks no long run: their Saturdays are a 10k and a 400 test (rules out any Saturday run)', () => {
+		expect([12, 13].map((week) => weekSummary(plan, week)?.longRunMinutes)).toEqual([undefined, undefined]);
 	});
 });
 
 describe('attempts', () => {
 	it('finds when a benchmark or lift is next tested', () => {
-		expect(attemptDates(plan, 'benchmark', 'fran').map((s) => s.week)).toEqual([8, 17]);
-		expect(nextAttempt(plan, 'benchmark', 'fran', '2027-01-26')).toBe(17);
-		expect(attemptDates(plan, 'benchmark', 'max-l-sit').map((s) => s.week)).toEqual([4, 8, 12, 16]);
-		expect(nextAttempt(plan, 'lift', 'back-squat', '2026-11-18')).toBe(16);
+		expect(attemptDates(plan, 'benchmark', 'fran').map((s) => s.week)).toEqual([2, 11]);
+		expect(attemptDates(plan, 'benchmark', 'grace').map((s) => s.week)).toEqual([9, 13]);
+		expect(nextAttempt(plan, 'benchmark', 'fran', '2026-12-07')).toBe(2);
+		expect(nextAttempt(plan, 'benchmark', 'fran', '2026-12-08')).toBe(11);
+		expect(attemptDates(plan, 'benchmark', 'max-l-sit').map((s) => s.week)).toEqual([2, 13]);
+		expect(nextAttempt(plan, 'lift', 'back-squat', '2026-11-18')).toBe(12);
 		expect(nextAttempt(plan, 'benchmark', 'turkey-trot-triple', '2026-11-18')).toBeUndefined();
 	});
 
-	it('steps the training max week by week from the plan', () => {
-		const squat = trainingMaxByWeek(plan, 'back_squat');
-		expect(squat[0]).toEqual({ week: 1, value: 215 });
-		expect(squat.find((w) => w.week === 4)?.value).toBe(225);
-		expect(squat.some((w) => w.week >= 16)).toBe(false);
+	it('steps the training max week by week, from the first squat in week 2', () => {
+		const training = trainingMaxByWeek(plan, 'back_squat').filter((w) => w.week <= 11);
+		expect(training.map((w) => w.week)).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+		expect(training.map((w) => w.value)).toEqual([215, 215, 225, 225, 225, 225, 235, 235, 235, 235]);
+	});
+
+	it('has no training max in the CrossFit Total week (rules out reading the 1RM the attempts are loaded from as a training max)', () => {
+		expect(trainingMaxByWeek(plan, 'back_squat').some((w) => w.week >= 12)).toBe(false);
+		expect(weekSummary(plan, 12)).toMatchObject({ scheme: undefined, trainingMaxes: [] });
 	});
 });
 
 describe('loggedDates', () => {
 	it('keys any record with a session date', () => {
-		expect([...loggedDates([{ sessionDate: '2026-12-07' }, { sessionDate: '2026-12-07' }, { sessionDate: '2026-12-09' }])]).toEqual([
-			'2026-12-07',
-			'2026-12-09'
-		]);
+		expect([...loggedDates([{ sessionDate: '2026-12-07' }, { sessionDate: '2026-12-07' }, { sessionDate: '2026-12-09' }])]).toEqual(['2026-12-07', '2026-12-09']);
 	});
 });
 
 describe("the plan's tests", () => {
 	const catalog = new Set(WorkoutsFile.parse(JSON.parse(readFileSync('data/normalized/workouts.json', 'utf8'))).map((w) => w.id));
-	const retest = plan.filter((s) => s.week >= 16);
-	const workBlocks = (s: PlanSession) => s.blocks.filter((b) => b.kind !== 'warmup' && b.kind !== 'cooldown');
 
 	it('are each either in the battery or on the typed list of tests outside the catalog', () => {
-		const named = new Set(plan.flatMap(testIds));
-		expect([...named].sort()).toEqual([...testBattery, ...testsOutsideCatalog].sort());
+		expect([...new Set(plan.flatMap(testIds))].sort()).toEqual([...testBattery, ...testsOutsideCatalog].sort());
 	});
 
-	it('name a test for every retest session, at least one per test block', () => {
-		for (const session of retest) expect(testIds(session).length, session.title).toBeGreaterThanOrEqual(workBlocks(session).length);
+	it('give a label to every session that has one, so the grid can show it', () => {
+		for (const session of plan) if (testIds(session).length > 0) expect(session.label, session.id).toBeTruthy();
 	});
 
 	it('keep the battery to catalog workouts, and move a test into it once it becomes one', () => {

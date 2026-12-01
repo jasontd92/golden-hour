@@ -14,7 +14,7 @@ const workout = (id: string) => {
 	if (!found) throw new Error(id);
 	return found;
 };
-const firstMonday = '2026-12-07';
+const firstMonday = '2026-11-30';
 
 describe('benchmarkDetail', () => {
 	it('gives Fran its best, latest and dated history, with no target', () => {
@@ -24,16 +24,14 @@ describe('benchmarkDetail', () => {
 		expect(fran.history).toHaveLength(2);
 	});
 
-	it('sets the CrossFit Total target from the latest total before the plan', () => {
-		const cft = benchmarkDetail(workout('crossfit-total'), results, firstMonday);
-		expect(cft).toMatchObject({ best: '845', latest: '750', target: '800' });
+	it('gives the CrossFit Total its best and latest, with no target (rules out the 17-week plan’s +50)', () => {
+		expect(benchmarkDetail(workout('crossfit-total'), results, firstMonday)).toMatchObject({ best: '845', latest: '750', target: undefined, targets: [] });
 	});
 });
 
 describe('liftDetail', () => {
-	it('uses dated one-rep maxes for latest and the target', () => {
+	it('uses dated one-rep maxes for latest, with no target', () => {
 		const squat = liftDetail('back-squat', lifts['back-squat'] ?? [], firstMonday);
-		expect(squat).toMatchObject({ name: 'Back squat', unit: 'pounds', best: '295', latest: '255', target: '275' });
-		expect(squat.targets).toEqual([{ week: 16, value: 275 }]);
+		expect(squat).toMatchObject({ name: 'Back squat', unit: 'pounds', best: '295', latest: '255', target: undefined, targets: [] });
 	});
 });

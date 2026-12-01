@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './test.ts';
 import { captureEvidence } from './evidence.ts';
+import { testBattery } from '../src/lib/domain/battery.ts';
 
 const tab = (page: Page) => page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Progress' });
 
@@ -9,12 +10,12 @@ test('progress shows the favorites, the battery and the main lifts, then All', a
 	await expect(page.getByRole('heading', { level: 1, name: 'Progress' })).toBeVisible();
 	const benchmarks = page.getByRole('region', { name: 'Benchmarks' }).getByRole('link');
 	const lifts = page.getByRole('region', { name: 'Lifts · 1 rep max' }).getByRole('link');
-	await expect(benchmarks).toHaveCount(15);
+	await expect(benchmarks).toHaveCount(testBattery.length + 3);
 	await expect(benchmarks.first()).toHaveText(/^Turkey Trot Triple\s*46:18$/);
 	await expect(benchmarks.filter({ hasText: /^Fran\s*4:43$/ })).toBeVisible();
 	await expect(benchmarks.filter({ hasText: /^CrossFit Total\s*Sources disagree\s*845$/ })).toBeVisible();
 	await expect(benchmarks.filter({ hasText: 'King Kong' })).toHaveCount(0);
-	await expect(benchmarks.last()).toHaveText(/^All benchmarks\s*21$/);
+	await expect(benchmarks.last()).toHaveText(/^All benchmarks\s*23$/);
 	await expect(lifts).toHaveCount(5);
 	await expect(lifts.first()).toHaveText(/^Deadlift\s*365$/);
 	await expect(lifts.filter({ hasText: /^Back squat\s*295$/ })).toBeVisible();
@@ -29,7 +30,7 @@ test('All opens the full benchmark list', async ({ page }, testInfo) => {
 	await expect(page).toHaveURL(/\/progress\/benchmarks$/);
 	await expect(page.getByRole('heading', { level: 1, name: 'Benchmarks' })).toBeVisible();
 	const rows = page.getByRole('list', { name: 'Benchmarks' }).getByRole('link');
-	await expect(rows).toHaveCount(21);
+	await expect(rows).toHaveCount(23);
 	await expect(rows.filter({ hasText: /^King Kong \(women's Rx\)/ })).toBeVisible();
 	await expect(tab(page)).toHaveAttribute('aria-current', 'page');
 	await captureEvidence(page, testInfo, 'all-benchmarks');

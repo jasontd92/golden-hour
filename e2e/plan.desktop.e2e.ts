@@ -36,22 +36,27 @@ test('the default view at desktop width is Plan, with today open in the pane', a
 		{ id: '01938a5e-0000-7000-8000-000000000002', sessionDate: '2026-12-08', kind: 'session' }
 	]);
 	await page.reload();
-	await expect(page.getByRole('heading', { level: 1, name: 'Week 1 of 17' })).toBeVisible();
-	await expect(page.getByText('Evolution 5 · Dec 7 – Apr 4')).toBeVisible();
-	await expect(grid(page).getByRole('row')).toHaveCount(18);
-	await expect(grid(page).getByRole('columnheader').filter({ hasText: /^Mon\s*Squat$/ })).toBeVisible();
-	await expect(grid(page).getByRole('columnheader').filter({ hasText: 'Sun' })).toHaveCount(0);
+	await expect(page.getByRole('heading', { level: 1, name: 'Week 2 of 13' })).toBeVisible();
+	await expect(page.getByText('Evolution 5 · Nov 30 – Feb 28')).toBeVisible();
+	await expect(grid(page).getByRole('row')).toHaveCount(14);
+	await expect(grid(page).getByRole('columnheader')).toHaveText([
+		'Phase', 'Week', /^Mon\s*Squat$/, /^Tue\s*Press$/, /^Wed\s*Hard run$/, /^Thu\s*Easy run$/, /^Fri\s*Deadlift$/, /^Sat\s*Long run$/
+	]);
+	await expect(grid(page).getByRole('rowheader').filter({ hasText: /\w/ })).toHaveText(['Leader', 'Max test', 'Anchor', 'Deload', 'Retest']);
 	await expect(page.getByRole('link', { name: 'Plan' })).toHaveAttribute('aria-current', 'page');
 	await expect(page.getByRole('link', { name: 'Start' })).toHaveCount(0);
-	const today = cell(page, /^Wed Dec 9, Threshold intervals, hard, scaled, today$/);
+	const today = cell(page, /^Wed Dec 9, 8 x 200, hard, scaled, today$/);
 	await expect(today).toHaveAttribute('aria-pressed', 'true');
 	await expect(today).toHaveCSS('box-shadow', /rgb\(47, 216, 198\)/);
 	await expect(cell(page, /^Mon Dec 7, .*, logged$/)).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.05)');
 	await expect(cell(page, /^Tue Dec 8, .*, logged$/)).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.05)');
 	await expect(cell(page, /^Thu Dec 10, /)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-	await expect(cell(page, /^Mon Dec 28, Squat \+ Grace/)).toHaveText('Grace');
-	await expect(cell(page, /^Fri Dec 25, Christmas$/)).toHaveText('Christmas');
-	await expect(pane(page).getByRole('heading', { level: 2, name: 'Threshold intervals' })).toBeVisible();
+	await expect(cell(page, /^Mon Nov 30, Rest$/)).toHaveText('');
+	await expect(cell(page, /^Mon Dec 7, Squat \+ Fran/)).toHaveText('Fran');
+	await expect(cell(page, /^Mon Jan 11, Squat/)).toHaveText('Max-rep set');
+	await expect(cell(page, /^Sat Feb 27, 400 test \+ Grace/)).toHaveText('400 + Grace');
+	await expect(cell(page, /^Fri Dec 25, Deadlift$/)).toHaveText('Christmas');
+	await expect(pane(page).getByRole('heading', { level: 2, name: '8 x 200' })).toBeVisible();
 	await page.keyboard.press('Escape');
 	await expect(pane(page)).toHaveCount(0);
 	await captureEvidence(page, testInfo, 'plan');
@@ -59,23 +64,23 @@ test('the default view at desktop width is Plan, with today open in the pane', a
 
 test('clicking a day opens the pane with that session', async ({ page }, testInfo) => {
 	await openOn(page, '2026-12-09');
-	await cell(page, /^Fri Dec 11, Deadlift \+ bike/).click();
+	await cell(page, /^Fri Dec 11, Deadlift \+ Metcon/).click();
 	await expect(pane(page).getByText('Friday, Dec 11')).toBeVisible();
-	await expect(pane(page).getByRole('heading', { level: 2, name: 'Deadlift + bike' })).toBeVisible();
+	await expect(pane(page).getByRole('heading', { level: 2, name: 'Deadlift + Metcon' })).toBeVisible();
 	await openDisclosure(pane(page), /^Deadlift/);
 	await expect(pane(page).getByText(/× 5/).filter({ visible: true }).first()).toBeVisible();
 	await cell(page, /^Mon Dec 7/).click();
 	await expect(pane(page).getByText(/min · Not logged$/)).toBeVisible();
 	await captureEvidence(page, testInfo, 'plan-pane');
 	await pane(page).getByRole('button', { name: 'Today' }).click();
-	await expect(pane(page).getByRole('heading', { level: 2, name: 'Threshold intervals' })).toBeVisible();
+	await expect(pane(page).getByRole('heading', { level: 2, name: '8 x 200' })).toBeVisible();
 	await expect(pane(page).getByRole('button', { name: 'Today' })).toHaveCount(0);
 });
 
 test('clicking a week number opens that week’s summary', async ({ page }, testInfo) => {
 	await openOn(page, '2026-12-09');
-	await cell(page, /^Week 4, Leader, starts Dec 28$/).click();
-	await expect(pane(page).getByRole('heading', { level: 2, name: 'Week 4 · Leader' })).toBeVisible();
+	await cell(page, /^Week 5, Leader, starts Dec 28$/).click();
+	await expect(pane(page).getByRole('heading', { level: 2, name: 'Week 5 · Leader' })).toBeVisible();
 	await expect(pane(page).getByText('Dec 28 – Jan 3')).toBeVisible();
 	const facts = pane(page).locator('dl > div');
 	await expect(facts.filter({ hasText: 'Main lifts' })).toContainText('% × 5');
@@ -85,7 +90,7 @@ test('clicking a week number opens that week’s summary', async ({ page }, test
 	await expect(facts.filter({ hasText: 'Long run' })).toContainText('min');
 	await expect(facts.filter({ hasText: 'Logged' })).toHaveCount(0);
 	await cell(page, /^Week 1, Leader/).click();
-	await expect(facts.filter({ hasText: 'Logged' })).toContainText('0 of 6');
+	await expect(facts.filter({ hasText: 'Logged' })).toContainText('0 of 5');
 	await captureEvidence(page, testInfo, 'week-summary');
 });
 
@@ -103,13 +108,13 @@ test('arrow keys move through the grid and Esc closes the pane', async ({ page }
 	await page.keyboard.press('ArrowLeft');
 	await page.keyboard.press('ArrowLeft');
 	await page.keyboard.press('ArrowLeft');
-	await expect(cell(page, /^Week 2,/)).toBeFocused();
-	await expect(pane(page).getByRole('heading', { level: 2, name: 'Week 2 · Leader' })).toBeVisible();
+	await expect(cell(page, /^Week 3,/)).toBeFocused();
+	await expect(pane(page).getByRole('heading', { level: 2, name: 'Week 3 · Leader' })).toBeVisible();
 	await page.keyboard.press('Escape');
 	await expect(pane(page)).toHaveCount(0);
 });
 
-test('Progress charts Fran and a lift on the 17-week axis', async ({ page }, testInfo) => {
+test('Progress charts Fran and a lift on the 13-week axis', async ({ page }, testInfo) => {
 	await openOn(page, '2026-12-09', '/progress');
 	await expect(page.getByRole('heading', { level: 1, name: 'Progress' })).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Progress' })).toHaveAttribute('aria-current', 'page');
@@ -117,7 +122,7 @@ test('Progress charts Fran and a lift on the 17-week axis', async ({ page }, tes
 	const detail = page.getByRole('article', { name: 'Fran' });
 	await expect(detail.getByRole('heading', { level: 2, name: 'Fran' })).toBeVisible();
 	await expect(detail.locator('dl')).toContainText(/Best\s*4:43/);
-	await expect(detail.locator('dl')).toContainText(/Next\s*Wk 8/);
+	await expect(detail.locator('dl')).toContainText(/Next\s*Wk 11/);
 	await expect(detail.getByRole('figure', { name: /^Fran over Evolution 5: start 6:34/ })).toBeVisible();
 	await expect(detail.locator('figure circle.point')).toHaveCount(1);
 	await expect(detail.getByRole('list', { name: 'Fran history' }).getByRole('listitem')).toHaveCount(2);
@@ -125,8 +130,8 @@ test('Progress charts Fran and a lift on the 17-week axis', async ({ page }, tes
 	await page.getByRole('button', { name: /^Back squat/ }).click();
 	const squat = page.getByRole('article', { name: 'Back squat' });
 	await expect(squat.locator('dl')).toContainText(/Best\s*295/);
-	await expect(squat.locator('dl')).toContainText(/Target\s*275/);
-	await expect(squat.getByRole('figure', { name: /^Back squat over Evolution 5: start 255, target 275$/ })).toBeVisible();
+	await expect(squat.locator('dl')).not.toContainText('Target');
+	await expect(squat.getByRole('figure', { name: /^Back squat over Evolution 5: start 255$/ })).toBeVisible();
 	await expect(squat.locator('figure path.plan')).toHaveCount(1);
 	await expect(squat.locator('figure figcaption')).toContainText('Training max');
 	await captureEvidence(page, testInfo, 'progress');
@@ -135,14 +140,13 @@ test('Progress charts Fran and a lift on the 17-week axis', async ({ page }, tes
 const truncated = (locator: ReturnType<Page['locator']>) =>
 	locator.evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent));
 
-test('holiday-week cells show a test and the session that moved in beside it', async ({ page }, testInfo) => {
+test('holiday cells name the holiday and open its lift-only session', async ({ page }, testInfo) => {
 	await openOn(page, '2026-12-09');
-	await expect(cell(page, /^Thu Dec 31, Mile TT \+ deadlift/)).toHaveText('Mile TT · DL');
-	await expect(cell(page, /^Wed Dec 30, Z1 bike \+ gymnastics/)).toHaveText('Gymnastics');
-	await expect(cell(page, /^Wed Dec 23, Z1 run \+ gymnastics/)).toHaveText('Gymnastics');
-	await expect(cell(page, /^Thu Dec 24, Deadlift \+ bike/)).toHaveText('Deadlift');
-	await expect(cell(page, /^Fri Jan 29, Mile TT \+ deadlift/)).toHaveText('Mile TT');
-	await expect(pane(page)).toBeVisible();
+	await expect(cell(page, /^Wed Dec 23, Mile test, hard/)).toHaveText('Mile');
+	await expect(cell(page, /^Fri Jan 1, Deadlift$/)).toHaveText("New Year's");
+	await cell(page, /^Fri Dec 25, Deadlift$/).click();
+	await expect(pane(page).getByText('Friday, Dec 25 · Christmas')).toBeVisible();
+	await expect(pane(page).getByRole('heading', { level: 2, name: 'Deadlift' })).toBeVisible();
 	expect(await truncated(grid(page).locator('.trunc'))).toEqual([]);
 	await captureEvidence(page, testInfo, 'plan-holiday-weeks');
 });
@@ -153,7 +157,7 @@ for (const width of [1280, 1440]) {
 		await openOn(page, '2026-12-09');
 		await expect(pane(page)).toBeVisible();
 		const headers = grid(page).getByRole('columnheader');
-		await expect(headers.filter({ hasText: /^Wed\s*Threshold$/ })).toHaveAttribute('title', 'Threshold intervals');
+		await expect(headers.filter({ hasText: /^Wed\s*Hard run$/ })).toHaveAttribute('title', 'Hard run');
 		expect(await truncated(grid(page).locator('.trunc'))).toEqual([]);
 	});
 }
@@ -208,20 +212,21 @@ test('at 1024 with the pane open, headers fit and every cell carries its full la
 	const labelled = await grid(page)
 		.locator('button.day:has(.trunc)')
 		.evaluateAll((cells) => cells.map((c) => ({ label: c.querySelector('.trunc')?.textContent ?? '', title: c.getAttribute('title') ?? '' })));
-	expect(labelled.length).toBeGreaterThan(20);
+	expect(labelled.length).toBeGreaterThanOrEqual(20);
 	expect(labelled.filter(({ label, title }) => !title.startsWith(`${label}\n`))).toEqual([]);
 });
 
 test('a logged day shows the logged reps, the session RPE and the score in the pane', async ({ page }, testInfo) => {
 	await openOn(page, '2026-12-09');
 	const at = (minute: number) => `2026-12-07T17:${String(minute).padStart(2, '0')}:00.000-07:00`;
-	const set = (n: number, prescriptionIndex: number, setIndex: number, reps: number, blockIndex = 1) => ({
+	const set = (n: number, prescriptionIndex: number, setIndex: number, reps: number) => ({
 		id: `01938a5e-0000-7000-8000-0000000001${String(n).padStart(2, '0')}`,
+		...(n % 2 ? { sessionId: 'evo5-w02-mon' } : {}),
 		sessionDate: '2026-12-07',
-		blockIndex,
+		blockIndex: 1,
 		prescriptionIndex,
 		setIndex,
-		movement: blockIndex === 1 ? 'back_squat' : 'lunge',
+		movement: 'back_squat',
 		reps,
 		loggedAt: at(n),
 		deviceId: 'e2e'
@@ -230,8 +235,7 @@ test('a logged day shows the logged reps, the session RPE and the score in the p
 		set(1, 0, 0, 5),
 		set(2, 0, 1, 5),
 		set(3, 0, 2, 7),
-		...[0, 1, 2, 3, 4].map((i) => set(4 + i, 1, i, 5)),
-		set(9, 0, 0, 10, 3),
+		...[0, 1, 2].map((i) => set(4 + i, 1, i, 5)),
 		{
 			id: '01938a5e-0000-7000-8000-000000000199',
 			kind: 'session',
@@ -245,21 +249,19 @@ test('a logged day shows the logged reps, the session RPE and the score in the p
 	await page.reload();
 	await cell(page, /^Mon Dec 7, .*, logged$/).click();
 	await expect(pane(page).getByText(/^\d+ min · Logged · RPE 8$/)).toBeVisible();
-	await openDisclosure(pane(page), /^Couplet/);
+	await openDisclosure(pane(page), /^Fran/);
 	await expect(pane(page).getByText('✓ 6:52')).toBeVisible();
-	await openDisclosure(pane(page), /^Single-leg/);
-	await expect(pane(page).getByText('✓ 10', { exact: true })).toBeVisible();
 	await openDisclosure(pane(page), /^Back squat/);
 	const lines = pane(page).locator('.lines p');
 	await expect(lines.filter({ hasText: '140 × 5' }).first()).toHaveText(/^140 × 5\s*✓ 5$/);
 	await expect(lines.filter({ hasText: '185 × 5' })).toHaveText(/✓ 7$/);
-	await expect(lines.filter({ hasText: '5 × 5 at 140' })).toHaveText(/✓ 5\/5\/5\/5\/5$/);
+	await expect(lines.filter({ hasText: '3 × 5 at 140' })).toHaveText(/✓ 5\/5\/5$/);
 	await captureEvidence(page, testInfo, 'plan-pane-logged');
 
 	await cell(page, /^Thu Dec 10/).click();
-	const first = disclosure(pane(page), /^Gymnastics|^Z1/).first();
+	const first = disclosure(pane(page), /^Easy run/);
 	await first.click();
-	await expectDisclosure(first, { name: /^Gymnastics|^Z1/, expanded: true });
+	await expectDisclosure(first, { name: /^Easy run/, expanded: true });
 	await expect(pane(page).getByText(/^\d+ min$/)).toBeVisible();
 	await expect(pane(page).getByText(/✓/)).toHaveCount(0);
 });

@@ -1,64 +1,70 @@
 import { describe, expect, it } from 'vitest';
-import week from '../../../../plan/week-08.json' with { type: 'json' };
+import weekOne from '../../../../plan/week-01.json' with { type: 'json' };
+import weekNine from '../../../../plan/week-09.json' with { type: 'json' };
+import weekTwelve from '../../../../plan/week-12.json' with { type: 'json' };
+import weekThirteen from '../../../../plan/week-13.json' with { type: 'json' };
 import { PlanWeek } from '#lib/domain/plan.ts';
 import { logSteps, nextLabel, repsTarget, stepTitle } from './steps.ts';
 
-const sessions = PlanWeek.parse(week);
-const monday = sessions[0];
-const saturday = sessions.at(-1);
+const sessions = PlanWeek.parse(weekNine);
 
 describe('logSteps', () => {
-	const steps = logSteps(monday!);
+	const steps = logSteps(sessions[0]!);
+	const pressDay = logSteps(PlanWeek.parse(weekOne)[0]!);
 
-	it('steps through percent and fixed sets in plan order and skips non-set work', () => {
+	it('steps through percent sets in plan order and skips non-set work', () => {
 		expect(steps.map((s) => [s.blockIndex, s.prescriptionIndex, s.setIndex])).toEqual([
 			[1, 0, 0], [1, 0, 1], [1, 0, 2],
-			[1, 1, 0], [1, 1, 1], [1, 1, 2],
-			[3, 0, 0], [3, 0, 1], [3, 0, 2]
+			[1, 1, 0], [1, 1, 1], [1, 1, 2]
 		]);
-		expect(logSteps(saturday!)).toEqual([]);
+		expect(logSteps(sessions.at(-1)!)).toEqual([]);
 	});
 
 	it('loads each percent set from the training max and keeps bodyweight sets unloaded', () => {
 		expect(steps.slice(0, 3).map((s) => [s.load, s.reps, s.amrap])).toEqual([
-			[155, 5, false],
-			[175, 5, false],
-			[200, 5, true]
+			[165, 3, false],
+			[190, 3, false],
+			[210, 3, true]
 		]);
-		expect(steps[6]).toMatchObject({ movement: 'lunge', reps: 10, amrap: false });
-		expect(steps[6]).not.toHaveProperty('load');
+		expect(pressDay.map((s) => s.blockIndex)).toEqual([1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2]);
+		expect(pressDay[6]).toMatchObject({ movement: 'pull_up', reps: 5, amrap: false });
+		expect(pressDay[6]).not.toHaveProperty('load');
 	});
 
 	it('names the set in context and the target reps', () => {
 		expect(stepTitle(steps[2]!)).toBe('Back squat · 3 of 3');
-		expect(repsTarget(steps[2]!)).toBe('5 or more reps');
-		expect(repsTarget(steps[0]!)).toBe('5 reps');
-		expect(stepTitle(steps[6]!)).toBe('Lunge · 1 of 3');
+		expect(repsTarget(steps[2]!)).toBe('3 or more reps');
+		expect(repsTarget(steps[0]!)).toBe('3 reps');
+		expect(stepTitle(pressDay[6]!)).toBe('Pull-up · 1 of 5');
 	});
 
 	it('labels the next set: a new group by its summary, the same group by its set', () => {
-		expect(nextLabel(steps, 0)).toBe('175 × 5');
-		expect(nextLabel(steps, 1)).toBe('200 × 5+');
-		expect(nextLabel(steps, 2)).toBe('3 × 5 at 155');
-		expect(nextLabel(steps, 5)).toBe('Lunges 3 × 10');
-		expect(nextLabel(steps, 6)).toBe('10 lunges');
+		expect(nextLabel(steps, 0)).toBe('190 × 3');
+		expect(nextLabel(steps, 1)).toBe('210 × 3+');
+		expect(nextLabel(steps, 2)).toBe('3 × 5 at 165');
+		expect(nextLabel(pressDay, 5)).toBe('Pull-ups 5 × 5');
+		expect(nextLabel(pressDay, 6)).toBe('5 pull-ups');
 		expect(nextLabel(steps, steps.length - 1)).toBeUndefined();
+	});
+
+	it('logs every CrossFit Total attempt, the third by feel with no load (rules out dropping the attempts that can set a max)', () => {
+		const total = logSteps(PlanWeek.parse(weekTwelve)[0]!).filter((s) => s.movement === 'back_squat');
+		expect(total.map((s) => [s.load, s.reps])).toEqual([[100, 5], [155, 3], [190, 1], [210, 1], [230, 1], [245, 1], [undefined, 1]]);
 	});
 });
 
 describe('a max set with no target', () => {
-	const checkpoint = sessions[1]!;
-	const dips = logSteps(checkpoint).find((s) => s.movement === 'dip');
+	const steps = logSteps(PlanWeek.parse(weekThirteen)[1]!);
+	const dips = steps.findIndex((s) => s.movement === 'dip');
 
 	it('logs the ring-dip max as one set with no target, counted up from zero', () => {
-		expect(dips).toMatchObject({ blockIndex: 3, prescriptionIndex: 1, setIndex: 0, setCount: 1, amrap: true, groupSummary: 'Max dips' });
-		expect(dips).not.toHaveProperty('reps');
-		expect(repsTarget(dips!)).toBe('max reps');
-		expect(stepTitle(dips!)).toBe('Dip · 1 of 1');
+		expect(steps[dips]).toMatchObject({ blockIndex: 1, prescriptionIndex: 1, setIndex: 0, setCount: 1, amrap: true, groupSummary: 'Max dips' });
+		expect(steps[dips]).not.toHaveProperty('reps');
+		expect(repsTarget(steps[dips]!)).toBe('max reps');
+		expect(stepTitle(steps[dips]!)).toBe('Dip · 1 of 1');
 	});
 
 	it('is announced by its summary as the next set', () => {
-		const steps = logSteps(checkpoint);
-		expect(nextLabel(steps, steps.findIndex((s) => s.movement === 'dip') - 1)).toBe('Max dips');
+		expect(nextLabel(steps, dips - 1)).toBe('Max dips');
 	});
 });
