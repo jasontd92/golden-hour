@@ -5,7 +5,13 @@
 	import type { ProgressDetail } from '#lib/domain/progress-detail.ts';
 	import type { ProgressRow } from '#lib/domain/progress.ts';
 	import { weeksSince } from '#lib/domain/evolution-chart.ts';
+	import { chartRanges } from '#lib/domain/range-chart.ts';
+	import About from './About.svelte';
 	import EvolutionChart from './EvolutionChart.svelte';
+	import RangeChart from './RangeChart.svelte';
+	import RangePicker from './RangePicker.svelte';
+
+	const ranges = ['Evolution', ...chartRanges] as const;
 
 	let {
 		benchmarks,
@@ -28,6 +34,7 @@
 		{ name: 'Lifts · 1 rep max', kind: 'lift' as const, rows: lifts }
 	]);
 	let chosen = $state<string | undefined>();
+	let range = $state<(typeof ranges)[number]>('Evolution');
 	const key = (kind: string, id: string) => `${kind}:${id}`;
 	const selected = $derived(
 		details.find((d) => key(d.kind, d.id) === chosen) ?? details[0]
@@ -89,8 +96,14 @@
 					{/each}
 				</dl>
 			</div>
+			{#if selected.about}<div class="what"><About lines={selected.about} /></div>{/if}
+			<div class="ranges"><RangePicker choices={ranges} bind:chosen={range} /></div>
 			{#key key(selected.kind, selected.id)}
-				<EvolutionChart detail={selected} {plan} {firstMonday} {today} />
+				{#if range === 'Evolution'}
+					<EvolutionChart detail={selected} {plan} {firstMonday} {today} />
+				{:else}
+					<RangeChart detail={selected} {range} {today} />
+				{/if}
 			{/key}
 			<div class="history">
 				<h3>History</h3>
@@ -227,6 +240,14 @@
 		align-items: flex-end;
 		justify-content: space-between;
 		gap: 24px;
+	}
+
+	.what {
+		margin-top: 12px;
+	}
+
+	.ranges {
+		margin: 16px 0 0 -10px;
 	}
 
 	.titles {

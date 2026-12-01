@@ -25,6 +25,13 @@ export interface ProgressDetail {
 	observations: Observation[];
 	targets: TargetPoint[];
 	history: HistoryRow[];
+	about?: string[];
+}
+
+export function aboutWorkout(workout: Workout): string[] | undefined {
+	const text = workout.description ?? workout.descriptions?.[0];
+	const lines = text?.split(/\n|•|;\s/).map((line) => line.trim()).filter(Boolean) ?? [];
+	return lines.length > 0 ? lines : undefined;
 }
 
 const unitNames: Record<ScoreType, string> = {
@@ -59,6 +66,7 @@ export function benchmarkDetail(
 	const baseline = latestBefore(observations, firstMonday);
 	const targets = baseline ? targetPoints('benchmark', workout.id, baseline.value) : [];
 	const format = (value: number) => formatScore(value, workout.score.type);
+	const about = aboutWorkout(workout);
 	return {
 		kind: 'benchmark',
 		id: workout.id,
@@ -71,7 +79,8 @@ export function benchmarkDetail(
 		target: targets.at(-1) ? format(targets.at(-1)?.value ?? 0) : undefined,
 		observations,
 		targets,
-		history: resultHistory(workout, results)
+		history: resultHistory(workout, results),
+		...(about ? { about } : {})
 	};
 }
 

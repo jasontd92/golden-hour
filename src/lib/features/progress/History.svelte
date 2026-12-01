@@ -1,15 +1,27 @@
 <script lang="ts">
-	import type { HistoryRow } from '#lib/domain/progress.ts';
+	import type { ProgressDetail } from '#lib/domain/progress-detail.ts';
+	import { chartRanges, type ChartRange } from '#lib/domain/range-chart.ts';
+	import About from './About.svelte';
 	import ConflictMarker from './ConflictMarker.svelte';
 	import DetailHeader from './DetailHeader.svelte';
+	import RangeChart from './RangeChart.svelte';
+	import RangePicker from './RangePicker.svelte';
 
-	let { name, rows }: { name: string; rows: HistoryRow[] } = $props();
+	let { detail, today }: { detail: ProgressDetail; today: string } = $props();
+
+	let range = $state<ChartRange>('All');
+	const name = $derived(detail.name);
 </script>
 
 <DetailHeader title={name} />
 <main>
+	{#if detail.about}<div class="what"><About lines={detail.about} /></div>{/if}
+	{#if detail.observations.length > 1}
+		<RangePicker choices={chartRanges} bind:chosen={range} />
+		<RangeChart {detail} {range} {today} />
+	{/if}
 	<ol aria-label="{name} results">
-		{#each rows as row, index (index)}
+		{#each detail.history as row, index (index)}
 			<li>
 				<div class="when">
 					<span class="date">{row.date}</span>
@@ -27,6 +39,10 @@
 <style>
 	main {
 		padding: 0 16px 32px;
+	}
+
+	.what {
+		padding: 0 8px 12px;
 	}
 
 	ol {

@@ -42,7 +42,7 @@ function niceStep(span: number): number {
 	return ([1, 2, 5, 10].find((m) => m * magnitude >= raw) ?? 10) * magnitude;
 }
 
-function ticksFor(values: readonly number[]): { ticks: number[]; domain: [number, number] } {
+export function chartScale(values: readonly number[]): { ticks: number[]; domain: [number, number] } {
 	const low = Math.min(...values);
 	const high = Math.max(...values);
 	const step = niceStep(Math.max(high - low, Math.abs(high) * 0.1, 1));
@@ -83,7 +83,7 @@ export function evolutionChart(input: EvolutionChartInput): EvolutionChart | und
 		logged,
 		plan,
 		targets,
-		...ticksFor(values),
+		...chartScale(values),
 		upIsBetter: input.better === 'higher',
 		todayWeek: todayWeek >= 0 && todayWeek <= planWeeks ? todayWeek : undefined
 	};
