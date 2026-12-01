@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { chartX, chartY, evolutionChart, type WeekValue } from '#lib/domain/evolution-chart.ts';
-	import type { PlanSession } from '#lib/domain/plan.ts';
+	import { planWeeks, type PlanSession } from '#lib/domain/plan.ts';
 	import { trainingMaxByWeek } from '#lib/domain/plan-grid.ts';
 	import type { ProgressDetail } from '#lib/domain/progress-detail.ts';
 	import { formatScore } from '#lib/domain/score.ts';
@@ -43,7 +43,7 @@
 		const target = chart?.targets.at(-1);
 		return `${detail.name} over Evolution 5${start ? `: start ${show(start.value)}` : ''}${target ? `, target ${show(target.value)}` : ''}`;
 	});
-	const ticks = [0, 4, 8, 12, 16];
+	const ticks = [0, 4, 8, 12, 16].filter((week) => week <= planWeeks);
 </script>
 
 {#if chart}

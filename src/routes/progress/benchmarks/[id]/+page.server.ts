@@ -1,6 +1,9 @@
 import { error } from '@sveltejs/kit';
-import { benchmarkWorkouts, resultHistory } from '#lib/domain/progress.ts';
+import { localIsoDate, mondayOf } from '#lib/domain/calendar.ts';
+import { benchmarkDetail } from '#lib/domain/progress-detail.ts';
+import { benchmarkWorkouts } from '#lib/domain/progress.ts';
 import { results, workouts } from '#lib/server/history-data.ts';
+import { loadPlan } from '#lib/server/plan.ts';
 import type { EntryGenerator, PageServerLoad } from './$types';
 
 export const prerender = true;
@@ -10,5 +13,5 @@ export const entries: EntryGenerator = () => benchmarkWorkouts(workouts, results
 export const load: PageServerLoad = ({ params }) => {
 	const workout = workouts.find((w) => w.id === params.id);
 	if (!workout) error(404, 'No such benchmark');
-	return { name: workout.name, rows: resultHistory(workout, results) };
+	return { detail: benchmarkDetail(workout, results, mondayOf(loadPlan()[0]?.date ?? localIsoDate(Date.now()))) };
 };
