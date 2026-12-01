@@ -1,4 +1,4 @@
-import type { PlanInputs } from '#lib/domain/evolution.ts';
+import { evolutionWeeks, type PlanInputs } from '#lib/domain/evolution.ts';
 
 export type Variables = (name: string) => number | undefined;
 type Value = number | undefined;
@@ -10,10 +10,13 @@ function raisedMax(current: number, step: number, held: boolean) {
 	return held ? current : current + step;
 }
 
-export function planVariables(inputs: PlanInputs): Variables {
+const milesMeasuredIn = 4;
+const sprintMeasuredIn = 8;
+
+export function planVariables(inputs: PlanInputs, week = evolutionWeeks): Variables {
 	const steps = { squat: 10, press: 5, dl: 10 } as const;
 	const values = new Map<string, Value>([
-		['T400', inputs.run400Seconds],
+		['T400', (week > sprintMeasuredIn ? inputs.run400Week8Seconds : null) ?? inputs.run400Seconds],
 		['T10k', inputs.run10kSeconds],
 		['P10k', inputs.run10kSeconds / 6.2137],
 		['PU', inputs.pullUps],
@@ -26,14 +29,19 @@ export function planVariables(inputs: PlanInputs): Variables {
 		['LSIT', inputs.lSitSeconds ?? undefined]
 	]);
 	const fatigue = Math.log(inputs.run10kSeconds / inputs.run400Seconds) / Math.log(10000 / 400) - 1;
-	values.set('Tmile', inputs.mileSeconds ?? inputs.run400Seconds * (1609.34 / 400) ** (1 + fatigue));
+	values.set('Tmile', (week > milesMeasuredIn ? inputs.mileSeconds : null) ?? inputs.run400Seconds * (1609.34 / 400) ** (1 + fatigue));
 	for (const lift of ['squat', 'press', 'dl'] as const) {
-		const c1 = floorTo(0.85 * inputs.maxes[lift], 5);
-		const c2 = raisedMax(c1, steps[lift], inputs.missedRepInCycle1[lift]);
+		const cut = inputs.returnTrainingMax[lift];
+		const orCut = (cycle: number, value: number) => (cut?.cycle === cycle ? cut.pounds : value);
+		const c1 = orCut(1, floorTo(0.85 * inputs.maxes[lift], 5));
+		const c2 = orCut(2, raisedMax(c1, steps[lift], inputs.missedRepInCycle1[lift]));
 		const tested = inputs.testReps[lift];
 		const reps = tested === 'skipped' ? null : tested;
-		const c3 = tested === 'skipped' ? c2 : reps !== null && reps < 3 ? floorTo(0.9 * c2, 5) : raisedMax(c2, steps[lift], inputs.missedRepInCycle2[lift]);
-		values.set(`failed_${lift}`, reps !== null && reps < 3 ? 1 : 0);
+		const c3 = orCut(3, tested === 'skipped' ? c2 : reps !== null && reps < 3 ? floorTo(0.9 * c2, 5) : raisedMax(c2, steps[lift], inputs.missedRepInCycle2[lift]));
+		const failed = reps !== null && reps < 3;
+		const best = inputs.bestPrSet[lift];
+		const bestMax = best === null ? undefined : best.load * best.reps * 0.0333 + best.load;
+		values.set(`E_${lift}`, failed ? (bestMax ?? c3 / 0.85) : Math.max(bestMax ?? 0, inputs.maxes[lift]));
 		values.set(`RM_${lift}`, inputs.maxes[lift]);
 		for (const [cycle, value] of [c1, c2, c3].entries()) values.set(`TM_${lift}_c${cycle + 1}`, value);
 	}

@@ -64,7 +64,7 @@ Signed: wendler, glassman, bare
 Total 4.5 mi (1200 + 800 + 3000 + 1600 + 640 m), about 54 min.
 **Rule of the day:** the first 600 is the control. If it feels like racing, you are too fast.
 **Log:** every split, and the time of each 800 jog. A slower second jog means the first round cost too much.
-**Scaling:** legs heavy from Monday's squats and FSL: 1 round, then the 800 jog, then easy to 4.5 mi. Pace out of reach: the two-rep rule applies; after two reps more than 3% slow, cool down and report it. If time is short, drop cooldown distance first.
+**Scaling:** legs heavy from Monday's squats and FSL: 1 round, then the 800 jog, then easy to 4.5 mi. Pace out of reach: the two-rep rule applies; after two reps more than 3% slow, cool down and log it. If time is short, drop cooldown distance first.
 **If the W4 mile was not run:** it goes here in place of the ladder, with W4's instructions, 2.5 mi.
 
 Signed: hinshaw

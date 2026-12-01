@@ -50,7 +50,7 @@ Scaling: one rep fewer per set, then one set fewer, then ring rows at the same r
 
 ### Accessory [bare]
 **Purpose:** hold strength work while the press gets its PR set and possible Joker, the day after MI #3.
-**Prescription:** close-hand push-up, feet on the box, vest `{{VPU_W10}}` lb, 2 x 6-8, RPE 8; then barbell row 2 x 6-8 @ `{{ROWH_W10}}`, RPE 8. Two row sets, not three: MI #3 is 2,000 m of rowing and 60 push-ups the day before.
+**Prescription:** close-hand push-up, feet on the box, vest `{{VPU_W10}}` lb, 2 x 6-8, RPE 8; then barbell row 2 x 6-8 @ `{{ROWH_W10}}`, RPE 8. Two row sets, also on the fallback.
 **Minutes:** 10. Press 18-20 + skill 8 + 10 = 36-38.
 **Scaling:** Joker taken or shoulders tired from Monday's 60 push-ups: skip the push-ups.
 

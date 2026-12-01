@@ -54,7 +54,7 @@ Plan RPE 8, whole session.
 
 **About 53 min, about 5.4 mi (signed table 5.5).** Same place, warmup, recoveries, cooldown and shoes as W9. Same rules: 4 x 8 min, 2 min walk, RPE 8, pace check {{0.94*P10k}}–{{0.98*P10k}} s/mi, effort governs, 5% fade rule.
 **Compare:** average pace of the reps against W9, only if RPE and place match. Faster at equal RPE is progress; same is fine. Report it and do not change any pace; numbers change only at tests.
-**Scaling:** FGB on Monday left the legs heavy, or you are not sure: 3 x 8 min, about 43 min and 4.3 mi; then compare with W9's first three reps. Pain or tight calf or hamstring: skip it. Missed: dropped, not moved. Friday's Fran goes ahead.
+**Scaling:** Week 9 run as fewer than 4 x 8 min, or not run: 3 x 8 min today [INFERENCE]. FGB on Monday left the legs heavy, or you are not sure: 3 x 8 min, about 43 min and 4.3 mi; then compare with W9's first three reps. Pain or tight calf or hamstring: skip it. Missed: dropped, not moved. Friday's Fran goes ahead.
 **After today:** Thursday easy, Friday Fran; the 10k is Sat 2/20.
 **Log:** as W9, plus Monday's FGB score and how the legs felt.
 **Why (profile):** the same accumulation session as W9 (§5); repeated once as the only like-for-like running comparison in the block [INFERENCE].

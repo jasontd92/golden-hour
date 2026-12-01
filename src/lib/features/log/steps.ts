@@ -13,6 +13,7 @@ export interface LogStep {
 	load?: number;
 	reps?: number;
 	enterLoad?: true;
+	caption?: string;
 	amrap: boolean;
 	groupSummary: string;
 }
@@ -57,6 +58,7 @@ function prescriptionSteps(p: Prescription, blockIndex: number, prescriptionInde
 				movement: p.movement,
 				...(p.load === undefined ? {} : { load: p.load }),
 				...(p.enterLoad ? { enterLoad: p.enterLoad } : {}),
+				...(p.caption === undefined ? {} : { caption: p.caption }),
 				reps: p.reps,
 				amrap: false,
 				groupSummary

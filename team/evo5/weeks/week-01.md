@@ -22,7 +22,7 @@ Signed: wendler
 
 **Minutes:** 14-15 of 40. Then skill (glassman, 8), then bare's superset.
 
-**Scaling:** Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set, log it, and do not chase it; TM then holds (shape §8). If legs are heavy, follow the agreed cut order: accessories, then FSL; main sets last. Not back to normal: main sets only, no FSL. Still unwell: rest; dropped, not made up.
+**Scaling:** Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set, log it, and do not chase it; TM then holds (shape §8). If legs are heavy, follow the agreed cut order: accessories, then FSL; main sets last. Not back to normal: main sets only, no FSL. Still unwell: rest, the whole session; dropped, not made up.
 
 ### Skill (pull-up ladder, 8 min) [glassman]
 Purpose: build the strict pull-up base on a max of {{PU}}, every rep unbroken in form.
@@ -61,7 +61,7 @@ Signed: seiler
 **Purpose:** easy miles the day after the first hard run; settle the talk-test pace.
 **Prescription:** 1.5 mi easy, no faster than `{{1.18*P10k}}`.
 **Minutes:** about 15-17.
-**Scaling:** legs stiff from Wed: slower, walk breaks. Heavy: the bike at the same minutes. Not fully recovered from Monday's illness: 1 mi or the bike, 10 min. Fever, chest symptoms or aches: no session [INFERENCE].
+**Scaling:** legs stiff from Wed: slower, walk breaks. Heavy: the bike at the same minutes. Not fully recovered from Monday's illness: 1 mi or the bike, 10 min. Fever, chest symptoms or illness aches (not muscle soreness): no session, skill and trunk included [INFERENCE].
 
 ### Skill (practice, 8 min) [glassman]
 Purpose: learn the three positions with no fatigue.
@@ -88,7 +88,7 @@ Signed: first, glassman, bare
 
 **Minutes:** C&J 12, deadlift main 8-9; about 21 of 40. Metcon follows, 6-9 (glassman).
 
-**Scaling:** Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set, log it, and do not chase it; TM then holds (shape §8). If legs are heavy, follow the agreed cut order: accessories, then FSL; main sets last.
+**Scaling:** Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set, log it, and do not chase it; TM then holds (shape §8). If legs are heavy, follow the agreed cut order: accessories, then FSL; main sets last. Still unwell: rest, the whole session; dropped, not made up.
 
 ### Metcon (mid, no run, after C&J single and deadlift) [glassman]
 Planned session RPE (whole day): 6.
@@ -103,6 +103,6 @@ Signed: wendler, glassman
 **Purpose:** endurance, the largest loss in the November results; sets the first `longest_30d` of the block.
 **Prescription:** `{{MIN(5, 1.10*longest_30d)}}` mi easy, no faster than `{{1.18*P10k}}`, flat or rolling.
 **Minutes:** about 50-55.
-**Scaling:** If Fri's deadlift left the back tight, or you are not fully recovered: stop at 4 mi or use the bike. Fever, chest symptoms or aches: no session [INFERENCE].
+**Scaling:** If Fri's deadlift left the back tight, or you are not fully recovered: stop at 4 mi or use the bike. Fever, chest symptoms or illness aches (not muscle soreness): no session [INFERENCE].
 
 Signed: first

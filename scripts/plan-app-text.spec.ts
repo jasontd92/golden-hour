@@ -18,7 +18,10 @@ interface BlockText {
 	replace?: Record<string, string>;
 	extend?: Record<string, string>;
 	more?: Record<string, string>;
+	rewrite?: Record<string, string>;
+	dropNote?: true;
 	swap?: Record<string, [string, string][]>;
+	reword?: Record<string, [string, string][]>;
 }
 type Texts = Record<string, { check?: string; blocks?: Record<string, BlockText> }>;
 
@@ -42,10 +45,17 @@ const renamed = (record: Record<string, unknown>, name: string) => {
 const blocksOf = (all: Texts) => Object.entries(all).flatMap(([id, { blocks = {} }]) => Object.keys(blocks).map((name) => [id, name] as const));
 
 const lineNames = blocksOf(texts()).flatMap(([id, name]) =>
-	(['replace', 'extend', 'swap'] as const).flatMap((kind) => Object.keys(texts()[id]!.blocks![name]![kind] ?? {}).map((line) => [id, name, kind, line] as const))
+	(['replace', 'extend', 'swap', 'reword', 'rewrite'] as const).flatMap((kind) => Object.keys(texts()[id]!.blocks![name]![kind] ?? {}).map((line) => [id, name, kind, line] as const))
 );
 
 const session = (id: string) => generateWith(texts()).find((s) => s.id === id)!;
+const meanings = [' (last set for extra reps up to a target)', ' (one extra heavier single)'];
+const unexplained = (text: string) => meanings.reduce((out, meaning) => out.replaceAll(meaning, ''), text);
+const faceOf = (texted: Texts, id: string, name: string) =>
+	generateWith(texted)
+		.find((s) => s.id === id)!
+		.blocks.find((b) => b.name === name)!
+		.prescriptions.map((p) => (p.kind === 'freeText' ? p.text : p.kind));
 const spoken = (id: string, name: string) => session(id).blocks.find((b) => b.name === name)!.prescriptions.flatMap((p) => (p.kind === 'freeText' ? [p.text] : []));
 
 describe('the approved wording reaches the plan verbatim', () => {
@@ -56,13 +66,55 @@ describe('the approved wording reaches the plan verbatim', () => {
 		expect(generateWith(changed).find((s) => s.id === 'evo5-w01-fri')).toMatchObject({ check: 'Changed by the test.' });
 	});
 
-	it('puts every before, after, replace and extend text in its block, and check on its session (rules out trimmed or reworded text)', () => {
+	it('covers every one of weeks 1-13 (positive control)', () => {
+		const weeks = new Set(Object.keys(texts()).map((id) => Number(id.slice(6, 8))));
+		expect([...weeks].toSorted((a, b) => a - b)).toEqual(Array.from({ length: 13 }, (_, i) => i + 1));
+	});
+
+	it('puts before lines first and after lines last, in order (rules out the go/no-go conditions landing under the work)', () => {
+		const plan = generateWith(texts());
+		for (const [id, { blocks = {} }] of Object.entries(texts())) {
+			for (const [name, { before = [], after = [] }] of Object.entries(blocks)) {
+				const all = plan.find((s) => s.id === id)!.blocks.find((b) => b.name === name)!.prescriptions.map((p) => (p.kind === 'freeText' ? unexplained(p.text) : p.kind));
+				expect(all.slice(0, before.length), `${id}, ${name}`).toEqual(before);
+				expect(all.slice(all.length - after.length), `${id}, ${name}`).toEqual(after);
+			}
+		}
+	});
+
+	it('puts every more and rewrite text behind More under its label, and drops the note it says to drop (rules out appending to the old text)', () => {
+		const plan = generateWith(texts());
+		for (const [id, { blocks = {} }] of Object.entries(texts())) {
+			for (const [name, edit] of Object.entries(blocks)) {
+				const found = plan.find((s) => s.id === id)!.blocks.find((b) => b.name === name)!;
+				const shown = new Map((found.detail ?? []).map((d) => [d.label, unexplained(d.text)]));
+				for (const [label, text] of Object.entries({ ...edit.more, ...edit.rewrite })) expect(shown.get(label), `${id}, ${name}, ${label}`).toBe(text);
+				if (edit.dropNote) expect(found.notes, `${id}, ${name}`).toBeUndefined();
+			}
+		}
+	});
+
+	it('reword changes the approved part and keeps the rest of the line (rules out replacing the whole line, or leaving the old part)', () => {
+		const reworded = blocksOf(texts()).filter(([id, name]) => texts()[id]!.blocks![name]!.reword);
+		expect(reworded.length).toBeGreaterThanOrEqual(5);
+		for (const [id, name] of reworded) {
+			const without = texts();
+			delete without[id]!.blocks![name]!.reword;
+			const before = faceOf(without, id, name);
+			const pairsFor = (line: string) => Object.entries(texts()[id]!.blocks![name]!.reword!).flatMap(([start, pairs]) => (line.startsWith(start) ? pairs : []));
+			const expected = before.map((line) => pairsFor(line).reduce((out, [from, to]) => out.replace(from, () => to), line));
+			expect(expected, `${id}, ${name}`).not.toEqual(before);
+			expect(faceOf(texts(), id, name), `${id}, ${name}`).toEqual(expected);
+		}
+	});
+
+	it('puts every before, after, replace and extend text in its block, and check on its session, first-use meanings aside (rules out trimmed or reworded text)', () => {
 		const plan = generateWith(texts());
 		for (const [id, text] of Object.entries(texts())) {
 			const found = plan.find((s) => s.id === id);
 			expect(found?.check, id).toBe(text.check);
 			for (const [name, edit] of Object.entries(text.blocks ?? {})) {
-				const lines = found?.blocks.find((b) => b.name === name)?.prescriptions.flatMap((p) => (p.kind === 'freeText' ? [p.text] : [])) ?? [];
+				const lines = found?.blocks.find((b) => b.name === name)?.prescriptions.flatMap((p) => (p.kind === 'freeText' ? [unexplained(p.text)] : [])) ?? [];
 				for (const line of [...(edit.before ?? []), ...(edit.after ?? []), ...Object.values(edit.replace ?? {})]) expect(lines, `${id}, ${name}`).toContain(line);
 				for (const tail of Object.values(edit.extend ?? {})) expect(lines.filter((l) => l.endsWith(` ${tail}`)), `${id}, ${name}`).toHaveLength(1);
 			}
@@ -96,8 +148,14 @@ describe('a name that matches nothing fails generation', () => {
 		expect(() => generateWith(changed)).toThrow(`${name} typo`);
 	});
 
-	it('the line names are read from the real file (positive control: replace, extend and swap all appear)', () => {
-		expect(new Set(lineNames.map(([, , kind]) => kind))).toEqual(new Set(['replace', 'extend', 'swap']));
+	it('the line names are read from the real file (positive control: replace, extend, swap, reword and rewrite all appear)', () => {
+		expect(new Set(lineNames.map(([, , kind]) => kind))).toEqual(new Set(['replace', 'extend', 'swap', 'reword', 'rewrite']));
+	});
+
+	it.each(lineNames.filter(([, , kind]) => kind === 'reword'))('%s, %s, %s "%s" whose part is not in the line (rules out a reword that quietly keeps the old line)', (id, name, _kind, line) => {
+		const changed = texts();
+		changed[id]!.blocks![name]!.reword![line]![0]![0] = 'words the coaches never wrote';
+		expect(() => generateWith(changed)).toThrow('words the coaches never wrote');
 	});
 
 	it.each(lineNames)('%s, %s, %s "%s" misspelled (rules out an edit that quietly does nothing)', (id, name, kind, line) => {

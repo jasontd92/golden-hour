@@ -10,6 +10,7 @@
 			"crossfit-total",
 			"strict-pullups-max"
 		],
+		"check": "Back less than 4 days after missed days (8 after 14 or more), or pain on a run or lift in the last 7 days: no test.",
 		"signedBy": [
 			"wendler",
 			"glassman"
@@ -32,37 +33,51 @@
 				"hard": true,
 				"prescriptions": [
 					{ "kind": "freeText", "text": "Back squat" },
+					{ "kind": "freeText", "text": "Ramp" },
 					{ "kind": "fixedSets", "movement": "back_squat", "sets": 1, "reps": 5, "load": 100 },
 					{ "kind": "fixedSets", "movement": "back_squat", "sets": 1, "reps": 3, "load": 155 },
 					{ "kind": "fixedSets", "movement": "back_squat", "sets": 1, "reps": 1, "load": 190 },
 					{ "kind": "fixedSets", "movement": "back_squat", "sets": 1, "reps": 1, "load": 210 },
+					{ "kind": "freeText", "text": "Attempt 1: must be easy" },
 					{ "kind": "fixedSets", "movement": "back_squat", "sets": 1, "reps": 1, "load": 230 },
+					{ "kind": "freeText", "text": "Attempt 2: a lift you expect to make" },
 					{ "kind": "fixedSets", "movement": "back_squat", "sets": 1, "reps": 1, "load": 245 },
-					{ "kind": "freeText", "text": "Third attempt by feel, up to 260" },
-					{ "kind": "fixedSets", "movement": "back_squat", "sets": 1, "reps": 1 },
+					{ "kind": "freeText", "text": "Attempt 3: by feel, up to 260: full jump only if attempt 2 was fast, about half if slow, none if it was a grind" },
+					{ "kind": "fixedSets", "movement": "back_squat", "sets": 1, "reps": 1, "enterLoad": true, "caption": "Attempt 3" },
 					{ "kind": "freeText", "text": "Shoulder press" },
+					{ "kind": "freeText", "text": "Ramp" },
 					{ "kind": "fixedSets", "movement": "shoulder_press", "sets": 1, "reps": 5, "load": 65 },
 					{ "kind": "fixedSets", "movement": "shoulder_press", "sets": 1, "reps": 3, "load": 95 },
 					{ "kind": "fixedSets", "movement": "shoulder_press", "sets": 1, "reps": 1, "load": 120 },
 					{ "kind": "fixedSets", "movement": "shoulder_press", "sets": 1, "reps": 1, "load": 135 },
+					{ "kind": "freeText", "text": "Attempt 1: must be easy" },
 					{ "kind": "fixedSets", "movement": "shoulder_press", "sets": 1, "reps": 1, "load": 145 },
+					{ "kind": "freeText", "text": "Attempt 2: a lift you expect to make" },
 					{ "kind": "fixedSets", "movement": "shoulder_press", "sets": 1, "reps": 1, "load": 155 },
-					{ "kind": "freeText", "text": "Third attempt by feel, up to 165" },
-					{ "kind": "fixedSets", "movement": "shoulder_press", "sets": 1, "reps": 1 },
+					{ "kind": "freeText", "text": "Attempt 3: by feel, up to 165: full jump only if attempt 2 was fast, about half if slow, none if it was a grind" },
+					{ "kind": "fixedSets", "movement": "shoulder_press", "sets": 1, "reps": 1, "enterLoad": true, "caption": "Attempt 3" },
 					{ "kind": "freeText", "text": "Deadlift" },
+					{ "kind": "freeText", "text": "Ramp" },
 					{ "kind": "fixedSets", "movement": "deadlift", "sets": 1, "reps": 5, "load": 135 },
 					{ "kind": "fixedSets", "movement": "deadlift", "sets": 1, "reps": 3, "load": 200 },
 					{ "kind": "fixedSets", "movement": "deadlift", "sets": 1, "reps": 1, "load": 250 },
 					{ "kind": "fixedSets", "movement": "deadlift", "sets": 1, "reps": 1, "load": 280 },
+					{ "kind": "freeText", "text": "Attempt 1: must be easy" },
 					{ "kind": "fixedSets", "movement": "deadlift", "sets": 1, "reps": 1, "load": 300 },
+					{ "kind": "freeText", "text": "Attempt 2: a lift you expect to make" },
 					{ "kind": "fixedSets", "movement": "deadlift", "sets": 1, "reps": 1, "load": 325 },
-					{ "kind": "freeText", "text": "Third attempt by feel, up to 340" },
-					{ "kind": "fixedSets", "movement": "deadlift", "sets": 1, "reps": 1 }
+					{ "kind": "freeText", "text": "Attempt 3: by feel, up to 340: full jump only if attempt 2 was fast, about half if slow, none if it was a grind" },
+					{ "kind": "fixedSets", "movement": "deadlift", "sets": 1, "reps": 1, "enterLoad": true, "caption": "Attempt 3" },
+					{ "kind": "freeText", "text": "Rest 2-3 min between attempts. Never go up after a miss; one repeat at the same weight. Log the best good weight per lift and the total." },
+					{ "kind": "freeText", "text": "Lifted less than the listed attempt 2? Attempt 3 is at most 7.5% (squat) or 5% (press, deadlift) above what you lifted, rounded down to 5 lb, or November's best + 5 lb if that is more. The + 5 does not apply to a lift that failed the Week 7 test and whose estimate is still under November's best. Form breaks: that lift ends. Safeties on squat, no spotter-assisted reps. Back pain: skip the deadlift." },
+					{ "kind": "freeText", "text": "Lifted a different weight? Put it in the note." }
 				],
 				"notes": "Squat, press, deadlift · three attempts each, best good lift counts",
 				"coach": "wendler",
 				"detail": [
-					{ "label": "Scaling", "text": "A missed attempt may be repeated once at the same weight; never go up after a miss. Form breaks: that lift ends. Use safeties on squat, and no spotter-assisted reps. Back pain: skip the deadlift and record the rest." }
+					{ "label": "Scaling", "text": "A missed attempt may be repeated once at the same weight; never go up after a miss. Form breaks: that lift ends. Use safeties on squat, and no spotter-assisted reps. Back pain: skip the deadlift and record the rest." },
+					{ "label": "Ramp", "text": "Rest about 1 min. Press and deadlift can skip the first set." },
+					{ "label": "Return rules", "text": "Under the return rules, attempt 1 not fast: attempt 3 is at most that percentage, no + 5. Back from missed days in the last three weeks? See the return rules for attempt 1." }
 				]
 			},
 			{
@@ -71,7 +86,8 @@
 				"minutes": 12,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "maxReps", "movement": "pull_up" }
+					{ "kind": "maxReps", "movement": "pull_up" },
+					{ "kind": "freeText", "text": "Elbow or shoulder pain: skip it." }
 				],
 				"notes": "Strict, 10 min after the total",
 				"coach": "glassman",
@@ -112,7 +128,10 @@
 					{ "kind": "freeText", "text": "Warmup, 11 min: 800 m easy jog, 3 min drills, 2 x (100 m stride, 100 m walk)." },
 					{ "kind": "freeText", "text": "Main, about 12 min: 4 x 200 m in 45.3 s each, 200 m walk and about 2 min between." },
 					{ "kind": "freeText", "text": "Cooldown, 4 min: 600 m easy jog." },
-					{ "kind": "freeText", "text": "Total 2.0 mi (800 + 400 + 800 + 600 + 600 m), about 27 min." }
+					{ "kind": "freeText", "text": "Total 2.0 mi (800 + 400 + 800 + 600 + 600 m), about 27 min." },
+					{ "kind": "freeText", "text": "Estimate: your measured mile is not entered" },
+					{ "kind": "freeText", "text": "RPE 4, whole session, label EASY. Above 4: you were too fast." },
+					{ "kind": "freeText", "text": "Reps follow the pace. More than 1 s fast: slow down. More than 3% slow on two reps: stop and go to the cooldown. Tightness or pain: stop. Missed: dropped." }
 				],
 				"coach": "hinshaw",
 				"detail": [
@@ -139,11 +158,16 @@
 				"minutes": 17,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "1.5 mi easy, no faster than 10:04/mi." }
+					{ "kind": "freeText", "text": "1.5 mi easy, no faster than 10:04/mi. RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine. The first 10 min is the warm-up, slower than the rest, talk test from the first step." },
+					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." },
+					{ "kind": "freeText", "text": "Tomorrow, Friday: off, or an easy 20 min walk. No run, no hard work. Off if anything is sore." }
 				],
 				"coach": "first",
 				"detail": [
-					{ "label": "Scaling", "text": "Legs heavy from the CrossFit Total: walk 20 min instead. Friday 2/19 is off or a 20 min walk: no run, no hard work." }
+					{ "label": "Scaling", "text": "Legs heavy from the CrossFit Total: walk 20 min instead. Friday 2/19 is off or a 20 min walk: no run, no hard work." },
+					{ "label": "Coming back from pain", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." },
+					{ "label": "If it is not going well", "text": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up." },
+					{ "label": "Log", "text": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY." }
 				]
 			}
 		]
@@ -158,6 +182,7 @@
 		"tests": [
 			"run-10k"
 		],
+		"check": "Open the conditions first; any one fails: no 10k.",
 		"signedBy": [
 			"first"
 		],
@@ -169,6 +194,7 @@
 				"minutes": 80,
 				"hard": true,
 				"prescriptions": [
+					{ "kind": "freeText", "text": "Run it only if: no pain on a run or lift in the last 7 days; no illness; this is not a run that the missed-days rules make easy or shortened; any sick or hurt absence of 3 or more days ended at least 7 days ago; any absence of 14 or more days ended at least 14 days ago; and your longest run of the last 30 days is 5.7 mi or more. Longest 5.7 to 6.59 mi: no 1 mi warm-up, warm up on the bike. If any condition fails, drop the 10k: pain or illness, rest; otherwise easy, at most 6 mi and at most 10% past your longest run of the last 30 days, with the missed-days multiplier if one applies. The 10k pace stays November's." },
 					{ "kind": "freeText", "text": "Warmup, 14 min: 1 mi easy, then 4 x 20 s at about 10k pace, walk back; start within 5 min." },
 					{ "kind": "freeText", "text": "Main: 10 km for time. Mile 1 at 8:32/mi, no faster; it will feel easy. Miles 2-4 by effort at RPE 8, as fast as keeps you even. From mile 5 race what is left. Record each mile split." },
 					{ "kind": "freeText", "text": "Cooldown: walk 10 min, then easy stretching if wanted." },
@@ -178,15 +204,18 @@
 						"movements": [
 							{ "movement": "run", "meters": 10000 }
 						]
-					}
+					},
+					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." },
+					{ "kind": "freeText", "text": "Planned session RPE 9 (test)." }
 				],
 				"coach": "first",
 				"detail": [
 					{ "label": "Where", "text": "The November course if you know it, otherwise a flat measured 6.2137 mi or a certified route. Not a treadmill. Record course, surface, climb, temperature and shoes." },
 					{ "label": "How", "text": "Planned session RPE 9 (test)." },
 					{ "label": "Scaling", "text": "None; it is a test. Pain, illness or unsafe ground: do not run it. It is dropped, not moved into Week 13 (the mile and 400 are there), and the 10k pace stays November's." },
-					{ "label": "Report", "text": "Log the time; it sets the next block's 10k pace; the 10k pace keeps November's value through Week 13. Change from 3183 s, mile splits, RPE. Best-era marks: 47:34 (Oct 2023), 47:47 (Aug 2023)." },
-					{ "label": "After", "text": "No full-effort running until the Thu mile. The new 10k pace is for the next block." }
+					{ "label": "Report", "text": "Log the time; it sets the next block's 10k pace; the 10k pace keeps November's value through Week 13. Change from 53:03 (3183 s), mile splits, RPE. Best-era marks: 47:34 (Oct 2023), 47:47 (Aug 2023)." },
+					{ "label": "After", "text": "No full-effort running until the Thu mile. The new 10k pace is for the next block." },
+					{ "label": "Coming back from pain", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." }
 				]
 			}
 		]

@@ -61,7 +61,7 @@ Signed: wendler, glassman, bare
 - **Easy running, about 8 min:** 1200 m at the easy ceiling or slower, talk test.
 
 Total 2.5 mi (1200 + 800 + 400 + 400 + 1200 m), about 39 min.
-**Scaling:** none for the test. Tight hamstring or calf, illness or unsafe ground: 2.5 mi easy, no 400, T400 stays {{T400}}. Do not repeat it this week; Row 5k is Friday.
+**Scaling:** none for the test. Ill: no session. Tight hamstring or calf, or unsafe ground: 2.5 mi easy. In each case no 400, T400 stays {{T400}} [INFERENCE]. Do not repeat it this week; Row 5k is Friday.
 **Checkpoint W8:** a clean run (full effort, measured track, no tightness) becomes T400 for the W10 Bombolini. Tmile and P10k do not change.
 
 Signed: hinshaw
@@ -113,6 +113,6 @@ Signed: wendler, glassman
 **Minutes:** about 60-66.
 **Scaling:** legs heavy: 4.5 mi.
 
-**Checkpoint W8 (first):** all easy runs at RPE 4 or less, no pain, no long run missed for pain or illness: W9-W11 as signed. Otherwise the long runs hold at the last completed length, everything else as written. The 10k is W12.
+**Checkpoint W8 (first):** all easy runs at RPE 4 or less, no pain, no long run missed for pain or illness: W9-W11 as signed. Otherwise every long run in W9-W11 is `MIN(planned, last_completed_long, 1.10*longest_30d)`, everything else as written. The 10k is W12.
 
 Signed: first

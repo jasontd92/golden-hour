@@ -4,7 +4,7 @@
 		"date": "2026-12-21",
 		"week": 4,
 		"title": "Squat + Metcon",
-		"why": "First week of Leader 2 on the new training max, back at 65/75/85; back-off work drops to 3 to line up with the running cutback. The mile is Wed.",
+		"why": "First of weeks 4-6, on the new training max, back at 65/75/85; back-off work drops to 3 to line up with the running cutback. The mile is Wed.",
 		"signedBy": [
 			"wendler",
 			"glassman"
@@ -45,7 +45,8 @@
 							{ "pct": 0.65, "reps": 5, "amrap": false },
 							{ "pct": 0.65, "reps": 5, "amrap": false }
 						]
-					}
+					},
+					{ "kind": "freeText", "text": "Log every set as clean or not. One missed or ugly rep: the next training max does not rise." }
 				],
 				"coach": "wendler",
 				"detail": [
@@ -67,14 +68,18 @@
 							{ "movement": "push_press", "reps": 9 },
 							{ "movement": "toes_to_bar", "reps": 9 }
 						]
-					}
+					},
+					{ "kind": "freeText", "text": "RPE 6 for the day." },
+					{ "kind": "freeText", "text": "First round unbroken overhead; toes-to-bar in sets of 3 or more." },
+					{ "kind": "freeText", "text": "No clean and jerk logged: use a load you could cycle for 10 unbroken cleans." }
 				],
 				"notes": "Shoulder-to-overhead any style · barbell at 50% of your Week 1 clean and jerk",
 				"coach": "glassman",
 				"detail": [
 					{ "label": "How", "text": "Planned session RPE (whole day): 6. For time, cap 8 min: 3 rounds of 9 shoulder-to-overhead at 50% of your Week 1 clean and jerk lb and 9 toes-to-bar." },
 					{ "label": "Purpose", "text": "Shoulder-to-overhead cycling, grip and midline; leg-light before Wed mile." },
-					{ "label": "Scaling", "text": "Load, then 2 rounds, then hanging knee raises. Score time." }
+					{ "label": "Scaling", "text": "Load, then 2 rounds, then hanging knee raises. Score time." },
+					{ "label": "Fatigue rule", "text": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them." }
 				]
 			},
 			{
@@ -135,7 +140,8 @@
 							{ "pct": 0.65, "reps": 5, "amrap": false },
 							{ "pct": 0.65, "reps": 5, "amrap": false }
 						]
-					}
+					},
+					{ "kind": "freeText", "text": "Log every set as clean or not. One missed or ugly rep: the next training max does not rise." }
 				],
 				"coach": "wendler",
 				"detail": [
@@ -164,12 +170,15 @@
 				"minutes": 8,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "2 rounds: row at your last row weight x 8; floor press at your last floor press weight x 8. RPE 7 or less; no load increase, no tempo." }
+					{ "kind": "freeText", "text": "2 rounds: row and floor press at your week 3 weights x 8. RPE 7 or less; no load increase, no tempo. Week 3 missed: the last normal weights." },
+					{ "kind": "freeText", "text": "Short of time or legs heavy: cut these sets first, then back-off sets; main sets last." }
 				],
 				"coach": "bare",
 				"detail": [
 					{ "label": "Purpose", "text": "Reduced week; arrive fresh for Wednesday's mile." },
-					{ "label": "Scaling", "text": "One-arm DB row, free hand on the box, if the back is tired; skip if sleep was poor." }
+					{ "label": "Scaling", "text": "One-arm DB row, free hand on the box, if the back is tired; skip if sleep was poor." },
+					{ "label": "Load rule", "text": "Row: if every work set reached 10 at RPE 8 or less, add 5 lb next time; otherwise keep the weight. Work sets in week 1 are rounds 2 and 3. Floor press: keep the pair; add reps to 10, then a 3 s lowering, then a 1 s pause with the upper arms on the floor. Vest push-ups: if every work set reached 10 at RPE 8 or less, go from no vest to 20 lb, then 5 lb at a time to 40 (nearest setting); at 40 use the lowering and pause. Compare with your last normal week: not week 4, not a one-arm row, not a return session. Skipped week: keep the last weight. No baseline yet: do the week 1 prescription (weeks 4 and 7: 2 rounds, RPE 7) and its weights are your baseline; row and press separately; if that is week 4, week 5 uses the week 4 weight." },
+					{ "label": "After missed days", "text": "First Tuesday back after 3 or more missed days, or after any sick or hurt day: 2 rounds at RPE 7, last normal weights, stop at 8 reps (6 from week 8), no added weight or tempo. After 14 or more: row 10% lighter, rounded down to 5 lb; same dumbbells, stop at 6; vest 10 lb less, none if under 20. Skip what hurts. Next Tuesday uses the weights from before the gap. If the plan is lighter that day (weeks 4, 7, 11), or sets a baseline in week 8, do the plan. A first week 1 baseline done that day is 2 rounds at RPE 7 and stands." }
 				]
 			},
 			{
@@ -193,6 +202,7 @@
 		"tests": [
 			"mile-time-trial"
 		],
+		"check": "Any symptom today: no session. Pain on a run or lift in the last 7 days: no test. Back from missed days: open the test first.",
 		"signedBy": [
 			"hinshaw"
 		],
@@ -204,6 +214,7 @@
 				"minutes": 32,
 				"hard": true,
 				"prescriptions": [
+					{ "kind": "freeText", "text": "Any symptom this morning counts as ill: no session. Pain on a run or lift in the last 7 days: no test. Back from missed days: day 4 at the earliest after 1-6 days off, day 11 after 7-13, day 15 after 14 or more, and not while runs are easy or shortened by the return rules. Travel or other, 1-2 days: as written." },
 					{ "kind": "freeText", "text": "Warmup, 18 min: 1200 m easy jog, 4 min drills, 4 x (100 m stride, 100 m walk), the last two strides near the opening lap pace. Then 3 min walking." },
 					{ "kind": "freeText", "text": "Main: 1 mile all-out (1609.34 m). Opening 400 90.7 s on the provisional mile time, at most 1 s faster; hold it through 800; race the rest. Record each 400 split." },
 					{ "kind": "freeText", "text": "Cooldown, 8 min: 400 m easy jog and walking." },
@@ -214,13 +225,17 @@
 						"movements": [
 							{ "movement": "run", "meters": 1609.344 }
 						]
-					}
+					},
+					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." },
+					{ "kind": "freeText", "text": "RPE 9-10 (test)." }
 				],
 				"coach": "hinshaw",
 				"detail": [
-					{ "label": "How", "text": "Plan RPE 9-10. Tue 12/22: no running, no leg work beyond warmup; upper-body as written. Cut Bare's accessory if sleep was poor. Where: measured 400 m track if clear, else rec-center indoor track. Not a treadmill, not hills. 1 mile is 4 laps plus 9.34 m. Record track, surface, temperature and shoes; use the same at the retest. Emphasis changes; the calendar and miles do not." },
-					{ "label": "Scaling", "text": "None; it is a test. If ill, sore or the ground is unsafe, run 2.5 mi easy instead. The mile then takes my Week 6 Wed session, and the mile time stays the estimate until then." },
-					{ "label": "Checkpoint Week 4", "text": "The mile time = the measured time, used from Week 5. Work out the fatigue factor from the two times. The bands are my reading of the 20–22% target: the fatigue factor above 0.22: aerobic limiter. Protect the Wed long reps, tempo and easy miles; if a week must lose something, cut reps in my sessions first. 0.20 to 0.22: balanced. No change. Below 0.20: speed is the larger limiter. Protect my paced sessions at their pace." }
+					{ "label": "How", "text": "Plan RPE 9-10. Tue 12/22: no running, no leg work beyond warmup; upper-body as written. Cut Bare's accessory if sleep was poor. Where: measured 400 m track if clear, else rec-center indoor track. Not a treadmill, not hills. 1 mile is 4 laps plus 9.34 m. Record track, surface, temperature and shoes; use the same at the retest." },
+					{ "label": "Scaling", "text": "Ill: no session. Sore or unsafe ground: 2.5 mi easy instead. In each case the mile moves once to Week 6 Wed." },
+					{ "label": "Checkpoint Week 4", "text": "The mile time = the measured time, used from Week 5. Work out the fatigue factor from the two times. The bands are my reading of the 20–22% target: the fatigue factor above 0.22: aerobic limiter. Protect the Wed long reps, tempo and easy miles; if a week must lose something, cut reps in my sessions first. 0.20 to 0.22: balanced. No change. Below 0.20: speed is the larger limiter. Protect my paced sessions at their pace. Emphasis changes; the calendar and miles do not." },
+					{ "label": "Coming back from pain", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." },
+					{ "label": "Fatigue factor", "text": "Fatigue factor = ln(mile seconds / 70) / 1.392 - 1. (70 is November's 400.)" }
 				]
 			}
 		]
@@ -244,11 +259,16 @@
 				"minutes": 28,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "2.5 mi easy, no faster than 10:04/mi." }
+					{ "kind": "freeText", "text": "2.5 mi easy, no faster than 10:04/mi. RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine. The first 10 min is the warm-up, slower than the rest, talk test from the first step." },
+					{ "kind": "freeText", "text": "The run miles stand. Short of time: trunk work goes first, then skill." },
+					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." }
 				],
 				"coach": "first",
 				"detail": [
-					{ "label": "Scaling", "text": "Calves or hamstrings tight after the mile: walk 20 min instead. 12/24: dropped if the day is lost." }
+					{ "label": "Scaling", "text": "Calves or hamstrings tight after the mile: walk 20 min instead. 12/24: dropped if the day is lost." },
+					{ "label": "Coming back from pain", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." },
+					{ "label": "If it is not going well", "text": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up." },
+					{ "label": "Log", "text": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY." }
 				]
 			},
 			{
@@ -335,7 +355,9 @@
 							{ "pct": 0.65, "reps": 5, "amrap": false },
 							{ "pct": 0.65, "reps": 5, "amrap": false }
 						]
-					}
+					},
+					{ "kind": "freeText", "text": "Log every set as clean or not. One missed or ugly rep: the next training max does not rise." },
+					{ "kind": "freeText", "text": "Thursday's run went above RPE 4: no back-off sets." }
 				],
 				"coach": "wendler",
 				"detail": [
@@ -371,12 +393,17 @@
 				"minutes": 55,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "5 mi easy, no faster than 10:04/mi. Never more than 10% past your longest run of the last 30 days." }
+					{ "kind": "freeText", "text": "5 mi easy, no faster than 10:04/mi. Never more than 10% past your longest run of the last 30 days. RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine." },
+					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." },
+					{ "kind": "freeText", "text": "Checkpoint: every easy run at RPE 4 or less, no pain, no long run missed for pain or illness (skiing, travel or a holiday is not a failure): month 2 as signed. Otherwise, until the Week 8 checkpoint: every long run is at most 6 mi (and at most 10% past your longest run of the last 30 days), drop the Week 7 Tue run, everything else as written." }
 				],
 				"coach": "first",
 				"detail": [
 					{ "label": "Scaling", "text": "Legs heavy or anything tight from the mile: 4 mi or the bike. If the holiday leaves no hour, run what fits and make up nothing." },
-					{ "label": "Checkpoint Week 4", "text": "Every easy run at RPE 4 or less, no pain, no long run missed for pain or illness (skiing, travel or a holiday is not a failure): month 2 as signed. Otherwise the month 2 checkpoint line applies." }
+					{ "label": "Checkpoint Week 4", "text": "Every easy run at RPE 4 or less, no pain, no long run missed for pain or illness (skiing, travel or a holiday is not a failure): month 2 as signed. Otherwise, until the Week 8 checkpoint: every long run is at most 6 mi (and at most 10% past your longest run of the last 30 days), drop the Week 7 Tue run, everything else as written." },
+					{ "label": "Coming back from pain", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." },
+					{ "label": "If it is not going well", "text": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up." },
+					{ "label": "Log", "text": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY." }
 				]
 			}
 		]

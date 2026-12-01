@@ -8,7 +8,7 @@ Numbers are [INFERENCE] (sources: missed is dropped, injury first). The calendar
 - `G` (gap) = calendar days from the first missed planned session to the day before the return session, Sundays inside it counted. No planned session missed: `G` = 0, no rule applies.
 - A logged ski day, run or session ends a gap.
 - Reason: sick, hurt, travel, or other (did something else, could not make it; same as travel).
-- Sick: the return day needs 24 h with no fever and no symptoms, else stay off. Hurt: no pain at rest, and two separate 30 min walks with no pain (not needed at G 1-2); any pain: stop, bike, tell the coaches. Two reasons: use the stricter.
+- Sick: the return day needs 24 h with no fever and no symptoms, else stay off. Hurt: no pain at rest, and two separate 30 min walks with no pain (not needed at G 1-2); any pain: stop, bike, log it. Two reasons: use the stricter.
 - `M` = multiplier on planned run miles (warmup included). Then take the smaller of that and 1.10*longest_30d. If longest_30d is 0, use 3 in place of 1.10*longest_30d.
 
 ## Runs (easy first: the run is easy, RPE 4 or less, whatever was planned)

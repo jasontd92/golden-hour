@@ -1,5 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { clockDigits, readScore, scoreText } from './session-step.ts';
+import weekSeven from '../../../../plan/week-07.json' with { type: 'json' };
+import weekThirteen from '../../../../plan/week-13.json' with { type: 'json' };
+import { PlanWeek } from '#lib/domain/plan.ts';
+import { clockDigits, readScore, runLines, scoreText } from './session-step.ts';
+
+const planned = [weekSeven, weekThirteen].flatMap((week) => PlanWeek.parse(week));
+const session = (id: string) => planned.find((s) => s.id === id)!;
+
+describe('runLines, the face text of the run after Start', () => {
+	it.each([
+		['evo5-w07-sat', 'Long run'],
+		['evo5-w07-tue', 'Easy run'],
+		['evo5-w13-sat', '400 test']
+	])('%s is every line of %s and nothing else (rules out one line, the lines behind More, or the lifts and Grace beside it)', (id, name) => {
+		const run = session(id).blocks.find((b) => b.name === name)!;
+		const face = run.prescriptions.flatMap((p) => (p.kind === 'freeText' ? [p.text] : []));
+		expect(face.length).toBeGreaterThan(1);
+		expect(runLines(session(id))).toEqual(face);
+	});
+
+	it.each(['evo5-w07-mon', 'evo5-w07-fri', 'evo5-w13-mon'])('%s, a day without a run, has none (rules out lifting or metcon lines)', (id) => {
+		expect(runLines(session(id))).toEqual([]);
+	});
+});
 
 const fran = { blockIndex: 1, prescriptionIndex: 0, type: 'time' as const };
 const cindy = { blockIndex: 2, prescriptionIndex: 0, type: 'rounds_reps' as const };

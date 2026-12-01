@@ -3,6 +3,7 @@
 	"maxes": { "squat": 255, "press": 160, "dl": 335 },
 	"run10kSeconds": 3183,
 	"run400Seconds": 70,
+	"run400Week8Seconds": null,
 	"mileSeconds": null,
 	"pullUps": 13,
 	"graceSeconds": 377,
@@ -14,5 +15,7 @@
 	"lSitSeconds": null,
 	"missedRepInCycle1": { "squat": false, "press": false, "dl": false },
 	"missedRepInCycle2": { "squat": false, "press": false, "dl": false },
-	"testReps": { "squat": null, "press": null, "dl": null }
+	"testReps": { "squat": null, "press": null, "dl": null },
+	"bestPrSet": { "squat": null, "press": null, "dl": null },
+	"returnTrainingMax": { "squat": null, "press": null, "dl": null }
 }

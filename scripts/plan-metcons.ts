@@ -8,6 +8,7 @@ export interface Structured {
 	work: Prescription[];
 	notes?: string;
 	keepText?: boolean;
+	hard?: true;
 }
 
 const meters = (miles: number) => miles * 1609.344;
@@ -145,7 +146,7 @@ export function structuredWork(v: Variables): Record<string, Structured[]> {
 		'13-tue': [{ piece: /^Skill/, name: 'Skill tests', minutes: 25, notes: 'One attempt each, 3 min rest between', work: [{ kind: 'maxReps', movement: 'hspu' }, { kind: 'maxReps', movement: 'dip' }, text('One max L-sit hold on the floor: log the seconds')] }],
 		'13-thu': [{ piece: /^Run/, name: 'Mile test', minutes: 28, keepText: true, work: [forTime([{ movement: 'run', meters: 1609.344 }])] }],
 		'13-sat': [
-			{ piece: /^Run/, name: '400 test', minutes: 35, keepText: true, work: [forTime([{ movement: 'run', meters: 400 }])] },
+			{ piece: /^Run/, name: '400 test', minutes: 35, keepText: true, hard: true, work: [forTime([{ movement: 'run', meters: 400 }])] },
 			{ ...grace(), notes: "10-15 min after the 400, November's order" }
 		]
 	};

@@ -34,6 +34,7 @@ export const PlanInputs = z.strictObject({
 	maxes: perLift(z.number().positive()),
 	run10kSeconds: z.number().positive(),
 	run400Seconds: z.number().positive(),
+	run400Week8Seconds: measured,
 	mileSeconds: measured,
 	pullUps: z.int().positive(),
 	graceSeconds: z.number().positive(),
@@ -45,6 +46,8 @@ export const PlanInputs = z.strictObject({
 	lSitSeconds: measured,
 	missedRepInCycle1: perLift(z.boolean()),
 	missedRepInCycle2: perLift(z.boolean()),
-	testReps: perLift(z.union([measured, z.literal('skipped')]))
+	testReps: perLift(z.union([measured, z.literal('skipped')])),
+	bestPrSet: perLift(z.strictObject({ load: z.number().positive(), reps: z.int().positive() }).nullable()),
+	returnTrainingMax: perLift(z.strictObject({ cycle: z.union([z.literal(1), z.literal(2), z.literal(3)]), pounds: z.number().positive() }).nullable())
 });
 export type PlanInputs = z.infer<typeof PlanInputs>;

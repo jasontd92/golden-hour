@@ -128,7 +128,7 @@ export function loggedText(line: Line, blockIndex: number, log: DayLog): string 
 	}
 	const here = log.sets.findLast((r) => r.blockIndex === blockIndex && r.prescriptionIndex === prescriptionIndex);
 	if (enterLoad) {
-		const passed = log.session !== undefined || log.sets.some((r) => r.blockIndex > blockIndex);
+		const passed = log.session !== undefined || log.sets.some((r) => r.blockIndex > blockIndex || (r.blockIndex === blockIndex && r.prescriptionIndex > prescriptionIndex));
 		return here ? `✓ ${here.load} lb` : passed ? 'Skipped' : undefined;
 	}
 	const reps = setIndexes.flatMap((setIndex) => {

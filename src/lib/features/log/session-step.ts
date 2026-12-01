@@ -24,6 +24,11 @@ export function scoredPrescription(session: PlanSession): ScoredPrescription | u
 export const minRpe = 1;
 export const maxRpe = 10;
 
+export const runLines = (session: PlanSession): string[] =>
+	session.blocks
+		.filter((block) => block.kind === 'conditioning')
+		.flatMap((block) => block.prescriptions.flatMap((p) => (p.kind === 'freeText' ? [p.text] : [])));
+
 const sixtyOrMore = (text: string) => text.split(':').slice(1).some((field) => Number(field) >= 60);
 const repsOverflow = (text: string) => Number(text.split('+')[1] ?? 0) >= 1000;
 

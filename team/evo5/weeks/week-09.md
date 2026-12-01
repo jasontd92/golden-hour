@@ -120,7 +120,7 @@ Run condition (agree-running.md): the runs stand only if every run so far in the
 **Minutes:** inside Glassman's 10-14. **Planned RPE:** runs 6-7; the session is his 7.
 **Log and compare:** every split. Set splits 1-3 and the drift beside W3's. The rounds differ (fewer pull-ups and presses here, two more rounds), so equal splits do not mean equal fatigue. If 1 is already slow, the 4x8 on Wed was not recovered.
 **Run condition (agree-running.md):** run only if every run in the last two weeks was completed pain-free; otherwise bike 0.3 mi for each.
-**Scaling:** heavy legs: 3 runs, then bike 0.3 mi for the rest. Pain: stop.
+**Scaling:** heavy legs or back: bike 0.3 mi for each run. Pain: stop.
 
 Signed: wendler, glassman, hinshaw
 

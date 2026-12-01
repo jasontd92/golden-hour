@@ -48,7 +48,7 @@ One max strict HSPU set to a mat/ab-mat touch, full lockout, no kip. Record HSPU
 Scaling: one rep fewer per set, then one set fewer, then ring rows at the same reps.
 
 ### Accessory [bare]
-**Purpose:** hold the W1 loads; HSPU baseline has priority.
+**Purpose:** HSPU baseline has priority; weights move only by the load rule.
 **Order today:** press main sets, HSPU baseline, press FSL 3x5, then this only if time remains.
 **Prescription:** row at `{{ROW_W2}}`, floor press at `{{FP_W2}}`, 8-10 reps, RPE 8. 12 min left: 3 rounds. 8 min: 2. Under 8: skip and log it.
 **Minutes:** 0-12.
@@ -68,7 +68,7 @@ Where: track or measured flat ground. An indoor track with another lap length is
 Total 3.0 mi (800 + 600 + 1600 + 1400 + 400 m), about 36 min.
 Log every rep and whether you could jog the recovery. Success is rep 8 on target and no slower than rep 1. Finishing with more to give is correct this week.
 If W1 Wed was dropped or run easy for illness: 6 reps. Any symptom this morning: no session; the reps are dropped.
-Scale: 6 reps, then 4; start at 6 if legs are sore from Monday's squat and Fran. If the target pace is out of reach, the two-rep rule applies: after two reps more than 3% slow, cool down and report it. Do not change the pace.
+Scale: 6 reps, then 4; start at 6 if legs are sore from Monday's squat and Fran. If the target pace is out of reach, the two-rep rule applies: after two reps more than 3% slow, cool down and log it. Do not change the pace.
 
 Signed: hinshaw
 

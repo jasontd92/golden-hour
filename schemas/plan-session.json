@@ -95,6 +95,10 @@
 					"hard": {
 						"type": "boolean"
 					},
+					"optional": {
+						"type": "boolean",
+						"const": true
+					},
 					"prescriptions": {
 						"minItems": 1,
 						"type": "array",
@@ -282,6 +286,11 @@
 										"enterLoad": {
 											"type": "boolean",
 											"const": true
+										},
+										"caption": {
+											"type": "string",
+											"minLength": 1,
+											"maxLength": 40
 										}
 									},
 									"required": [

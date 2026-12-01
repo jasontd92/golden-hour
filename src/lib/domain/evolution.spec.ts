@@ -43,10 +43,21 @@ describe('session ids', () => {
 describe('PlanInputs', () => {
 	const perLift = <T>(value: T) => ({ squat: value, press: value, dl: value });
 	const inputs = {
-		firstMonday: '2026-11-30', maxes: { squat: 255, press: 160, dl: 335 }, run10kSeconds: 3183, run400Seconds: 70, mileSeconds: null,
+		firstMonday: '2026-11-30', maxes: { squat: 255, press: 160, dl: 335 }, run10kSeconds: 3183, run400Seconds: 70, run400Week8Seconds: null, mileSeconds: null,
 		pullUps: 13, graceSeconds: 377, bike2MileSeconds: 316, fightGoneBad: 236, cleanAndJerk: null, handstandPushUps: null, ringDips: null,
-		lSitSeconds: null, missedRepInCycle1: perLift(false), missedRepInCycle2: perLift(false), testReps: perLift(null)
+		lSitSeconds: null, missedRepInCycle1: perLift(false), missedRepInCycle2: perLift(false), testReps: perLift(null),
+		bestPrSet: perLift(null), returnTrainingMax: perLift(null)
 	};
+
+	it('take skipped as a week 7 result and no other word (rules out any string, which a typo would pass)', () => {
+		const result = (squat: unknown) => PlanInputs.safeParse({ ...inputs, testReps: { ...perLift(null), squat } }).success;
+		expect(['skipped', 'skip', ''].map(result)).toEqual([true, false, false]);
+	});
+
+	it('take a returning training max for cycle 1, 2 or 3 only (rules out a cycle that silently replaces nothing)', () => {
+		const cut = (cycle: number) => PlanInputs.safeParse({ ...inputs, returnTrainingMax: { ...perLift(null), dl: { cycle, pounds: 250 } } }).success;
+		expect([0, 1, 2, 3, 4].map(cut)).toEqual([false, true, true, true, false]);
+	});
 
 	it('let a test be blank or zero, which differ, and reject a missing lift or an unknown key', () => {
 		expect(PlanInputs.safeParse(inputs).success).toBe(true);

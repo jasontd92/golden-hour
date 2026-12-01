@@ -4,7 +4,7 @@
 		"date": "2027-01-11",
 		"week": 7,
 		"title": "Squat + Long metcon",
-		"why": "Training max test: check that the training max is honest before the Anchor.",
+		"why": "Training max test: check that the training max is honest before weeks 8-10.",
 		"label": "Max-rep set",
 		"signedBy": [
 			"wendler",
@@ -35,16 +35,18 @@
 							{ "pct": 0.7, "reps": 5, "amrap": false },
 							{ "pct": 0.8, "reps": 5, "amrap": false },
 							{ "pct": 0.9, "reps": 5, "amrap": false },
-							{ "pct": 1, "reps": 5, "amrap": true }
+							{ "pct": 1, "reps": 5, "amrap": false }
 						]
-					}
+					},
+					{ "kind": "freeText", "text": "Under 3 clean reps: the training max drops 10%. Session missed, or reps left blank: it stays. A ramp set not clean: no last set, log 0, and it drops 10%. No Joker (one extra heavier single)." }
 				],
-				"notes": "Last set: stop at 5 clean reps; 3 is a pass",
+				"notes": "Last set: for reps, stop at 5",
 				"coach": "wendler",
 				"detail": [
-					{ "label": "Read it", "text": "3 or more clean reps is a pass; 5 is the target and the end of the set. Under 3 is a fail. Say so in the log if any Leader 2 rep was missed or ugly." },
+					{ "label": "Read it", "text": "3 or more clean reps is a pass; 5 is the target and the end of the set. Under 3 is a fail. Say so in the log if any rep in weeks 4-6 was missed or ugly." },
 					{ "label": "Scaling", "text": "Stop at the first rep that slows badly or loses form; it does not count. No missed reps, and use safeties on squat and press. If a ramp set (70, 80, 90) is not clean, skip the 100% set and log it as 0. If the test session is skipped, the training max holds for that lift." },
-					{ "label": "Rest", "text": "Main sets 2 min, 3 min before the last set." }
+					{ "label": "Rest", "text": "Main sets 2 min, 3 min before the last set." },
+					{ "label": "Return rules", "text": "First session back under the return rules: ramp sets only, leave the reps blank." }
 				]
 			},
 			{
@@ -61,14 +63,16 @@
 							{ "movement": "sit_up", "reps": 12 },
 							{ "movement": "power_clean", "load": 35, "reps": 8 }
 						]
-					}
+					},
+					{ "kind": "freeText", "text": "RPE 7, not max; tempo is Wed." }
 				],
 				"notes": "Ab-mat sit-ups · dumbbell hang power cleans, 35 lb each",
 				"coach": "glassman",
 				"detail": [
 					{ "label": "How", "text": "Planned session RPE 7, not max. 20 min AMRAP: 0.3 mi bike, 12 ab-mat sit-ups, 8 DB hang power cleans (35s). Even rounds; first and last within 15 s. Not a max: tempo is Wed." },
 					{ "label": "Purpose", "text": "Steady time-priority triplet, no pressing or pulling before Tue's press test and ladder." },
-					{ "label": "Scaling", "text": "DB 25s, 16 min, then 8 sit-ups. Score rounds + reps." }
+					{ "label": "Scaling", "text": "DB 25s, 16 min, then 8 sit-ups. Score rounds + reps." },
+					{ "label": "Fatigue rule", "text": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them." }
 				]
 			},
 			{
@@ -89,6 +93,7 @@
 		"title": "Press + Pull-ups",
 		"why": "Training max test on the press. Presses should be fresh: no hard pressing on Mon.",
 		"label": "Max-rep set",
+		"check": "Run only if Weeks 5-6 runs were pain-free and easy.",
 		"signedBy": [
 			"wendler",
 			"glassman",
@@ -120,16 +125,18 @@
 							{ "pct": 0.7, "reps": 5, "amrap": false },
 							{ "pct": 0.8, "reps": 5, "amrap": false },
 							{ "pct": 0.9, "reps": 5, "amrap": false },
-							{ "pct": 1, "reps": 5, "amrap": true }
+							{ "pct": 1, "reps": 5, "amrap": false }
 						]
-					}
+					},
+					{ "kind": "freeText", "text": "Under 3 clean reps: the training max drops 10%. Session missed, or reps left blank: it stays. A ramp set not clean: no last set, log 0, and it drops 10%. No Joker (one extra heavier single)." }
 				],
-				"notes": "Last set: stop at 5 clean reps; 3 is a pass",
+				"notes": "Last set: for reps, stop at 5",
 				"coach": "wendler",
 				"detail": [
-					{ "label": "Read it", "text": "3 or more clean reps is a pass; 5 is the target and the end of the set. Under 3 is a fail. Say so in the log if any Leader 2 rep was missed or ugly." },
+					{ "label": "Read it", "text": "3 or more clean reps is a pass; 5 is the target and the end of the set. Under 3 is a fail. Say so in the log if any rep in weeks 4-6 was missed or ugly." },
 					{ "label": "Scaling", "text": "Stop at the first rep that slows badly or loses form; it does not count. No missed reps, and use safeties on squat and press. If a ramp set (70, 80, 90) is not clean, skip the 100% set and log it as 0. If the test session is skipped, the training max holds for that lift." },
-					{ "label": "Rest", "text": "Main sets 2 min, 3 min before the last set." }
+					{ "label": "Rest", "text": "Main sets 2 min, 3 min before the last set." },
+					{ "label": "Return rules", "text": "First session back under the return rules: ramp sets only, leave the reps blank." }
 				]
 			},
 			{
@@ -139,7 +146,8 @@
 				"hard": false,
 				"prescriptions": [
 					{ "kind": "fixedSets", "movement": "pull_up", "sets": 4, "reps": 7 },
-					{ "kind": "freeText", "text": "Rest 75 s. Easy run last. RPE 6 or less; stop when a rep slows." }
+					{ "kind": "freeText", "text": "Rest 75 s. RPE 6 or less; stop when a rep slows." },
+					{ "kind": "freeText", "text": "If the easy run is done, it comes last." }
 				],
 				"coach": "glassman",
 				"detail": [
@@ -153,12 +161,34 @@
 				"minutes": 17,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "1.5 mi easy, no faster than 10:04/mi, after press and skill." }
+					{ "kind": "freeText", "text": "Only if every run in Weeks 5-6 was completed pain-free and no easy run was above RPE 4, and the Week 4 checkpoint passed: 1.5 mi easy, no faster than 10:04/mi, after press and skill. Otherwise skip it; dropped, not moved. RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine." },
+					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." }
 				],
 				"coach": "first",
 				"detail": [
 					{ "label": "Purpose", "text": "A fourth, easy exposure between two hard days; only if every run in Week 5-Week 6 was completed pain-free and no easy run exceeded RPE 4." },
-					{ "label": "Scaling", "text": "Skip it if any condition fails or if legs are heavy from Monday's training max test. Dropped, not moved. Week total then is 13.5." }
+					{ "label": "Scaling", "text": "Skip it if any condition fails or if legs are heavy from Monday's training max test. Dropped, not moved. Week total then is 13.5." },
+					{ "label": "Coming back from pain", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." },
+					{ "label": "If it is not going well", "text": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up." },
+					{ "label": "Log", "text": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY." }
+				]
+			},
+			{
+				"name": "Accessory",
+				"kind": "strength",
+				"minutes": 8,
+				"hard": false,
+				"optional": true,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Expect to skip this: the run fills the hour. Only if the easy run is dropped: 2 rounds, floor press x 8 and barbell row x 8 at your week 6 weights, RPE 7, no load increase. Skip if the press test left the shoulders or elbows tired. No make-up." },
+					{ "kind": "freeText", "text": "Short of time or legs heavy: cut these sets first, then back-off sets; main sets last." }
+				],
+				"coach": "bare",
+				"detail": [
+					{ "label": "Purpose", "text": "Half the accessory work in the week of the training max tests; the run has first claim on time." },
+					{ "label": "Scaling", "text": "Skip if the press test left the shoulders or elbows tired." },
+					{ "label": "Load rule", "text": "Row: if every work set reached 10 at RPE 8 or less, add 5 lb next time; otherwise keep the weight. Work sets in week 1 are rounds 2 and 3. Floor press: keep the pair; add reps to 10, then a 3 s lowering, then a 1 s pause with the upper arms on the floor. Vest push-ups: if every work set reached 10 at RPE 8 or less, go from no vest to 20 lb, then 5 lb at a time to 40 (nearest setting); at 40 use the lowering and pause. Compare with your last normal week: not week 4, not a one-arm row, not a return session. Skipped week: keep the last weight. No baseline yet: do the week 1 prescription (weeks 4 and 7: 2 rounds, RPE 7) and its weights are your baseline; row and press separately; if that is week 4, week 5 uses the week 4 weight." },
+					{ "label": "After missed days", "text": "First Tuesday back after 3 or more missed days, or after any sick or hurt day: 2 rounds at RPE 7, last normal weights, stop at 8 reps (6 from week 8), no added weight or tempo. After 14 or more: row 10% lighter, rounded down to 5 lb; same dumbbells, stop at 6; vest 10 lb less, none if under 20. Skip what hurts. Next Tuesday uses the weights from before the gap. If the plan is lighter that day (weeks 4, 7, 11), or sets a baseline in week 8, do the plan. A first week 1 baseline done that day is 2 rounds at RPE 7 and stands." }
 				]
 			},
 			{
@@ -192,13 +222,16 @@
 					{ "kind": "freeText", "text": "Total 3.5 mi." },
 					{ "kind": "freeText", "text": "Short warmup: 0.5 mi easy, then 3 x 20 s relaxed pick-ups." },
 					{ "kind": "freeText", "text": "Main: 2.5 mi continuous at 8:32/mi, the fast limit; RPE 6-7, band 8:32/mi to 8:53/mi. Above RPE 7, slow down, past the band if needed. Same course as Week 3 if possible." },
-					{ "kind": "freeText", "text": "Short cooldown: 0.5 mi easy." }
+					{ "kind": "freeText", "text": "Short cooldown: 0.5 mi easy." },
+					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." },
+					{ "kind": "freeText", "text": "Plan RPE 7, whole session." }
 				],
 				"coach": "first",
 				"detail": [
 					{ "label": "How", "text": "Plan RPE 7, whole session." },
 					{ "label": "Scaling", "text": "If RPE 7 is slower than 8:53/mi in mile 1, stay at RPE 6-7 and ignore pace. Heavy legs from Monday's training max test: 2 mi. Pain: stop." },
-					{ "label": "Log", "text": "Each split, RPE, label HARD. Compare RPE at the same pace with Week 3; it changes no pace." }
+					{ "label": "Log", "text": "Each split, RPE, label HARD. Compare RPE at the same pace with Week 3; it changes no pace." },
+					{ "label": "Coming back from pain", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." }
 				]
 			}
 		]
@@ -222,11 +255,16 @@
 				"minutes": 28,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "2.5 mi easy, no faster than 10:04/mi." }
+					{ "kind": "freeText", "text": "2.5 mi easy, no faster than 10:04/mi. RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine. The first 10 min is the warm-up, slower than the rest, talk test from the first step." },
+					{ "kind": "freeText", "text": "The run miles stand. Short of time: trunk work goes first, then skill." },
+					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." }
 				],
 				"coach": "first",
 				"detail": [
-					{ "label": "Scaling", "text": "Legs heavy: 1.5 mi or the bike." }
+					{ "label": "Scaling", "text": "Legs heavy: 1.5 mi or the bike." },
+					{ "label": "Coming back from pain", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." },
+					{ "label": "If it is not going well", "text": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up." },
+					{ "label": "Log", "text": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY." }
 				]
 			},
 			{
@@ -304,16 +342,18 @@
 							{ "pct": 0.7, "reps": 5, "amrap": false },
 							{ "pct": 0.8, "reps": 5, "amrap": false },
 							{ "pct": 0.9, "reps": 5, "amrap": false },
-							{ "pct": 1, "reps": 5, "amrap": true }
+							{ "pct": 1, "reps": 5, "amrap": false }
 						]
-					}
+					},
+					{ "kind": "freeText", "text": "Under 3 clean reps: the training max drops 10%. Session missed, or reps left blank: it stays. A ramp set not clean: no last set, log 0, and it drops 10%. No Joker (one extra heavier single)." }
 				],
-				"notes": "Last set: stop at 5 clean reps; 3 is a pass",
+				"notes": "Last set: for reps, stop at 5",
 				"coach": "wendler",
 				"detail": [
-					{ "label": "Read it", "text": "3 or more clean reps is a pass; 5 is the target and the end of the set. Under 3 is a fail. Say so in the log if any Leader 2 rep was missed or ugly." },
+					{ "label": "Read it", "text": "3 or more clean reps is a pass; 5 is the target and the end of the set. Under 3 is a fail. Say so in the log if any rep in weeks 4-6 was missed or ugly." },
 					{ "label": "Scaling", "text": "Stop at the first rep that slows badly or loses form; it does not count. No missed reps, and use safeties on squat and press. If a ramp set (70, 80, 90) is not clean, skip the 100% set and log it as 0. If the test session is skipped, the training max holds for that lift." },
-					{ "label": "Rest", "text": "Main sets 2 min, 3 min before the last set." }
+					{ "label": "Rest", "text": "Main sets 2 min, 3 min before the last set." },
+					{ "label": "Return rules", "text": "First session back under the return rules: ramp sets only, leave the reps blank." }
 				]
 			},
 			{
@@ -331,14 +371,16 @@
 							{ "movement": "push_press", "load": 35, "reps": 8 },
 							{ "movement": "bike", "meters": 241.4016 }
 						]
-					}
+					},
+					{ "kind": "freeText", "text": "RPE 6 for the day." }
 				],
 				"notes": "Dumbbells 35 lb each",
 				"coach": "glassman",
 				"detail": [
 					{ "label": "How", "text": "Planned session RPE 6. For time, cap 8 min: 3 rounds of 8 burpees, 8 DB push press (35s), 0.15 mi bike. Minutes 5–7." },
 					{ "label": "Purpose", "text": "Light breathing, no hinge, no squat." },
-					{ "label": "Scaling", "text": "Step burpees, DB 25s. Score time." }
+					{ "label": "Scaling", "text": "Step burpees, DB 25s. Score time." },
+					{ "label": "Fatigue rule", "text": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them." }
 				]
 			},
 			{
@@ -369,11 +411,15 @@
 				"minutes": 83,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "7.5 mi easy, no faster than 10:04/mi. Never more than 10% past your longest run of the last 30 days." }
+					{ "kind": "freeText", "text": "7.5 mi easy, no faster than 10:04/mi. Never more than 10% past your longest run of the last 30 days. RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine." },
+					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." }
 				],
 				"coach": "first",
 				"detail": [
-					{ "label": "Scaling", "text": "Friday's deadlift training max test left the back or hamstrings tight: stop at 5.5 mi or use the bike." }
+					{ "label": "Scaling", "text": "Friday's deadlift training max test left the back or hamstrings tight: stop at 5.5 mi or use the bike." },
+					{ "label": "Coming back from pain", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." },
+					{ "label": "If it is not going well", "text": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up." },
+					{ "label": "Log", "text": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY." }
 				]
 			}
 		]

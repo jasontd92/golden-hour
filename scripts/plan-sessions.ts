@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { evolutionWeeks, sessionDate, sessionId, type MainLift, type PlanInputs, type Weekday } from '#lib/domain/evolution.ts';
 import { type Block, type BlockKind, type PercentSet, type PlanSession, type PlanWeek, type Prescription } from '#lib/domain/plan.ts';
 import { readAppText, withAppText } from './plan-app-text.ts';
+import { withNamesExplained } from './plan-names.ts';
 import { evaluate, planVariables, resolveText, type Variables } from './plan-formula.ts';
 import { sessionTests, structuredWork, type Structured } from './plan-metcons.ts';
 import { assertPlain, parseWeek, plainWords, type Day, type Field, type Piece } from './plan-text.ts';
@@ -22,6 +23,7 @@ interface Context {
 	week: number;
 	where: string;
 	variables: Variables;
+	inputs: PlanInputs;
 }
 
 const say = (ctx: Context, value: string) => {
@@ -58,15 +60,14 @@ function minutesOf(piece: Piece, fallback: number): number {
 
 function liftSets(source: string): { lift: string; cycle: string; sets: PercentSet[] } | undefined {
 	const steps = [
-		...source.matchAll(/(?:(\d+)x)?(?:(\d+) @ )?(?:(PR set) @ )?(?:\d+ @ )?\{\{MROUND\(([\d.]+)\*TM_(\w+?)_(c\d),5\)\}\}( for reps)?/g)
+		...source.matchAll(/(?:(\d+)x)?(?:(\d+) @ )?(?:(PR set) @ )?(?:\d+ @ )?\{\{MROUND\(([\d.]+)\*TM_(\w+?)_(c\d),5\)\}\}/g)
 	];
 	const first = steps[0];
 	if (!first?.[5] || !first[6]) return undefined;
 	const sets = steps.map((m): PercentSet => {
-		const test = m[7] !== undefined;
 		const record = m[3] !== undefined;
 		const least = /at least (\d)/.exec(source)?.[1];
-		return { pct: Number(m[4]), reps: Number(m[2] ?? (record ? least : 5)), amrap: test || record };
+		return { pct: Number(m[4]), reps: Number(m[2] ?? (record ? least : 5)), amrap: record };
 	});
 	const count = /^(\d)x(\d)/.exec(source);
 	const [only] = sets;
@@ -107,9 +108,24 @@ function singleBlock(piece: Piece): Block[] {
 			minutes: singleMinutes,
 			hard: false,
 			coach: piece.coach,
-			prescriptions: [{ kind: 'fixedSets', movement: 'clean_and_jerk', sets: 1, reps: 1, enterLoad: true }]
+			prescriptions: [{ kind: 'fixedSets', movement: 'clean_and_jerk', sets: 1, reps: 1, enterLoad: true, caption: 'Last sound single' }]
 		}
 	];
+}
+
+const splitMinutes = { skill: 8, backOff: 6 };
+
+function backOffBlock(ctx: Context, piece: Piece): Block[] {
+	const backOff = field(piece, /^FSL/);
+	if (backOff === undefined || field(piece, /^Order/) === undefined) return [];
+	return [{ name: 'Back-off sets', kind: 'strength', minutes: splitMinutes.backOff, hard: false, coach: piece.coach, prescriptions: [percentSets(ctx, backOff)], detail: [{ label: 'Rest', text: '60-90 s.' }] }];
+}
+
+function projected(ctx: Context, main: string): Prescription[] {
+	const lift = /TM_(\w+?)_c3/.exec(main)?.[1];
+	if (lift !== 'squat' && lift !== 'press' && lift !== 'dl') return [];
+	if (ctx.inputs.testReps[lift] !== null) return [];
+	return [text('Projected: assumes the Week 7 test passes. Test missed or no result entered: do not lift these loads; the training max stays until it is entered.')];
 }
 
 function liftBlock(ctx: Context, piece: Piece): Block {
@@ -120,24 +136,26 @@ function liftBlock(ctx: Context, piece: Piece): Block {
 	const extras = piece.fields.filter((f) => /^(?:Joker|Order)/.test(f.label));
 	const single = piece.fields.some((f) => f.label.startsWith('Clean and jerk'));
 	const spoken = (label: string) => extras.filter((f) => f.label.startsWith(label)).map((f) => text(say(ctx, `${f.label.startsWith('Joker') ? f.label : f.label.replace(/, .*/, '')}: ${f.text}`)));
-	const order = spoken('Order').length > 0 ? 'Main sets, then handstand push-up max, then back-off sets' : '';
 	const target = /target (\{\{.*?\}\}) reps/.exec(main)?.[1];
+	const least = /at least (\d)/.exec(main)?.[1];
+	const record = target === undefined ? [] : [text(`Last set: at least ${least ?? 1}, stop at ${say(ctx, target)}, or sooner with one rep left in the tank. The target is a stopping point, not a requirement. Log load and reps.`)];
+	const split = extras.some((f) => f.label.startsWith('Order'));
 	const notes = [
 		...unwellNote(ctx, piece),
-		order,
-		/for reps, stop at 5/.test(main) ? 'Last set: stop at 5 clean reps; 3 is a pass' : '',
-		target ? `Last set: ${say(ctx, target)} reps ends it` : ''
+		/for reps, stop at 5/.test(main) ? 'Last set: for reps, stop at 5' : '',
 	].filter(Boolean);
 	return {
 		name: lifts[key]?.name ?? piece.heading,
 		kind: 'strength',
-		minutes: minutesOf(piece, 15) - (single ? singleMinutes : 0),
+		minutes: minutesOf(piece, 15) - (single ? singleMinutes : 0) - (split ? splitMinutes.skill + splitMinutes.backOff : 0),
 		hard: false,
 		coach: piece.coach,
 		prescriptions: [
 			percentSets(ctx, main),
+			...record,
+			...projected(ctx, main),
 			...spoken('Joker'),
-			...(backOff === undefined ? [] : [percentSets(ctx, backOff)])
+			...(backOff === undefined || split ? [] : [percentSets(ctx, backOff)])
 		],
 		...(notes.length > 0 ? { notes: notes.join(' · ') } : {}),
 		detail: detailOf(ctx, [
@@ -152,31 +170,38 @@ const totalLifts = [
 	['press', 1.05],
 	['dl', 1.05]
 ] as const;
+const ramp = [[0.4, 5], [0.6, 3], [0.75, 1], [0.83, 1]] as const;
+
+function totalLines(ctx: Context, key: (typeof totalLifts)[number][0], growth: number): Prescription[] {
+	const lift = lifts[key];
+	if (!lift) return [];
+	const november = ctx.variables(`RM_${key}`) ?? 0;
+	const estimate = ctx.variables(`E_${key}`) ?? november;
+	const load = (share: number) => evaluate(`MROUND(${share}*${estimate},5)`, ctx.variables) ?? estimate;
+	const set = (reps: number, weight: number): Prescription => ({ kind: 'fixedSets', movement: lift.movement, sets: 1, reps, load: weight });
+	const second = load(0.97);
+	const ceiling = Math.max(Math.floor((growth * second) / 5 + 1e-9) * 5, estimate >= november ? november + 5 : 0);
+	return [
+		text(lift.name),
+		text('Ramp'),
+		...ramp.map(([pct, reps]) => set(reps, load(pct))),
+		text('Attempt 1: must be easy'),
+		set(1, load(0.9)),
+		text('Attempt 2: a lift you expect to make'),
+		set(1, second),
+		text(`Attempt 3: by feel, up to ${ceiling}: full jump only if attempt 2 was fast, about half if slow, none if it was a grind`),
+		{ kind: 'fixedSets', movement: lift.movement, sets: 1, reps: 1, enterLoad: true, caption: 'Attempt 3' }
+	];
+}
 
 function totalBlock(ctx: Context, piece: Piece): Block {
-	const prescriptions = totalLifts.flatMap(([key, growth]): Prescription[] => {
-		const oneRepMax = ctx.variables(`RM_${key}`) ?? 0;
-		const failed = ctx.variables(`failed_${key}`) === 1;
-		const max = failed ? (ctx.variables(`TM_${key}_c3`) ?? 0) / 0.85 : oneRepMax;
-		const second = evaluate(`MROUND(0.97*${max},5)`, ctx.variables) ?? 0;
-		const ceiling = Math.max(Math.floor((growth * second) / 5) * 5, max >= oneRepMax ? oneRepMax + 5 : 0);
-		const lift = lifts[key];
-		if (!lift) return [];
-		const ramp = [[0.4, 5], [0.6, 3], [0.75, 1], [0.83, 1], [0.9, 1], [0.97, 1]] as const;
-		return [
-			text(lift.name),
-			...ramp.map(([pct, reps]): Prescription => ({ kind: 'fixedSets', movement: lift.movement, sets: 1, reps, load: evaluate(`MROUND(${pct}*${max},5)`, ctx.variables) ?? max })),
-			text(`Third attempt by feel, up to ${ceiling}`),
-			{ kind: 'fixedSets', movement: lift.movement, sets: 1, reps: 1 }
-		];
-	});
 	return {
 		name: 'CrossFit Total',
 		kind: 'strength',
 		minutes: 36,
 		hard: true,
 		coach: piece.coach,
-		prescriptions,
+		prescriptions: totalLifts.flatMap(([key, growth]) => totalLines(ctx, key, growth)),
 		notes: 'Squat, press, deadlift · three attempts each, best good lift counts',
 		detail: detailOf(ctx, piece.fields.filter((f) => /^(?:Purpose|Scaling)$/.test(f.label)))
 	};
@@ -215,6 +240,16 @@ function workLines(ctx: Context, piece: Piece): { lines: Prescription[]; rest: F
 	return { lines, rest: piece.fields.filter((f) => !taken.includes(f)) };
 }
 
+function estimated(ctx: Context): string[] {
+	const key = `${ctx.week}-${ctx.day}`;
+	const mile = ['6-wed', '10-wed', '12-wed', '13-thu'].includes(key) && ctx.inputs.mileSeconds === null;
+	const sprint = ['10-wed', '13-sat'].includes(key) && ctx.inputs.run400Week8Seconds === null;
+	return [
+		...(mile ? ['Estimate: your measured mile is not entered'] : []),
+		...(sprint ? [`Uses ${ctx.inputs.run400Seconds} s: your Week 8 400 is not entered`] : [])
+	];
+}
+
 function pieceBlock(ctx: Context, piece: Piece, structured: Structured | undefined): Block {
 	const { lines, rest } = workLines(ctx, piece);
 	const notes = [structured?.notes, ...unwellNote(ctx, piece)].filter(Boolean).join(' · ');
@@ -224,21 +259,24 @@ function pieceBlock(ctx: Context, piece: Piece, structured: Structured | undefin
 		name: structured?.name ?? nameOf(piece, ctx.day),
 		kind: kindOf(piece),
 		minutes: structured?.minutes ?? minutesOf(piece, 8),
-		hard: false,
+		hard: structured?.hard ?? false,
 		coach: piece.coach,
-		prescriptions: work,
+		...(isOptional(piece) ? { optional: true as const } : {}),
+		prescriptions: [...work, ...(piece.heading.startsWith('Run') ? estimated(ctx).map(text) : [])],
 		...(notes ? { notes } : {}),
 		detail: detailOf(ctx, shown.filter((f) => !internal.test(f.label) || (structured && !structured.keepText && f.label === 'step')))
 	};
 }
 
 const isRest = (day: Day) => day.pieces.every((p) => p.heading === 'Lift: none' || /^off\b/.test(field(p, /^Prescription/) ?? ''));
-const isSkipped = (piece: Piece) => /^Lift: none/.test(piece.heading) || /^expect to skip/.test(field(piece, /^Prescription/) ?? '');
+const isSkipped = (piece: Piece) => /^Lift: none/.test(piece.heading);
+const isOptional = (piece: Piece) => /^expect to skip/.test(field(piece, /^Prescription/) ?? '');
 
 function dayBlocks(ctx: Context, day: Day): Block[] {
 	const structured = structuredWork(ctx.variables)[`${ctx.week}-${day.day}`] ?? [];
 	const blocks: Block[] = [];
-	for (const piece of day.pieces.filter((p) => !isSkipped(p))) {
+	const pieces = day.pieces.filter((p) => !isSkipped(p));
+	for (const piece of [...pieces.filter((p) => !isOptional(p)), ...pieces.filter(isOptional)]) {
 		if (piece.heading.includes('gear note')) {
 			const before = blocks.at(-1);
 			if (before) before.detail = [...(before.detail ?? []), ...detailOf(ctx, piece.fields.filter((f) => /^(?:Pace rule|Gear|Warmup)$/.test(f.label)))];
@@ -246,6 +284,9 @@ function dayBlocks(ctx: Context, day: Day): Block[] {
 		else if (piece.heading === 'CrossFit Total') blocks.push(totalBlock(ctx, piece));
 		else blocks.push(pieceBlock(ctx, piece, structured.find((s) => s.piece.test(piece.heading))));
 	}
+	const held = day.pieces.find((p) => p.heading.startsWith('Lift') && field(p, /^Order/) !== undefined);
+	const after = blocks.findIndex((b) => b.kind === 'skill') + 1;
+	if (held) blocks.splice(after, 0, ...backOffBlock(ctx, held));
 	const hardest = blocks.findLast((b) => b.kind === 'metcon') ?? blocks.findLast((b) => b.kind === 'conditioning') ?? blocks[0];
 	if (day.hard && hardest) hardest.hard = true;
 	return blocks;
@@ -271,7 +312,7 @@ function warmUp(ctx: Context, day: Day): Block[] {
 const coolDown: Block = { name: 'Cool-down', kind: 'cooldown', minutes: 5, hard: false, prescriptions: [text('Easy walk · stretch')] };
 
 function titleOf(blocks: Block[]): string {
-	const named = blocks.filter((b) => !['Trunk', 'Accessory', 'Warm-up', 'Cool-down', 'Clean and jerk single'].includes(b.name));
+	const named = blocks.filter((b) => !['Trunk', 'Accessory', 'Warm-up', 'Cool-down', 'Clean and jerk single', 'Back-off sets'].includes(b.name));
 	const short = named.map((b) => b.name.replace('Back squat', 'Squat').replace('Shoulder press', 'Press'));
 	const title = short.slice(0, 2).join(' + ');
 	return title.length <= 40 ? title : (short[0] ?? 'Session').slice(0, 40);
@@ -284,7 +325,7 @@ const firstSentences = (value: string) => {
 };
 
 function buildSession(inputs: PlanInputs, week: number, day: Day): PlanSession {
-	const ctx: Context = { week, day: day.day, where: sessionId(week, day.day), variables: planVariables(inputs) };
+	const ctx: Context = { week, day: day.day, where: sessionId(week, day.day), variables: planVariables(inputs, week), inputs };
 	const work = dayBlocks(ctx, day);
 	const lifting = day.pieces.some((p) => p.heading.startsWith('Lift') && !isSkipped(p));
 	const ends = lifting || day.day === 'thu' || /Total|Bike/.test(day.pieces[0]?.heading ?? '');
@@ -312,7 +353,7 @@ export function generatePlan(inputs: PlanInputs): PlanWeek[] {
 	const plan = Array.from({ length: evolutionWeeks }, (_, i) => {
 		const week = i + 1;
 		const days = parseWeek(readFileSync(weekSource(week), 'utf8'));
-		return days.filter((day) => !isRest(day)).map((day) => withAppText(buildSession(inputs, week, day), texts));
+		return days.filter((day) => !isRest(day)).map((day) => withNamesExplained(withAppText(buildSession(inputs, week, day), texts)));
 	});
 	const ids = new Set(plan.flat().map((s) => s.id));
 	const unused = Object.keys(texts).filter((id) => !ids.has(id));
