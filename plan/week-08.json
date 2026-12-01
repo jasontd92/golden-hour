@@ -1,9 +1,14 @@
 [
 	{
-		"date": "2027-01-25",
+		"id": "evo5-w08-mon",
+		"date": "2027-01-18",
 		"week": 8,
-		"title": "Squat + Fran",
-		"why": "Anchor block: the last set is a PR set. A benchmark Girl after squats: compare it only with other in-plan Girls.",
+		"title": "Squat + Barbell practice",
+		"why": "First Anchor week: the new training max at light percentages, five reps and no more. Lines up with the running cutback; the 400 is Wed.",
+		"signedBy": [
+			"wendler",
+			"glassman"
+		],
 		"location": "home",
 		"blocks": [
 			{
@@ -12,13 +17,13 @@
 				"minutes": 10,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "General warm-up · 3 × 5 box jumps" }
+					{ "kind": "freeText", "text": "General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down)." }
 				]
 			},
 			{
 				"name": "Back squat",
 				"kind": "strength",
-				"minutes": 15,
+				"minutes": 17,
 				"hard": false,
 				"prescriptions": [
 					{
@@ -28,7 +33,7 @@
 						"sets": [
 							{ "pct": 0.65, "reps": 5, "amrap": false },
 							{ "pct": 0.75, "reps": 5, "amrap": false },
-							{ "pct": 0.85, "reps": 5, "amrap": true }
+							{ "pct": 0.85, "reps": 5, "amrap": false }
 						]
 					},
 					{
@@ -42,38 +47,34 @@
 						]
 					}
 				],
-				"notes": "PR set: stop a rep before a grind"
+				"coach": "wendler",
+				"detail": [
+					{ "label": "Scaling", "text": "Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set and log it; do not chase it. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last." },
+					{ "label": "Rest", "text": "2 min" }
+				]
 			},
 			{
-				"name": "Fran",
-				"kind": "metcon",
+				"name": "Barbell practice",
+				"kind": "skill",
 				"minutes": 10,
-				"hard": true,
-				"prescriptions": [
-					{
-						"kind": "forTime",
-						"rounds": 1,
-						"movements": [
-							{ "movement": "thruster", "load": 95, "reps": 21 },
-							{ "movement": "pull_up", "reps": 21 },
-							{ "movement": "thruster", "load": 95, "reps": 15 },
-							{ "movement": "pull_up", "reps": 15 },
-							{ "movement": "thruster", "load": 95, "reps": 9 },
-							{ "movement": "pull_up", "reps": 9 }
-						]
-					}
-				],
-				"notes": "Same pull-up style and load as before"
-			},
-			{
-				"name": "Single-leg",
-				"kind": "strength",
-				"minutes": 8,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "fixedSets", "movement": "lunge", "sets": 3, "reps": 10 }
+					{
+						"kind": "emom",
+						"minutes": 8,
+						"movements": [
+							{ "movement": "clean_and_jerk", "reps": 2 }
+						]
+					},
+					{ "kind": "freeText", "text": "Then 4 x 20 s handstand wall hold" }
 				],
-				"notes": "Reps per leg"
+				"notes": "Power clean and jerk, not for time · barbell at 50% of your Week 1 clean and jerk",
+				"coach": "glassman",
+				"detail": [
+					{ "label": "Purpose", "text": "Recovery week barbell technique." },
+					{ "label": "How", "text": "8 min EMOM: 2 power clean and jerk at 50% of your Week 1 clean and jerk lb, full attention to positions; then 4 x 20 s handstand wall hold. No clock score." },
+					{ "label": "Scaling", "text": "1 rep, then an empty bar; wall hold to pike hold." }
+				]
 			},
 			{
 				"name": "Cool-down",
@@ -87,19 +88,25 @@
 		]
 	},
 	{
-		"date": "2027-01-26",
+		"id": "evo5-w08-tue",
+		"date": "2027-01-19",
 		"week": 8,
-		"title": "Press + checkpoint tests",
-		"why": "Press, then the checkpoint: the submax at November’s pace (a lower HR means aerobic gain) and gymnastics maxes against the ladders.",
+		"title": "Press + Pull-ups",
+		"why": "First Anchor press, minimum reps.",
+		"signedBy": [
+			"wendler",
+			"glassman",
+			"bare"
+		],
 		"location": "home",
 		"blocks": [
 			{
 				"name": "Warm-up",
 				"kind": "warmup",
-				"minutes": 6,
+				"minutes": 10,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "General warm-up · 3 × 5 plyo push-ups" }
+					{ "kind": "freeText", "text": "General warm-up, then 3x5 warm-up sets. No jumps: tomorrow is the hard run." }
 				]
 			},
 			{
@@ -115,7 +122,7 @@
 						"sets": [
 							{ "pct": 0.65, "reps": 5, "amrap": false },
 							{ "pct": 0.75, "reps": 5, "amrap": false },
-							{ "pct": 0.85, "reps": 5, "amrap": true }
+							{ "pct": 0.85, "reps": 5, "amrap": false }
 						]
 					},
 					{
@@ -129,82 +136,40 @@
 						]
 					}
 				],
-				"notes": "PR set: stop a rep before a grind"
+				"coach": "wendler",
+				"detail": [
+					{ "label": "Scaling", "text": "Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set and log it; do not chase it. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last." },
+					{ "label": "Rest", "text": "2 min" }
+				]
 			},
 			{
-				"name": "Submax run",
-				"kind": "conditioning",
-				"minutes": 30,
-				"hard": false,
-				"prescriptions": [
-					{ "kind": "steady", "movement": "run", "minutes": 30 }
-				],
-				"notes": "Treadmill 1% · 9:49/mi fixed · log avg HR and RPE"
-			},
-			{
-				"name": "Gymnastics maxes",
+				"name": "Pull-ups",
 				"kind": "skill",
 				"minutes": 8,
 				"hard": false,
 				"prescriptions": [
-					{
-						"kind": "intervals",
-						"rounds": 1,
-						"restSeconds": 0,
-						"movements": [
-							{ "movement": "l_sit", "seconds": 25 }
-						]
-					},
-					{ "kind": "maxReps", "movement": "dip" },
-					{ "kind": "fixedSets", "movement": "push_up", "sets": 1, "reps": 50 }
+					{ "kind": "fixedSets", "movement": "pull_up", "sets": 3, "reps": 6 },
+					{ "kind": "freeText", "text": "Rest 75 s. Log total: checkpoint 2. RPE 6 or less; stop when a rep slows." }
 				],
-				"notes": "One max L-sit hold, then max unbroken ring dips, then max push-ups · ladders: push-ups 50/75/100, L-hold to 3:00"
-			}
-		]
-	},
-	{
-		"date": "2027-01-27",
-		"week": 8,
-		"title": "Threshold intervals",
-		"why": "Longer threshold reps: hold rep 1’s pace through rep 4. Pull-up sets at half your max build toward 20.",
-		"location": "home",
-		"blocks": [
-			{
-				"name": "Warm-up",
-				"kind": "warmup",
-				"minutes": 8,
-				"hard": false,
-				"prescriptions": [
-					{ "kind": "freeText", "text": "5 min easy jog · drills · 4 strides" }
+				"coach": "glassman",
+				"detail": [
+					{ "label": "Purpose", "text": "Cutback, and checkpoint 2." },
+					{ "label": "Scaling", "text": "One rep fewer per set, then one set fewer, then ring rows at the same reps." }
 				]
 			},
 			{
-				"name": "4 × 8 min",
-				"kind": "conditioning",
-				"minutes": 38,
-				"hard": true,
-				"prescriptions": [
-					{
-						"kind": "intervals",
-						"rounds": 4,
-						"restSeconds": 120,
-						"movements": [
-							{ "movement": "run", "seconds": 480 }
-						]
-					}
-				],
-				"notes": "8:34–8:48/mi · hold rep 1’s pace through rep 4 · HR ~90% max"
-			},
-			{
-				"name": "Pull-ups",
+				"name": "Accessory",
 				"kind": "strength",
-				"minutes": 14,
+				"minutes": 10,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "fixedSets", "movement": "pull_up", "sets": 8, "reps": 6 },
-					{ "kind": "fixedSets", "movement": "ring_row", "sets": 3, "reps": 10 }
+					{ "kind": "freeText", "text": "Close-hand push-up, feet on the box, 2 x 6-8, then barbell row 2 x 6-8. Build up in one or two light sets, work sets at RPE 7, one or two reps short of Week 9's effort. Log load, reps, RPE." }
 				],
-				"notes": "Strict, from a dead hang"
+				"coach": "bare",
+				"detail": [
+					{ "label": "Purpose", "text": "Learn the new menu in a reduced week; set vest weight and row weight." },
+					{ "label": "Scaling", "text": "Shoulders or wrists complain in the close position: hands wider. Under 6 reps with no vest: feet on the floor. Back tired: one-arm DB row, free hand on the box." }
+				]
 			},
 			{
 				"name": "Cool-down",
@@ -218,50 +183,129 @@
 		]
 	},
 	{
-		"date": "2027-01-28",
+		"id": "evo5-w08-wed",
+		"date": "2027-01-20",
 		"week": 8,
-		"title": "Z1 bike + gymnastics",
-		"why": "Easy Z1 flow before the long session. The max pull-up set resets next week’s sets.",
+		"title": "400 test",
+		"why": "A fresh 400 to update the 400 time, in the reduced week. It is this week's only maximal run.",
+		"label": "400",
+		"tests": [
+			"run-400m"
+		],
+		"signedBy": [
+			"hinshaw"
+		],
 		"location": "home",
 		"blocks": [
 			{
-				"name": "Z1 bike",
+				"name": "400 test",
 				"kind": "conditioning",
-				"minutes": 25,
-				"hard": false,
+				"minutes": 39,
+				"hard": true,
 				"prescriptions": [
-					{ "kind": "steady", "movement": "bike", "minutes": 25 }
+					{ "kind": "freeText", "text": "Warmup, 20 min: 1200 m easy jog, 4 min drills, 4 x (100 m stride, 100 m walk), the last two near 400 speed. Walk 3 min." },
+					{ "kind": "freeText", "text": "Main: one 400 all-out. First 200 in 35 s or up to 1 s faster, then hold form to the line. Record the 200 split." },
+					{ "kind": "freeText", "text": "Recovery, 10 min: 400 m walking and easy jogging." },
+					{ "kind": "freeText", "text": "Easy running, about 8 min: 1200 m at the easy ceiling or slower, talk test." },
+					{ "kind": "freeText", "text": "Total 2.5 mi (1200 + 800 + 400 + 400 + 1200 m), about 39 min." },
+					{
+						"kind": "forTime",
+						"rounds": 1,
+						"movements": [
+							{ "movement": "run", "meters": 400 }
+						]
+					}
 				],
-				"notes": "RPE ≤4 · HR <75% max"
-			},
-			{
-				"name": "Gymnastics",
-				"kind": "skill",
-				"minutes": 10,
-				"hard": false,
-				"prescriptions": [
-					{ "kind": "fixedSets", "movement": "hspu", "sets": 3, "reps": 5 }
-				],
-				"notes": "Pike or box HSPU until strict wall HSPU is solid"
-			},
-			{
-				"name": "Pull-up max",
-				"kind": "skill",
-				"minutes": 3,
-				"hard": false,
-				"prescriptions": [
-					{ "kind": "fixedSets", "movement": "pull_up", "sets": 1, "reps": 13 }
-				],
-				"notes": "One unbroken strict set to failure"
+				"coach": "hinshaw",
+				"detail": [
+					{ "label": "Where", "text": "Measured 400 m track if clear, else rec-center indoor track; not a treadmill. Record track, surface, temperature and shoes. Planned RPE 8 for the session." },
+					{ "label": "Scaling", "text": "None for the test. Tight hamstring or calf, illness or unsafe ground: 2.5 mi easy, no 400, the 400 time stays 70. Do not repeat it this week; Row 5k is Friday." },
+					{ "label": "Checkpoint Week 8", "text": "A clean run (full effort, measured track, no tightness) becomes the 400 time for the Week 10 Bombolini. the mile time and 10k pace do not change." }
+				]
 			}
 		]
 	},
 	{
-		"date": "2027-01-29",
+		"id": "evo5-w08-thu",
+		"date": "2027-01-21",
 		"week": 8,
-		"title": "Mile TT + deadlift",
-		"why": "Mile checkpoint: it resets the speed paces. Deadlift follows with lighter supplemental work.",
+		"title": "Easy run + Skill practice",
+		"why": "Cutback week's easy miles, the day after the max 400.",
+		"signedBy": [
+			"first",
+			"glassman",
+			"bare"
+		],
 		"location": "home",
+		"blocks": [
+			{
+				"name": "Easy run",
+				"kind": "conditioning",
+				"minutes": 39,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "3.5 mi easy, no faster than 10:04/mi." }
+				],
+				"coach": "first",
+				"detail": [
+					{ "label": "Cut stated", "text": "The hour holds run 39 + cooldown 5 + transition 5, leaving about 11 min: skill 5 and Bare's trunk work 2 fit (56). If the run passes 39 min, trunk work goes first, then skill." },
+					{ "label": "Scaling", "text": "Hamstrings or calves tight after the 400: 2 mi or the bike." }
+				]
+			},
+			{
+				"name": "Skill practice",
+				"kind": "skill",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Ring dips 2 x 50% of your ring dip max, at least 2; HSPU 2 x 50% of your handstand push-up max, at least 1. RPE 6 or less; stop when a rep slows." }
+				],
+				"coach": "glassman",
+				"detail": [
+					{ "label": "Purpose", "text": "Cutback the day after the max 400." },
+					{ "label": "Scaling", "text": "If a baseline is blank or 0, use feet-assisted ring dips x 5 for dips, pike push-ups x 5 for HSPU, tuck holds x 10 s for L-sit; same number of sets. Otherwise one rep fewer, then one set fewer. Pain: skip." }
+				]
+			},
+			{
+				"name": "Trunk",
+				"kind": "strength",
+				"minutes": 2,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Dead bug 1 x 8/side." }
+				],
+				"coach": "bare",
+				"detail": [
+					{ "label": "Purpose", "text": "Trunk only, as Week 1." },
+					{ "label": "Scaling", "text": "Skip if the 3.5 mi run takes over 39 min." }
+				]
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Easy walk · stretch" }
+				]
+			}
+		]
+	},
+	{
+		"id": "evo5-w08-fri",
+		"date": "2027-01-22",
+		"week": 8,
+		"title": "Deadlift + Row 5k",
+		"why": "First Anchor deadlift, minimum reps, no back-off sets so the row is not chasing a tired hinge. Record the row as after deadlift.",
+		"label": "Row 5k",
+		"tests": [
+			"row-5k"
+		],
+		"signedBy": [
+			"wendler",
+			"glassman"
+		],
+		"location": "rec",
 		"blocks": [
 			{
 				"name": "Warm-up",
@@ -269,29 +313,13 @@
 				"minutes": 10,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "5 min easy jog · drills · 4 strides" }
+					{ "kind": "freeText", "text": "General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down)." }
 				]
-			},
-			{
-				"name": "Mile time trial",
-				"kind": "conditioning",
-				"minutes": 10,
-				"hard": true,
-				"prescriptions": [
-					{
-						"kind": "forTime",
-						"rounds": 1,
-						"movements": [
-							{ "movement": "run", "meters": 1609 }
-						]
-					}
-				],
-				"notes": "Even effort, all out · log peak HR"
 			},
 			{
 				"name": "Deadlift",
 				"kind": "strength",
-				"minutes": 15,
+				"minutes": 11,
 				"hard": false,
 				"prescriptions": [
 					{
@@ -301,21 +329,37 @@
 						"sets": [
 							{ "pct": 0.65, "reps": 5, "amrap": false },
 							{ "pct": 0.75, "reps": 5, "amrap": false },
-							{ "pct": 0.85, "reps": 5, "amrap": true }
-						]
-					},
-					{
-						"kind": "percentSets",
-						"lift": "deadlift",
-						"trainingMax": 300,
-						"sets": [
-							{ "pct": 0.65, "reps": 5, "amrap": false },
-							{ "pct": 0.65, "reps": 5, "amrap": false },
-							{ "pct": 0.65, "reps": 5, "amrap": false }
+							{ "pct": 0.85, "reps": 5, "amrap": false }
 						]
 					}
 				],
-				"notes": "Broad jumps 3 × 5 first. PR set: stop a rep before a grind"
+				"coach": "wendler",
+				"detail": [
+					{ "label": "Scaling", "text": "Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set and log it; do not chase it. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last." },
+					{ "label": "Rest", "text": "2 min" }
+				]
+			},
+			{
+				"name": "Row 5k",
+				"kind": "metcon",
+				"minutes": 25,
+				"hard": true,
+				"prescriptions": [
+					{
+						"kind": "forTime",
+						"rounds": 1,
+						"movements": [
+							{ "movement": "row", "meters": 5000 }
+						]
+					}
+				],
+				"notes": "Even splits",
+				"coach": "glassman",
+				"detail": [
+					{ "label": "How", "text": "Planned session RPE 9. 5,000 m row for time; even splits. log the time; history 19:15 (2023), 20:10. Not fresh (after deadlift). After deadlifts, 4 min easy row with 3 short surges. No rower: 12 min easy AMRAP of 6 push-ups, 6 ab-mat sit-ups, 0.2 mi bike at RPE 4, no test; the day is then easy." },
+					{ "label": "Purpose", "text": "The missing row number, in the recovery week." },
+					{ "label": "Scaling", "text": "Back tight after deadlifts, use the no-rower version." }
+				]
 			},
 			{
 				"name": "Cool-down",
@@ -329,29 +373,28 @@
 		]
 	},
 	{
-		"date": "2027-01-30",
+		"id": "evo5-w08-sat",
+		"date": "2027-01-23",
 		"week": 8,
 		"title": "Long run",
-		"why": "The long Z1 run builds the aerobic base. Easy means easy: slower is fine.",
+		"why": "Cutback long run after Row 5k; arrive at Week 9 fresh.",
+		"signedBy": [
+			"first"
+		],
 		"location": "home",
 		"blocks": [
 			{
 				"name": "Long run",
 				"kind": "conditioning",
-				"minutes": 88,
+				"minutes": 66,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "steady", "movement": "run", "minutes": 88 }
+					{ "kind": "freeText", "text": "6 mi easy, no faster than 10:04/mi. Never more than 10% past your longest run of the last 30 days." }
 				],
-				"notes": "9:49/mi or slower · HR <75% max · RPE ≤3"
-			},
-			{
-				"name": "Cool-down",
-				"kind": "cooldown",
-				"minutes": 5,
-				"hard": false,
-				"prescriptions": [
-					{ "kind": "freeText", "text": "Walk · calf and hip stretch" }
+				"coach": "first",
+				"detail": [
+					{ "label": "Scaling", "text": "Legs heavy: 4.5 mi." },
+					{ "label": "Checkpoint Week 8", "text": "All easy runs at RPE 4 or less, no pain, no long run missed for pain or illness: Week 9-Week 11 as signed. Otherwise the long runs hold at the last completed length, everything else as written. The 10k is Week 12." }
 				]
 			}
 		]

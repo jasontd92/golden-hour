@@ -28,6 +28,8 @@ const metersPerMile = 1609.344;
 export function distance(meters: number): string {
 	const miles = Math.round(meters / metersPerMile);
 	if (miles >= 1 && Math.abs(miles * metersPerMile - meters) < 1) return `${miles} mi`;
+	const parts = Math.round((meters / metersPerMile) * 20) / 20;
+	if (parts > 0 && Math.abs(parts * metersPerMile - meters) < 0.01) return `${parts} mi`;
 	return meters >= 1000 && meters % 1000 === 0 ? `${meters / 1000} km` : `${meters} m`;
 }
 

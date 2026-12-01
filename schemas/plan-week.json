@@ -7,6 +7,10 @@
 	"items": {
 		"type": "object",
 		"properties": {
+			"id": {
+				"type": "string",
+				"pattern": "^evo\\d+-w\\d{2}-(mon|tue|wed|thu|fri|sat)$"
+			},
 			"date": {
 				"type": "string",
 				"format": "date",
@@ -15,7 +19,7 @@
 			"week": {
 				"type": "integer",
 				"minimum": 1,
-				"maximum": 17
+				"maximum": 13
 			},
 			"title": {
 				"type": "string",
@@ -26,6 +30,32 @@
 				"type": "string",
 				"minLength": 1,
 				"maxLength": 280
+			},
+			"label": {
+				"type": "string",
+				"minLength": 1,
+				"maxLength": 24
+			},
+			"tests": {
+				"type": "array",
+				"items": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"signedBy": {
+				"type": "array",
+				"items": {
+					"type": "string",
+					"enum": [
+						"glassman",
+						"wendler",
+						"hinshaw",
+						"seiler",
+						"first",
+						"bare"
+					]
+				}
 			},
 			"location": {
 				"type": "string",
@@ -1793,6 +1823,39 @@
 							"type": "string",
 							"minLength": 1,
 							"maxLength": 140
+						},
+						"coach": {
+							"type": "string",
+							"enum": [
+								"glassman",
+								"wendler",
+								"hinshaw",
+								"seiler",
+								"first",
+								"bare"
+							]
+						},
+						"detail": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"label": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 40
+									},
+									"text": {
+										"type": "string",
+										"minLength": 1
+									}
+								},
+								"required": [
+									"label",
+									"text"
+								],
+								"additionalProperties": false
+							}
 						}
 					},
 					"required": [
@@ -1807,10 +1870,12 @@
 			}
 		},
 		"required": [
+			"id",
 			"date",
 			"week",
 			"title",
 			"why",
+			"signedBy",
 			"location",
 			"blocks"
 		],

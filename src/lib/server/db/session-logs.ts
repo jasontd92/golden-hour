@@ -11,6 +11,7 @@ const fromIncoming = Object.fromEntries(
 export function toSessionRow({ kind, score, ...record }: SessionRecord, receivedAt: string): SessionLogRow {
 	return {
 		...record,
+		sessionId: record.sessionId ?? null,
 		scoreBlockIndex: score?.blockIndex ?? null,
 		scorePrescriptionIndex: score?.prescriptionIndex ?? null,
 		scoreType: score?.type ?? null,
@@ -22,12 +23,13 @@ export function toSessionRow({ kind, score, ...record }: SessionRecord, received
 }
 
 export function toSessionRecord(row: SessionLogRow): SessionRecord {
-	const { receivedAt, scoreBlockIndex, scorePrescriptionIndex, scoreType, scoreValue, note, deletedAt, ...required } = row;
+	const { receivedAt, sessionId, scoreBlockIndex, scorePrescriptionIndex, scoreType, scoreValue, note, deletedAt, ...required } = row;
 	const score = scoreType === null ? {} : { score: { blockIndex: scoreBlockIndex, prescriptionIndex: scorePrescriptionIndex, type: scoreType, value: scoreValue } };
 	return SessionRecord.parse({
 		kind: 'session',
 		...required,
 		...score,
+		...(sessionId === null ? {} : { sessionId }),
 		...(note === null ? {} : { note }),
 		...(deletedAt === null ? {} : { deletedAt })
 	});
