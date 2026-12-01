@@ -2,7 +2,7 @@ import type { LogRecord, SessionRecord } from '#lib/domain/log.ts';
 import type { PlanSession, SessionId } from '#lib/domain/plan.ts';
 import { newLogEntry, newSessionLog } from './entry.ts';
 import { restSeconds, wallClock, type Rest } from './rest.ts';
-import { firstRpe, maxRpe, minRpe, readScore, scoredPrescription, scoreText, type ScoredPrescription } from './session-step.ts';
+import { readScore, scoredPrescription, scoreText, type ScoredPrescription } from './session-step.ts';
 import { loggedAt, logSteps, nextLabel, type LogStep } from './steps.ts';
 import type { LogStore } from './store.ts';
 
@@ -111,14 +111,6 @@ export class LogFlow {
 
 	more(): void {
 		this.reps += 1;
-	}
-
-	easier(): void {
-		this.sessionRpe = this.sessionRpe === undefined ? firstRpe : Math.max(minRpe, this.sessionRpe - 1);
-	}
-
-	harder(): void {
-		this.sessionRpe = this.sessionRpe === undefined ? firstRpe : Math.min(maxRpe, this.sessionRpe + 1);
 	}
 
 	async #guarded(work: () => Promise<void>): Promise<void> {
