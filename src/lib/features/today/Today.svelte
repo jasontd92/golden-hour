@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { monthDay, weekdayName } from '#lib/domain/calendar.ts';
 	import type { PlanSession } from '#lib/domain/plan.ts';
 	import { pickToday } from '#lib/domain/schedule.ts';
@@ -7,8 +8,9 @@
 	let {
 		plan,
 		today,
-		startable
-	}: { plan: PlanSession[]; today: string; startable?: boolean } = $props();
+		startable,
+		day
+	}: { plan: PlanSession[]; today: string; startable?: boolean; day?: Snippet<[date: string, session: PlanSession | undefined]> } = $props();
 
 	const pick = $derived(pickToday(plan, today));
 </script>
@@ -20,13 +22,16 @@
 			session={pick.session}
 			dayLabel={pick.beforePlan ? `${weekdayName(date)}, ${monthDay(date)}` : weekdayName(date)}
 			{startable}
-		/>
+		>
+			{#snippet actions()}{@render day?.(date, pick.session)}{/snippet}
+		</SessionView>
 	{/key}
 {:else}
 	<header>
 		<p>{weekdayName(pick.date)}</p>
 		<h1>Rest</h1>
 	</header>
+	{@render day?.(pick.date, undefined)}
 {/if}
 
 <style>

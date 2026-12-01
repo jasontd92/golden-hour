@@ -1,9 +1,10 @@
 import { openDB, type DBSchema } from 'idb';
-import { isSessionRecord, LogEntry, LogRecord, replaceSession, SessionLog, SessionRecord, sessionsByDate, type SessionsByDate, SyncRecord } from '#lib/domain/log.ts';
+import { isActivityRecord, isSetRecord, isTimeOffRecord, LogEntry, LogRecord, replaceSession, SessionLog, SessionRecord, sessionsByDate, type SessionsByDate, AnyRecord } from '#lib/domain/log.ts';
+import { Activity, ActivityRecord, TimeOff, TimeOffRecord, type DayRecords } from '#lib/domain/time-off.ts';
 
 interface StoredRecord {
 	id: string;
-	record: SyncRecord;
+	record: AnyRecord;
 	pending: 0 | 1;
 }
 
@@ -13,20 +14,27 @@ interface LogDb extends DBSchema {
 
 export type Amendment = Partial<Pick<LogEntry, 'rpe' | 'note'>>;
 
-const isLive = (record: SyncRecord) => !record.deletedAt;
+export type TimeOffChange = Partial<Pick<TimeOff, 'to' | 'gear' | 'note' | 'reason'>>;
+
+const isLive = (record: AnyRecord) => !record.deletedAt;
 
 export interface LogStore {
 	save(entry: LogEntry): Promise<LogRecord>;
 	saveSession(session: SessionLog): Promise<SessionRecord>;
 	undo(id: string, at?: Date): Promise<void>;
 	amend(id: string, amendment: Amendment): Promise<void>;
+	saveTimeOff(timeOff: TimeOff): Promise<TimeOffRecord>;
+	saveActivity(activity: Activity): Promise<ActivityRecord>;
+	changeTimeOff(id: string, change: TimeOffChange): Promise<void>;
+	days(): Promise<DayRecords>;
+	merge(records: readonly AnyRecord[]): Promise<number>;
 	entries(): Promise<LogRecord[]>;
 	sessions(): Promise<SessionsByDate>;
 	sessionOn(date: string): Promise<SessionRecord | undefined>;
-	pending(limit: number): Promise<SyncRecord[]>;
+	pending(limit: number): Promise<AnyRecord[]>;
 	pendingCount(): Promise<number>;
-	acknowledge(sent: SyncRecord[], accepted: string[]): Promise<number>;
-	stillPending(sent: SyncRecord[]): Promise<number>;
+	acknowledge(sent: AnyRecord[], accepted: string[]): Promise<number>;
+	stillPending(sent: AnyRecord[]): Promise<number>;
 	close(): void;
 }
 
@@ -40,7 +48,7 @@ export async function openLogStore(name = 'golden-hour-log'): Promise<LogStore> 
 		}
 	});
 
-	async function add<R extends SyncRecord>(record: R): Promise<R> {
+	async function add<R extends AnyRecord>(record: R): Promise<R> {
 		const tx = db.transaction('records', 'readwrite');
 		await Promise.all([tx.store.add({ id: record.id, record, pending: 1 }), tx.done]);
 		return record;
@@ -58,12 +66,12 @@ export async function openLogStore(name = 'golden-hour-log'): Promise<LogStore> 
 		return record;
 	}
 
-	async function revise(id: string, change: (record: SyncRecord) => SyncRecord): Promise<void> {
+	async function revise(id: string, change: (record: AnyRecord) => AnyRecord): Promise<void> {
 		const tx = db.transaction('records', 'readwrite');
 		const stored = await tx.store.get(id);
 		if (!stored) throw new Error(`No log entry ${id} to change.`);
 		if (stored.record.deletedAt) throw new Error(`Log entry ${id} was undone.`);
-		const record = SyncRecord.parse(withoutUndefined({ ...change(stored.record), revision: stored.record.revision + 1 }));
+		const record = AnyRecord.parse(withoutUndefined({ ...change(stored.record), revision: stored.record.revision + 1 }));
 		await Promise.all([tx.store.put({ id, record, pending: 1 }), tx.done]);
 	}
 
@@ -72,7 +80,26 @@ export async function openLogStore(name = 'golden-hour-log'): Promise<LogStore> 
 		saveSession,
 		undo: (id, at = new Date()) => revise(id, (record) => ({ ...record, deletedAt: at.toISOString() })),
 		amend: (id, amendment) => revise(id, (record) => ({ ...record, ...amendment })),
-		entries: async () => (await all()).filter((record): record is LogRecord => isLive(record) && !isSessionRecord(record)),
+		saveTimeOff: async (timeOff) => add(TimeOffRecord.parse(withoutUndefined({ ...TimeOff.parse(timeOff), revision: 1 }))),
+		saveActivity: async (activity) => add(ActivityRecord.parse(withoutUndefined({ ...Activity.parse(activity), revision: 1 }))),
+		changeTimeOff: (id, change) => revise(id, (record) => ({ ...record, ...change })),
+		async days() {
+			const live = (await all()).filter(isLive);
+			return { timeOff: live.filter(isTimeOffRecord), activities: live.filter(isActivityRecord) };
+		},
+		async merge(records) {
+			const tx = db.transaction('records', 'readwrite');
+			let changed = 0;
+			for (const record of records) {
+				const stored = await tx.store.get(record.id);
+				if (stored && stored.record.revision >= record.revision) continue;
+				await tx.store.put({ id: record.id, record, pending: 0 });
+				changed++;
+			}
+			await tx.done;
+			return changed;
+		},
+		entries: async () => (await all()).filter((record): record is LogRecord => isLive(record) && isSetRecord(record)),
 		sessions: async () => sessionsByDate((await all()).filter(isLive)),
 		sessionOn: async (date) => sessionsByDate(await all()).get(date),
 		async pending(limit) {
