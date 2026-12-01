@@ -122,6 +122,43 @@ describe('loggedText', () => {
 	});
 });
 
+describe('the Friday clean and jerk single on the day', () => {
+	const friday = planWeek('01').find((s) => s.id === 'evo5-w01-fri')!;
+	const blockIndex = friday.blocks.findIndex((b) => b.name === 'Clean and jerk single');
+	const deadlift = friday.blocks.findIndex((b) => b.name === 'Deadlift');
+	const prescriptionIndex = friday.blocks[blockIndex]!.prescriptions.findIndex((p) => p.kind === 'fixedSets');
+	const single = (load: number, minute = 0): LogRecord => ({ ...set(blockIndex, 0, 1, minute, prescriptionIndex), movement: 'clean_and_jerk', load });
+	const shown = (records: (LogRecord | SessionRecord)[]) => blockLines(friday.blocks[blockIndex]!).map((line) => loggedText(line, blockIndex, dayLog(records, '2026-12-07'))).filter((text) => text !== undefined);
+
+	it('names the single with no number to aim for (rules out a target load in its line)', () => {
+		const line = blockLines(friday.blocks[blockIndex]!)[prescriptionIndex];
+		expect(line?.text).toMatch(/^Clean and jerk/);
+		expect(line?.text).not.toMatch(/\d/);
+	});
+
+	it('shows the logged weight, fractions kept, and the latest when logged twice (rules out showing 1 rep, rounding, or the older weight)', () => {
+		expect(shown([single(132.5)])).toEqual(['✓ 132.5 lb']);
+		expect(shown([single(135, 1), single(145, 2)])).toEqual(['✓ 145 lb']);
+	});
+
+	it('reads blank before it is reached, Skipped once a later set or the session is logged (rules out one mark for both)', () => {
+		expect(shown([])).toEqual([]);
+		expect(shown([set(0, 0, 5)])).toEqual([]);
+		expect(shown([set(deadlift, 0, 5)])).toEqual(['Skipped']);
+		expect(shown([sessionRecord()])).toEqual(['Skipped']);
+	});
+
+	it('is not Skipped when it was logged and later sets followed (rules out Skipped from later sets alone)', () => {
+		expect(shown([single(135), set(deadlift, 0, 5, 1), sessionRecord()])).toEqual(['✓ 135 lb']);
+	});
+
+	it('leaves a deadlift set that was not logged blank, never Skipped (rules out Skipped on every step)', () => {
+		const lines = blockLines(friday.blocks[deadlift]!);
+		const log = dayLog([set(deadlift, 2, 5), sessionRecord()], '2026-12-07');
+		expect(lines.map((line) => loggedText(line, deadlift, log)).slice(0, 3)).toEqual([undefined, undefined, '✓ 5']);
+	});
+});
+
 describe('movementLine', () => {
 	it('uses the singular for one rep and for distance, time and calories', () => {
 		expect(movementLine({ movement: 'burpee', reps: 1 })).toBe('1 burpee');

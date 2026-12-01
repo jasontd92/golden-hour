@@ -162,9 +162,48 @@ describe('the plan follows the signed weeks', () => {
 		}
 	});
 
-	it('keeps the 12-04 clean and jerk before the deadlifts (rules out appending it after the main sets)', () => {
-		const deadlift = on('2026-12-04')?.blocks.find((b) => b.name === 'Deadlift');
-		expect(deadlift?.prescriptions.map((p) => p.kind)).toEqual(['freeText', 'percentSets']);
+	describe('the 12-04 clean and jerk single', () => {
+		const friday = on('2026-12-04');
+		const block = (name: string) => friday?.blocks.find((b) => b.name === name);
+		const face = (name: string) => block(name)?.prescriptions.flatMap((p) => (p.kind === 'freeText' ? [p.text] : [])) ?? [];
+
+		it('is its own 12 min block straight before a 9 min Deadlift, under the same title (rules out appending it after the main sets, double-counting its minutes or retitling the day)', () => {
+			expect(friday).toMatchObject({ id: 'evo5-w01-fri', title: 'Deadlift + Metcon' });
+			expect(friday?.blocks.map((b) => [b.name, b.minutes])).toEqual([
+				['Warm-up', 10],
+				['Clean and jerk single', 12],
+				['Deadlift', 9],
+				['Metcon', 9],
+				['Cool-down', 5]
+			]);
+		});
+
+		it('is no longer inside Deadlift, on its face or behind More (rules out copying the paragraph instead of moving it)', () => {
+			expect(block('Deadlift')).toBeDefined();
+			expect(JSON.stringify(block('Deadlift'))).not.toMatch(/clean.and.jerk|empty bar/i);
+			expect(block('Deadlift')?.prescriptions.filter((p) => p.kind === 'percentSets')).toHaveLength(1);
+		});
+
+		it('says on its face that a day still unwell is dropped, not made up (rules out the line only behind More, or only the session check)', () => {
+			expect(face('Clean and jerk single').join('\n')).toContain('Still unwell: rest, the whole session; dropped, not made up.');
+		});
+
+		it('has the clean-or-not line on the face of Deadlift (rules out the line only on the press day, or behind More)', () => {
+			expect(face('Deadlift')).toContain('Log every set as clean or not. One missed or ugly rep: the next training max does not rise.');
+		});
+
+		it('is one set of one rep whose weight is entered, and the only such step in the plan (rules out build-up sets, or weights left blank on other lifts)', () => {
+			const entered = sessions.flatMap((s) => s.blocks.flatMap((b) => b.prescriptions.flatMap((p) => ('enterLoad' in p && p.enterLoad ? [[s.id, b.name, p]] : []))));
+			expect(entered).toEqual([['evo5-w01-fri', 'Clean and jerk single', { kind: 'fixedSets', movement: 'clean_and_jerk', sets: 1, reps: 1, enterLoad: true }]]);
+		});
+
+		it('gets no target from a measured clean and jerk, and moves no training max (rules out a prefilled number from the inputs)', () => {
+			const measured = withInputs({ cleanAndJerk: 185 });
+			const single = measured[0]?.find((s) => s.date === '2026-12-04')?.blocks.find((b) => b.name === 'Clean and jerk single');
+			expect(single).toEqual(block('Clean and jerk single'));
+			expect(JSON.stringify(single)).not.toContain('185');
+			expect(trainingMaxesOf(measured)).toEqual(planned);
+		});
 	});
 
 	it('keeps the condition on the Week 10 press Joker: only after 3 or more clean, fast reps (rules out an unconditional max single)', () => {
