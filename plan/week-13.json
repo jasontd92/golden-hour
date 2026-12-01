@@ -118,7 +118,7 @@
 				"detail": [
 					{ "label": "Purpose", "text": "Easy legs after Monday's bike and two days before the mile." },
 					{ "label": "Scaling", "text": "Sore or tight from the 10k: walk 20 min instead. Wed 2/24 and Fri 2/26: off or a 20 min walk; no running. The mile (2/25, 2.4 mi with warmup) and 400 (2/27, 2 mi) are Hinshaw's; the week is about 5.9 mi." },
-					{ "label": "Coming back", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." },
+					{ "label": "Coming back from pain", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." },
 					{ "label": "If it is not going well", "text": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up." },
 					{ "label": "Log", "text": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY." }
 				]
@@ -169,7 +169,7 @@
 					{ "label": "How", "text": "Wed 2/24: off or easy. Planned RPE 9-10." },
 					{ "label": "Where", "text": "The Week 4 track, surface and shoes; note any difference in temperature or wind." },
 					{ "label": "Scaling", "text": "None. Hamstring or calf tight, or the 10k still in the legs: skip it; no make-up. Easy 20 min instead." },
-					{ "label": "Coming back", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." }
+					{ "label": "Coming back from pain", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." }
 				]
 			}
 		]
@@ -220,7 +220,7 @@
 					{ "label": "Where", "text": "Week 8's track if possible; choose a venue with a barbell near enough for Grace 10-15 min later. If there is none, log the gap. Planned RPE 9 for the day." },
 					{ "label": "Scaling", "text": "None. If tight: skip the 400 and do Grace fresh; say so." },
 					{ "label": "Report", "text": "400 against 70 (November), the Week 8 time and 64.95 (best). Mile against Week 4's. The fatigue factor at the retest, worked out from both times, against Week 4's, which paired the Week 4 mile with November's 400. The fatigue factor is not a score: a lower number with a slower 400 is a loss of speed. Read both times first. If the mile or the 400 was skipped there is no retest fatigue factor: leave it blank, and report the one that was run. Do not substitute the Week 8 400. Grace followed the 400 as in November, so compare those two; Week 9's Grace was not fresh." },
-					{ "label": "Coming back", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." },
+					{ "label": "Coming back from pain", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." },
 					{ "label": "Fatigue factor", "text": "Fatigue factor = ln(mile seconds / 400 seconds) / 1.392 - 1, both from this week." }
 				]
 			},

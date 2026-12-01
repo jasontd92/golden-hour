@@ -10,9 +10,14 @@
 			]
 		},
 		{
+			"title": "Runs: every reason",
+			"lines": [
+				"Easy means RPE 4 or less, whatever was planned. The share is of planned miles, warm-up included; then take the smaller of that and 10% past your longest run of the last 30 days (no run in 30 days: 3 mi). Where two limits apply to one run (the share, 25 min, the ski share, the 10% cap), take the smallest; they never stack."
+			]
+		},
+		{
 			"title": "Runs: sick",
 			"lines": [
-				"Easy means RPE 4 or less, whatever was planned. The share is of planned miles, warm-up included; then take the smaller of that and 10% past your longest run of the last 30 days (no run in 30 days: 3 mi). Where two limits apply to one run (the share, 25 min, the ski share, the 10% cap), take the smallest; they never stack.",
 				"1-2 days off: first run easy, 70% of the miles, at most 25 min.",
 				"3-6: first 2 runs easy at 70%; first long run back 70%.",
 				"7-13: first 3 runs easy at 60%; next 3 at 75%.",

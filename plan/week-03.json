@@ -221,7 +221,7 @@
 				"detail": [
 					{ "label": "Scaling", "text": "If RPE 7 is slower than 8:53/mi in mile 1, stay at RPE 6-7 and ignore pace for the rest. Heavy legs from Mon: 1.5 mi. Pain: stop." },
 					{ "label": "Log", "text": "Each mile's split, RPE, label HARD." },
-					{ "label": "Coming back", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." }
+					{ "label": "Coming back from pain", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." }
 				]
 			}
 		]
@@ -252,7 +252,7 @@
 				"coach": "first",
 				"detail": [
 					{ "label": "Scaling", "text": "Legs heavy: slower, walk breaks; the bike at the same minutes if sore." },
-					{ "label": "Coming back", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." },
+					{ "label": "Coming back from pain", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." },
 					{ "label": "If it is not going well", "text": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up." },
 					{ "label": "Log", "text": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY." }
 				]
@@ -370,7 +370,8 @@
 						]
 					},
 					{ "kind": "freeText", "text": "RPE 7 for the day." },
-					{ "kind": "freeText", "text": "Fatigue rule fired, so easy practice today: RPE 4 or less, no clock, no runs at 10k pace; bike 0.3 mi easy for each. Runs on pace; lose time elsewhere." }
+					{ "kind": "freeText", "text": "Fatigue rule fired, so easy practice today: RPE 4 or less, no clock, no runs at 10k pace; bike 0.3 mi easy for each." },
+					{ "kind": "freeText", "text": "Runs on pace; lose time elsewhere." }
 				],
 				"notes": "Runs at 10k pace · strict pull-ups · dumbbells 35 lb each",
 				"coach": "glassman",
@@ -419,7 +420,7 @@
 				"coach": "first",
 				"detail": [
 					{ "label": "Scaling", "text": "If Fri's deadlift left the back or hamstrings tight, stop at 4.5 mi or use the bike." },
-					{ "label": "Coming back", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." },
+					{ "label": "Coming back from pain", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." },
 					{ "label": "If it is not going well", "text": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up." },
 					{ "label": "Log", "text": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY." }
 				]

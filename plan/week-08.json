@@ -231,9 +231,9 @@
 				"coach": "hinshaw",
 				"detail": [
 					{ "label": "Where", "text": "Measured 400 m track if clear, else rec-center indoor track; not a treadmill. Record track, surface, temperature and shoes. Planned RPE 8 for the session." },
-					{ "label": "Scaling", "text": "Ill: no session. Tight hamstring or calf, or unsafe ground: 2.5 mi easy. In each case no 400, the 400 time stays 70." },
+					{ "label": "Scaling", "text": "Ill: no session. Tight hamstring or calf, or unsafe ground: 2.5 mi easy. In each case no 400, the 400 time stays 70. Do not repeat it this week; Row 5k is Friday." },
 					{ "label": "Checkpoint Week 8", "text": "A clean run (full effort, measured track, no tightness) becomes the 400 time for the Week 10 Bombolini. The mile time and 10k pace do not change." },
-					{ "label": "Coming back", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." }
+					{ "label": "Coming back from pain", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." }
 				]
 			}
 		]
@@ -265,7 +265,7 @@
 				"detail": [
 					{ "label": "Cut stated", "text": "The hour holds run 39 + cooldown 5 + transition 5, leaving about 11 min: skill 5 and Bare's trunk work 2 fit (56). If the run passes 39 min, trunk work goes first, then skill." },
 					{ "label": "Scaling", "text": "Hamstrings or calves tight after the 400: 2 mi or the bike." },
-					{ "label": "Coming back", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." },
+					{ "label": "Coming back from pain", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." },
 					{ "label": "If it is not going well", "text": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up." },
 					{ "label": "Log", "text": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY." }
 				]
@@ -421,7 +421,7 @@
 				"detail": [
 					{ "label": "Scaling", "text": "Legs heavy: 4.5 mi." },
 					{ "label": "Checkpoint Week 8", "text": "All easy runs at RPE 4 or less, no pain, no long run missed for pain or illness: Week 9-Week 11 as signed. Otherwise every long run in Weeks 9-11 is the smallest of: the planned miles; your last long run not shortened by a return or ski rule; 10% past your longest run of the last 30 days. Everything else as written." },
-					{ "label": "Coming back", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." },
+					{ "label": "Coming back from pain", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." },
 					{ "label": "If it is not going well", "text": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up." },
 					{ "label": "Log", "text": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY." }
 				]

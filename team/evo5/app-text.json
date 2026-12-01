@@ -188,7 +188,8 @@
 			"Pacing metcon": {
 				"after": [
 					"RPE 7 for the day.",
-					"Fatigue rule fired, so easy practice today: RPE 4 or less, no clock, no runs at 10k pace; bike 0.3 mi easy for each. Runs on pace; lose time elsewhere."
+					"Fatigue rule fired, so easy practice today: RPE 4 or less, no clock, no runs at 10k pace; bike 0.3 mi easy for each.",
+					"Runs on pace; lose time elsewhere."
 				],
 				"more": {
 					"Fatigue rule": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them.",
@@ -356,7 +357,8 @@
 			"Pacing metcon": {
 				"after": [
 					"RPE 7 for the day.",
-					"Fatigue rule fired, so easy practice today: RPE 4 or less, no clock, no runs at 10k pace; bike 0.3 mi easy for each. Runs on pace; lose time elsewhere."
+					"Fatigue rule fired, so easy practice today: RPE 4 or less, no clock, no runs at 10k pace; bike 0.3 mi easy for each.",
+					"Runs on pace; lose time elsewhere."
 				],
 				"more": {
 					"Fatigue rule": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them.",
@@ -642,7 +644,7 @@
 					"Pain or calf tightness: stop, walk home, log it."
 				],
 				"more": {
-					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"Coming back from pain": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
 					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
 					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
 				}
@@ -754,7 +756,7 @@
 					"Pain or calf tightness: stop, walk home, log it."
 				],
 				"more": {
-					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"Coming back from pain": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
 					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
 					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
 				}
@@ -772,7 +774,7 @@
 					"Pain or calf tightness: stop, walk home, log it."
 				],
 				"more": {
-					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"Coming back from pain": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
 					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
 					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
 				}
@@ -796,7 +798,7 @@
 					"Pain or calf tightness: stop, walk home, log it."
 				],
 				"more": {
-					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"Coming back from pain": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
 					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
 					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
 				}
@@ -813,7 +815,7 @@
 					"Pain or calf tightness: stop, walk home, log it."
 				],
 				"more": {
-					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"Coming back from pain": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
 					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
 					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
 				}
@@ -831,7 +833,7 @@
 					"Pain or calf tightness: stop, walk home, log it."
 				],
 				"more": {
-					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"Coming back from pain": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
 					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
 					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
 				}
@@ -849,7 +851,7 @@
 					"Checkpoint: every easy run at RPE 4 or less, no pain, no long run missed for pain or illness (skiing, travel or a holiday is not a failure): month 2 as signed. Otherwise, until the Week 8 checkpoint: every long run is at most 6 mi (and at most 10% past your longest run of the last 30 days), drop the Week 7 Tue run, everything else as written."
 				],
 				"more": {
-					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"Coming back from pain": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
 					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
 					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
 				},
@@ -870,7 +872,7 @@
 					"Pain or calf tightness: stop, walk home, log it."
 				],
 				"more": {
-					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"Coming back from pain": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
 					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
 					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
 				},
@@ -895,7 +897,7 @@
 					"Pain or calf tightness: stop, walk home, log it."
 				],
 				"more": {
-					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"Coming back from pain": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
 					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
 					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
 				}
@@ -913,7 +915,7 @@
 					"Pain or calf tightness: stop, walk home, log it."
 				],
 				"more": {
-					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"Coming back from pain": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
 					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
 					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
 				}
@@ -930,7 +932,7 @@
 					"Pain or calf tightness: stop, walk home, log it."
 				],
 				"more": {
-					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"Coming back from pain": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
 					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
 					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
 				}
@@ -948,7 +950,7 @@
 					"Pain or calf tightness: stop, walk home, log it."
 				],
 				"more": {
-					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"Coming back from pain": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
 					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
 					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
 				}
@@ -965,7 +967,7 @@
 					"Pain or calf tightness: stop, walk home, log it."
 				],
 				"more": {
-					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"Coming back from pain": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
 					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
 					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
 				}
@@ -983,7 +985,7 @@
 					"Pain or calf tightness: stop, walk home, log it."
 				],
 				"more": {
-					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"Coming back from pain": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
 					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
 					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
 				}
@@ -1006,7 +1008,7 @@
 					"Checkpoint: all easy runs at RPE 4 or less, no pain, no long run missed for pain or illness: Week 9-Week 11 as signed. Otherwise every long run in Weeks 9-11 is the smallest of: the planned miles; your last long run not shortened by a return or ski rule; 10% past your longest run of the last 30 days. Everything else as written."
 				],
 				"more": {
-					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"Coming back from pain": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
 					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
 					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
 				},
@@ -1027,7 +1029,7 @@
 					"Pain or calf tightness: stop, walk home, log it."
 				],
 				"more": {
-					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"Coming back from pain": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
 					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
 					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
 				}
@@ -1044,7 +1046,7 @@
 					"Pain or calf tightness: stop, walk home, log it."
 				],
 				"more": {
-					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"Coming back from pain": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
 					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
 					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
 				}
@@ -1062,7 +1064,7 @@
 					"Pain or calf tightness: stop, walk home, log it."
 				],
 				"more": {
-					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"Coming back from pain": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
 					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
 					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
 				}
@@ -1079,7 +1081,7 @@
 					"Pain or calf tightness: stop, walk home, log it."
 				],
 				"more": {
-					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"Coming back from pain": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
 					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
 					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
 				}
@@ -1097,7 +1099,7 @@
 					"Pain or calf tightness: stop, walk home, log it."
 				],
 				"more": {
-					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"Coming back from pain": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
 					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
 					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
 				}
@@ -1114,7 +1116,7 @@
 					"Pain or calf tightness: stop, walk home, log it."
 				],
 				"more": {
-					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"Coming back from pain": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
 					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
 					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
 				}
@@ -1132,7 +1134,7 @@
 					"Tomorrow, Friday: off, or an easy 20 min walk. No run, no hard work. Off if anything is sore."
 				],
 				"more": {
-					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"Coming back from pain": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
 					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
 					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
 				}
@@ -1150,7 +1152,7 @@
 					"Tomorrow, Wednesday: off, or an easy 20 min walk. No run, no hard work. Off if anything is sore."
 				],
 				"more": {
-					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"Coming back from pain": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
 					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
 					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
 				}
@@ -1170,7 +1172,7 @@
 					"Pain or calf tightness: stop, walk home, log it."
 				],
 				"more": {
-					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first."
+					"Coming back from pain": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first."
 				}
 			}
 		}
@@ -1183,7 +1185,7 @@
 					"Plan RPE 7, whole session."
 				],
 				"more": {
-					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first."
+					"Coming back from pain": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first."
 				}
 			}
 		}
@@ -1196,7 +1198,7 @@
 					"Planned session RPE 9 (test)."
 				],
 				"more": {
-					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first."
+					"Coming back from pain": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first."
 				},
 				"before": [
 					"Run it only if: no pain on a run or lift in the last 7 days; no illness; this is not a run that the missed-days rules make easy or shortened; any sick or hurt absence of 3 or more days ended at least 7 days ago; any absence of 14 or more days ended at least 14 days ago; and your longest run of the last 30 days is 5.7 mi or more. Longest 5.7 to 6.59 mi: no 1 mi warm-up, warm up on the bike. If any condition fails, drop the 10k: pain or illness, rest; otherwise easy, at most 6 mi and at most 10% past your longest run of the last 30 days, with the missed-days multiplier if one applies. The 10k pace stays November's."
@@ -1221,7 +1223,7 @@
 					"RPE 9-10 (test)."
 				],
 				"more": {
-					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"Coming back from pain": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
 					"Fatigue factor": "Fatigue factor = ln(mile seconds / 70) / 1.392 - 1. (70 is November's 400.)"
 				},
 				"before": [
@@ -1229,6 +1231,20 @@
 				],
 				"rewrite": {
 					"Scaling": "Ill: no session. Sore or unsafe ground: 2.5 mi easy instead. In each case the mile moves once to Week 6 Wed."
+				},
+				"swap": {
+					"How": [
+						[
+							" Emphasis changes; the calendar and miles do not.",
+							""
+						]
+					],
+					"Checkpoint Week 4": [
+						[
+							"Protect my paced sessions at their pace.",
+							"Protect my paced sessions at their pace. Emphasis changes; the calendar and miles do not."
+						]
+					]
 				}
 			}
 		},
@@ -1242,13 +1258,13 @@
 					"RPE 8, whole session (test)."
 				],
 				"more": {
-					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first."
+					"Coming back from pain": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first."
 				},
 				"before": [
 					"Any symptom this morning counts as ill: no session. Pain on a run or lift in the last 7 days: no test. Back from missed days: day 4 at the earliest after 1-6 days off, day 11 after 7-13, day 15 after 14 or more, and not while runs are easy or shortened by the return rules. Travel or other, 1-2 days: as written."
 				],
 				"rewrite": {
-					"Scaling": "Ill: no session. Tight hamstring or calf, or unsafe ground: 2.5 mi easy. In each case no 400, the 400 time stays 70."
+					"Scaling": "Ill: no session. Tight hamstring or calf, or unsafe ground: 2.5 mi easy. In each case no 400, the 400 time stays 70. Do not repeat it this week; Row 5k is Friday."
 				},
 				"reword": {
 					"Easy running": [
@@ -1271,7 +1287,7 @@
 					"Tomorrow, Friday: off, or an easy 20 min walk. No run, no hard work. Off if anything is sore."
 				],
 				"more": {
-					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first."
+					"Coming back from pain": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first."
 				},
 				"before": [
 					"Any symptom this morning counts as ill: no session. Pain on a run or lift in the last 7 days: no test. Back from missed days: day 4 at the earliest after 1-6 days off, day 11 after 7-13, day 15 after 14 or more, and not while runs are easy or shortened by the return rules. Travel or other, 1-2 days: as written."
@@ -1296,7 +1312,7 @@
 					"RPE 9 for the day, 400 and Grace (test)."
 				],
 				"more": {
-					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"Coming back from pain": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
 					"Fatigue factor": "Fatigue factor = ln(mile seconds / 400 seconds) / 1.392 - 1, both from this week."
 				},
 				"before": [
