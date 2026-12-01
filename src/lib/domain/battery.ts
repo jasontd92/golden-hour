@@ -9,12 +9,11 @@ export const testBattery: readonly string[] = [
 	'grace',
 	'fran',
 	'diane',
-	'amanda',
-	'cindy',
-	'jason-cunningham'
+	'fight-gone-bad',
+	'most-improved-wod-3-cardio'
 ];
 
-export const testsOutsideCatalog = ['max-ring-dips', 'submax-run', 'mile-time-trial', 'body-comp'] as const;
+export const testsOutsideCatalog = ['max-ring-dips', 'max-hspu', 'mile-time-trial'] as const;
 export type TestOutsideCatalog = (typeof testsOutsideCatalog)[number];
 
 const rank = new Map<string, number>(testBattery.map((id, index) => [id, index]));

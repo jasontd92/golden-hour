@@ -11,6 +11,7 @@ const fromIncoming = Object.fromEntries(
 export function toRow(record: LogRecord, receivedAt: string): LogEntryRow {
 	return {
 		...record,
+		sessionId: record.sessionId ?? null,
 		load: record.load ?? null,
 		rpe: record.rpe ?? null,
 		note: record.note ?? null,
@@ -20,9 +21,10 @@ export function toRow(record: LogRecord, receivedAt: string): LogEntryRow {
 }
 
 export function toRecord(row: LogEntryRow): LogRecord {
-	const { receivedAt, load, rpe, note, deletedAt, ...required } = row;
+	const { receivedAt, sessionId, load, rpe, note, deletedAt, ...required } = row;
 	return LogRecord.parse({
 		...required,
+		...(sessionId === null ? {} : { sessionId }),
 		...(load === null ? {} : { load }),
 		...(rpe === null ? {} : { rpe }),
 		...(note === null ? {} : { note }),

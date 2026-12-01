@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { ScoreType } from './history.ts';
 import { MovementId } from './movements.ts';
+import { SessionId } from './plan.ts';
 import { ActivityRecord, TimeOffRecord } from './time-off.ts';
 
 const index = z.int().nonnegative();
@@ -14,6 +15,7 @@ export type LogEntryId = z.infer<typeof LogEntryId>;
 
 export const LogEntry = z.strictObject({
 	id: LogEntryId,
+	sessionId: SessionId.optional(),
 	sessionDate: z.iso.date(),
 	blockIndex: index,
 	prescriptionIndex: index,
@@ -45,6 +47,7 @@ export type SessionScore = z.infer<typeof SessionScore>;
 export const SessionLog = z.strictObject({
 	kind: z.literal('session'),
 	id: LogEntryId,
+	sessionId: SessionId.optional(),
 	sessionDate: z.iso.date(),
 	rpe: z.int().min(1).max(10),
 	score: SessionScore.optional(),

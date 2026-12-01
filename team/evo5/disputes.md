@@ -1,0 +1,94 @@
+- 2026-11-30 | Thu tempo, three quality runs | FIRST vs Seiler/Hinshaw | hard days Mon/Wed/Fri; tempo placed W3, W7 Wed | settled by agreement, no split
+- 2026-11-30 | second quality run | Hinshaw vs Seiler/Glassman | Hinshaw concedes to one Wed, gets Fri gear metcons W5, W9
+- 2026-11-30 | isolation and quality Thu | Bare | conceded both
+- 2026-11-30 | Thu deadlift, upper-day conditioning | Wendler | conceded to Fri, long metcons capped by FSL 3x5
+- 2026-11-30 | third metcon | Glassman (conceded) | Seiler's hard-day ceiling; two per week, long domain every third week
+- 2026-11-30 | W1 volume | Bare vs FIRST | glassman rules: signed table default, lower ramp if highest week < 9 mi (athlete's own "5 to 10"); W5 13.2
+- 2026-11-30 | mile retest | Hinshaw (Mar 3) vs FIRST (no speed to Mar 5) | glassman: Thu Mar 4, mile yields to the 400; FIRST yields, reason noted
+- 2026-11-30 | skill tests two per week in W2 and tests-per-week ceiling | Seiler | open, see approval round
+- 2026-11-30 | shape.md §4 lower ramp lacks W5+; §3 metcon running unlimited outside W5/W9 | FIRST OBJECT | Frandsen cap; agree-running fourth-exposure rule | open, with glassman
+- 2026-11-30 | shape §3, §4 | FIRST OBJECT x2 (metcon running, lower ramp past W4) | both replacements accepted verbatim
+- 2026-11-30 | shape.md draft 1 | Seiler: W8 Mon RPE 5 vs 4; no monitoring/adaptation section; 'effort overrides' too wide. Skill tests W2 and test ceiling: Seiler concedes | outcome: pending glassman
+- 2026-11-30 | shape line W8 Mon RPE, monitoring rules, effort scope | Seiler OBJECT x3 | all three accepted; skill tests row settled as practice-day exceptions
+- 2026-11-30 | shape.md draft 1 | Wendler OBJECT x4: §5 PR-set wording; §8 no TM hold rule; §3 W8 Fri deadlift FSL before Row 5k; §6 W2 Tue HSPU order. Reasons: agree-lifting.md; profile §4.4, §4.6 | outcome: pending glassman
+- 2026-11-30 | shape.md draft 1 | Hinshaw OBJECT x4: §4 'effort overrides' (with Seiler), §7 MI#3 unplaced and Wed 3/3 blank, §8 missing gear formulas/FF_s/T400 update | profile §6, agree-hinshaw-seiler §4 | outcome: pending glassman
+- 2026-11-30 | effort scope, 3/3 rest, variables, W5/W9 wording | Hinshaw OBJECT | accepted
+- 2026-11-30 | MI #3 retest | Hinshaw OBJECT: battery omission | glassman accepts W10 Mon after squat; FIRST and Seiler asked on miles (Thu 3, Tue run dropped: total 15.5)
+- 2026-11-30 | shape §5 PR sets, §8 TM hold, W8 Fri no FSL, W2 Tue order | Wendler OBJECT x4 | all accepted; Bare asked in the approval round
+- 2026-11-30 | FIRST OBJECT (lower ramp, metcon running) | pasted by glassman | resolved; FIRST approval conditional on W10 totals and Tue lines in shape.md
+- 2026-11-30 | W10 miles 15.5, Tue run swap | FIRST condition | applied, FIRST approves shape.md
+- 2026-11-30 | W10 MI #3 (50% easy, with W9 back to back) and shape.md | Seiler | accepted, APPROVE; three earlier objections adopted
+- 2026-11-30 | W10 50% easy | Seiler | accepted, cost stated; shape.md APPROVED by seiler
+- 2026-11-30 | shape.md draft 1 | Bare OBJECT x6: W10 Mon no squat FSL with MI #3; W10 total 15.5 with Tue run deleted; W10 Fri short no loaded hinge/squat; lower ramp W3 10.3; §10 recovery rule; §8/§10 bodyweight and RPE baselines. Reasons: profile §4.5, §4.9, §4.10; gate ruling §5 | outcome: pending glassman
+- 2026-11-30 | shape draft 1 | Bare OBJECT x6 (W10 no FSL, W10 totals, W10 Fri, ramp W3 10.3, recovery rule, baselines) | all accepted; FIRST told of 10.3
+- 2026-11-30 | missed W4 mile takes W6 Wed | Hinshaw | approved (a test with no other slot)
+- 2026-11-30 | shape §2 easy-day RPE line | Bare OBJECT: RPE 4 conflicts with press and RPE 8 superset on Tue; wendler no objection | outcome: pending glassman, seiler to be asked
+- 2026-11-30 | §2 easy wording (upper lifting) | Bare OBJECT, Wendler wording | accepted; Seiler asked in month 1 review
+- 2026-11-30 | month 1 W1 Wed miles about 3.9-4.1 vs table 3.5 | FIRST OBJECT to seiler | replacement: 10 min warmup, walking cooldown | open
+- 2026-11-30 | correction to the line above: range is 3.9-4.2, same objection | FIRST
+- 2026-11-30 | month 1 review | Seiler OBJECT x7: plan RPE missing (glassman, hinshaw), W4 Tue note vs press/accessory (hinshaw), W3/W4 Fri HARD label, W1 Fri cap arithmetic, W2 skill-test wording, Thu step-up wording | outcome: pending
+- 2026-11-30 | W1 Wed miles | FIRST OBJECT (3.9-4.2 vs 3.5) | Seiler accepts: 10 min warmup, walk recoveries and cooldown, about 3.5 mi
+- 2026-11-30 | month 1: RPE plans, labels, W1 Fri cap, skill notes, Thu durability wording | Seiler OBJECT x7 | glassman items all accepted; Hinshaw's 2 with him
+- 2026-11-30 | W1 Wed miles | seiler accepted; about 3.45 mi; week-01.md to be reassembled | resolved
+- 2026-11-30 | month 1 hinshaw W2, W4: no planned RPE; W4 Tue line contradicts press/accessory | Seiler OBJECT x2 | both accepted, part file edited
+- 2026-11-30 | month 1 review | Wendler OBJECT x2 + RPE: W4 Wed "Tue RPE 4" line (hinshaw; same as Seiler's); hold rule must cover skipped W3 squat/press (own rule, shape §8); W3 Mon planned RPE 8 | outcome: pending
+- 2026-11-30 | month 1 hinshaw W4 Tue line | Wendler OBJECT (same line as Seiler) | conceded; Seiler's wording already in the part file covers it
+- 2026-11-30 | month 1 W4 Wed, Tue 12/29 line | Wendler OBJECT to hinshaw | outcome: resolved in m1-hinshaw.md with Seiler's wording (upper-body as written); Wendler's hold-rule and W3 Mon RPE items still with glassman
+- 2026-11-30 | month 1 review | Bare OBJECT x2: W3 Mon metcon pull-ups (0.4 to 0.3 PU, volume with Tue ladder; §3, §4.10); W3 Sat run lacks deadlift-tightness rule (§4.9, §4.10) | outcome: pending glassman, first
+- 2026-11-30 | §8 hold rule (skipped W3 any lift), W3 Mon RPE 8 | Wendler | accepted
+- 2026-11-30 | W3 Mon pull-ups | Bare OBJECT | accepted, 0.3*PU
+- 2026-11-30 | W3 Sat run lacks shortening rule after heaviest deadlift | Bare OBJECT (§4.9, §4.10) | first accepted, line added to m1-first.md | resolved, pending reassembly
+- 2026-11-30 | W3 Sat stop rule | Bare OBJECT, FIRST accepts | closed; MONTH 1 LOCKED after all six reviews, weeks/week-01..04.md, rules-month-1.md
+- 2026-11-30 | month 2 W7 Mon Cindy | Wendler OBJECT to glassman: 10 push-ups a round for 20 min the day before the press TM test; a fail would cut the press TM 10% (§4.4, shape §8) | replacement: 20 min AMRAP 0.3 mi bike, 12 ab-mat sit-ups, {{FLOOR(0.3*PU,1)}} strict pull-ups | outcome: pending
+- 2026-11-30 | W7 Mon Cindy -> bike/sit-up/DB clean AMRAP; W7 ramp/skip rules; W6 Mon C cap | Wendler OBJECT | accepted; Cindy dropped this block
+- 2026-11-30 | month 2 W7 Mon Cindy | Wendler OBJECT | resolved: glassman's triplet without pressing or pulling (DB hang power cleans) accepted by wendler
+- 2026-11-30 | month 2 glassman rule, 'W4 mile harder than planned' trigger | Hinshaw OBJECT (mile is a max test; shape §10; keep W5 Fri's three runs) | outcome: pending glassman
+- 2026-11-30 | month 2 rule line (mile as fatigue trigger) | Hinshaw OBJECT | accepted
+- 2026-11-30 | month 2 review | Seiler OBJECT x5: glassman W4-mile rule, ladder/skill RPE 6 in shape §2, W7 Tue run order; FIRST W7 plan RPE; own note on benchmark Friday | outcome: pending
+- 2026-11-30 | W7 Wed tempo lacks session plan RPE | Seiler OBJECT (§6) | first accepted, line added | resolved, pending reassembly
+- 2026-11-30 | month 2 skills RPE, ladder exception, rule line, W7 Tue order | Seiler OBJECT | accepted; benchmark-skip note accepted with exception: W11-13 retests go ahead unless pain
+- 2026-11-30 | month 2 review | Wendler OBJECT x4: W6 Mon heading/RPE 8, W7 Tue skill order, W8 Fri row warmup (glassman); W7 Tue stale 'Mon's pull-ups' (bare). W6 Mon FSL cut to 3x5 at Hinshaw's cost | outcome: pending
+- 2026-11-30 | W3 tempo plan RPE 7 | FIRST asks to unlock one line | unlocked, added
+- 2026-11-30 | W6 Mon FSL 3x5, RPE 8; W7 Tue order; W8 Fri row warmup | Wendler | accepted
+- 2026-11-30 | benchmark on a trigger Friday | Seiler objection 5 | glassman: skipped, not moved; W11-13 retests exempt unless pain; Seiler accepts, in note
+- 2026-11-30 | W6 Mon squat FSL 5x5 to 3x5; W7 Tue stale phrase | Wendler / Bare | Bare agrees to 3x5; phrase edit is in Bare's hands (verified below by Wendler)
+- 2026-11-30 | W7 Tue stale phrase | Wendler checked: absent from m2-bare.md and week-07.md | resolved
+- 2026-11-30 | W10 Tue fallback 2 mi run does not fit the hour with press 18-20 and skill 8 | FIRST OBJECT to shape §2/§3/§4, m3-glassman, m3-wendler, m3-bare | replacement: no Tue run, W10 fallback total 14.5 | open, glassman
+- 2026-11-30 | W10 Tue fallback run dropped (66-70 min) | FIRST OBJECT | accepted
+- 2026-11-30 | MONTH 2 all five reviews in, every objection resolved | glassman | MONTH 2 DRAFTED AND APPROVED
+- 2026-11-30 | month 3 review | Wendler OBJECT x2: own CFT E_x rule (replaced in m3-wendler.md); blank Signed on W12 Fri, W13 Wed, Fri (glassman/first) | outcome: pending glassman
+- 2026-11-30 | CFT E_x floor at RM_x unless W7 test failed | Wendler | accepted
+- 2026-11-30 | month 3 review | Bare OBJECT x3: W10 Mon fallback push-ups (glassman; §4.9, §4.10, as W7); W10 Tue stale fallback-run line (wendler); W12 CFT E_x = MAX(RM_x, e1RMs) and squat attempt 3 up to 7.5% (wendler; gate/brief.md, §6) | outcome: pending
+- 2026-11-30 | W10 Mon fallback push-ups | Bare OBJECT | accepted
+- 2026-11-30 | month 3 W12 CFT attempts, W10 Tue stale line | Bare OBJECT x2 to Wendler | accepted: stale line deleted; attempt 3 up to 7.5% squat, 5% press/deadlift; E_x floors at RM_x except a lift that failed W7 | pending reassembly
+- 2026-11-30 | W10 Tue fallback run | glassman accepted FIRST: no run, 14.5 | resolved
+- 2026-11-30 | W13 Thu stale mileage sentence | FIRST OBJECT to hinshaw | delete it | open
+- 2026-11-30 | W10 Tue stale line; W12 CFT E_x and attempt 3 | Bare OBJECT x2 | wendler accepted with W7-fail exception; bare accepts the exception | resolved, pending reassembly
+- 2026-11-30 | CFT attempt 3 up to 7.5% squat, 5% others | Bare/Wendler | accepted by glassman
+- 2026-11-30 | m3 hinshaw W13 Thu 'FIRST's row says about 2' | FIRST OBJECT (table now 2.4) | accepted, part file edited, pending reassembly
+- 2026-11-30 | month 3 review | Seiler OBJECT x2: W12 Wed 4x200 RPE 4-5 vs easy 4 (hinshaw); W13 bike 'fresh' is 48 h after the 10k (glassman) | outcome: pending
+- 2026-11-30 | W13 bike freshness wording | Seiler OBJECT | accepted
+- 2026-11-30 | m3 hinshaw W12 Wed RPE 4-5 vs easy label | Seiler OBJECT | accepted, his wording in the part file; easy label agreed | pending reassembly
+- 2026-11-30 | W5 Mon scaling text, Diane %, W9 Grace pace | glassman wording edits after reviews | recorded
+- 2026-11-30 | all rows above marked pending/open | glassman | resolved: accepted and assembled in weeks/*.md; ALL 13 WEEKS WRITTEN AND REVIEWED
+- 2026-11-30 | post-review edits W5 Mon, W6 Fri, W9 Mon Grace pace, W10 Mon fallback | glassman | Wendler APPROVE all four
+- 2026-11-30 | W13 Tue time: 57 omits the 5 min transition | FIRST OBJECT | own run cut 2 to 1.5 mi, W13 about 5.9; m3-first.md edited | open, glassman: shape §4/§7, reassembly
+- 2026-11-30 | W13 Tue over the hour | FIRST OBJECT to glassman's 57 (no transition) | accepted: run 1.5 mi, W13 ~5.9; wendler APPROVES the four post-review edits
+- 2026-11-30 | final pass | Wendler OBJECT x2: item 14 W1 Tue ladder duplicate RPE (glassman); own W5 wording, how far FSL is cut | outcome: pending
+- 2026-11-30 | W1 Tue ladder two RPE limits; W5 FSL cut amount | WENDLER OBJECT in final sheet | both accepted: items 40 (glassman, done) and 41 (wendler)
+- 2026-11-30 | late-changes 7, 14, 17 | Hinshaw OBJECT x3 (W7 Tue run minutes; W1 Tue ladder two RPE ceilings; T10k overwritten at the retest) | outcome: pending first, glassman
+- 2026-11-30 | items 7, 14, 17 | HINSHAW OBJECT in final sheet | all accepted: items 40, 42, 43
+- 2026-11-30 | final pass items 14, W5 | Wendler OBJECT x2 | accepted by glassman; items 40, 41 done in parts, pending reassembly
+- 2026-11-30 | item 32 missed-Tuesday names | BARE OBJECT to own text | accepted: item 44
+- 2026-11-30 | check round 1 F1-F12, M1-M22 | checker findings | fixed or declined: see messages.md and the checker reply; M21 declined (fact, no slack); M22 closed by this row and the earlier summary row (log is append-only)
+- 2026-11-30 | late changes 1-45, W1-W6, S1-S3 | all six coaches in reviews/final-*.md | no open objection
+- 2026-11-30 | checker round 2 minors: W5 Fri note, final-glassman lines 18/38, no-CJ fallback | 46 (hinshaw), glassman, 47 (glassman) | fixed; all six approve 46-47
+- 2026-11-30 | athlete has no flat bench | bare replaces DB bench, close-grip bench and chest-supported row (item 48) | pending wendler, glassman
+- 2026-11-30 | start Tue 2026-12-01 (athlete, unwell Mon 11-30) | glassman ruling, authors asked | calendar a week earlier (W1 Mon 11-30), W1 Mon dropped not doubled, C&J single proposed for W1 Fri | pending wendler, bare, first, seiler
+- 2026-11-30 | leg isolation | athlete's decision, binding; overrides Bare's legs dose | bare removing it from every Thursday | pending
+- 2026-11-30 | early start, W3/W5 Fri swap | Seiler APPROVE with a W3 Fri bike condition after illness; stale lines listed in final-seiler.md 50 | outcome: pending glassman
+- 2026-11-30 | rules-return.md (item 55) | Hinshaw OBJECT x2: Wed reduction can apply twice; mile/400 day 4 can fall on an easy-by-rule run | outcome: accepted (59), closed
+- 2026-11-30 | rules-return.md Wed double cut; mile/400 inside easy-by-rule | HINSHAW OBJECT x2 | both accepted verbatim (59)
+- 2026-11-30 | rules-return.md Tests, last line | Hinshaw OBJECT: W13 mile and 400 also fall under the looser W13 retest line | outcome: pending glassman
+- 2026-11-30 | rules-return.md Tests last line covered mile/400 | HINSHAW OBJECT | accepted (65)
+- 2026-11-30 | start, leg isolation, item 48, return rules (48-66) | affected authors (not asked: wendler 62-66, bare 63-66, first 64-65, seiler and hinshaw 65-66) | rows above marked pending are resolved as in late-changes 48-66

@@ -1,18 +1,22 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import week from '../../../../plan/week-08.json' with { type: 'json' };
+import retestWeek from '../../../../plan/week-13.json' with { type: 'json' };
 import { PlanSession, PlanWeek } from '#lib/domain/plan.ts';
 import { LogFlow } from './flow.svelte.ts';
 import type { Rest } from './rest.ts';
 import { openLogStore, type LogStore } from './store.ts';
 
-const [monday, checkpoint] = PlanWeek.parse(week);
-const t0 = Date.parse('2027-01-25T09:00:00Z');
+const [monday] = PlanWeek.parse(week);
+const [, skillTests] = PlanWeek.parse(retestWeek);
+const t0 = Date.parse('2027-01-18T09:00:00Z');
 let dbCount = 0;
 
 const easyRun = PlanSession.parse({
+	id: 'evo5-w02-tue',
+	signedBy: ['first'],
 	date: '2026-12-08',
-	week: 1,
+	week: 2,
 	title: 'Easy run',
 	why: 'Aerobic base.',
 	location: 'home',
@@ -20,8 +24,10 @@ const easyRun = PlanSession.parse({
 });
 
 const pullUpsThenFran = PlanSession.parse({
+	id: 'evo5-w02-wed',
+	signedBy: ['glassman'],
 	date: '2026-12-09',
-	week: 1,
+	week: 2,
 	title: 'Pull-ups + Fran',
 	why: 'Benchmark.',
 	location: 'rec',
@@ -72,7 +78,7 @@ describe('LogFlow', () => {
 	});
 
 	it('records a ring-dip max set with no target as the reps counted up from zero', async () => {
-		const h = harness(checkpoint);
+		const h = harness(skillTests);
 		const flow = h.flow();
 		await flow.resume();
 		const dip = flow.steps.findIndex((step) => step.movement === 'dip');
@@ -87,7 +93,7 @@ describe('LogFlow', () => {
 		for (let i = 0; i < 9; i++) flow.more();
 		await flow.done();
 		const dips = (await (await h.store).entries()).filter((r) => r.movement === 'dip');
-		expect(dips).toMatchObject([{ blockIndex: 3, prescriptionIndex: 1, setIndex: 0, reps: 9 }]);
+		expect(dips).toMatchObject([{ sessionId: 'evo5-w13-tue', blockIndex: 1, prescriptionIndex: 1, setIndex: 0, reps: 9 }]);
 		expect(dips[0]).not.toHaveProperty('load');
 	});
 
@@ -102,7 +108,8 @@ describe('LogFlow', () => {
 
 		const [saved] = await (await h.store).pending(10);
 		expect(saved).toMatchObject({
-			sessionDate: '2027-01-25',
+			sessionId: 'evo5-w08-mon',
+			sessionDate: '2027-01-18',
 			blockIndex: 1,
 			prescriptionIndex: 0,
 			setIndex: 0,
@@ -111,12 +118,12 @@ describe('LogFlow', () => {
 			reps: 6,
 			rpe: 7.5,
 			note: 'felt fast',
-			loggedAt: '2027-01-25T09:00:00.000Z',
+			loggedAt: '2027-01-18T09:00:00.000Z',
 			deviceId: 'device-1'
 		});
 		expect(flow.saved?.id).toBe(saved?.id);
 		expect(flow.restEndsAt).toBe(t0 + 90_000);
-		expect(h.rest()).toEqual({ sessionDate: '2027-01-25', entryId: saved?.id, endsAt: t0 + 90_000 });
+		expect(h.rest()).toEqual({ sessionDate: '2027-01-18', entryId: saved?.id, endsAt: t0 + 90_000 });
 		expect(h.syncRequests()).toBe(1);
 	});
 
@@ -131,7 +138,7 @@ describe('LogFlow', () => {
 
 		const store = await h.store;
 		expect(await store.entries()).toEqual([]);
-		expect(await store.pending(10)).toEqual([expect.objectContaining({ id, deletedAt: '2027-01-25T09:00:05.000Z', revision: 2 })]);
+		expect(await store.pending(10)).toEqual([expect.objectContaining({ id, deletedAt: '2027-01-18T09:00:05.000Z', revision: 2 })]);
 		expect(flow.saved).toBeUndefined();
 		expect(flow.index).toBe(0);
 		expect(h.rest()).toBeUndefined();
@@ -196,6 +203,7 @@ describe('LogFlow', () => {
 			{
 				kind: 'session',
 				id: flow.savedSession?.id,
+				sessionId: 'evo5-w02-tue',
 				sessionDate: '2026-12-08',
 				rpe: 9,
 				note: 'legs heavy',
@@ -297,6 +305,7 @@ describe('LogFlow', () => {
 			{
 				kind: 'session',
 				id,
+				sessionId: 'evo5-w02-wed',
 				sessionDate: '2026-12-09',
 				rpe: 9,
 				score: { blockIndex: 1, prescriptionIndex: 0, type: 'time', value: 238 },

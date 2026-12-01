@@ -1,5 +1,5 @@
 import type { LogRecord, SessionRecord } from '#lib/domain/log.ts';
-import type { PlanSession } from '#lib/domain/plan.ts';
+import type { PlanSession, SessionId } from '#lib/domain/plan.ts';
 import { newLogEntry, newSessionLog } from './entry.ts';
 import { restSeconds, wallClock, type Rest } from './rest.ts';
 import { defaultSessionRpe, maxRpe, minRpe, readScore, scoredPrescription, scoreText, type ScoredPrescription } from './session-step.ts';
@@ -29,6 +29,7 @@ export class LogFlow {
 	savedSession = $state<SessionRecord | undefined>();
 	ready = $state(false);
 	readonly sessionDate: string;
+	readonly #sessionId: SessionId;
 	readonly steps: readonly LogStep[];
 	readonly scored: ScoredPrescription | undefined;
 	readonly #defaultRpe: number;
@@ -38,6 +39,7 @@ export class LogFlow {
 
 	constructor(session: PlanSession, deps: FlowDeps) {
 		this.sessionDate = session.date;
+		this.#sessionId = session.id;
 		this.steps = logSteps(session);
 		this.scored = scoredPrescription(session);
 		this.#defaultRpe = defaultSessionRpe(session);
@@ -139,6 +141,7 @@ export class LogFlow {
 			const note = this.note.trim();
 			const entry = newLogEntry(
 				{
+					sessionId: this.#sessionId,
 					sessionDate: this.sessionDate,
 					blockIndex: step.blockIndex,
 					prescriptionIndex: step.prescriptionIndex,
@@ -168,6 +171,7 @@ export class LogFlow {
 			const note = this.note.trim();
 			const sessionLog = newSessionLog(
 				{
+					sessionId: this.#sessionId,
 					sessionDate: this.sessionDate,
 					rpe: this.sessionRpe,
 					...(score ? { score } : {}),

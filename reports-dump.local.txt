@@ -1,0 +1,1068 @@
+
+## evo5-w01-tue 2026-12-01 | Press + Pull-ups | label - | tests  | home | wendler,glassman,bare
+why: First session of the block: press practice at a light load, 3 back-off sets.
+ - Warm-up (warmup, 10m, )
+    * General warm-up, then 3x5 bar-to-moderate warm-up sets. No jumps: tomorrow is the hard run.
+ - Shoulder press (strength, 15m, wendler) NOTE Not back to normal: main sets only, no back-off sets
+    * shoulder_press 135 0.65x5 0.75x5 0.85x5
+    * shoulder_press 135 0.65x5 0.65x5 0.65x5
+      [Scaling] Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set, log it, and do not chase it; the training max then holds. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last. Not back to normal: main sets only, no back-off sets. Still unwell: rest; dropped, not made up.
+      [Rest] 2 min
+ - Pull-ups (skill, 8m, glassman) NOTE Not back to normal: 3 sets
+    * {"kind":"fixedSets","movement":"pull_up","sets":5,"reps":5}
+    * Rest 60–75 s. RPE 6 or less; stop when a rep slows. Record total.
+      [Purpose] Build the strict pull-up base on a max of 13, every rep unbroken in form.
+      [Scaling] One rep fewer per set, then one set fewer, then ring rows at the same reps. Not back to normal: 3 sets.
+ - Accessory (strength, 12m, bare) NOTE Not fully recovered from Monday: 2 rounds, RPE 7; those loads still set the baselines
+    * 3 rounds: A. DB floor press x 8-10; B. barbell row x 8-10. Rest 60-75 s after each pair. Round 1 is moderate, RPE 6; rounds 2-3 go to RPE 8 without passing it.
+      [Purpose] Set row and floor press weights; push and pull volume behind the press and pull-ups.
+      [Log] Load, reps and RPE of each set. Your row and floor press weights are the heaviest used at RPE 8 or less for at least 8 reps. Bodyweight this week, record only.
+      [Scaling] Floor press to push-up; barbell row to one-arm DB row, free hand on the box, if the back is tired. Not fully recovered from Monday: 2 rounds, RPE 7; those loads still set the baselines.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w01-wed 2026-12-02 | 4 x 4 min | label - | tests  | home | seiler
+why: Start accumulating hard-but-controlled running. Learn what a repeatable 4-minute effort feels like. The first hard run of the block, so finish feeling one more rep was there.
+ - 4 x 4 min (conditioning, 37m, HARD, seiler) NOTE Any symptoms left? Read Scaling under More first
+    * Warmup, 10 min: 8 min easy at talk test, then 3 x 15 s relaxed pick-ups, walking between.
+    * 4 x 4 min, 2 min walk between (22 min). RPE 7. Pace check 8:02/mi–8:22/mi, about 0.49 mi per rep.
+    * Cooldown, 5 min walk.
+      [How] About 37 min, about 3.5 mi. Road, track or treadmill (1% or flat). Effort governs. Run rep 1 at a pace you could repeat for all four. If the check pace needs more than RPE 7, run slower. If it feels under RPE 6, don't chase it until rep 4.
+      [5% fade rule] Log each rep's pace. If a rep is more than 5% slower than rep 1 (slower than 5% over your first rep), stop the reps, take the cooldown and log "fade". It counts toward the fatigue rule.
+      [Scaling, first yes decides] (1) fever in the last 24 h, chest symptoms, or worse than Tuesday: rest, no run. (2) Any other symptom left on Wed morning, or Tuesday was skipped or cut short because of how you felt: 20-25 min easy at talk test, RPE 4 or less, label EASY; the 4 x 4 is dropped, not moved. (3) Heavy legs, no symptoms: 3 x 4 min, same effort. During the reps, symptoms come back: stop, walk home, label what you did. Pain: stop.
+      [Log] Pace per rep, session RPE, minutes, label HARD.
+
+## evo5-w01-thu 2026-12-03 | Easy run + Skill practice | label - | tests  | home | first,glassman,bare
+why: Easy miles the day after the first hard run; settle the talk-test pace.
+ - Easy run (conditioning, 17m, first) NOTE Not fully recovered from Monday's illness: 1 mi or the bike, 10 min
+    * 1.5 mi easy, no faster than 10:04/mi.
+      [Scaling] Legs stiff from Wed: slower, walk breaks. Heavy: the bike at the same minutes. Not fully recovered from Monday's illness: 1 mi or the bike, 10 min. Fever, chest symptoms or aches: no session.
+ - Skill practice (skill, 8m, glassman)
+    * 3 rounds: 4 ring dips (or low-ring), 20 s handstand wall hold, 3 x 5 s tuck L-sit. RPE 4 or less, rest as needed; stop when a rep slows.
+      [Purpose] Learn the three positions with no fatigue.
+      [Scaling] Feet-assisted dips, hold against a wall at pike, tuck with one foot down.
+ - Trunk (strength, 4m, bare)
+    * Side plank 2 x 20-30 s/side, 30 s rest. Stop before the hips drop.
+      [Purpose] Trunk only; nothing on the legs, by the athlete's decision (2026-11-30). Compound lifts, metcons and running load them.
+      [Scaling] Bent-knee side plank; skip if short of time.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w01-fri 2026-12-04 | Deadlift + Metcon | label - | tests  | home | wendler,glassman
+why: Learn the metcon load on a light single, then the first deadlifts of the block. Sat is the long run, so finish fresh.
+ - Warm-up (warmup, 10m, )
+    * General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down).
+ - Deadlift (strength, 21m, wendler)
+    * Clean and jerk: build by feel from the empty bar in small jumps (3, 2, 2, then singles, rest 60-90 s) to one sound single at about RPE 8. Stop at the first slow rep or any miss. Log it. It sets metcon loads; it is not a max. No previous clean and jerk max is used as a target. Then deadlift main sets. Fast lift before slow, on a light deadlift day. If not back to normal, or Thu's run went above RPE 4, skip the single, log nothing for it and do the main sets; the metcons' rule for a skipped single covers it.
+    * deadlift 280 0.65x5 0.75x5 0.85x5
+      [Scaling] Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set, log it, and do not chase it; the training max then holds. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last.
+      [Rest] 2 min
+ - Metcon (metcon, 9m, HARD, glassman) NOTE Strict pull-ups · 3 min cap per round · 35s: 35 lb each · Not back to normal, or the clean and jerk single was skipped: 2 rounds
+    * {"kind":"forTime","rounds":3,"movements":[{"movement":"bike","meters":402.336},{"movement":"push_press","load":35,"reps":8},{"movement":"pull_up","reps":5}]}
+      [How] Planned session RPE (whole day): 6. For time, 3 rounds, 3 min cap per round: 0.25 mi bike, 8 DB push press (35s), 5 strict pull-ups.
+      [Purpose] Mixed M-G-W with no hinge or squat, pull-up volume at moderate breathing.
+      [Scaling] DB 25s, then 2 rounds, then ring rows. Not back to normal, or the clean and jerk single was skipped: 2 rounds. Score time.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w01-sat 2026-12-05 | Long run | label - | tests  | home | first
+why: Endurance, the largest loss in the November results; sets the block's first long-run mark.
+ - Long run (conditioning, 55m, first)
+    * 5 mi easy, no faster than 10:04/mi, flat or rolling. Never more than 10% past your longest run of the last 30 days.
+      [Scaling] If Fri's deadlift left the back tight, or you are not fully recovered: stop at 4 mi or use the bike. Fever, chest symptoms or aches: no session.
+
+## evo5-w02-mon 2026-12-07 | Squat + Fran | label Fran | tests fran | home | wendler,glassman
+why: First squat of the block, so it uses the Week 1 percentages (65/75/85), not 70/80/90: start too light. 3 back-off sets so Fran gets its share. The Fran score follows squats: mark it not fresh.
+ - Warm-up (warmup, 10m, )
+    * General warm-up, then 3x5 bar-to-moderate warm-up sets, then 12 box jumps (4x3, 20 in, step down).
+ - Back squat (strength, 17m, wendler)
+    * back_squat 215 0.65x5 0.75x5 0.85x5
+    * back_squat 215 0.65x5 0.65x5 0.65x5
+      [Scaling] Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set, log it, and do not chase it; the training max then holds. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last.
+      [Rest] 2 min
+ - Fran (metcon, 10m, HARD, glassman) NOTE Log the pull-up style · 95 lb is Rx
+    * {"kind":"forTime","rounds":1,"timeCapMinutes":10,"movements":[{"movement":"thruster","load":95,"reps":21},{"movement":"pull_up","reps":21},{"movement":"thruster","load":95,"reps":15},{"movement":"pull_up","reps":15},{"movement":"thruster","load":95,"reps":9},{"movement":"pull_up","reps":9}]}
+      [How] Planned session RPE (whole day): 9 (test). 21-15-9 thrusters at 95 and pull-ups. 95 lb is Rx. Pull-ups any style; log strict, kipping or butterfly, and the time. Rx first; if round one of thrusters needs more than 2 breaks, finish at 80 lb and say scaled. Cap 10 min. Score time.
+      [Purpose] First Fran number since 6:34 (Aug 2025).
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w02-tue 2026-12-08 | Press + Handstand push-up max | label HSPU max | tests max-hspu | home | wendler,glassman,bare
+why: Second wave of the press, with the HSPU baseline taken between main and back-off sets.
+ - Warm-up (warmup, 10m, )
+    * General warm-up, then 3x5 bar-to-moderate warm-up sets. No jumps: tomorrow is the hard run.
+ - Shoulder press (strength, 25m, wendler) NOTE Main sets, then handstand push-up max, then back-off sets
+    * shoulder_press 135 0.7x5 0.8x5 0.9x5
+    * shoulder_press 135 0.7x5 0.7x5 0.7x5
+      [Scaling] Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set, log it, and do not chase it; the training max then holds. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last.
+      [Rest] 2 min
+ - Handstand push-up max (skill, 8m, glassman) NOTE One strict handstand push-up set, then strict pull-ups
+    * {"kind":"maxReps","movement":"hspu"}
+    * {"kind":"fixedSets","movement":"pull_up","sets":3,"reps":5}
+      [Purpose] Hold the base while HSPU gets its baseline.
+      [How] Short max-effort skill sets, the named exception to easy days. Label the day EASY. One attempt, stop when form breaks, no extra volume. One max strict HSPU set to a mat/ab-mat touch, full lockout, no kip. Record HSPU (0 if no strict rep; then pike push-ups stand in). Then 3 x 5 strict pull-ups. Ladder sets only: RPE 6 or less; stop when a rep slows.
+      [Scaling] One rep fewer per set, then one set fewer, then ring rows at the same reps.
+ - Accessory (strength, 12m, bare)
+    * Row at your last row weight, floor press at your last floor press weight, 8-10 reps, RPE 8. 12 min left: 3 rounds. 8 min: 2. Under 8: skip and log it.
+      [Purpose] Hold the Week 1 loads; HSPU baseline has priority.
+      [Order today] Press main sets, HSPU baseline, press back-off sets 3x5, then this only if time remains.
+      [Scaling] Pressing tired after HSPU: rows only.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w02-wed 2026-12-09 | 8 x 200 | label - | tests  | home | hinshaw
+why: Introduce intervals. Learn a repeatable pace and an easy recovery, at low volume.
+ - 8 x 200 (conditioning, 36m, HARD, hinshaw)
+    * Warmup, 12 min: 800 m easy jog, 3 min leg swings, skips and ankle hops, then 3 x (100 m relaxed stride, 100 m walk). Strides no faster than the reps.
+    * Main, about 18 min: 8 x 200 m, each 45.3 s (the mile time provisional, from November's fatigue factor). Recovery 200 m easy walk or jog between reps, 7 in all; breathing should settle before the next one starts.
+    * Cooldown, 6 min: 400 m easy jog, then walk.
+    * Total 3.0 mi (800 + 600 + 1600 + 1400 + 400 m), about 36 min.
+      [How] Plan RPE 6-7, whole session, for the log; pace governs the reps. Where: track or measured flat ground. An indoor track with another lap length is fine: run the nearest measured d and use the number you log. Treadmill: 9.9 mph, same distances. Log every rep and whether you could jog the recovery. Success is rep 8 on target and no slower than rep 1. Finishing with more to give is correct this week. If Week 1 Wed was dropped or run easy for illness: 6 reps. Any symptom this morning: no session; the reps are dropped.
+      [Scaling] 6 reps, then 4; start at 6 if legs are sore from Monday's squat and Fran. If the target pace is out of reach, the two-rep rule applies: after two reps more than 3% slow, cool down and report it. Do not change the pace.
+
+## evo5-w02-thu 2026-12-10 | Easy run + Ring dip and L-sit max | label Dip + L-sit max | tests max-ring-dips,max-l-sit | home | first,glassman,bare
+why: Easy miles ahead of the ring-dip and L-sit tests, which follow it; keep it easy so they are honest.
+ - Easy run (conditioning, 28m, first)
+    * 2.5 mi easy, no faster than 10:04/mi.
+      [Scaling] Calves sore from the 8 x 200: slower, walk breaks.
+ - Ring dip and L-sit max (skill, 10m, glassman) NOTE One attempt each, 3 min rest between
+    * {"kind":"maxReps","movement":"dip"}
+    * One max L-sit hold on the floor: log the seconds
+      [Purpose] Baselines that size every later skill set.
+      [How] Short max-effort skill sets, the named exception to easy days. Label the day EASY. One attempt, stop when form breaks, no extra volume. Max ring dips, one set. Max L-sit, one hold. Rest 3 min between. No more than one attempt each.
+      [Scaling] Ring dips to box or low-ring feet-assisted dips (log which; log 0 if no strict dip); L-sit to tuck hold (log 0 if no straight-leg hold). Shoulder or wrist pain: skip and log it.
+ - Trunk (strength, 4m, bare)
+    * Side plank 2 x 20-30 s/side.
+      [Purpose] Trunk only, as Week 1.
+      [Scaling] Skip if the L-sit work left the trunk tired.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w02-fri 2026-12-11 | Deadlift + Metcon | label - | tests  | home | wendler,glassman
+why: First full back-off dose on the hinge: the complementary volume earlier evolutions lacked.
+ - Warm-up (warmup, 10m, )
+    * General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down).
+ - Deadlift (strength, 22m, wendler)
+    * deadlift 280 0.7x5 0.8x5 0.9x5
+    * deadlift 280 0.7x5 0.7x5 0.7x5 0.7x5 0.7x5
+      [Scaling] Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set, log it, and do not chase it; the training max then holds. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last.
+      [Rest] 2 min
+ - Metcon (metcon, 10m, HARD, glassman) NOTE Hand-release push-ups · ab-mat sit-ups
+    * {"kind":"amrap","minutes":10,"movements":[{"movement":"push_up","reps":8},{"movement":"sit_up","reps":12},{"movement":"bike","meters":321.8688}]}
+      [How] Planned session RPE (whole day): 7. 10 min AMRAP: 8 hand-release push-ups, 12 ab-mat sit-ups, 0.2 mi bike. Pace so round 2 equals round 1 within 10 s; stop pushing if push-ups go to singles.
+      [Purpose] Steady trunk and pressing capacity after deadlift.
+      [Scaling] Incline push-ups, then fewer. Score rounds + reps. (Cap 10, ~70% of the later mid work.)
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w02-sat 2026-12-12 | Long run | label - | tests  | home | first
+why: Lengthen the long run by half a mile.
+ - Long run (conditioning, 61m, first)
+    * 5.5 mi easy, no faster than 10:04/mi. Never more than 10% past your longest run of the last 30 days.
+      [Scaling] If the week's legs are heavy, stop at 4.5 mi.
+
+## evo5-w03-mon 2026-12-14 | Squat + Long metcon | label - | tests  | home | wendler,glassman
+why: Heaviest Leader 1 squats at five clean reps; Back-off work is 3 sets to make room for the long metcon.
+ - Warm-up (warmup, 10m, )
+    * General warm-up, then 3x5 bar-to-moderate warm-up sets, then 12 box jumps (4x3, 20 in, step down).
+ - Back squat (strength, 17m, wendler)
+    * back_squat 215 0.75x5 0.85x5 0.95x5
+    * back_squat 215 0.75x5 0.75x5 0.75x5
+      [Scaling] Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set, log it, and do not chase it; the training max then holds. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last.
+      [Rest] 2 min
+ - Long metcon (metcon, 20m, HARD, glassman) NOTE Hang power cleans · strict pull-ups · barbell at 50% of your Week 1 clean and jerk
+    * {"kind":"amrap","minutes":20,"movements":[{"movement":"bike","meters":482.8032},{"movement":"power_clean","reps":6},{"movement":"pull_up","reps":3}]}
+      [How] Planned session RPE (whole day): 8. 20 min AMRAP: 0.3 mi bike, 6 hang power cleans at 50% of your Week 1 clean and jerk lb, 3 strict pull-ups. Target even rounds; aim first and last round within 15 s. Cleans unbroken.
+      [Purpose] Time priority triplet, moderate; carry barbell cycling into breathing.
+      [Scaling] Load, then 16 min, then ring rows. Score rounds + reps.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w03-tue 2026-12-15 | Press + Pull-ups | label - | tests  | home | wendler,glassman,bare
+why: Heaviest Leader 1 press, plus the full back-off dose.
+ - Warm-up (warmup, 10m, )
+    * General warm-up, then 3x5 bar-to-moderate warm-up sets. No jumps: tomorrow is the hard run.
+ - Shoulder press (strength, 20m, wendler)
+    * shoulder_press 135 0.75x5 0.85x5 0.95x5
+    * shoulder_press 135 0.75x5 0.75x5 0.75x5 0.75x5 0.75x5
+      [Scaling] Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set, log it, and do not chase it; the training max then holds. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last.
+      [Rest] 2 min
+ - Pull-ups (skill, 8m, glassman)
+    * {"kind":"fixedSets","movement":"pull_up","sets":5,"reps":6}
+    * Rest 60–75 s. Add 1 rep in the last set if it moves well. RPE 6 or less; stop when a rep slows.
+      [Purpose] More reps per set at the same feel.
+      [Scaling] One rep fewer per set, then one set fewer, then ring rows at the same reps.
+ - Accessory (strength, 12m, bare)
+    * 3 rounds: row at your last row weight x 8-10; floor press at your last floor press weight x 8-10; dumbbells, add a 3 s lowering if every set reached 10 last time. RPE 8.
+      [Purpose] Progress one lever, row load or floor press reps.
+      [Scaling] As Week 1.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w03-wed 2026-12-16 | 2 mi tempo | label - | tests  | home | first
+why: Sustained, unbroken work at 10k pace, and practice in holding it. Wednesday's only hard session; it replaces 4 x 6 min.
+ - 2 mi tempo (conditioning, 36m, HARD, first)
+    * Total 3.25 mi. Plan RPE 7, whole session.
+    * Warmup: 0.75 mi easy, then 3 x 20 s relaxed pick-ups.
+    * Main: 2 mi continuous at 8:32/mi, which is the fast limit. RPE 6-7. Allowed band 8:32/mi to 8:53/mi. Above RPE 7, slow down, past the band if needed. Do not race it.
+    * Cooldown: 0.5 mi easy.
+      [Scaling] If RPE 7 is slower than 8:53/mi in mile 1, stay at RPE 6-7 and ignore pace for the rest. Heavy legs from Mon: 1.5 mi. Pain: stop.
+      [Log] Each mile's split, RPE, label HARD.
+
+## evo5-w03-thu 2026-12-17 | Easy run + Skill practice | label - | tests  | home | first,glassman,bare
+why: Easy miles after the tempo.
+ - Easy run (conditioning, 25m, first)
+    * 2.3 mi easy, no faster than 10:04/mi.
+      [Scaling] Legs heavy: slower, walk breaks; the bike at the same minutes if sore.
+ - Skill practice (skill, 8m, glassman)
+    * Ring dips 3 x 50% of your ring dip max, at least 2; HSPU 3 x 50% of your handstand push-up max, at least 1; L-sit 3 x 50% of your L-sit max, at least 5 s. RPE 6 or less; stop when a rep slows.
+      [Purpose] First sets sized by the Week 2 baselines.
+      [Scaling] If a baseline is blank or 0, use feet-assisted ring dips x 5 for dips, pike push-ups x 5 for HSPU, tuck holds x 10 s for L-sit; same number of sets. Otherwise one rep fewer, then one set fewer. Pain: skip.
+ - Trunk (strength, 4m, bare)
+    * Side plank 2 x 30 s/side.
+      [Purpose] Trunk only, as Week 1.
+      [Scaling] Skip if the L-sit work left the trunk tired.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w03-fri 2026-12-18 | Deadlift + Pacing metcon | label - | tests  | home | wendler,glassman,hinshaw
+why: Heaviest Leader 1 deadlift. Back-off work is 3 sets, not the usual 5, because a running metcon follows and Sat is the long run.
+ - Warm-up (warmup, 10m, )
+    * General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down).
+ - Deadlift (strength, 17m, wendler)
+    * deadlift 280 0.75x5 0.85x5 0.95x5
+    * deadlift 280 0.75x5 0.75x5 0.75x5
+      [Scaling] Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set, log it, and do not chase it; the training max then holds. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last. If skipped: no make-up; the training max then holds.
+      [Rest] 2 min
+ - Pacing metcon (metcon, 11m, HARD, glassman) NOTE Runs at 10k pace · strict pull-ups · dumbbells 35 lb each
+    * {"kind":"forTime","rounds":3,"movements":[{"movement":"run","meters":241.4016},{"movement":"pull_up","reps":6},{"movement":"push_press","load":35,"reps":10}]}
+      [How] Planned session RPE 7. Gear and pace: Hinshaw. 3 rounds for time: 0.15 mi run in 76.8 s (treadmill 7 mph), 6 strict pull-ups, 10 DB push press (35s). Run condition: the runs stand only if every run so far in the block's last two weeks was completed pain-free; otherwise bike 0.3 mi for each.
+      [Purpose] Pacing under fatigue, not threshold dose.
+      [Scaling] DB 25s, then ring rows, then 2 rounds. Score total time and each run split. Run total 0.45 mi; if legs or back are heavy, skip the runs and bike 0.3 mi each.
+      [Gear] 10k pace. Each 0.15 mi in 76.8 s, treadmill 7 mph. Set the belt before the round, step on at speed, time from step-on.
+      [Warmup] Inside the session's 10 min, on the bike, so no extra miles. After deadlifts, one 10 s step-on at the set speed.
+      [Pace rule] Do not run faster than the target, even if you feel good. More than 1 s fast: slow the next. More than 3% slow on two runs: bike 0.3 mi for the rest.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w03-sat 2026-12-19 | Long run | label - | tests  | home | first
+why: The longest run of month 1.
+ - Long run (conditioning, 66m, first)
+    * 6 mi easy, no faster than 10:04/mi. Never more than 10% past your longest run of the last 30 days.
+      [Scaling] If Fri's deadlift left the back or hamstrings tight, stop at 4.5 mi or use the bike.
+
+## evo5-w04-mon 2026-12-21 | Squat + Metcon | label - | tests  | home | wendler,glassman
+why: First week of Leader 2 on the new training max, back at 65/75/85; back-off work drops to 3 to line up with the running cutback. The mile is Wed.
+ - Warm-up (warmup, 10m, )
+    * General warm-up, then 3x5 bar-to-moderate warm-up sets, then 12 box jumps (4x3, 20 in, step down).
+ - Back squat (strength, 17m, wendler)
+    * back_squat 225 0.65x5 0.75x5 0.85x5
+    * back_squat 225 0.65x5 0.65x5 0.65x5
+      [Scaling] Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set, log it, and do not chase it; the training max then holds. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last.
+      [Rest] 2 min
+ - Metcon (metcon, 8m, HARD, glassman) NOTE Shoulder-to-overhead any style · barbell at 50% of your Week 1 clean and jerk
+    * {"kind":"forTime","rounds":3,"timeCapMinutes":8,"movements":[{"movement":"push_press","reps":9},{"movement":"toes_to_bar","reps":9}]}
+      [How] Planned session RPE (whole day): 6. For time, cap 8 min: 3 rounds of 9 shoulder-to-overhead at 50% of your Week 1 clean and jerk lb and 9 toes-to-bar.
+      [Purpose] Shoulder-to-overhead cycling, grip and midline; leg-light before Wed mile.
+      [Scaling] Load, then 2 rounds, then hanging knee raises. Score time.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w04-tue 2026-12-22 | Press + Pull-ups | label - | tests  | home | wendler,glassman,bare
+why: Light press week on the new training max, 3 back-off sets.
+ - Warm-up (warmup, 10m, )
+    * General warm-up, then 3x5 bar-to-moderate warm-up sets. No jumps: tomorrow is the hard run.
+ - Shoulder press (strength, 15m, wendler)
+    * shoulder_press 140 0.65x5 0.75x5 0.85x5
+    * shoulder_press 140 0.65x5 0.65x5 0.65x5
+      [Scaling] Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set, log it, and do not chase it; the training max then holds. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last.
+      [Rest] 2 min
+ - Pull-ups (skill, 8m, glassman)
+    * {"kind":"fixedSets","movement":"pull_up","sets":3,"reps":6}
+    * Rest 75 s. Record weekly total: checkpoint 1. RPE 6 or less; stop when a rep slows.
+      [Purpose] Cutback: keep the pattern, shed fatigue before the mile.
+      [Scaling] One rep fewer per set, then one set fewer, then ring rows at the same reps.
+ - Accessory (strength, 8m, bare)
+    * 2 rounds: row at your last row weight x 8; floor press at your last floor press weight x 8. RPE 7 or less; no load increase, no tempo.
+      [Purpose] Reduced week; arrive fresh for Wednesday's mile.
+      [Scaling] One-arm DB row, free hand on the box, if the back is tired; skip if sleep was poor.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w04-wed 2026-12-23 | Mile test | label Mile | tests mile-time-trial | home | hinshaw
+why: Measure the mile fresh. It replaces the estimated mile time and gives the 400-to-mile fatigue factor.
+ - Mile test (conditioning, 32m, HARD, hinshaw)
+    * Warmup, 18 min: 1200 m easy jog, 4 min drills, 4 x (100 m stride, 100 m walk), the last two strides near the opening lap pace. Then 3 min walking.
+    * Main: 1 mile all-out (1609.34 m). Opening 400 90.7 s on the provisional mile time, at most 1 s faster; hold it through 800; race the rest. Record each 400 split.
+    * Cooldown, 8 min: 400 m easy jog and walking.
+    * Total 2.5 mi (1200 + 800 + 1609 + 400 m), about 32 min.
+    * {"kind":"forTime","rounds":1,"movements":[{"movement":"run","meters":1609.344}]}
+      [How] Plan RPE 9-10. Tue 12/22: no running, no leg work beyond warmup; upper-body as written. Cut Bare's accessory if sleep was poor. Where: measured 400 m track if clear, else rec-center indoor track. Not a treadmill, not hills. 1 mile is 4 laps plus 9.34 m. Record track, surface, temperature and shoes; use the same at the retest. Emphasis changes; the calendar and miles do not.
+      [Scaling] None; it is a test. If ill, sore or the ground is unsafe, run 2.5 mi easy instead. The mile then takes my Week 6 Wed session, and the mile time stays the estimate until then.
+      [Checkpoint Week 4] The mile time = the measured time, used from Week 5. the fatigue factor = the number you log. The bands are my reading of the 20–22% target: the fatigue factor above 0.22: aerobic limiter. Protect the Wed long reps, tempo and easy miles; if a week must lose something, cut reps in my sessions first. 0.20 to 0.22: balanced. No change. Below 0.20: speed is the larger limiter. Protect my paced sessions at their pace.
+
+## evo5-w04-thu 2026-12-24 | Easy run + Skill practice | label - | tests  | home | first,glassman,bare
+why: Cutback week; easy miles the day after the mile test, nothing to prove.
+ - Easy run (conditioning, 28m, first)
+    * 2.5 mi easy, no faster than 10:04/mi.
+      [Scaling] Calves or hamstrings tight after the mile: walk 20 min instead. 12/24: dropped if the day is lost.
+ - Skill practice (skill, 6m, glassman)
+    * Ring dips 2 x 50% of your ring dip max, at least 2; HSPU 2 x 50% of your handstand push-up max, at least 1; L-sit 2 x 50% of your L-sit max, at least 5 s. RPE 6 or less; stop when a rep slows.
+      [Purpose] Cutback: positions only.
+      [Scaling] If a baseline is blank or 0, use feet-assisted ring dips x 5 for dips, pike push-ups x 5 for HSPU, tuck holds x 10 s for L-sit; same number of sets. Otherwise one rep fewer, then one set fewer. Pain: skip.
+ - Trunk (strength, 2m, bare)
+    * Side plank 1 x 30 s/side.
+      [Purpose] Trunk only, as Week 1.
+      [Scaling] Skip freely (12/24).
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w04-fri 2026-12-25 | Deadlift | label - | tests  | home | wendler
+why: Christmas Day, light deadlift on the new training max, two days after the mile.
+ - Warm-up (warmup, 8m, )
+    * General warmup, then 3x5 warm-up sets. No box jumps: the holiday session is 30 minutes.
+ - Deadlift (strength, 17m, wendler)
+    * deadlift 290 0.65x5 0.75x5 0.85x5
+    * deadlift 290 0.65x5 0.65x5 0.65x5
+      [Scaling] Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set, log it, and do not chase it; the training max then holds. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last. If skipped: no make-up; Week 4 is not a gate for the next cycle.
+      [Rest] 2 min
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w04-sat 2026-12-26 | Long run | label - | tests  | home | first
+why: Cutback long run; arrive at Week 5 fresh.
+ - Long run (conditioning, 55m, first)
+    * 5 mi easy, no faster than 10:04/mi. Never more than 10% past your longest run of the last 30 days.
+      [Scaling] Legs heavy or anything tight from the mile: 4 mi or the bike. If the holiday leaves no hour, run what fits and make up nothing.
+      [Checkpoint Week 4] Every easy run at RPE 4 or less, no pain, no long run missed for pain or illness (skiing, travel or a holiday is not a failure): month 2 as signed. Otherwise the month 2 checkpoint line applies.
+
+## evo5-w05-mon 2026-12-28 | Squat + Metcon | label - | tests  | home | wendler,glassman
+why: Second wave of Leader 2 and the full back-off dose on the squat.
+ - Warm-up (warmup, 10m, )
+    * General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down).
+ - Back squat (strength, 22m, wendler)
+    * back_squat 225 0.7x5 0.8x5 0.9x5
+    * back_squat 225 0.7x5 0.7x5 0.7x5 0.7x5 0.7x5
+      [Scaling] Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set and log it; do not chase it. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last. Any missed or ugly Leader 2 rep keeps the training max where it is even if the Week 7 test passes.
+      [Rest] 2 min
+ - Metcon (metcon, 8m, HARD, glassman) NOTE Ring dips; push-ups if your ring dip max is under 9 · barbell at 55% of your Week 1 clean and jerk
+    * {"kind":"forTime","rounds":1,"timeCapMinutes":8,"movements":[{"movement":"power_clean","reps":12},{"movement":"dip","reps":12},{"movement":"power_clean","reps":9},{"movement":"dip","reps":9},{"movement":"power_clean","reps":6},{"movement":"dip","reps":6}]}
+      [How] Planned session RPE 7. 12-9-6 for time, cap 8 min: power cleans at 55% of your Week 1 clean and jerk lb; ring dips (push-ups if your ring dip max is under 9).
+      [Purpose] Cycling at a heavier load with a paired push.
+      [Scaling] Load, then 9-6-3, then push-ups. Score time.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w05-tue 2026-12-29 | Press + Pull-ups | label - | tests  | home | wendler,glassman,bare
+why: Second wave of Leader 2 and the full back-off dose on the press.
+ - Warm-up (warmup, 10m, )
+    * General warm-up, then 3x5 warm-up sets. No jumps: tomorrow is the hard run.
+ - Shoulder press (strength, 20m, wendler)
+    * shoulder_press 140 0.7x5 0.8x5 0.9x5
+    * shoulder_press 140 0.7x5 0.7x5 0.7x5 0.7x5 0.7x5
+      [Scaling] Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set and log it; do not chase it. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last. Any missed or ugly Leader 2 rep keeps the training max where it is even if the Week 7 test passes.
+      [Rest] 2 min
+ - Pull-ups (skill, 8m, glassman)
+    * {"kind":"fixedSets","movement":"pull_up","sets":5,"reps":7}
+    * Rest 60–75 s. Skip the last set if reps slow. RPE 6 or less; stop when a rep slows.
+      [Purpose] Second wave: larger sets.
+      [Scaling] One rep fewer per set, then one set fewer, then ring rows at the same reps.
+ - Accessory (strength, 12m, bare)
+    * 3 rounds: floor press at your last floor press weight x 8-10 (dumbbells: 3 s lowering once every set has reached 10); barbell row at your last row weight x 8-10. Rest 60-75 s. RPE 8. Row and floor press weights follow the Week 3 result; Week 4 does not count.
+      [Purpose] Build on Week 3 after the Week 4 cutback.
+      [Log] Bodyweight, record only (athlete's own target, no advice).
+      [Scaling] One-arm DB row, free hand on the box, if the back is tired. 2 rounds if Mon's ring dips left the triceps or shoulders tired. Skied today or yesterday: 2 rounds at RPE 7, or skip.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w05-wed 2026-12-30 | 5 x 5 min | label - | tests  | home | seiler
+why: The first long accumulation since Week 1: 25 minutes of hard work at a pace you can repeat. Week 1 was 16 minutes and introductory; this one asks for the real effort. If the Week 1 reps were dropped, this is your first accumulation session: run 4 x 5 min.
+ - 5 x 5 min (conditioning, 48m, HARD, seiler)
+    * Warmup, 10 min: 8 min easy at talk test, then 3 x 15 s relaxed pick-ups, walking between.
+    * 5 x 5 min, 2 min walk between (33 min). Maximal sustainable effort, RPE 8: the hardest pace you could hold for all five. Pace check 8:02/mi–8:22/mi, about 0.61 mi per rep.
+    * Cooldown, 5 min walk.
+      [How] Plan RPE 8, whole session. About 48 min, about 4.7 mi. Road, track or treadmill (1% or flat). Effort governs. Rep 1 should feel like rep 3 of Week 1, if you ran it. If the check pace needs more than RPE 8, run slower. If it feels under RPE 7, hold it until rep 4, then you may lift slightly. Pace numbers change only at tests.
+      [5% fade rule] Log each rep's pace. If a rep is more than 5% slower than rep 1 (slower than 5% over your first rep), stop the reps, walk the cooldown and log "fade". It counts toward the fatigue rule.
+      [Scaling] Heavy legs from Monday's squats (5x5 back-off sets): 4 x 5 min, same effort, about 41 min and 3.9 mi. Week 4 mile left the calves or hamstrings tight: 3 x 5 min, or drop it. Pain: stop. Missed: dropped, not doubled.
+      [Ski week (12/30)] Skied yesterday or today at session RPE 5 or more, or RPE not logged: dropped, or 20-25 min easy if you skied only yesterday. Three hard days already used this week: same.
+      [The step up] The week totals 12.75 mi against 12 in Week 3 (about 6%), and about a quarter more than the Week 4 cutback. If Week 4's checkpoint failed, the checkpoint miles apply; run 4 x 5 min.
+      [Log] Pace per rep, session RPE, minutes, label HARD.
+
+## evo5-w05-thu 2026-12-31 | Easy run + Skill practice | label - | tests  | home | first,glassman,bare
+why: Easy miles the day after the longest Wed so far (Seiler's 5 x 5 min).
+ - Easy run (conditioning, 17m, first)
+    * 1.5 mi easy, no faster than 10:04/mi.
+      [Scaling] Legs heavy: slower, walk breaks; bike at the same minutes if sore.
+ - Skill practice (skill, 8m, glassman)
+    * Ring dips 3 x 55% of your ring dip max, at least 2; HSPU 3 x 55% of your handstand push-up max, at least 1; L-sit 3 x 60% of your L-sit max, at least 5 s. RPE 6 or less; stop when a rep slows.
+      [Purpose] Longer sets at the same positions.
+      [Scaling] If a baseline is blank or 0, use feet-assisted ring dips x 5 for dips, pike push-ups x 5 for HSPU, tuck holds x 10 s for L-sit; same number of sets. Otherwise one rep fewer, then one set fewer. Pain: skip.
+ - Trunk (strength, 4m, bare)
+    * Side plank 2 x 30 s/side.
+      [Purpose] Trunk only, as Week 1.
+      [Scaling] Skip freely (12/31, or a ski day).
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w05-fri 2027-01-01 | Deadlift | label - | tests  | home | wendler
+why: New Year's Day, second wave of Leader 2. Back-off work is 3 sets to fit 30 minutes.
+ - Warm-up (warmup, 8m, )
+    * General warmup, then 3x5 warm-up sets. No box jumps: the holiday session is 30 minutes.
+ - Deadlift (strength, 17m, wendler)
+    * deadlift 290 0.7x5 0.8x5 0.9x5
+    * deadlift 290 0.7x5 0.7x5 0.7x5
+      [Scaling] Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set and log it; do not chase it. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last. Any missed or ugly Leader 2 rep keeps the training max where it is even if the Week 7 test passes.
+      [Rest] 2 min
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w05-sat 2027-01-02 | Long run | label - | tests  | home | first
+why: Rebuild the long run after the cutback.
+ - Long run (conditioning, 72m, first)
+    * 6.5 mi easy, no faster than 10:04/mi. Never more than 10% past your longest run of the last 30 days.
+      [Scaling] Legs or back heavy from Friday: stop at 5 mi or use the bike. If the holiday leaves no hour, run what fits and make up nothing.
+
+## evo5-w06-mon 2027-01-04 | Squat + EMOM, then 3 rounds | label - | tests  | home | wendler,glassman
+why: Heaviest Leader 2 squats at five clean reps. Back-off work is 3 sets, not 5: 24 clean and jerks follow and Wed is the paced ladder.
+ - Warm-up (warmup, 10m, )
+    * General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down).
+ - Back squat (strength, 17m, wendler)
+    * back_squat 225 0.75x5 0.85x5 0.95x5
+    * back_squat 225 0.75x5 0.75x5 0.75x5
+      [Scaling] Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set and log it; do not chase it. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last. Any missed or ugly Leader 2 rep keeps the training max where it is even if the Week 7 test passes.
+      [Rest] 2 min
+ - EMOM, then 3 rounds (metcon, 18m, HARD, glassman) NOTE Power clean and jerk, 2 min rest, then the rounds · barbell at 60% of your Week 1 clean and jerk
+    * {"kind":"emom","minutes":8,"movements":[{"movement":"clean_and_jerk","reps":3}]}
+    * {"kind":"forTime","rounds":3,"timeCapMinutes":6,"movements":[{"movement":"toes_to_bar","reps":10},{"movement":"bike","meters":321.8688}]}
+      [How] Planned session RPE 8. A. EMOM 8 min: 3 power clean and jerk at 60% of your Week 1 clean and jerk lb. Keep each set under 20 s; drop to 2 reps if sets slow. B. Rest 2 min. C. 3 rounds for time, cap 6 min: 10 toes-to-bar, 0.2 mi bike.
+      [Purpose] Barbell cycling at 0.6 CJ, then midline and bike.
+      [Scaling] Load, then 2 reps per minute, then 8 toes-to-bar or hanging knee raises. Score C's time; note A's load.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w06-tue 2027-01-05 | Press + Pull-ups | label - | tests  | home | wendler,glassman,bare
+why: Heaviest Leader 2 press, full back-off dose.
+ - Warm-up (warmup, 10m, )
+    * General warm-up, then 3x5 warm-up sets. No jumps: tomorrow is the hard run.
+ - Shoulder press (strength, 20m, wendler)
+    * shoulder_press 140 0.75x5 0.85x5 0.95x5
+    * shoulder_press 140 0.75x5 0.75x5 0.75x5 0.75x5 0.75x5
+      [Scaling] Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set and log it; do not chase it. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last. Any missed or ugly Leader 2 rep keeps the training max where it is even if the Week 7 test passes.
+      [Rest] 2 min
+ - Pull-ups (skill, 8m, glassman)
+    * {"kind":"fixedSets","movement":"pull_up","sets":6,"reps":7}
+    * Rest 60–75 s. Last two sets may be 1 rep fewer. Stop at 8 min; unfinished sets are dropped. RPE 6 or less; stop when a rep slows.
+      [Purpose] Peak pulling volume of the block.
+      [Scaling] One rep fewer per set, then one set fewer, then ring rows at the same reps.
+ - Accessory (strength, 12m, bare)
+    * As Week 5, row at your last row weight, floor press at your last floor press weight. Dumbbells add a 1 s pause with the upper arms on the floor if Week 5 reached 10 on every set with the 3 s lowering.
+      [Purpose] Top of the Leader dose.
+      [Scaling] 2 rounds if Mon or the pull-up ladder left the elbows or grip tired.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w06-wed 2027-01-06 | Descending ladder | label - | tests  | home | hinshaw
+why: The first full paced session: hold mile gear as rest shrinks with rep length. Recovery is the second measure.
+ - Descending ladder (conditioning, 54m, HARD, hinshaw)
+    * Warmup, 17 min: 1200 m easy jog, 4 min drills, 4 x (100 m stride, 100 m walk).
+    * Main, about 32 min, 2 rounds: 600 in 136 s, rest 2:00; 400 in 90.7 s, rest 1:30; 300 in 68 s, rest 1:00; 200 in 45.3 s, rest 0:30; then 800 m easy jog. Rests standing or walking in place.
+    * Cooldown, 5 min: 640 m easy jog.
+    * Total 4.5 mi (1200 + 800 + 3000 + 1600 + 640 m), about 54 min.
+      [Where] 400 m track or measured flat ground; another lap length is fine, with the number you log. Planned RPE 8.
+      [Rule of the day] The first 600 is the control. If it feels like racing, you are too fast.
+      [Log] Every split, and the time of each 800 jog. A slower second jog means the first round cost too much.
+      [Scaling] Legs heavy from Monday's squats and back-off sets: 1 round, then the 800 jog, then easy to 4.5 mi. Pace out of reach: the two-rep rule applies; after two reps more than 3% slow, cool down and report it. If time is short, drop cooldown distance first.
+      [If the Week 4 mile was not run] It goes here in place of the ladder, with Week 4's instructions, 2.5 mi.
+
+## evo5-w06-thu 2027-01-07 | Easy run + Skill practice | label - | tests  | home | first,glassman,bare
+why: Easy miles after Hinshaw's paced session; keep the legs light for Diane tomorrow.
+ - Easy run (conditioning, 28m, first)
+    * 2.5 mi easy, no faster than 10:04/mi.
+      [Scaling] Calves or hamstrings sore: 1.5 mi, or the bike at the same minutes.
+ - Skill practice (skill, 8m, glassman)
+    * Ring dips 2 x 55% of your ring dip max, at least 2; L-sit 3 x 60% of your L-sit max, at least 5 s. No HSPU: Diane is Fri. RPE 6 or less; stop when a rep slows.
+      [Purpose] Dips and L-sit only, pressing saved for Diane.
+      [Scaling] If a baseline is blank or 0, use feet-assisted ring dips x 5 for dips, pike push-ups x 5 for HSPU, tuck holds x 10 s for L-sit; same number of sets. Otherwise one rep fewer, then one set fewer. Pain: skip.
+ - Trunk (strength, 4m, bare)
+    * Side plank 2 x 30 s/side.
+      [Purpose] Trunk only, as Week 1.
+      [Scaling] Skip if the L-sit work left the trunk tired.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w06-fri 2027-01-08 | Deadlift + Diane | label Diane | tests diane | home | wendler,glassman
+why: Heaviest Leader 2 deadlifts; Diane's 45 deadlifts replace back-off sets, so nothing else hinges today. Sat stays easy: shorten it or take the bike if back or hamstrings are heavy.
+ - Warm-up (warmup, 10m, )
+    * General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down).
+ - Deadlift (strength, 11m, wendler)
+    * deadlift 290 0.75x5 0.85x5 0.95x5
+      [Scaling] Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set and log it; do not chase it. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last. Any missed or ugly Leader 2 rep keeps the training max where it is even if the Week 7 test passes.
+      [Rest] 2 min
+ - Diane (metcon, 12m, HARD, glassman) NOTE Log the handstand push-up style
+    * {"kind":"forTime","rounds":1,"timeCapMinutes":12,"movements":[{"movement":"deadlift","load":225,"reps":21},{"movement":"hspu","reps":21},{"movement":"deadlift","load":225,"reps":15},{"movement":"hspu","reps":15},{"movement":"deadlift","load":225,"reps":9},{"movement":"hspu","reps":9}]}
+      [How] Planned session RPE 9 (test). 21-15-9: deadlift 225 and handstand push-ups (strict standard unless you log kipping). Scale, in order: deadlift load 200; HSPU to ab-mats or pike push-ups if your HSPU set is under 8; volume 15-12-9. Keep each deadlift set to a load you can hold with a flat back; stop deadlifts if position goes. Cap 12 min. Sat: easy, shorten or bike if back or hamstrings are heavy.
+      [Purpose] Benchmark, last 8:31 (2024). Log the HSPU style; log the time. After main sets only, so not fresh. 225 is 67% of your deadlift.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w06-sat 2027-01-09 | Long run | label - | tests  | home | first
+why: Endurance; the first 7 mi run of the block.
+ - Long run (conditioning, 77m, first)
+    * 7 mi easy, no faster than 10:04/mi. Never more than 10% past your longest run of the last 30 days.
+      [Scaling] The day after Diane. Back or hamstrings heavy: stop at 5 mi or use the bike.
+
+## evo5-w07-mon 2027-01-11 | Squat + Long metcon | label Max-rep set | tests  | home | wendler,glassman
+why: Training max test: check that the training max is honest before the Anchor.
+ - Warm-up (warmup, 10m, )
+    * General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down).
+ - Back squat (strength, 14m, wendler) NOTE Last set: stop at 5 clean reps; 3 is a pass
+    * back_squat 225 0.7x5 0.8x5 0.9x5 1x5+
+      [Read it] 3 or more clean reps is a pass; 5 is the target and the end of the set. Under 3 is a fail. Say so in the log if any Leader 2 rep was missed or ugly.
+      [Scaling] Stop at the first rep that slows badly or loses form; it does not count. No missed reps, and use safeties on squat and press. If a ramp set (70, 80, 90) is not clean, skip the 100% set and log it as 0. If the test session is skipped, the training max holds for that lift.
+      [Rest] 2 min
+ - Long metcon (metcon, 20m, HARD, glassman) NOTE Ab-mat sit-ups · dumbbell hang power cleans, 35 lb each
+    * {"kind":"amrap","minutes":20,"movements":[{"movement":"bike","meters":482.8032},{"movement":"sit_up","reps":12},{"movement":"power_clean","load":35,"reps":8}]}
+      [How] Planned session RPE 7, not max. 20 min AMRAP: 0.3 mi bike, 12 ab-mat sit-ups, 8 DB hang power cleans (35s). Even rounds; first and last within 15 s. Not a max: tempo is Wed.
+      [Purpose] Steady time-priority triplet, no pressing or pulling before Tue's press test and ladder.
+      [Scaling] DB 25s, 16 min, then 8 sit-ups. Score rounds + reps.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w07-tue 2027-01-12 | Press + Pull-ups | label Max-rep set | tests  | home | wendler,glassman,bare,first
+why: Training max test on the press. Presses should be fresh: no hard pressing on Mon.
+ - Warm-up (warmup, 10m, )
+    * General warm-up, then 3x5 warm-up sets. No jumps: tomorrow is the hard run.
+ - Shoulder press (strength, 14m, wendler) NOTE Last set: stop at 5 clean reps; 3 is a pass
+    * shoulder_press 140 0.7x5 0.8x5 0.9x5 1x5+
+      [Read it] 3 or more clean reps is a pass; 5 is the target and the end of the set. Under 3 is a fail. Say so in the log if any Leader 2 rep was missed or ugly.
+      [Scaling] Stop at the first rep that slows badly or loses form; it does not count. No missed reps, and use safeties on squat and press. If a ramp set (70, 80, 90) is not clean, skip the 100% set and log it as 0. If the test session is skipped, the training max holds for that lift.
+      [Rest] 2 min
+ - Pull-ups (skill, 8m, glassman)
+    * {"kind":"fixedSets","movement":"pull_up","sets":4,"reps":7}
+    * Rest 75 s. Easy run last. RPE 6 or less; stop when a rep slows.
+      [Purpose] Larger sets, fewer of them, in the training max-test week.
+      [Scaling] One rep fewer per set, then one set fewer, then ring rows at the same reps.
+ - Easy run (conditioning, 17m, first)
+    * 1.5 mi easy, no faster than 10:04/mi, after press and skill.
+      [Purpose] A fourth, easy exposure between two hard days; only if every run in Week 5-Week 6 was completed pain-free and no easy run exceeded RPE 4.
+      [Scaling] Skip it if any condition fails or if legs are heavy from Monday's training max test. Dropped, not moved. Week total then is 13.5.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w07-wed 2027-01-13 | 2.5 mi tempo | label - | tests  | home | first
+why: Week 3's tempo a half mile longer, continuous at 10k pace. Wednesday's only hard session, in place of 3 x 8 min.
+ - 2.5 mi tempo (conditioning, 36m, HARD, first)
+    * Total 3.5 mi.
+    * Short warmup: 0.5 mi easy, then 3 x 20 s relaxed pick-ups.
+    * Main: 2.5 mi continuous at 8:32/mi, the fast limit; RPE 6-7, band 8:32/mi to 8:53/mi. Above RPE 7, slow down, past the band if needed. Same course as Week 3 if possible.
+    * Short cooldown: 0.5 mi easy.
+      [How] Plan RPE 7, whole session.
+      [Scaling] If RPE 7 is slower than 8:53/mi in mile 1, stay at RPE 6-7 and ignore pace. Heavy legs from Monday's training max test: 2 mi. Pain: stop.
+      [Log] Each split, RPE, label HARD. Compare RPE at the same pace with Week 3; it changes no pace.
+
+## evo5-w07-thu 2027-01-14 | Easy run + Skill practice | label - | tests  | home | first,glassman,bare
+why: Easy miles after the tempo.
+ - Easy run (conditioning, 28m, first)
+    * 2.5 mi easy, no faster than 10:04/mi.
+      [Scaling] Legs heavy: 1.5 mi or the bike.
+ - Skill practice (skill, 8m, glassman)
+    * Ring dips 3 x 60% of your ring dip max, at least 2; HSPU 3 x 60% of your handstand push-up max, at least 1; L-sit 3 x 65% of your L-sit max, at least 5 s. RPE 6 or less; stop when a rep slows.
+      [Purpose] Longer sets before the recovery week.
+      [Scaling] If a baseline is blank or 0, use feet-assisted ring dips x 5 for dips, pike push-ups x 5 for HSPU, tuck holds x 10 s for L-sit; same number of sets. Otherwise one rep fewer, then one set fewer. Pain: skip.
+ - Trunk (strength, 2m, bare)
+    * Side plank 1 x 30 s/side.
+      [Purpose] Trunk only, as Week 1.
+      [Scaling] Skip if the L-sit work left the trunk tired.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w07-fri 2027-01-15 | Deadlift + Metcon | label Max-rep set | tests  | home | wendler,glassman
+why: Training max test on the deadlift, two days after the tempo.
+ - Warm-up (warmup, 10m, )
+    * General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down).
+ - Deadlift (strength, 14m, wendler) NOTE Last set: stop at 5 clean reps; 3 is a pass
+    * deadlift 290 0.7x5 0.8x5 0.9x5 1x5+
+      [Read it] 3 or more clean reps is a pass; 5 is the target and the end of the set. Under 3 is a fail. Say so in the log if any Leader 2 rep was missed or ugly.
+      [Scaling] Stop at the first rep that slows badly or loses form; it does not count. No missed reps, and use safeties on squat and press. If a ramp set (70, 80, 90) is not clean, skip the 100% set and log it as 0. If the test session is skipped, the training max holds for that lift.
+      [Rest] 2 min
+ - Metcon (metcon, 8m, HARD, glassman) NOTE Dumbbells 35 lb each
+    * {"kind":"forTime","rounds":3,"timeCapMinutes":8,"movements":[{"movement":"burpee","reps":8},{"movement":"push_press","load":35,"reps":8},{"movement":"bike","meters":241.4016}]}
+      [How] Planned session RPE 6. For time, cap 8 min: 3 rounds of 8 burpees, 8 DB push press (35s), 0.15 mi bike. Minutes 5–7.
+      [Purpose] Light breathing, no hinge, no squat.
+      [Scaling] Step burpees, DB 25s. Score time.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w07-sat 2027-01-16 | Long run | label - | tests  | home | first
+why: The longest run so far.
+ - Long run (conditioning, 83m, first)
+    * 7.5 mi easy, no faster than 10:04/mi. Never more than 10% past your longest run of the last 30 days.
+      [Scaling] Friday's deadlift training max test left the back or hamstrings tight: stop at 5.5 mi or use the bike.
+
+## evo5-w08-mon 2027-01-18 | Squat + Barbell practice | label - | tests  | home | wendler,glassman
+why: First Anchor week: the new training max at light percentages, five reps and no more. Lines up with the running cutback; the 400 is Wed.
+ - Warm-up (warmup, 10m, )
+    * General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down).
+ - Back squat (strength, 17m, wendler)
+    * back_squat 235 0.65x5 0.75x5 0.85x5
+    * back_squat 235 0.65x5 0.65x5 0.65x5
+      [Scaling] Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set and log it; do not chase it. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last.
+      [Rest] 2 min
+ - Barbell practice (skill, 10m, glassman) NOTE Power clean and jerk, not for time · barbell at 50% of your Week 1 clean and jerk
+    * {"kind":"emom","minutes":8,"movements":[{"movement":"clean_and_jerk","reps":2}]}
+    * Then 4 x 20 s handstand wall hold
+      [Purpose] Recovery week barbell technique.
+      [How] 8 min EMOM: 2 power clean and jerk at 50% of your Week 1 clean and jerk lb, full attention to positions; then 4 x 20 s handstand wall hold. No clock score.
+      [Scaling] 1 rep, then an empty bar; wall hold to pike hold.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w08-tue 2027-01-19 | Press + Pull-ups | label - | tests  | home | wendler,glassman,bare
+why: First Anchor press, minimum reps.
+ - Warm-up (warmup, 10m, )
+    * General warm-up, then 3x5 warm-up sets. No jumps: tomorrow is the hard run.
+ - Shoulder press (strength, 15m, wendler)
+    * shoulder_press 145 0.65x5 0.75x5 0.85x5
+    * shoulder_press 145 0.65x5 0.65x5 0.65x5
+      [Scaling] Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set and log it; do not chase it. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last.
+      [Rest] 2 min
+ - Pull-ups (skill, 8m, glassman)
+    * {"kind":"fixedSets","movement":"pull_up","sets":3,"reps":6}
+    * Rest 75 s. Log total: checkpoint 2. RPE 6 or less; stop when a rep slows.
+      [Purpose] Cutback, and checkpoint 2.
+      [Scaling] One rep fewer per set, then one set fewer, then ring rows at the same reps.
+ - Accessory (strength, 10m, bare)
+    * Close-hand push-up, feet on the box, 2 x 6-8, then barbell row 2 x 6-8. Build up in one or two light sets, work sets at RPE 7, one or two reps short of Week 9's effort. Log load, reps, RPE.
+      [Purpose] Learn the new menu in a reduced week; set vest weight and row weight.
+      [Scaling] Shoulders or wrists complain in the close position: hands wider. Under 6 reps with no vest: feet on the floor. Back tired: one-arm DB row, free hand on the box.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w08-wed 2027-01-20 | 400 test | label 400 | tests run-400m | home | hinshaw
+why: A fresh 400 to update the 400 time, in the reduced week. It is this week's only maximal run.
+ - 400 test (conditioning, 39m, HARD, hinshaw)
+    * Warmup, 20 min: 1200 m easy jog, 4 min drills, 4 x (100 m stride, 100 m walk), the last two near 400 speed. Walk 3 min.
+    * Main: one 400 all-out. First 200 in 35 s or up to 1 s faster, then hold form to the line. Record the 200 split.
+    * Recovery, 10 min: 400 m walking and easy jogging.
+    * Easy running, about 8 min: 1200 m at the easy ceiling or slower, talk test.
+    * Total 2.5 mi (1200 + 800 + 400 + 400 + 1200 m), about 39 min.
+    * {"kind":"forTime","rounds":1,"movements":[{"movement":"run","meters":400}]}
+      [Where] Measured 400 m track if clear, else rec-center indoor track; not a treadmill. Record track, surface, temperature and shoes. Planned RPE 8 for the session.
+      [Scaling] None for the test. Tight hamstring or calf, illness or unsafe ground: 2.5 mi easy, no 400, the 400 time stays 70. Do not repeat it this week; Row 5k is Friday.
+      [Checkpoint Week 8] A clean run (full effort, measured track, no tightness) becomes the 400 time for the Week 10 Bombolini. the mile time and 10k pace do not change.
+
+## evo5-w08-thu 2027-01-21 | Easy run + Skill practice | label - | tests  | home | first,glassman,bare
+why: Cutback week's easy miles, the day after the max 400.
+ - Easy run (conditioning, 39m, first)
+    * 3.5 mi easy, no faster than 10:04/mi.
+      [Cut stated] The hour holds run 39 + cooldown 5 + transition 5, leaving about 11 min: skill 5 and Bare's trunk work 2 fit (56). If the run passes 39 min, trunk work goes first, then skill.
+      [Scaling] Hamstrings or calves tight after the 400: 2 mi or the bike.
+ - Skill practice (skill, 5m, glassman)
+    * Ring dips 2 x 50% of your ring dip max, at least 2; HSPU 2 x 50% of your handstand push-up max, at least 1. RPE 6 or less; stop when a rep slows.
+      [Purpose] Cutback the day after the max 400.
+      [Scaling] If a baseline is blank or 0, use feet-assisted ring dips x 5 for dips, pike push-ups x 5 for HSPU, tuck holds x 10 s for L-sit; same number of sets. Otherwise one rep fewer, then one set fewer. Pain: skip.
+ - Trunk (strength, 2m, bare)
+    * Dead bug 1 x 8/side.
+      [Purpose] Trunk only, as Week 1.
+      [Scaling] Skip if the 3.5 mi run takes over 39 min.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w08-fri 2027-01-22 | Deadlift + Row 5k | label Row 5k | tests row-5k | rec | wendler,glassman
+why: First Anchor deadlift, minimum reps, no back-off sets so the row is not chasing a tired hinge. Record the row as after deadlift.
+ - Warm-up (warmup, 10m, )
+    * General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down).
+ - Deadlift (strength, 11m, wendler)
+    * deadlift 300 0.65x5 0.75x5 0.85x5
+      [Scaling] Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set and log it; do not chase it. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last.
+      [Rest] 2 min
+ - Row 5k (metcon, 25m, HARD, glassman) NOTE Even splits
+    * {"kind":"forTime","rounds":1,"movements":[{"movement":"row","meters":5000}]}
+      [How] Planned session RPE 9. 5,000 m row for time; even splits. log the time; history 19:15 (2023), 20:10. Not fresh (after deadlift). After deadlifts, 4 min easy row with 3 short surges. No rower: 12 min easy AMRAP of 6 push-ups, 6 ab-mat sit-ups, 0.2 mi bike at RPE 4, no test; the day is then easy.
+      [Purpose] The missing row number, in the recovery week.
+      [Scaling] Back tight after deadlifts, use the no-rower version.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w08-sat 2027-01-23 | Long run | label - | tests  | home | first
+why: Cutback long run after Row 5k; arrive at Week 9 fresh.
+ - Long run (conditioning, 66m, first)
+    * 6 mi easy, no faster than 10:04/mi. Never more than 10% past your longest run of the last 30 days.
+      [Scaling] Legs heavy: 4.5 mi.
+      [Checkpoint Week 8] All easy runs at RPE 4 or less, no pain, no long run missed for pain or illness: Week 9-Week 11 as signed. Otherwise the long runs hold at the last completed length, everything else as written. The 10k is Week 12.
+
+## evo5-w09-mon 2027-01-25 | Squat + Grace | label Grace | tests grace | home | wendler,glassman
+why: Squat PR set at a weight the training max has earned. Grace follows, so Grace is not fresh.
+ - Warm-up (warmup, 10m, )
+    * General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down).
+ - Back squat (strength, 18m, wendler) NOTE Last set: 7 reps ends it
+    * back_squat 235 0.7x3 0.8x3 0.9x3+
+    * back_squat 235 0.7x5 0.7x5 0.7x5
+      [Scaling] Every rep clean, bar speed steady. Stop a set when a rep slows badly or form breaks; never miss. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last.
+      [Rest] 2 min
+ - Grace (metcon, 10m, HARD, glassman) NOTE 3 reps every 30 s from the start
+    * {"kind":"forTime","rounds":1,"timeCapMinutes":10,"movements":[{"movement":"clean_and_jerk","load":135,"reps":30}]}
+      [How] Planned session RPE 9 (test). 30 clean and jerks at 135 for time.
+      [Purpose] Progress on the block's loudest loss (6:17 = 377 s after a 400, November). Target: below 377 s (November), pace 3 reps / 30 s from the start (about 5:00). Fast singles are fine. Log.
+      [Scaling] If the first 5 reps at 135 are not sound, finish at 115 and log it as scaled. At the 10 min cap, stop and log reps.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w09-tue 2027-01-26 | Press + Pull-ups | label - | tests  | home | wendler,glassman,bare
+why: Press PR set. It follows Monday's Grace (30 jerks), so read a short set as fatigue, not lost strength.
+ - Warm-up (warmup, 10m, )
+    * General warm-up, then 3x5 warm-up sets. No jumps: tomorrow is the hard run.
+ - Shoulder press (strength, 18m, wendler) NOTE Last set: 7 reps ends it
+    * shoulder_press 145 0.7x3 0.8x3 0.9x3+
+    * shoulder_press 145 0.7x5 0.7x5 0.7x5
+      [Scaling] Every rep clean, bar speed steady. Stop a set when a rep slows badly or form breaks; never miss. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last.
+      [Rest] 2 min
+ - Pull-ups (skill, 8m, glassman)
+    * {"kind":"fixedSets","movement":"pull_up","sets":5,"reps":7}
+    * Rest 75 s. Stop a set before form changes. RPE 6 or less; stop when a rep slows.
+      [Purpose] Bigger sets for the retest ahead.
+      [Scaling] One rep fewer per set, then one set fewer, then ring rows at the same reps.
+ - Accessory (strength, 14m, bare)
+    * Close-hand push-up, feet on the box, vest at your last vest weight, 3 x 6-8, RPE 8; then barbell row 3 x 6-8 @ your last row weight, RPE 8. Rest 60-90 s.
+      [Purpose] Heaviest accessory work of the block, behind the press PR set.
+      [Log] Bodyweight, record only (athlete's own target, no advice).
+      [Scaling] Grace was Monday: back tired, one-arm DB row, free hand on the box; shoulders tired, push-ups 2 sets. Press ran past 18: 2 sets each.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w09-wed 2027-01-27 | 4 x 8 min | label - | tests  | home | seiler
+why: The block's main accumulation session: 32 minutes of hard work at one repeatable effort. It is also the baseline for Week 11, so run it as you mean to repeat it.
+ - 4 x 8 min (conditioning, 53m, HARD, seiler)
+    * Warmup, 10 min: 8 min easy at talk test, then 3 x 15 s relaxed pick-ups, walking between.
+    * 4 x 8 min, 2 min walk between (38 min). Maximal sustainable effort, RPE 8: the hardest pace you could hold for all four. Pace check 8:02/mi–8:22/mi, about 0.98 mi per rep. Expect the slow half of that band; these reps are longer than Week 5's.
+    * Cooldown, 5 min walk.
+      [How] Plan RPE 8, whole session. About 53 min, about 5.4 mi. Road, track or treadmill (1% or flat). Write down where; Week 11 uses the same place. Effort governs. Rep 1 sets the pace for all four. If the check pace needs more than RPE 8, run slower. Don't chase rep 4. Pace numbers change only at tests.
+      [5% fade rule] Log each rep's pace. If a rep is more than 5% slower than rep 1 (slower than 5% over your first rep), stop the reps, walk the cooldown and log "fade". It counts toward the fatigue rule.
+      [Scaling] Heavy legs from Monday's squats and Grace: 3 x 8 min, same effort, about 43 min and 4.3 mi. Calf or hamstring tight: 2 x 8 min, or drop it. Pain: stop. Missed: dropped, not doubled.
+      [The step up] 16.25 mi against 12 in the Week 8 cutback and 15 in Week 7. If the Week 8 checkpoint failed, 3 x 8 min and the checkpoint miles.
+      [Log] Pace per rep, place, surface, temperature, session RPE, minutes, label HARD.
+
+## evo5-w09-thu 2027-01-28 | Easy run + Skill practice | label - | tests  | home | first,glassman,bare
+why: Easy miles the day after 4 x 8 min, the longest Wed of the block.
+ - Easy run (conditioning, 22m, first)
+    * 2 mi easy, no faster than 10:04/mi.
+      [Scaling] Legs heavy: slower, walk breaks; bike at the same minutes if sore.
+ - Skill practice (skill, 8m, glassman)
+    * Ring dips 3 x 65% of your ring dip max, at least 2; HSPU 3 x 65% of your handstand push-up max, at least 1; L-sit 3 x 70% of your L-sit max, at least 5 s. RPE 6 or less; stop when a rep slows.
+      [Purpose] Largest sets of the block.
+      [Scaling] If a baseline is blank or 0, use feet-assisted ring dips x 5 for dips, pike push-ups x 5 for HSPU, tuck holds x 10 s for L-sit; same number of sets. Otherwise one rep fewer, then one set fewer. Pain: skip.
+ - Trunk (strength, 4m, bare)
+    * Dead bug 2 x 8/side.
+      [Purpose] Trunk only, as Week 1.
+      [Scaling] Skip if the L-sit work left the trunk tired.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w09-fri 2027-01-29 | Deadlift + Pacing metcon | label - | tests  | home | wendler,glassman,hinshaw
+why: Deadlift threes at minimum reps, no back-off sets: a running metcon follows and Sat is 8 mi.
+ - Warm-up (warmup, 10m, )
+    * General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down).
+ - Deadlift (strength, 11m, wendler)
+    * deadlift 300 0.7x3 0.8x3 0.9x3
+      [Scaling] Every rep clean, bar speed steady. Stop a set when a rep slows badly or form breaks; never miss. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last.
+      [Rest] 2 min
+ - Pacing metcon (metcon, 14m, HARD, glassman) NOTE Runs at 10k pace · strict pull-ups · dumbbells 35 lb each
+    * {"kind":"forTime","rounds":5,"movements":[{"movement":"run","meters":241.4016},{"movement":"pull_up","reps":4},{"movement":"push_press","load":35,"reps":8}]}
+      [How] Planned session RPE 7. Run pace: Hinshaw. 5 rounds for time: 0.15 mi run in 76.8 s (treadmill 7 mph), 4 strict pull-ups, 8 DB push press (35s). Minutes 10–14. Runs on pace; lose time elsewhere. Run condition: the runs stand only if every run so far in the block's last two weeks was completed pain-free; otherwise bike 0.3 mi for each.
+      [Purpose] As Week 3 Fri, 5 reps of 0.15 mi at 10k pace; compare splits with Week 3.
+      [Scaling] DB 25s, 4 rounds, ring rows. Heavy legs or back: bike 0.3 mi instead of each run. Score time and run splits.
+      [Gear] 10k pace. Each 0.15 mi in 76.8 s, treadmill 7 mph. Set the belt before the round, step on at speed, time from step-on.
+      [Warmup] Inside the session's 10 min, on the bike. After deadlifts, one 10 s step-on at the set speed.
+      [Pace rule] No faster than the target. More than 1 s fast: slow the next. More than 3% slow on two runs: bike 0.3 mi for the rest.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w09-sat 2027-01-30 | Long run | label - | tests  | home | first
+why: Longest run so far, after a metcon day.
+ - Long run (conditioning, 88m, first)
+    * 8 mi easy, no faster than 10:04/mi. Never more than 10% past your longest run of the last 30 days.
+      [Scaling] Legs or back heavy from Friday: stop at 6 mi or use the bike.
+
+## evo5-w10-mon 2027-02-01 | Squat + Most Improved WOD #3 | label WOD #3 | tests most-improved-wod-3-cardio | rec | wendler,glassman
+why: Squat 5/3/1 week, main sets and PR set only. Most Improved WOD #3 takes the rest of the time. No Joker.
+ - Warm-up (warmup, 10m, )
+    * General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down).
+ - Back squat (strength, 14m, wendler) NOTE Last set: 4 reps ends it
+    * back_squat 235 0.75x5 0.85x3 0.95x1+
+      [Rec center] If it is not available and the fallback metcon is used, lift at home, same sets, still no back-off sets.
+      [Scaling] Every rep clean, bar speed steady. Stop a set when a rep slows badly or form breaks; never miss. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last.
+      [Rest] 2 min
+ - Most Improved WOD #3 (metcon, 24m, HARD, glassman) NOTE Ab-mat sit-ups · hand-release push-ups
+    * {"kind":"forTime","rounds":4,"movements":[{"movement":"row","meters":500},{"movement":"sit_up","reps":25},{"movement":"run","meters":400},{"movement":"push_up","reps":15}]}
+      [How] Planned session RPE 9 (test). 4 rounds for time: 500 m row, 25 ab-mat sit-ups, 400 m run, 15 hand-release push-ups. History 21:43 (2022), 21:45 (Nov 2026, rec center while traveling). Fallback (no rec center, or trigger): 20 min AMRAP: 0.3 mi bike, 15 ab-mat sit-ups, 8 DB hang power cleans (35s). Run condition: only if every run of Week 8-Week 9 was completed pain-free; otherwise use the fallback.
+      [Purpose] Mixed work with running. Runs by feel, splits logged; 1.0 mi run total counts in weekly miles. Not fresh (after squat). If the fatigue rule fired in Week 9, this Monday uses the fallback. If it fired by Week 9 Wed, Week 9 Fri is also easy practice; if it fired on Week 9 Fri, Week 10 Fri is easy practice. log the time.
+      [Scaling] 3 rounds, then 300 m runs, then knee push-ups; log it as scaled.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w10-tue 2027-02-02 | Press + Pull-ups | label - | tests  | home | wendler,glassman,bare
+why: Press 5/3/1 week. It follows Most Improved WOD #3's 60 push-ups, so read a short set as fatigue (the fallback has no push-ups).
+ - Warm-up (warmup, 10m, )
+    * General warm-up, then 3x5 warm-up sets. No jumps: tomorrow is the hard run.
+ - Shoulder press (strength, 20m, wendler) NOTE Last set: 5 reps ends it
+    * shoulder_press 145 0.75x5 0.85x3 0.95x1+
+    * shoulder_press 145 0.75x5 0.75x5 0.75x5
+    * Joker: one single @ 145 after 3 min rest, before back-off sets. Never miss; otherwise skip it. No other Joker in the block.
+      [Scaling] Every rep clean, bar speed steady. Stop a set when a rep slows badly or form breaks; never miss. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last.
+      [Rest] 2 min
+ - Pull-ups (skill, 8m, glassman)
+    * {"kind":"fixedSets","movement":"pull_up","sets":4,"reps":8}
+    * Rest 90 s. Last hard pulling week. RPE 6 or less; stop when a rep slows.
+      [Purpose] Largest sets of the block.
+      [Scaling] One rep fewer per set, then one set fewer, then ring rows at the same reps.
+ - Accessory (strength, 10m, bare)
+    * Close-hand push-up, feet on the box, vest at your last vest weight, 2 x 6-8, RPE 8; then barbell row 2 x 6-8 @ your last row weight, RPE 8. Two row sets, not three: Most Improved WOD #3 is 2,000 m of rowing and 60 push-ups the day before.
+      [Purpose] Hold strength work while the press gets its PR set and possible Joker, the day after Most Improved WOD #3.
+      [Scaling] Joker taken or shoulders tired from Monday's 60 push-ups: skip the push-ups.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w10-wed 2027-02-03 | Bombolini | label - | tests  | home | hinshaw
+why: Speed that survives fatigue: a 500 between mile and 400 pace, then a 100 at 400 pace with no rest. The last hard running before the 10k taper except the Week 11 4x8.
+ - Bombolini (conditioning, 41m, HARD, hinshaw)
+    * Warmup, 17 min: 1200 m easy jog, 4 min drills, 4 x (100 m stride, 100 m walk).
+    * Main, about 20 min, 3 sets: 500 in 100.4 s, 200 m easy jog, 100 in 17.5 s, no rest inside the set. 5 min walking or standing between sets.
+    * Cooldown, 4 min: 400 m easy jog.
+    * Total 3.0 mi (1200 + 800 + 2400 + 400 m), about 41 min.
+      [Where] 400 m track or measured flat ground. Planned RPE 8.
+      [Log] Each 500, each 100, each jog. The 100 is the test of the set: if it slips, the 500 was too fast.
+      [Scaling] Most Improved WOD #3 and the squat PR set are 48 h back. Legs heavy: 2 sets. The two-rep rule counts any two reps, 500s or 100s, more than 3% slow. No make-up.
+
+## evo5-w10-thu 2027-02-04 | Easy run + Skill practice | label - | tests  | home | first,glassman,bare
+why: Easy miles after Bombolini; legs saved for Friday's deadlift PR set.
+ - Easy run (conditioning, 33m, first)
+    * 3 mi easy, no faster than 10:04/mi.
+      [Scaling] Calves or hamstrings sore: 2 mi or the bike.
+ - Skill practice (skill, 8m, glassman)
+    * Ring dips 3 x 60% of your ring dip max, at least 2; HSPU 3 x 60% of your handstand push-up max, at least 1; L-sit 3 x 70% of your L-sit max, at least 5 s. RPE 6 or less; stop when a rep slows.
+      [Purpose] Hold, after Most Improved WOD #3's push-ups.
+      [Scaling] If a baseline is blank or 0, use feet-assisted ring dips x 5 for dips, pike push-ups x 5 for HSPU, tuck holds x 10 s for L-sit; same number of sets. Otherwise one rep fewer, then one set fewer. Pain: skip.
+ - Trunk (strength, 4m, bare)
+    * Dead bug 2 x 8/side.
+      [Purpose] Trunk only, as Week 1.
+      [Scaling] Skip if the L-sit work left the trunk tired.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w10-fri 2027-02-05 | Deadlift + Metcon | label - | tests  | home | wendler,glassman
+why: Deadlift 5/3/1 week and its only PR set. No Joker. Sat is the longest run (8.5 mi): drop back-off sets if the back is tired after the PR set.
+ - Warm-up (warmup, 10m, )
+    * General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down).
+ - Deadlift (strength, 19m, wendler) NOTE Last set: 6 reps ends it
+    * deadlift 300 0.75x5 0.85x3 0.95x1+
+    * deadlift 300 0.75x5 0.75x5 0.75x5
+      [Scaling] Every rep clean, bar speed steady. Stop a set when a rep slows badly or form breaks; never miss. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last.
+      [Rest] 2 min
+ - Metcon (metcon, 8m, HARD, glassman) NOTE Ring dips, or 10 push-ups
+    * {"kind":"forTime","rounds":4,"timeCapMinutes":8,"movements":[{"movement":"bike","meters":321.8688},{"movement":"dip","reps":6},{"movement":"toes_to_bar","reps":8}]}
+      [How] Planned session RPE 7. For time, cap 8 min: 4 rounds of 0.2 mi bike, 6 ring dips (or 10 push-ups), 8 toes-to-bar. Minutes 5–8.
+      [Purpose] Upper-body and bike finish with no loaded hinge or squat before the long run.
+      [Scaling] Push-ups, hanging knee raises, 3 rounds. Score time.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w10-sat 2027-02-06 | Long run | label - | tests  | home | first
+why: The block's longest run, the day after the deadlift PR set.
+ - Long run (conditioning, 94m, first)
+    * 8.5 mi easy, no faster than 10:04/mi. Never more than 10% past your longest run of the last 30 days.
+      [Scaling] Back or hamstrings tight from Friday: stop at 6.5 mi or use the bike. Week total 15.5 with Most Improved WOD #3's 1.0 mi, 14.5 without.
+
+## evo5-w11-mon 2027-02-08 | Squat + Fight Gone Bad | label Fight Gone Bad | tests fight-gone-bad | home | wendler,glassman
+why: Deload: light squats before Fight Gone Bad, a week from the CrossFit Total.
+ - Warm-up (warmup, 10m, )
+    * General warm-up, then 3x5 warm-up sets. No box jumps this week.
+ - Back squat (strength, 9m, wendler)
+    * back_squat 235 0.4x5 0.5x5 0.6x5
+      [Scaling] Should feel easy. If any set is not, stop and log it.
+      [Rest] 60-90 s
+ - Fight Gone Bad (metcon, 18m, HARD, glassman) NOTE Most reps · dumbbell thrusters, 25 lb each
+    * {"kind":"intervals","rounds":3,"restSeconds":60,"movements":[{"movement":"thruster","load":25,"seconds":60},{"movement":"sdhp","load":75,"seconds":60},{"movement":"box_jump","heightInches":20,"seconds":60},{"movement":"push_press","load":75,"seconds":60},{"movement":"burpee","seconds":60}]}
+      [How] Planned session RPE 9 (test). 3 rounds, 1 min at each station, no rest between: dumbbell thrusters (25s), SDHP 75, 20 in box jumps, push press 75, burpees; 1 min rest after each round. Score = total reps. November 236 (89/76/71). Same 25 lb pair; step down from box jumps.
+      [Purpose] Mixed stamina benchmark. Set up every station before starting; warmup 10 min includes a 30 s run-through. Log.
+      [Scaling] None for the test; pain at a station, skip it and log it.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w11-tue 2027-02-09 | Press + Pull-ups | label - | tests  | home | wendler,glassman,bare
+why: Deload press. The CrossFit Total is next Monday.
+ - Warm-up (warmup, 10m, )
+    * General warm-up, then 3x5 warm-up sets. No box jumps this week.
+ - Shoulder press (strength, 8m, wendler)
+    * shoulder_press 145 0.4x5 0.5x5 0.6x5
+      [Scaling] Should feel easy. If any set is not, stop and log it.
+      [Rest] 60-90 s
+ - Pull-ups (skill, 6m, glassman)
+    * {"kind":"fixedSets","movement":"pull_up","sets":3,"reps":5}
+    * Rest 60 s. Fran is Fri; keep it easy. RPE 6 or less; stop when a rep slows.
+      [Purpose] Cutback before Fran.
+      [Scaling] One rep fewer per set, then one set fewer, then ring rows at the same reps.
+ - Accessory (strength, 6m, bare)
+    * Close-hand push-up 1 x 8, no vest, feet on the floor; row 1 x 8 at 80% of your last row weight, RPE 5-6. No load rule applies.
+      [Purpose] Deload; keep the pattern, finish fresher than you started. Fight Gone Bad was Monday, Fran is Friday.
+      [Scaling] Skip if Fight Gone Bad left the shoulders or grip tired.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w11-wed 2027-02-10 | 4 x 8 min | label - | tests  | home | seiler
+why: Repeat Week 9's session and compare output at the same effort, ten days before the 10k. This is a checkpoint, not a race.
+ - 4 x 8 min (conditioning, 53m, HARD, seiler)
+    * About 53 min, about 5.4 mi. Same place, warmup, recoveries, cooldown and shoes as Week 9. Same rules: 4 x 8 min, 2 min walk, RPE 8, pace check 8:02/mi–8:22/mi, effort governs, 5% fade rule.
+      [How] Plan RPE 8, whole session.
+      [Compare] Average pace of the reps against Week 9, only if RPE and place match. Faster at equal RPE is progress; same is fine. Report it and do not change any pace; numbers change only at tests.
+      [Scaling] Fight Gone Bad on Monday left the legs heavy, or you are not sure: 3 x 8 min, about 43 min and 4.3 mi; then compare with Week 9's first three reps. Pain or tight calf or hamstring: skip it. Missed: dropped, not moved. Friday's Fran goes ahead.
+      [After today] Thursday easy, Friday Fran; the 10k is Sat 2/20.
+      [Log] As Week 9, plus Monday's Fight Gone Bad score and how the legs felt.
+
+## evo5-w11-thu 2027-02-11 | Easy run + Skill practice | label - | tests  | home | first,glassman,bare
+why: Short easy miles between 4 x 8 min and Fran.
+ - Easy run (conditioning, 17m, first)
+    * 1.5 mi easy, no faster than 10:04/mi.
+      [Scaling] Fight Gone Bad or the 4 x 8 left legs heavy: drop it.
+ - Skill practice (skill, 5m, glassman)
+    * Ring dips 2 x 50% of your ring dip max, at least 2; L-sit 2 x 50% of your L-sit max, at least 5 s. No HSPU. RPE 6 or less; stop when a rep slows.
+      [Purpose] Keep the positions, nothing tiring before Fran and the CrossFit Total.
+      [Scaling] If a baseline is blank or 0, use feet-assisted ring dips x 5 for dips, pike push-ups x 5 for HSPU, tuck holds x 10 s for L-sit; same number of sets. Otherwise one rep fewer, then one set fewer. Pain: skip.
+ - Trunk (strength, 2m, bare)
+    * Dead bug 1 x 8/side.
+      [Purpose] Trunk only, as Week 1.
+      [Scaling] Skip freely.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w11-fri 2027-02-12 | Deadlift + Fran | label Fran | tests fran | home | wendler,glassman
+why: Deload deadlift, three days before the CrossFit Total.
+ - Warm-up (warmup, 10m, )
+    * General warm-up, then 3x5 warm-up sets. No box jumps this week.
+ - Deadlift (strength, 8m, wendler)
+    * deadlift 300 0.4x5 0.5x5 0.6x5
+      [Scaling] Should feel easy. If any set is not, stop and log it.
+      [Rest] 60-90 s
+ - Fran (metcon, 10m, HARD, glassman) NOTE Same pull-up style and load as Week 2
+    * {"kind":"forTime","rounds":1,"timeCapMinutes":10,"movements":[{"movement":"thruster","load":95,"reps":21},{"movement":"pull_up","reps":21},{"movement":"thruster","load":95,"reps":15},{"movement":"pull_up","reps":15},{"movement":"thruster","load":95,"reps":9},{"movement":"pull_up","reps":9}]}
+      [How] Planned session RPE 9 (test). 21-15-9 thrusters 95, pull-ups; same standard and pull-up style as Week 2; log, beside Week 2.
+      [Purpose] Retest of the squat-pull couplet.
+      [Scaling] As Week 2; log it. Fresher than Week 2's Fran (Week 2 followed heavy squats), so part of any gain is freshness. Cap 10 min.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w11-sat 2027-02-13 | Long run | label - | tests  | home | first
+why: The last long run, seven days before the 10k and two before the CrossFit Total; keep it easy.
+ - Long run (conditioning, 77m, first)
+    * 7 mi easy, no faster than 10:04/mi. 5 mi if Fight Gone Bad or Fran left legs or back heavy. Never more than 10% past your longest run of the last 30 days.
+      [Scaling] Tight back or hamstrings: 4 mi or the bike. Fresh legs for Monday's CrossFit Total count more than the last 2 mi.
+
+## evo5-w12-mon 2027-02-15 | CrossFit Total + Pull-up max | label CrossFit Total | tests crossfit-total,strict-pullups-max | home | wendler,glassman
+why: Test what the block built. Compare with 750 (255/160/335) in November; no target load. Nothing hard Sat or Sun before it.
+ - Warm-up (warmup, 10m, )
+    * General warm-up.
+ - CrossFit Total (strength, 36m, HARD, wendler) NOTE Squat, press, deadlift · three attempts each, best good lift counts
+    * Back squat
+    * back_squat 255 0.4x5 0.6x3 0.75x1 0.83x1 0.9x1 0.97x1
+    * Third attempt by feel, up to 260
+    * {"kind":"fixedSets","movement":"back_squat","sets":1,"reps":1}
+    * Shoulder press
+    * shoulder_press 160 0.4x5 0.6x3 0.75x1 0.83x1 0.9x1 0.97x1
+    * Third attempt by feel, up to 165
+    * {"kind":"fixedSets","movement":"shoulder_press","sets":1,"reps":1}
+    * Deadlift
+    * deadlift 335 0.4x5 0.6x3 0.75x1 0.83x1 0.9x1 0.97x1
+    * Third attempt by feel, up to 340
+    * {"kind":"fixedSets","movement":"deadlift","sets":1,"reps":1}
+      [Scaling] A missed attempt may be repeated once at the same weight; never go up after a miss. Form breaks: that lift ends. Use safeties on squat, and no spotter-assisted reps. Back pain: skip the deadlift and record the rest.
+ - Pull-up max (skill, 12m, glassman) NOTE Strict, 10 min after the total
+    * {"kind":"maxReps","movement":"pull_up"}
+      [How] Max unbroken strict pull-ups, one set, November's order.
+      [Purpose] Retest, beside 13. Log. Rest 10 min after the total.
+      [Scaling] None; elbow or shoulder pain, skip it.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w12-wed 2027-02-17 | 4 x 200 | label - | tests  | home | hinshaw
+why: Keep the legs quick between the CrossFit Total and Saturday's 10k. Sharpening, not training.
+ - 4 x 200 (conditioning, 27m, hinshaw)
+    * Warmup, 11 min: 800 m easy jog, 3 min drills, 2 x (100 m stride, 100 m walk).
+    * Main, about 12 min: 4 x 200 m in 45.3 s each, 200 m walk and about 2 min between.
+    * Cooldown, 4 min: 600 m easy jog.
+    * Total 2.0 mi (800 + 400 + 800 + 600 + 600 m), about 27 min.
+      [Where] Track or measured flat ground. Planned session RPE 4, label EASY (sharpening). If it is above 4, you were too fast.
+      [Scaling] Legs heavy from Monday's CrossFit Total: 2 x 200. Any tightness: 2 mi easy. Never add reps.
+
+## evo5-w12-thu 2027-02-18 | Easy run | label - | tests  | home | first
+why: Easy, two days before the 10k.
+ - Easy run (conditioning, 17m, first)
+    * 1.5 mi easy, no faster than 10:04/mi.
+      [Scaling] Legs heavy from the CrossFit Total: walk 20 min instead. Friday 2/19 is off or a 20 min walk: no run, no hard work.
+
+## evo5-w12-sat 2027-02-20 | 10k | label 10k | tests run-10k | home | first
+why: Measure the block. November's 53:03 was run tired after the CrossFit Total and the bike, so part of any gain is freshness; report both facts beside the result.
+ - 10k (conditioning, 80m, HARD, first)
+    * Warmup, 14 min: 1 mi easy, then 4 x 20 s at about 10k pace, walk back; start within 5 min.
+    * Main: 10 km for time. Mile 1 at 8:32/mi, no faster; it will feel easy. Miles 2-4 by effort at RPE 8, as fast as keeps you even. From mile 5 race what is left. Record each mile split.
+    * Cooldown: walk 10 min, then easy stretching if wanted.
+    * {"kind":"forTime","rounds":1,"movements":[{"movement":"run","meters":10000}]}
+      [Where] The November course if you know it, otherwise a flat measured 6.2137 mi or a certified route. Not a treadmill. Record course, surface, climb, temperature and shoes.
+      [How] Planned session RPE 9 (test).
+      [Scaling] None; it is a test. Pain, illness or unsafe ground: do not run it. It is dropped, not moved into Week 13 (the mile and 400 are there), and the 10k pace stays November's.
+      [Report] Log; the number you log is the next block's 10k pace; the 10k pace keeps November's value through Week 13. Change from 3183 s, mile splits, RPE. Best-era marks: 47:34 (Oct 2023), 47:47 (Aug 2023). Pacing is: no 10k plan in my sources.
+      [After] No full-effort running until the Thu mile. The new 10k pace is for the next block.
+
+## evo5-w13-mon 2027-02-22 | Bike 2 mi | label Bike 2 mi | tests assault-bike-2mi | home | glassman
+why: Retest of the bike.
+ - Warm-up (warmup, 10m, )
+    * General warm-up.
+ - Bike 2 mi (metcon, 8m, HARD, glassman) NOTE Full gas, even halves
+    * {"kind":"forTime","rounds":1,"movements":[{"movement":"bike","meters":3218.688}]}
+      [How] Planned session RPE 9 (test). 2 mi home assault bike for time, full gas with even halves. November 5:16 = 316 s (after CrossFit Total, tired); best 4:56. Two days after the 10k: less tired than November, but not fully fresh. State so. Warmup 10 min easy with 3 x 10 s surges. Log.
+      [Scaling] None; legs still heavy from the 10k, warm up 5 min longer and log it. Bodyweight today, record only.
+ - Cool-down (cooldown, 5m, )
+    * Easy walk · stretch
+
+## evo5-w13-tue 2027-02-23 | Skill tests + Easy run | label Skill maxes | tests max-hspu,max-ring-dips,max-l-sit | home | glassman,first
+why: Retest the three Week 2 baselines.
+ - Warm-up (warmup, 10m, )
+    * General warm-up.
+ - Skill tests (skill, 25m, glassman) NOTE One attempt each, 3 min rest between
+    * {"kind":"maxReps","movement":"hspu"}
+    * {"kind":"maxReps","movement":"dip"}
+    * One max L-sit hold on the floor: log the seconds
+      [How] Planned session RPE 6. Label the day EASY: skill tests, the named exception. In order, 3 min rest between: one max strict HSPU set (log it); one max ring dip set (log it); one max L-sit hold (log it). One attempt each, no extras. Compare with Week 2. The easy 1.5 mi run after it is the cooldown: warmup 10 + tests 25 + transition 5 + run 17 = 57 min.
+      [Scaling] Same standard as Week 2; pain, skip and log.
+ - Easy run (conditioning, 17m, first)
+    * 1.5 mi easy, no faster than 10:04/mi, after the skill retests; it is the session's cooldown, last 2-3 min walking pace.
+      [Purpose] Easy legs after Monday's bike and two days before the mile.
+      [Scaling] Sore or tight from the 10k: walk 20 min instead. Wed 2/24 and Fri 2/26: off or a 20 min walk; no running. The mile (2/25, 2.4 mi with warmup) and 400 (2/27, 2 mi) are Hinshaw's; the week is about 5.9 mi.
+
+## evo5-w13-thu 2027-02-25 | Mile test | label Mile | tests mile-time-trial | home | hinshaw
+why: Repeat Week 4's mile fresh, to see how the mile time and the fatigue factor moved. The 400 on Saturday outranks it.
+ - Mile test (conditioning, 28m, HARD, hinshaw)
+    * Warmup, 18 min: as Week 4: 1200 m easy jog, 4 min drills, 4 x (100 m stride, 100 m walk), last two near opening-lap pace, 3 min walk.
+    * Main: 1 mile all-out. Opening 400 in 90.7 s from the Week 4 mile, at most 1 s faster; hold to 800, then race. Log each 400, and the time; the mile time stays the Week 4 mile.
+    * Cooldown, 4 min: 200 m easy jog and walking.
+    * Total 2.4 mi (1200 + 800 + 1609 + 200 m), about 28 min.
+    * {"kind":"forTime","rounds":1,"movements":[{"movement":"run","meters":1609.344}]}
+      [How] Wed 2/24: off or easy. Planned RPE 9-10.
+      [Where] The Week 4 track, surface and shoes; note any difference in temperature or wind.
+      [Scaling] None. Hamstring or calf tight, or the 10k still in the legs: skip it; no make-up. Easy 20 min instead.
+
+## evo5-w13-sat 2027-02-27 | 400 test + Grace | label 400 + Grace | tests run-400m,grace | home | hinshaw,glassman
+why: The 400 in November's order, before Grace. This is the running test that has history.
+ - 400 test (conditioning, 35m, hinshaw)
+    * Warmup, 20 min: as Week 8: 1200 m easy jog, 4 min drills, 4 x (100 m stride, 100 m walk), last two near 400 speed, 3 min walk.
+    * Main: one 400 all-out. First 200 in 35 s or up to 1 s faster, then hold. Record the 200 split, and the time; the 400 time stays the Week 8 value for today's target.
+    * Between, 10-15 min: 400 m walking and easy jogging. Then Glassman's Grace.
+    * After Grace, 5 min: 400 m easy jog or walk.
+    * Total 2.0 mi (1200 + 800 + 400 + 400 + 400 m), about 35 min before Grace.
+    * {"kind":"forTime","rounds":1,"movements":[{"movement":"run","meters":400}]}
+      [Where] Week 8's track if possible; choose a venue with a barbell near enough for Grace 10-15 min later. If there is none, log the gap. Planned RPE 9 for the day.
+      [Scaling] None. If tight: skip the 400 and do Grace fresh; say so.
+      [Report] 400 against 70 (November), the Week 8 time and 64.95 (best). Mile against Week 4's. the fatigue factor at the retest: the number you log, against Week 4's, which paired the Week 4 mile with November's 400. the fatigue factor is not a score: a lower number with a slower 400 is a loss of speed. Read both times first. If the mile or the 400 was skipped there is no retest the fatigue factor: leave it blank, and report the one that was run. Do not substitute the Week 8 400. Grace followed the 400 as in November, so compare those two; Week 9's Grace was not fresh.
+ - Grace (metcon, 10m, HARD, glassman) NOTE 10-15 min after the 400, November's order
+    * {"kind":"forTime","rounds":1,"timeCapMinutes":10,"movements":[{"movement":"clean_and_jerk","load":135,"reps":30}]}
+      [How] Planned session RPE 9 (test). 30 clean and jerks at 135 for time, 10–15 min after the 400.
+      [Purpose] Retest of the block's loudest loss. Beat 377 s; report beside it and Week 9's Grace. Log.
+      [Scaling] None for the test; if 135 is not sound, 115 logged as scaled. Cap 10 min.

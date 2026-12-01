@@ -1,10 +1,19 @@
 [
 	{
-		"date": "2027-02-08",
+		"id": "evo5-w10-mon",
+		"date": "2027-02-01",
 		"week": 10,
-		"title": "Squat + sprints",
-		"why": "Anchor block: the last set is a PR set. All-out efforts with long rest train the phosphagen pathway.",
-		"location": "home",
+		"title": "Squat + Most Improved WOD #3",
+		"why": "Squat 5/3/1 week, main sets and PR set only. Most Improved WOD #3 takes the rest of the time. No Joker.",
+		"label": "WOD #3",
+		"tests": [
+			"most-improved-wod-3-cardio"
+		],
+		"signedBy": [
+			"wendler",
+			"glassman"
+		],
+		"location": "rec",
 		"blocks": [
 			{
 				"name": "Warm-up",
@@ -12,13 +21,13 @@
 				"minutes": 10,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "General warm-up · 3 × 5 box jumps" }
+					{ "kind": "freeText", "text": "General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down)." }
 				]
 			},
 			{
 				"name": "Back squat",
 				"kind": "strength",
-				"minutes": 15,
+				"minutes": 14,
 				"hard": false,
 				"prescriptions": [
 					{
@@ -30,46 +39,40 @@
 							{ "pct": 0.85, "reps": 3, "amrap": false },
 							{ "pct": 0.95, "reps": 1, "amrap": true }
 						]
-					},
-					{
-						"kind": "percentSets",
-						"lift": "back_squat",
-						"trainingMax": 235,
-						"sets": [
-							{ "pct": 0.75, "reps": 5, "amrap": false },
-							{ "pct": 0.75, "reps": 5, "amrap": false },
-							{ "pct": 0.75, "reps": 5, "amrap": false }
-						]
 					}
 				],
-				"notes": "PR set. Optional joker: +5–10% for 1–3 reps"
+				"notes": "Last set: 4 reps ends it",
+				"coach": "wendler",
+				"detail": [
+					{ "label": "Rec center", "text": "If it is not available and the fallback metcon is used, lift at home, same sets, still no back-off sets." },
+					{ "label": "Scaling", "text": "Every rep clean, bar speed steady. Stop a set when a rep slows badly or form breaks; never miss. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last." },
+					{ "label": "Rest", "text": "Main sets 2 min, 3 min before the PR set." }
+				]
 			},
 			{
-				"name": "Sprint intervals",
+				"name": "Most Improved WOD #3",
 				"kind": "metcon",
-				"minutes": 9,
+				"minutes": 24,
 				"hard": true,
 				"prescriptions": [
 					{
-						"kind": "intervals",
-						"rounds": 10,
-						"restSeconds": 30,
+						"kind": "forTime",
+						"rounds": 4,
 						"movements": [
-							{ "movement": "burpee", "reps": 5 }
+							{ "movement": "row", "meters": 500 },
+							{ "movement": "sit_up", "reps": 25 },
+							{ "movement": "run", "meters": 400 },
+							{ "movement": "push_up", "reps": 15 }
 						]
 					}
 				],
-				"notes": "All out every round"
-			},
-			{
-				"name": "Single-leg",
-				"kind": "strength",
-				"minutes": 8,
-				"hard": false,
-				"prescriptions": [
-					{ "kind": "fixedSets", "movement": "lunge", "sets": 3, "reps": 10 }
-				],
-				"notes": "Reps per leg"
+				"notes": "Ab-mat sit-ups · hand-release push-ups",
+				"coach": "glassman",
+				"detail": [
+					{ "label": "How", "text": "Planned session RPE 9 (test). 4 rounds for time: 500 m row, 25 ab-mat sit-ups, 400 m run, 15 hand-release push-ups. History 21:43 (2022), 21:45 (Nov 2026, rec center while traveling). Fallback (no rec center, or trigger): 20 min AMRAP: 0.3 mi bike, 15 ab-mat sit-ups, 8 DB hang power cleans (35s). Run condition: only if every run of Week 8-Week 9 was completed pain-free; otherwise use the fallback." },
+					{ "label": "Purpose", "text": "Mixed work with running. Runs by feel, splits logged; 1.0 mi run total counts in weekly miles. Not fresh (after squat). If the fatigue rule fired in Week 9, this Monday uses the fallback. If it fired by Week 9 Wed, Week 9 Fri is also easy practice; if it fired on Week 9 Fri, Week 10 Fri is easy practice. Log the time." },
+					{ "label": "Scaling", "text": "3 rounds, then 300 m runs, then knee push-ups; log it as scaled." }
+				]
 			},
 			{
 				"name": "Cool-down",
@@ -83,25 +86,31 @@
 		]
 	},
 	{
-		"date": "2027-02-09",
+		"id": "evo5-w10-tue",
+		"date": "2027-02-02",
 		"week": 10,
-		"title": "Press + Z1 run",
-		"why": "Press and gymnastics skill, then an easy Z1 run between two hard days.",
+		"title": "Press + Pull-ups",
+		"why": "Press 5/3/1 week. It follows Most Improved WOD #3's 60 push-ups, so read a short set as fatigue (the fallback has no push-ups).",
+		"signedBy": [
+			"wendler",
+			"glassman",
+			"bare"
+		],
 		"location": "home",
 		"blocks": [
 			{
 				"name": "Warm-up",
 				"kind": "warmup",
-				"minutes": 6,
+				"minutes": 10,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "General warm-up · 3 × 5 plyo push-ups" }
+					{ "kind": "freeText", "text": "General warm-up, then 3x5 warm-up sets. No jumps: tomorrow is the hard run." }
 				]
 			},
 			{
 				"name": "Shoulder press",
 				"kind": "strength",
-				"minutes": 15,
+				"minutes": 20,
 				"hard": false,
 				"prescriptions": [
 					{
@@ -114,6 +123,7 @@
 							{ "pct": 0.95, "reps": 1, "amrap": true }
 						]
 					},
+					{ "kind": "freeText", "text": "Joker, only if the PR set was 3 or more clean reps and the bar moved fast, and the shoulders are not tired: one single @ 145 after 3 min rest, before back-off sets. Never miss; otherwise skip it. No other Joker in the block." },
 					{
 						"kind": "percentSets",
 						"lift": "shoulder_press",
@@ -125,80 +135,41 @@
 						]
 					}
 				],
-				"notes": "PR set. Optional joker: +5–10% for 1–3 reps"
+				"notes": "Last set: 5 reps ends it",
+				"coach": "wendler",
+				"detail": [
+					{ "label": "Scaling", "text": "Every rep clean, bar speed steady. Stop a set when a rep slows badly or form breaks; never miss. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last." },
+					{ "label": "Rest", "text": "Main sets 2 min, 3 min before the PR set. Back-off sets 60-90 s." }
+				]
 			},
 			{
-				"name": "Gymnastics",
+				"name": "Pull-ups",
 				"kind": "skill",
 				"minutes": 8,
 				"hard": false,
 				"prescriptions": [
-					{
-						"kind": "intervals",
-						"rounds": 5,
-						"restSeconds": 30,
-						"movements": [
-							{ "movement": "l_sit", "seconds": 15 }
-						]
-					}
+					{ "kind": "fixedSets", "movement": "pull_up", "sets": 4, "reps": 8 },
+					{ "kind": "freeText", "text": "Rest 90 s. Last hard pulling week. RPE 6 or less; stop when a rep slows." }
 				],
-				"notes": "Then ring dips: 4 sets of half your max"
-			},
-			{
-				"name": "Z1 run",
-				"kind": "conditioning",
-				"minutes": 35,
-				"hard": false,
-				"prescriptions": [
-					{ "kind": "steady", "movement": "run", "minutes": 35 }
-				],
-				"notes": "9:49/mi or slower · HR <75% max · RPE ≤3"
-			}
-		]
-	},
-	{
-		"date": "2027-02-10",
-		"week": 10,
-		"title": "Threshold intervals",
-		"why": "Longer threshold reps: hold rep 1’s pace through rep 4. Pull-up sets at half your max build toward 20.",
-		"location": "home",
-		"blocks": [
-			{
-				"name": "Warm-up",
-				"kind": "warmup",
-				"minutes": 8,
-				"hard": false,
-				"prescriptions": [
-					{ "kind": "freeText", "text": "5 min easy jog · drills · 4 strides" }
+				"coach": "glassman",
+				"detail": [
+					{ "label": "Purpose", "text": "Largest sets of the block." },
+					{ "label": "Scaling", "text": "One rep fewer per set, then one set fewer, then ring rows at the same reps." }
 				]
 			},
 			{
-				"name": "4 × 8 min",
-				"kind": "conditioning",
-				"minutes": 38,
-				"hard": true,
-				"prescriptions": [
-					{
-						"kind": "intervals",
-						"rounds": 4,
-						"restSeconds": 120,
-						"movements": [
-							{ "movement": "run", "seconds": 480 }
-						]
-					}
-				],
-				"notes": "8:34–8:48/mi · hold rep 1’s pace through rep 4 · HR ~90% max"
-			},
-			{
-				"name": "Pull-ups",
+				"name": "Accessory",
 				"kind": "strength",
-				"minutes": 14,
+				"minutes": 10,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "fixedSets", "movement": "pull_up", "sets": 8, "reps": 6 },
-					{ "kind": "fixedSets", "movement": "ring_row", "sets": 3, "reps": 10 }
+					{ "kind": "freeText", "text": "Close-hand push-up, feet on the box, vest at your last vest weight, 2 x 6-8, RPE 8; then barbell row 2 x 6-8 @ your last row weight, RPE 8. Two row sets, not three: Most Improved WOD #3 is 2,000 m of rowing and 60 push-ups the day before." }
 				],
-				"notes": "Strict, from a dead hang"
+				"coach": "bare",
+				"detail": [
+					{ "label": "Purpose", "text": "Hold strength work while the press gets its PR set and possible Joker, the day after Most Improved WOD #3." },
+					{ "label": "Scaling", "text": "Joker taken or shoulders tired from Monday's 60 push-ups: skip the push-ups." }
+				]
 			},
 			{
 				"name": "Cool-down",
@@ -212,49 +183,111 @@
 		]
 	},
 	{
-		"date": "2027-02-11",
+		"id": "evo5-w10-wed",
+		"date": "2027-02-03",
 		"week": 10,
-		"title": "Z1 bike + gymnastics",
-		"why": "Easy Z1 flow before the long session. The max pull-up set resets next week’s sets.",
+		"title": "Bombolini",
+		"why": "Speed that survives fatigue: a 500 between mile and 400 pace, then a 100 at 400 pace with no rest. The last hard running before the 10k taper except the Week 11 4x8.",
+		"signedBy": [
+			"hinshaw"
+		],
 		"location": "home",
 		"blocks": [
 			{
-				"name": "Z1 bike",
+				"name": "Bombolini",
 				"kind": "conditioning",
-				"minutes": 25,
-				"hard": false,
+				"minutes": 41,
+				"hard": true,
 				"prescriptions": [
-					{ "kind": "steady", "movement": "bike", "minutes": 25 }
+					{ "kind": "freeText", "text": "Warmup, 17 min: 1200 m easy jog, 4 min drills, 4 x (100 m stride, 100 m walk)." },
+					{ "kind": "freeText", "text": "Main, about 20 min, 3 sets: 500 in 100.4 s, 200 m easy jog, 100 in 17.5 s, no rest inside the set. 5 min walking or standing between sets." },
+					{ "kind": "freeText", "text": "Cooldown, 4 min: 400 m easy jog." },
+					{ "kind": "freeText", "text": "Total 3.0 mi (1200 + 800 + 2400 + 400 m), about 41 min." }
 				],
-				"notes": "RPE ≤4 · HR <75% max"
-			},
-			{
-				"name": "Gymnastics",
-				"kind": "skill",
-				"minutes": 10,
-				"hard": false,
-				"prescriptions": [
-					{ "kind": "fixedSets", "movement": "hspu", "sets": 3, "reps": 5 }
-				],
-				"notes": "Pike or box HSPU until strict wall HSPU is solid"
-			},
-			{
-				"name": "Pull-up max",
-				"kind": "skill",
-				"minutes": 3,
-				"hard": false,
-				"prescriptions": [
-					{ "kind": "fixedSets", "movement": "pull_up", "sets": 1, "reps": 13 }
-				],
-				"notes": "One unbroken strict set to failure"
+				"coach": "hinshaw",
+				"detail": [
+					{ "label": "Where", "text": "400 m track or measured flat ground. Planned RPE 8." },
+					{ "label": "Log", "text": "Each 500, each 100, each jog. The 100 is the test of the set: if it slips, the 500 was too fast." },
+					{ "label": "Scaling", "text": "Most Improved WOD #3 and the squat PR set are 48 h back. Legs heavy: 2 sets. The two-rep rule counts any two reps, 500s or 100s, more than 3% slow. No make-up." }
+				]
 			}
 		]
 	},
 	{
-		"date": "2027-02-12",
+		"id": "evo5-w10-thu",
+		"date": "2027-02-04",
 		"week": 10,
-		"title": "Bombolini + deadlift",
-		"why": "Speed first while fresh, then deadlift with lighter supplemental work. Paces are ceilings: never faster.",
+		"title": "Easy run + Skill practice",
+		"why": "Easy miles after Bombolini; legs saved for Friday's deadlift PR set.",
+		"signedBy": [
+			"first",
+			"glassman",
+			"bare"
+		],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Easy run",
+				"kind": "conditioning",
+				"minutes": 33,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "3 mi easy, no faster than 10:04/mi." }
+				],
+				"coach": "first",
+				"detail": [
+					{ "label": "Scaling", "text": "Calves or hamstrings sore: 2 mi or the bike." }
+				]
+			},
+			{
+				"name": "Skill practice",
+				"kind": "skill",
+				"minutes": 8,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Ring dips 3 x 60% of your ring dip max, at least 2; HSPU 3 x 60% of your handstand push-up max, at least 1; L-sit 3 x 70% of your L-sit max, at least 5 s. RPE 6 or less; stop when a rep slows." }
+				],
+				"coach": "glassman",
+				"detail": [
+					{ "label": "Purpose", "text": "Hold, after Most Improved WOD #3's push-ups." },
+					{ "label": "Scaling", "text": "If a baseline is blank or 0, use feet-assisted ring dips x 5 for dips, pike push-ups x 5 for HSPU, tuck holds x 10 s for L-sit; same number of sets. Otherwise one rep fewer, then one set fewer. Pain: skip." }
+				]
+			},
+			{
+				"name": "Trunk",
+				"kind": "strength",
+				"minutes": 4,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Dead bug 2 x 8/side." }
+				],
+				"coach": "bare",
+				"detail": [
+					{ "label": "Purpose", "text": "Trunk only, as Week 1." },
+					{ "label": "Scaling", "text": "Skip if the L-sit work left the trunk tired." }
+				]
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Easy walk · stretch" }
+				]
+			}
+		]
+	},
+	{
+		"id": "evo5-w10-fri",
+		"date": "2027-02-05",
+		"week": 10,
+		"title": "Deadlift + Metcon",
+		"why": "Deadlift 5/3/1 week and its only PR set. No Joker. Sat is the longest run (8.5 mi): drop back-off sets if the back is tired after the PR set.",
+		"signedBy": [
+			"wendler",
+			"glassman"
+		],
 		"location": "home",
 		"blocks": [
 			{
@@ -263,32 +296,13 @@
 				"minutes": 10,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "5 min easy jog · drills · 4 strides" }
+					{ "kind": "freeText", "text": "General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down)." }
 				]
-			},
-			{
-				"name": "Bombolini",
-				"kind": "conditioning",
-				"minutes": 22,
-				"hard": true,
-				"prescriptions": [
-					{
-						"kind": "intervals",
-						"rounds": 3,
-						"restSeconds": 300,
-						"movements": [
-							{ "movement": "run", "meters": 500 },
-							{ "movement": "run", "meters": 200 },
-							{ "movement": "run", "meters": 100 }
-						]
-					}
-				],
-				"notes": "200 m is a jog · no faster than: 500 m midway between mile and 400 pace, 100 m 0:16.4"
 			},
 			{
 				"name": "Deadlift",
 				"kind": "strength",
-				"minutes": 15,
+				"minutes": 19,
 				"hard": false,
 				"prescriptions": [
 					{
@@ -312,7 +326,37 @@
 						]
 					}
 				],
-				"notes": "Broad jumps 3 × 5 first. PR set. Optional joker: +5–10% for 1–3 reps"
+				"notes": "Last set: 6 reps ends it",
+				"coach": "wendler",
+				"detail": [
+					{ "label": "Scaling", "text": "Every rep clean, bar speed steady. Stop a set when a rep slows badly or form breaks; never miss. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last." },
+					{ "label": "Rest", "text": "Main sets 2 min, 3 min before the PR set. Back-off sets 60-90 s." }
+				]
+			},
+			{
+				"name": "Metcon",
+				"kind": "metcon",
+				"minutes": 8,
+				"hard": true,
+				"prescriptions": [
+					{
+						"kind": "forTime",
+						"rounds": 4,
+						"timeCapMinutes": 8,
+						"movements": [
+							{ "movement": "bike", "meters": 321.8688 },
+							{ "movement": "dip", "reps": 6 },
+							{ "movement": "toes_to_bar", "reps": 8 }
+						]
+					}
+				],
+				"notes": "Ring dips, or 10 push-ups",
+				"coach": "glassman",
+				"detail": [
+					{ "label": "How", "text": "Planned session RPE 7. For time, cap 8 min: 4 rounds of 0.2 mi bike, 6 ring dips (or 10 push-ups), 8 toes-to-bar. Minutes 5–8." },
+					{ "label": "Purpose", "text": "Upper-body and bike finish with no loaded hinge or squat before the long run." },
+					{ "label": "Scaling", "text": "Push-ups, hanging knee raises, 3 rounds. Score time." }
+				]
 			},
 			{
 				"name": "Cool-down",
@@ -326,29 +370,27 @@
 		]
 	},
 	{
-		"date": "2027-02-13",
+		"id": "evo5-w10-sat",
+		"date": "2027-02-06",
 		"week": 10,
 		"title": "Long run",
-		"why": "The long Z1 run builds the aerobic base. Easy means easy: slower is fine.",
+		"why": "The block's longest run, the day after the deadlift PR set.",
+		"signedBy": [
+			"first"
+		],
 		"location": "home",
 		"blocks": [
 			{
 				"name": "Long run",
 				"kind": "conditioning",
-				"minutes": 90,
+				"minutes": 94,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "steady", "movement": "run", "minutes": 90 }
+					{ "kind": "freeText", "text": "8.5 mi easy, no faster than 10:04/mi. Never more than 10% past your longest run of the last 30 days." }
 				],
-				"notes": "9:49/mi or slower · HR <75% max · RPE ≤3"
-			},
-			{
-				"name": "Cool-down",
-				"kind": "cooldown",
-				"minutes": 5,
-				"hard": false,
-				"prescriptions": [
-					{ "kind": "freeText", "text": "Walk · calf and hip stretch" }
+				"coach": "first",
+				"detail": [
+					{ "label": "Scaling", "text": "Back or hamstrings tight from Friday: stop at 6.5 mi or use the bike. Week total 15.5 with Most Improved WOD #3's 1.0 mi, 14.5 without." }
 				]
 			}
 		]

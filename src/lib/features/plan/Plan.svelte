@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import { addDays, dateRange, monthDay, weekdayName, weekdayShort } from '#lib/domain/calendar.ts';
 	import { planWeeks, type PlanSession } from '#lib/domain/plan.ts';
-	import { columnHeader, columnNames, planGrid, type GridDay } from '#lib/domain/plan-grid.ts';
+	import { columnNames, planGrid, type GridDay } from '#lib/domain/plan-grid.ts';
 	import { stateLabel, type DayState } from '#lib/domain/time-off.ts';
 	import { focusDate, pickToday } from '#lib/domain/schedule.ts';
 	import { viewport } from '#lib/ui/viewport.svelte.ts';
@@ -27,7 +27,6 @@
 	type Selection = { kind: 'day'; date: string } | { kind: 'week'; week: number };
 
 	const grid = $derived(planGrid(plan));
-	const columns = $derived(columnNames(plan));
 	const home = $derived(focusDate(pickToday(plan, today)));
 	const homeWeek = $derived(plan.find((s) => s.date >= home)?.week ?? plan[0]?.week ?? 1);
 	const span = $derived(grid.length > 0 ? dateRange(grid[0]?.monday ?? '', addDays(grid.at(-1)?.monday ?? '', 6)) : '');
@@ -115,10 +114,10 @@
 			<div role="row" class="row columns">
 				<span role="columnheader"><span class="visually-hidden">Phase</span></span>
 				<span role="columnheader"><span class="visually-hidden">Week</span></span>
-				{#each columns as name, d (d)}
+				{#each columnNames as name, d (d)}
 					<span role="columnheader" class="column" title={name}>
 						<span class="muted">{weekdayShort(grid[0]?.days[d]?.date ?? '')}</span>
-						<span class="trunc">{columnHeader(name)}</span>
+						<span class="trunc">{name}</span>
 					</span>
 				{/each}
 			</div>
@@ -160,7 +159,7 @@
 								{#if stateOf(day.date, day.session).kind === 'off'}
 									<span class="trunc muted off">{status(day.date)}</span>
 								{:else if day.label}
-									<span class="trunc" class:muted={!day.test && !day.moved}>{day.label}</span>
+									<span class="trunc" class:muted={!day.test}>{day.label}</span>
 								{/if}
 							</button>
 						</span>
@@ -333,12 +332,16 @@
 		padding: 0 var(--cell-pad);
 		display: flex;
 		align-items: center;
-		gap: 8px;
+		gap: 4px;
 		background: transparent;
 		color: var(--text-primary);
 		font-size: 13px;
 		text-align: left;
 		cursor: pointer;
+	}
+
+	.day .trunc {
+		letter-spacing: -0.04em;
 	}
 
 	.cell::before {

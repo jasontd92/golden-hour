@@ -12,7 +12,7 @@ test.use({ serviceWorkers: 'allow' });
 interface StoredRecord {
 	id: string;
 	pending: 0 | 1;
-	record: { kind?: 'session'; reps: number; load?: number; rpe?: number; note?: string; deletedAt?: string; setIndex: number; revision: number };
+	record: { kind?: 'session'; sessionId?: string; reps: number; load?: number; rpe?: number; note?: string; deletedAt?: string; setIndex: number; revision: number };
 }
 
 const logDate = '2027-01-25';
@@ -68,9 +68,9 @@ test('three sets logged offline survive a reload and reach the API once online',
 	await page.getByRole('link', { name: 'Start' }).click();
 	await expect(page).toHaveURL(`/log/${logDate}`);
 	await expect(page.getByText('Back squat · 1 of 3')).toBeVisible();
-	await expect(page.getByText('155', { exact: true })).toBeVisible();
-	await expect(page.getByText('lb · 5 reps')).toBeVisible();
-	await expect(page.getByText('5', { exact: true })).toBeVisible();
+	await expect(page.getByText('165', { exact: true })).toBeVisible();
+	await expect(page.getByText('lb · 3 reps')).toBeVisible();
+	await expect(page.getByText('3', { exact: true })).toBeVisible();
 	await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
 	const stepper = page.getByRole('button', { name: 'One more rep' });
 	await expect(stepper).toHaveCSS('transition-duration', '0s');
@@ -80,11 +80,11 @@ test('three sets logged offline survive a reload and reach the API once online',
 	await expect(page.getByRole('link', { name: 'Offline' })).toBeVisible();
 
 	await stepper.click();
-	await expect(page.getByText('6', { exact: true })).toBeVisible();
+	await expect(page.getByText('4', { exact: true })).toBeVisible();
 	await page.getByRole('button', { name: 'Done' }).click();
 	const saved = page.getByTestId('saved');
-	await expect(saved.getByText('6 reps saved')).toBeVisible();
-	await expect(saved.getByText(`Estimated max ${estimatedOneRm(155, 6)} lb`)).toBeVisible();
+	await expect(saved.getByText('4 reps saved')).toBeVisible();
+	await expect(saved.getByText(`Estimated max ${estimatedOneRm(165, 4)} lb`)).toBeVisible();
 	await expect(page.getByRole('timer')).toHaveText('1:30');
 	const swapMs = await saved.evaluate((el) => Math.max(...getComputedStyle(el).transitionDuration.split(',').map((d) => parseFloat(d) * 1000)));
 	expect(swapMs).toBeGreaterThan(0);
@@ -92,14 +92,14 @@ test('three sets logged offline survive a reload and reach the API once online',
 	await settled(saved);
 	await captureEvidence(page, testInfo, 'saved-rest');
 
-	await page.getByRole('button', { name: 'Next: 175 × 5' }).click();
+	await page.getByRole('button', { name: 'Next: 190 × 3' }).click();
 	await expect(page.getByText('Back squat · 2 of 3')).toBeVisible();
 	await page.getByRole('button', { name: 'Done' }).click();
-	await expect(saved.getByText(`Estimated max ${estimatedOneRm(175, 5)} lb`)).toBeVisible();
+	await expect(saved.getByText(`Estimated max ${estimatedOneRm(190, 3)} lb`)).toBeVisible();
 
-	await page.getByRole('button', { name: 'Next: 200 × 5+' }).click();
+	await page.getByRole('button', { name: 'Next: 210 × 3+' }).click();
 	await expect(page.getByText('Back squat · 3 of 3')).toBeVisible();
-	await expect(page.getByText('lb · 5 or more reps')).toBeVisible();
+	await expect(page.getByText('lb · 3 or more reps')).toBeVisible();
 	await page.getByRole('button', { name: 'Add a note' }).click();
 	const rpeSelect = page.getByRole('combobox', { name: 'RPE' });
 	await expect(rpeSelect).toHaveCSS('background-image', /linear-gradient/);
@@ -108,20 +108,21 @@ test('three sets logged offline survive a reload and reach the API once online',
 	await settled(page.getByTestId('note'));
 	await captureEvidence(page, testInfo, 'note-open');
 	await page.getByRole('button', { name: 'Done' }).click();
-	await expect(saved.getByText(`Estimated max ${estimatedOneRm(200, 5)} lb`)).toBeVisible();
-	await expect(page.getByRole('button', { name: 'Next: 3 × 5 at 155' })).toBeVisible();
+	await expect(saved.getByText(`Estimated max ${estimatedOneRm(210, 3)} lb`)).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Next: 3 × 5 at 165' })).toBeVisible();
 
 	const logged = await localRecords(page);
 	expect(logged.map((r) => [r.record.setIndex, r.record.reps, r.pending])).toEqual([
-		[0, 6, 1],
-		[1, 5, 1],
-		[2, 5, 1]
+		[0, 4, 1],
+		[1, 3, 1],
+		[2, 3, 1]
 	]);
 	expect(logged[2]?.record).toMatchObject({ rpe: 8, note: 'Moved well' });
+	expect(logged.map((r) => r.record.sessionId)).toEqual(Array(3).fill('evo5-w09-mon'));
 
 	await page.reload();
 	await expect(page.getByText('Back squat · 3 of 3')).toBeVisible();
-	await expect(saved.getByText('5 reps saved')).toBeVisible();
+	await expect(saved.getByText('3 reps saved')).toBeVisible();
 	await expect(page.getByRole('timer')).toHaveText('1:30');
 	await expect(page.getByRole('link', { name: 'Offline' })).toBeVisible();
 	expect(await localRecords(page)).toEqual(logged);
@@ -135,6 +136,7 @@ test('three sets logged offline survive a reload and reach the API once online',
 	await expect(page.getByRole('link', { name: 'Not synced' })).toHaveCount(0);
 
 	const stored = await serverRows('log_entries', logged.map((r) => r.id));
+	expect(stored.map((row) => row.session_id)).toEqual(Array(3).fill('evo5-w09-mon'));
 	expect(stored.map((row) => [row.id, row.set_index, row.reps, row.load, row.rpe, row.note, row.revision, row.deleted_at])).toEqual(
 		logged
 			.map((r) => [r.id, r.record.setIndex, r.record.reps, r.record.load, r.record.rpe ?? null, r.record.note ?? null, r.record.revision, null])
@@ -222,6 +224,7 @@ test('a session with no sets is started from Today, logged offline with its RPE,
 	await expect.poll(async () => (await localRecords(page)).map((r) => r.pending)).toEqual([0]);
 	const [row, ...extra] = await serverRows('session_logs', [logged!.id]);
 	expect(extra).toEqual([]);
+	expect(row?.session_id).toMatch(/^evo5-w09-(tue|wed|thu|fri|sat)$/);
 	expect(row).toMatchObject({ id: logged!.id, session_date: date, rpe, note: 'Easy legs', revision: 1, deleted_at: null, score_type: null });
 });
 
@@ -239,6 +242,7 @@ test('logging a session twice on a day keeps one record with the second values',
 	await expect.poll(async () => (await localRecords(page)).map((r) => r.pending)).toEqual([0]);
 
 	await page.getByRole('button', { name: 'Undo' }).click();
+	await expect(page.getByRole('button', { name: 'Done' })).toBeVisible();
 	await page.reload();
 	await expect(stepTitle(page)).toHaveText('Session');
 	await expect(sessionRpe(page)).toHaveText(String(first.rpe));
@@ -320,7 +324,7 @@ test('a scored session takes its score in the right keyboard and quietly refuses
 test('without a token a set waits as Not synced, and the token entered once on /sync sends it', async ({ page }) => {
 	await openOn(page, logDate, `/log/${logDate}`);
 	await page.getByRole('button', { name: 'Done' }).click();
-	await expect(page.getByTestId('saved').getByText('5 reps saved')).toBeVisible();
+	await expect(page.getByTestId('saved').getByText('3 reps saved')).toBeVisible();
 
 	await page.getByRole('link', { name: 'Not synced' }).click();
 	await expect(page).toHaveURL('/sync');

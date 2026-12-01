@@ -2,6 +2,7 @@ import { integer, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 export const logEntries = sqliteTable('log_entries', {
 	id: text('id').primaryKey(),
+	sessionId: text('session_id'),
 	sessionDate: text('session_date').notNull(),
 	blockIndex: integer('block_index').notNull(),
 	prescriptionIndex: integer('prescription_index').notNull(),
@@ -22,6 +23,7 @@ export type LogEntryRow = typeof logEntries.$inferSelect;
 
 export const sessionLogs = sqliteTable('session_logs', {
 	id: text('id').primaryKey(),
+	sessionId: text('session_id'),
 	sessionDate: text('session_date').notNull(),
 	rpe: integer('rpe').notNull(),
 	scoreBlockIndex: integer('score_block_index'),

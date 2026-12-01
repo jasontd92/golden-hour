@@ -22,6 +22,13 @@
       "when": 1796105737006,
       "tag": "0002_time_off",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796106652338,
+      "tag": "0003_session_id",
+      "breakpoints": true
     }
   ]
 }

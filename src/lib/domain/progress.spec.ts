@@ -131,7 +131,7 @@ describe('topBenchmarkRows', () => {
 	it('is the favorites plus the test battery, in the full list order', () => {
 		const all = benchmarkRows(workouts, results).map((r) => r.id);
 		expect(top).toEqual(all.slice(0, top.length));
-		expect(new Set(top)).toEqual(new Set(['turkey-trot-triple', ...testBattery]));
+		expect(new Set(top)).toEqual(new Set(['turkey-trot-triple', 'jason-cunningham', ...testBattery]));
 	});
 
 	it('leaves tests outside the revised battery for the full list', () => {

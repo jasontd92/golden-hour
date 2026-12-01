@@ -1,190 +1,254 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PlanInputs } from '#lib/domain/evolution.ts';
-import { freeTextInWorkBlocks, isHardSession, type PlanSession, type PlanWeek } from '#lib/domain/plan.ts';
+import { isHardSession, PlanWeek, type PlanSession } from '#lib/domain/plan.ts';
 import { wendlerSet } from '#lib/domain/strength.ts';
-import { weekdayShort } from '#lib/domain/calendar.ts';
 import { planDir, readInputs, renderPlan } from './plan-generate.ts';
-import { generatePlan, weeklyRunMinutes } from './plan-sessions.ts';
+import { generatePlan } from './plan-sessions.ts';
 
 const inputs = readInputs();
-const plan = generatePlan(inputs);
-const week = (n: number): PlanWeek => plan[n - 1] ?? [];
-const on = (date: string) => plan.flat().find((s) => s.date === date);
-const blockOf = (session: PlanSession | undefined, name: string) => session?.blocks.find((b) => b.name === name);
-const loads = (session: PlanSession | undefined, name: string) =>
-	blockOf(session, name)?.prescriptions.map((p) =>
-		p.kind === 'percentSets' ? p.sets.map((s) => `${wendlerSet(p.trainingMax, s.pct)}×${s.reps}${s.amrap ? '+' : ''}`).join(' ') : p.kind
-	);
-const days = (sessions: PlanWeek) => sessions.map((s) => weekdayShort(s.date));
+const weekFile = (week: number) => `week-${String(week).padStart(2, '0')}`;
+const weekNumbers = Array.from({ length: 13 }, (_, i) => i + 1);
+const committed = weekNumbers.map((n) => PlanWeek.parse(JSON.parse(readFileSync(path.join(planDir, `${weekFile(n)}.json`), 'utf8'))));
+const sessions = committed.flat();
+const on = (date: string) => sessions.find((s) => s.date === date);
 
-it('rebuilds the committed plan/ byte for byte (run pnpm plan:generate)', () => {
-	for (const [name, content] of Object.entries(renderPlan(inputs))) {
-		expect(content, name).toBe(readFileSync(path.join(planDir, name), 'utf8'));
-	}
-});
+interface SignedDay {
+	id: string;
+	date: string;
+	header: string;
+	body: string;
+	signedBy: string[];
+}
 
-describe('the generated plan', () => {
-	it('has 17 weeks from Mon 2026-12-07 to Sat 2027-04-03, every session Mon–Sat', () => {
-		expect(plan).toHaveLength(17);
-		expect(plan.flat()[0]?.date).toBe('2026-12-07');
-		expect(plan.flat().at(-1)?.date).toBe('2027-04-03');
-		expect(plan.flat().filter((s) => weekdayShort(s.date) === 'Sun')).toEqual([]);
-	});
-
-	it('opens with week 1 Monday: squat 5s PRO and FSL 5 × 5 from TM 215, then a hard couplet', () => {
-		const monday = on('2026-12-07');
-		expect(monday?.title).toBe('Squat + couplet');
-		expect(loads(monday, 'Back squat')).toEqual(['140×5 160×5 185×5', '140×5 140×5 140×5 140×5 140×5']);
-		expect(monday?.blocks.filter((b) => b.hard).map((b) => b.name)).toEqual(['Couplet']);
-	});
-
-	it('deloads every lift in week 7 at 40/50/60 × 5 with no FSL', () => {
-		expect(loads(on('2027-01-18'), 'Back squat')).toEqual(['95×5 120×5 140×5']);
-		expect(loads(on('2027-01-19'), 'Shoulder press')).toEqual(['60×5 75×5 85×5']);
-		expect(loads(on('2027-01-22'), 'Deadlift')).toEqual(['120×5 150×5 180×5']);
-	});
-
-	it('tests the training max in week 11 with a 3+ set at 100% and the −10% rule in the notes', () => {
-		const squat = blockOf(on('2027-02-15'), 'Back squat');
-		expect(loads(on('2027-02-15'), 'Back squat')).toEqual(['170×5 195×5 220×5 245×3+']);
-		expect(squat?.notes).toBe('Fewer than 3 reps at 100% → TM −10%');
-		expect(loads(on('2027-02-19'), 'Deadlift')).toEqual(['215×5 250×5 280×5 310×3+']);
-	});
-
-	it('marks the Anchor 3+ weeks as a rep goal', () => {
-		expect(blockOf(on('2027-02-01'), 'Back squat')?.notes).toMatch(/^Rep goal: leave one in the tank/);
-		expect(loads(on('2027-02-01'), 'Back squat')).toEqual(['165×3 190×3 210×3+', '165×5 165×5 165×5']);
-	});
-
-	it('shifts the holiday weeks: Thursday easy on Wednesday, Friday on Thursday, no Quality A', () => {
-		expect(week(3).map((s) => `${weekdayShort(s.date)} ${s.title}`)).toEqual([
-			'Mon Squat + intervals', 'Tue Press + Z1 run', 'Wed Z1 run + gymnastics', 'Thu Deadlift + bike', 'Sat Long run'
-		]);
-		expect(week(4).map((s) => `${weekdayShort(s.date)} ${s.title}`)).toEqual([
-			'Mon Squat + Grace', 'Tue Press + checkpoint tests', 'Wed Z1 bike + gymnastics', 'Thu Mile TT + deadlift', 'Sat Long run'
-		]);
-		expect(on('2026-12-25')).toBeUndefined();
-		expect(on('2027-01-01')).toBeUndefined();
-	});
-
-	it('lays out the retest in weeks 16 and 17', () => {
-		expect(week(16).map((s) => `${weekdayShort(s.date)} ${s.title}`)).toEqual([
-			'Mon CrossFit Total + pull-ups', 'Tue Submax + gymnastics tests', 'Wed 400 m + Grace',
-			'Thu 2-mile bike', 'Fri Mile + Cindy', 'Sat Jason Cunningham'
-		]);
-		expect(week(17).map((s) => `${weekdayShort(s.date)} ${s.title} ${s.location}`)).toEqual([
-			'Mon 10k home', 'Tue Amanda rec', 'Wed Row 5k rec', 'Thu Fran home', 'Sat Diane home'
-		]);
-	});
-
-	it('puts hard sessions on Mon/Wed/Fri, Mon/Thu in the holiday weeks, and on every max test', () => {
-		const hardDays = plan.map((sessions) => days(sessions.filter(isHardSession)).join(' '));
-		expect(hardDays).toEqual([
-			'Mon Wed Fri', 'Mon Wed Fri', 'Mon Thu', 'Mon Thu',
-			...Array(11).fill('Mon Wed Fri'),
-			'Mon Tue Wed Thu Fri Sat', 'Mon Tue Wed Thu Sat'
-		]);
-	});
-
-	it('runs four times a week, three in the holiday weeks', () => {
-		const runs = (sessions: PlanWeek) =>
-			sessions.filter((s) => s.blocks.some((b) => b.kind === 'conditioning' && b.prescriptions.some((p) => (p.kind === 'steady' && p.movement === 'run') || ('movements' in p && p.movements.some((m) => m.movement === 'run'))))).length;
-		expect(plan.slice(0, 15).map(runs)).toEqual([4, 4, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]);
-	});
-
-	it('follows the long-run progression on Saturdays', () => {
-		const longRuns = plan.slice(0, 15).map((sessions) => sessions.at(-1)?.blocks[0]);
-		expect(longRuns.map((b) => b?.minutes)).toEqual([58, 63, 68, 73, 78, 83, 66, 88, 90, 90, 90, 90, 90, 90, 72]);
-		expect(longRuns[0]?.notes).toBe('9:49/mi or slower · HR <75% max · RPE ≤3');
-	});
-
-	it('keeps weekly run time within +10% of the last full week, from a 135-minute week 0', () => {
-		let base = 135;
-		for (const [i, sessions] of plan.slice(0, 15).entries()) {
-			const minutes = weeklyRunMinutes(sessions);
-			expect(minutes, `week ${i + 1}`).toBeLessThanOrEqual(Math.floor(1.1 * base));
-			if (![3, 4, 7, 15].includes(i + 1)) base = minutes;
-		}
-	});
-
-	it('sets pull-ups at half the latest strict max and tests the max weekly', () => {
-		const wednesday = blockOf(on('2026-12-09'), 'Pull-ups');
-		expect(wednesday?.prescriptions[0]).toEqual({ kind: 'fixedSets', movement: 'pull_up', sets: 5, reps: 6 });
-		expect(blockOf(on('2027-01-27'), 'Pull-ups')?.prescriptions[0]).toEqual({ kind: 'fixedSets', movement: 'pull_up', sets: 8, reps: 6 });
-		expect(blockOf(on('2026-12-10'), 'Pull-up max')?.prescriptions).toEqual([{ kind: 'fixedSets', movement: 'pull_up', sets: 1, reps: 13 }]);
-	});
-
-	it('measures body comp first thing on Tuesday of weeks 1/5/9/13 only, as a 1-min non-hard block', () => {
-		const measured = plan.flat().filter((s) => s.blocks.some((b) => b.name === 'Body comp'));
-		expect(measured.map((s) => `${s.week} ${weekdayShort(s.date)}`)).toEqual(['1 Tue', '5 Tue', '9 Tue', '13 Tue']);
-		for (const session of measured) {
-			expect(session.blocks[0]).toEqual({
-				name: 'Body comp', kind: 'warmup', minutes: 1, hard: false,
-				prescriptions: [{ kind: 'freeText', text: 'Fasted, before eating: weight · tape' }]
-			});
-		}
-	});
-
-	it('runs the §G checkpoint on Tuesday of weeks 4/8/12: submax, then max L-sit, ring dips and push-ups, none hard', () => {
-		const tested = plan.flat().filter((s) => s.blocks.some((b) => b.name === 'Gymnastics maxes'));
-		expect(tested.map((s) => `${s.week} ${weekdayShort(s.date)} ${s.title}`)).toEqual([
-			'4 Tue Press + checkpoint tests', '8 Tue Press + checkpoint tests', '12 Tue Press + checkpoint tests'
-		]);
-		for (const session of tested) {
-			expect(session.blocks.map((b) => b.name)).toEqual(['Warm-up', 'Shoulder press', 'Submax run', 'Gymnastics maxes']);
-			const maxes = blockOf(session, 'Gymnastics maxes');
-			expect(maxes?.hard).toBe(false);
-			expect(maxes?.prescriptions.map((p) => ('movements' in p ? p.movements.map((m) => m.movement).join() : `${p.kind} ${'movement' in p ? p.movement : ''}`))).toEqual(['l_sit', 'maxReps dip', 'fixedSets push_up']);
-			expect(maxes?.notes).toMatch(/max L-sit.*ring dips.*max push-ups/);
-		}
-	});
-
-	it('keeps the pull-up sets every training week; in the holiday weeks they follow Wednesday’s max set', () => {
-		const pullUpWeeks = plan.slice(0, 15).map((sessions) => sessions.filter((s) => blockOf(s, 'Pull-ups')).map((s) => weekdayShort(s.date)).join());
-		expect(pullUpWeeks).toEqual(Array(15).fill('Wed'));
-		for (const n of [3, 4]) {
-			const names = week(n).find((s) => blockOf(s, 'Pull-ups'))?.blocks.map((b) => b.name);
-			expect(names?.slice(-2)).toEqual(['Pull-up max', 'Pull-ups']);
-		}
-	});
-
-	it('uses freeText only in warm-ups and cool-downs, and keeps notes free of the sets', () => {
-		expect(freeTextInWorkBlocks(plan.flat())).toEqual([]);
-		const notes = plan.flat().flatMap((s) => s.blocks.flatMap((b) => (b.notes ? [b.notes] : [])));
-		expect(notes.filter((n) => /\d+ × \d+ at|\d{2,3} × \d/.test(n) && !n.startsWith('Broad jumps'))).toEqual([]);
-	});
-});
-
-describe('missing and provisional inputs', () => {
-	it('writes paces from a missing mile or HR max as relative text, and as numbers once logged', () => {
-		const bombolini = (i: PlanInputs) => blockOf(generatePlan(i)[1]?.find((s) => s.title.startsWith('Bombolini')), 'Bombolini')?.notes;
-		expect(bombolini(inputs)).toContain('500 m midway between mile and 400 pace, 100 m 0:16.4');
-		const logged = PlanInputs.parse({
-			...inputs,
-			tests: {
-				...inputs.tests,
-				mileSeconds: { value: 330, date: '2026-11-20', provisional: false },
-				hrMax: { value: 190, date: '2026-11-20', provisional: false },
-				ringDips: { value: 12, date: '2026-11-17', provisional: false }
+function signedDays(week: number): SignedDay[] {
+	const markdown = readFileSync(`team/evo5/weeks/${weekFile(week)}.md`, 'utf8');
+	return markdown.split(/^## /m).flatMap((section): SignedDay[] => {
+		const header = section.split('\n')[0] ?? '';
+		const day = /^(Mon|Tue|Wed|Thu|Fri|Sat) (\d\d-\d\d)/.exec(header);
+		if (!day?.[1] || !day[2]) return [];
+		return [
+			{
+				id: `evo5-w${String(week).padStart(2, '0')}-${day[1].toLowerCase()}`,
+				date: `${/^1[12]/.test(day[2]) ? 2026 : 2027}-${day[2]}`,
+				header,
+				body: section,
+				signedBy: /^Signed: (.+)$/m.exec(section)?.[1]?.split(', ') ?? []
 			}
-		});
-		expect(bombolini(logged)).toContain('500 m 1:33, 100 m 0:16.4');
-		const dipsMax = (i: PlanInputs) => blockOf(generatePlan(i)[3]?.find((s) => blockOf(s, 'Gymnastics maxes')), 'Gymnastics maxes')?.prescriptions[1];
-		expect(dipsMax(inputs)).toEqual({ kind: 'maxReps', movement: 'dip' });
-		expect(dipsMax(logged)).toEqual({ kind: 'fixedSets', movement: 'dip', sets: 1, reps: 12 });
-		const tuesday = generatePlan(logged)[0]?.[1];
-		expect(blockOf(tuesday, 'Z1 run')?.notes).toBe('9:49/mi or slower · HR <142 · RPE ≤3');
-		expect(blockOf(generatePlan(logged)[0]?.[2], '3 × 10 min')?.notes).toBe('8:49–8:53/mi · HR 162–171 ceiling');
-		const ladder = blockOf(generatePlan(logged)[5]?.find((s) => s.title.startsWith('Ladder')), 'Ladder')?.notes;
-		expect(ladder).toContain('no faster than 1:54/1:16/0:57.0/0:38.0');
-		expect(blockOf(on('2026-12-11'), 'Bike intervals')?.notes).toBe('Each ≥0.40 mi');
-		expect(blockOf(tuesday, 'Gymnastics')?.prescriptions[1]).toEqual({ kind: 'fixedSets', movement: 'dip', sets: 4, reps: 6 });
+		];
+	});
+}
+
+const restDays = ['evo5-w01-mon', 'evo5-w12-tue', 'evo5-w12-fri', 'evo5-w13-wed', 'evo5-w13-fri'];
+const allDays = weekNumbers.flatMap(signedDays);
+const trainingDays = allDays.filter((d) => !restDays.includes(d.id));
+
+type Lift = 'squat' | 'press' | 'dl';
+type TrainingMaxes = Record<Lift, readonly [number, number, number]>;
+const planned: TrainingMaxes = { squat: [215, 225, 235], press: [135, 140, 145], dl: [280, 290, 300] };
+const lifts = { back_squat: 'squat', shoulder_press: 'press', deadlift: 'dl' } as const;
+
+function signedSets(body: string, maxes: TrainingMaxes): string[][] {
+	const load = (pct: string, lift: string, cycle: string) => Math.round((Number(pct) * (maxes[lift as Lift][Number(cycle) - 1] ?? 0)) / 5 + 1e-9) * 5;
+	const formula = String.raw`\{\{MROUND\(([\d.]+)\*TM_(squat|press|dl)_c(\d),5\)\}\}`;
+	const main = /^\*\*Main.*$/m.exec(body)?.[0] ?? '';
+	const straight = [...main.matchAll(new RegExp(String.raw`(\d) @ ${formula}`, 'g'))].map((m) => `${load(m[2]!, m[3]!, m[4]!)}x${m[1]}`);
+	const record = [...main.matchAll(new RegExp(String.raw`PR set @ ${formula}: at least (\d)`, 'g'))].map((m) => `${load(m[1]!, m[2]!, m[3]!)}x${m[4]}+`);
+	const test = [...main.matchAll(new RegExp(String.raw`${formula} for reps, stop at (\d)`, 'g'))].map((m) => `${load(m[1]!, m[2]!, m[3]!)}x${m[4]}+`);
+	const backOff = new RegExp(String.raw`^\*\*FSL:\*\* (\d)x5 @ ${formula}`, 'm').exec(body);
+	const mainSets = [...straight, ...record, ...test];
+	return [
+		...(mainSets.length > 0 ? [mainSets] : []),
+		...(backOff ? [Array<string>(Number(backOff[1])).fill(`${load(backOff[2]!, backOff[3]!, backOff[4]!)}x5`)] : [])
+	];
+}
+
+const plannedSets = (session: PlanSession | undefined) =>
+	(session?.blocks ?? []).flatMap((b) =>
+		b.prescriptions.flatMap((p) => (p.kind === 'percentSets' ? [p.sets.map((s) => `${wendlerSet(p.trainingMax, s.pct)}x${s.reps}${s.amrap ? '+' : ''}`)] : []))
+	);
+
+function trainingMaxesOf(plan: readonly PlanWeek[]): TrainingMaxes {
+	const found: Record<Lift, number[]> = { squat: [], press: [], dl: [] };
+	for (const [i, week] of plan.entries()) {
+		if (i > 10) continue;
+		for (const p of week.flatMap((s) => s.blocks.flatMap((b) => b.prescriptions))) {
+			if (p.kind === 'percentSets') found[lifts[p.lift as keyof typeof lifts]][i < 3 ? 0 : i < 7 ? 1 : 2] = p.trainingMax;
+		}
+	}
+	return found as unknown as TrainingMaxes;
+}
+
+const withInputs = (change: Partial<PlanInputs>) => generatePlan(PlanInputs.parse({ ...inputs, ...change }));
+
+it('committed plan/ is what the generator makes, byte for byte (rules out hand edits and stale files)', () => {
+	const rendered = renderPlan(inputs);
+	for (const [name, content] of Object.entries(rendered)) expect(content, name).toBe(readFileSync(path.join(planDir, name), 'utf8'));
+	const weeks = (names: string[]) => names.filter((n) => n.startsWith('week-')).toSorted();
+	expect(weeks(readdirSync(planDir)), 'no week file left from the 17-week plan').toEqual(weeks(Object.keys(rendered)));
+});
+
+describe('the plan follows the signed weeks', () => {
+	it('reads every day of the markdown (positive control: 78 days, five of them rest)', () => {
+		expect(allDays).toHaveLength(13 * 6);
+		expect(allDays.filter((d) => restDays.includes(d.id))).toHaveLength(5);
 	});
 
-	it('marks the not-yet-retested inputs provisional', () => {
-		const provisional = Object.entries(inputs.tests).filter(([, t]) => t?.provisional).map(([name]) => name);
-		expect(provisional).toEqual(['run10kSeconds', 'run400Seconds', 'bike2MileSeconds', 'lSitSeconds']);
+	it('has one session per signed training day, on its date, with its id, and none on a rest day (rules out a made-up Mon 11-30)', () => {
+		expect(sessions.map((s) => [s.id, s.date])).toEqual(trainingDays.map((d) => [d.id, d.date]));
+		expect(sessions[0]?.date).toBe('2026-12-01');
+		expect(sessions.at(-1)?.date).toBe('2027-02-27');
+		expect(new Set(sessions.map((s) => s.id)).size).toBe(sessions.length);
+	});
+
+	it('carries the signatures of its day, in order (rules out signing with the piece authors or the weekly signer)', () => {
+		expect(sessions.map((s) => [s.id, s.signedBy])).toEqual(trainingDays.map((d) => [d.id, d.signedBy]));
+	});
+
+	it('is hard, or at the rec center, exactly when the signed day says so', () => {
+		expect(sessions.map((s) => [s.id, isHardSession(s), s.location])).toEqual(
+			trainingDays.map((d) => [d.id, d.header.includes('HARD'), d.header.includes('rec center') ? 'rec' : 'home'])
+		);
+	});
+
+	it('opens Tue 12-01 with press 90/100/115 x5, then 3x5 at 90', () => {
+		expect(plannedSets(on('2026-12-01'))).toEqual([['90x5', '100x5', '115x5'], ['90x5', '90x5', '90x5']]);
+	});
+
+	it('has the sets, reps and loads of every Main and FSL line (rules out a wrong cycle, percentage, set count or PR set)', () => {
+		const lifting = trainingDays.filter((d) => !d.id.startsWith('evo5-w12') && signedSets(d.body, planned).length > 0);
+		expect(lifting).toHaveLength(11 * 3 - 1);
+		for (const day of lifting) expect(plannedSets(on(day.date)), day.id).toEqual(signedSets(day.body, planned));
+		const others = trainingDays.filter((d) => !d.id.startsWith('evo5-w12') && !lifting.includes(d));
+		for (const day of others) expect(plannedSets(on(day.date)), day.id).toEqual([]);
+	});
+
+	it("sets each PR set's rep target from November's max (rules out one target for every lift)", () => {
+		const target = (date: string) => on(date)?.blocks.flatMap((b) => (b.notes?.startsWith('Last set') ? [b.notes] : []));
+		expect(['2027-01-25', '2027-01-26', '2027-02-01', '2027-02-02', '2027-02-05'].map(target)).toEqual([
+			['Last set: 7 reps ends it'],
+			['Last set: 7 reps ends it'],
+			['Last set: 4 reps ends it'],
+			['Last set: 5 reps ends it'],
+			['Last set: 6 reps ends it']
+		]);
+		expect(target('2027-01-29')).toEqual([]);
+	});
+
+	it('runs the miles of every easy and long run at the 10:04 ceiling (rules out the 30-day cap replacing the distance)', () => {
+		const runs = trainingDays.flatMap((d) => {
+			const miles = /^\*\*Prescription:\*\* (?:`\{\{MIN\(([\d.]+), ?1\.10\*longest_30d\)\}\}`|([\d.]+)) mi easy/m.exec(d.body);
+			return miles ? [{ ...d, miles: miles[1] ?? miles[2], capped: miles[1] !== undefined }] : [];
+		});
+		expect(runs.length).toBeGreaterThan(20);
+		for (const run of runs) {
+			const lines = on(run.date)?.blocks.flatMap((b) => b.prescriptions.flatMap((p) => (p.kind === 'freeText' ? [p.text] : []))) ?? [];
+			const line = lines.find((l) => l.startsWith(`${run.miles} mi easy, no faster than 10:04/mi`));
+			expect(line, run.id).toBeDefined();
+			expect(line?.includes('10% past your longest run of the last 30 days'), run.id).toBe(run.capped);
+		}
+	});
+
+	it('floors the pull-up ladder to its share of 13 (rules out rounding up)', () => {
+		const ladders = trainingDays.flatMap((d) => {
+			const ladder = /^(\d) x \{\{FLOOR\(([\d.]+)\*PU,1\)\}\} strict/m.exec(d.body);
+			return ladder ? [{ ...d, sets: Number(ladder[1]), reps: Math.floor(Number(ladder[2]) * 13) }] : [];
+		});
+		expect(ladders.length).toBeGreaterThanOrEqual(9);
+		for (const { id, date, sets, reps } of ladders) {
+			const work = on(date)?.blocks.flatMap((b) => b.prescriptions);
+			expect(work, id).toContainEqual({ kind: 'fixedSets', movement: 'pull_up', sets, reps });
+		}
+	});
+
+	it('keeps the 12-04 clean and jerk before the deadlifts (rules out appending it after the main sets)', () => {
+		const deadlift = on('2026-12-04')?.blocks.find((b) => b.name === 'Deadlift');
+		expect(deadlift?.prescriptions.map((p) => p.kind)).toEqual(['freeText', 'percentSets']);
+	});
+
+	it('keeps the condition on the Week 10 press Joker: only after 3 or more clean, fast reps (rules out an unconditional max single)', () => {
+		const press = on('2027-02-02')?.blocks.find((b) => b.name === 'Shoulder press');
+		const joker = JSON.stringify(press);
+		expect(joker).toContain('Joker');
+		expect(joker).toMatch(/3 or more/);
+	});
+
+	it.each([
+		['2026-12-04', 'forTime', [['bike', 402.336], ['push_press', 8], ['pull_up', 5]]],
+		['2026-12-07', 'forTime', [['thruster', 21], ['pull_up', 21], ['thruster', 15], ['pull_up', 15], ['thruster', 9], ['pull_up', 9]]],
+		['2026-12-18', 'forTime', [['run', 241.4016], ['pull_up', 6], ['push_press', 10]]],
+		['2027-01-15', 'forTime', [['burpee', 8], ['push_press', 8], ['bike', 241.4016]]],
+		['2027-01-29', 'forTime', [['run', 241.4016], ['pull_up', 4], ['push_press', 8]]],
+		['2027-02-01', 'forTime', [['row', 500], ['sit_up', 25], ['run', 400], ['push_up', 15]]],
+		['2027-02-08', 'intervals', [['thruster', 60], ['sdhp', 60], ['box_jump', 60], ['push_press', 60], ['burpee', 60]]],
+		['2027-02-27', 'forTime', [['clean_and_jerk', 30]]]
+	])('%s has the signed metcon (rules out a metcon keyed to the wrong day or week)', (date, kind, movements) => {
+		const work = on(date)?.blocks.find((b) => b.kind === 'metcon')?.prescriptions.find((p) => p.kind === kind);
+		const amounts = work && 'movements' in work ? work.movements.map((m) => [m.movement, 'reps' in m ? m.reps : 'meters' in m ? m.meters : 'seconds' in m ? m.seconds : m.calories]) : [];
+		expect(amounts).toEqual(movements);
+	});
+});
+
+describe('training maxes', () => {
+	it('start at 85% of the 1RM floored to 5 lb and add 10/5/10 per cycle when every rep is made', () => {
+		expect(trainingMaxesOf(committed)).toEqual(planned);
+		expect(trainingMaxesOf(withInputs({ maxes: { squat: 259, press: 164, dl: 339 } }))).toEqual({ squat: [220, 230, 240], press: [135, 140, 145], dl: [285, 295, 305] });
+	});
+
+	it('hold the lift, and only that lift, whose Leader 1 rep was missed (rules out holding all three or skipping the next raise)', () => {
+		const plan = withInputs({ missedRepInCycle1: { squat: true, press: false, dl: false } });
+		expect(trainingMaxesOf(plan)).toEqual({ ...planned, squat: [215, 215, 225] });
+	});
+
+	it('hold cycle 3 after a missed Leader 2 rep, even when the week 7 test passes', () => {
+		const plan = withInputs({ missedRepInCycle2: { squat: false, press: true, dl: false }, testReps: { squat: 5, press: 5, dl: 5 } });
+		expect(trainingMaxesOf(plan)).toEqual({ ...planned, press: [135, 140, 140] });
+	});
+
+	it('cut to 90% floored to 5 lb under 3 reps in week 7, and raise at exactly 3 (rules out ≤ 3 and cutting a blank)', () => {
+		const plan = withInputs({ testReps: { squat: 2, press: 3, dl: 0 } });
+		expect(trainingMaxesOf(plan)).toEqual({ squat: [215, 225, 200], press: [135, 140, 145], dl: [280, 290, 260] });
+	});
+
+	it('reach the loads: the week 8 signed sets follow the cut training max', () => {
+		const plan = withInputs({ testReps: { squat: 2, press: 5, dl: 5 } });
+		const monday = plan[7]?.[0];
+		const day = allDays.find((d) => d.id === 'evo5-w08-mon');
+		expect(plannedSets(monday)).toEqual(signedSets(day?.body ?? '', { ...planned, squat: [215, 225, 200] }));
+	});
+});
+
+describe('no coach shorthand in plan/', () => {
+	const shorthand =
+		/\{\{|\}\}|§|\[[A-Z]|\b(?:INFERENCE|SECONDARY|FSL|TMs?|PRO|e1RM|CFT|FGB|C&J|CJ|GRACE|FRAN|DIANE|ROW5K|BIKE2|DIP|LSIT|PU|P10k|T10k|T400|Tmile|MI3|MROUND|FLOOR|ISBLANK|undefined|NaN)\b|\bMI #3|\bW\d+\b|\b[A-Za-z]\w*_\w+|\bagree-|\bshape\b|\*\*|`/;
+	const spoken = new Set(['title', 'why', 'label', 'name', 'notes', 'text']);
+
+	function texts(value: unknown, key = ''): string[] {
+		if (typeof value === 'string') return spoken.has(key) ? [value] : [];
+		if (Array.isArray(value)) return value.flatMap((v) => texts(v, key));
+		if (value && typeof value === 'object') return Object.entries(value).flatMap(([k, v]) => texts(v, k));
+		return [];
+	}
+
+	const leaks = (plan: unknown) => texts(plan).filter((t) => shorthand.test(t));
+
+	it.each(['FSL 3x5', 'TM holds', "5's PRO", 'Log e1RM', '{{PU}}', '§8', 'easy [INFERENCE]', 'TM_squat_c1', 'set ROW_W1', 'longest_30d', 'log as CJ', 'as W2'])('the check sees %s (positive control)', (text) => {
+		expect(leaks([{ text }])).toEqual([text]);
+	});
+
+	it('reads the text of every block (positive control: the source weeks leak on every week)', () => {
+		expect(texts(committed).length).toBeGreaterThan(1000);
+		for (const n of weekNumbers) expect(readFileSync(`team/evo5/weeks/${weekFile(n)}.md`, 'utf8')).toMatch(shorthand);
+	});
+
+	it('reaches no text in the committed plan', () => {
+		expect(leaks(committed)).toEqual([]);
+	});
+
+	it('reaches no text once the baselines are measured (rules out formulas that were only hidden while blank)', () => {
+		const measured = withInputs({ mileSeconds: 360, cleanAndJerk: 185, handstandPushUps: 8, ringDips: 12, lSitSeconds: 25, testReps: { squat: 2, press: 4, dl: 5 } });
+		expect(leaks(measured)).toEqual([]);
+		expect(JSON.stringify(measured)).toContain('44.7 s');
 	});
 });

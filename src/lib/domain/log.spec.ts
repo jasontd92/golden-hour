@@ -41,6 +41,28 @@ describe('LogEntry', () => {
 	});
 });
 
+describe('sessionId', () => {
+	const set = { ...entry, revision: 1 };
+	const session = { kind: 'session', id: entry.id, sessionDate: '2026-12-08', rpe: 7, loggedAt: entry.loggedAt, deviceId: 'phone-1', revision: 1 };
+
+	it('is optional on sets and sessions: an old record keeps exactly its fields (rules out a default or an undefined key)', () => {
+		expect(LogRecord.parse(set)).toStrictEqual(set);
+		expect(SessionRecord.parse(session)).toStrictEqual(session);
+		expect(SyncRequest.parse({ records: [set, session] })).toStrictEqual({ records: [set, session] });
+	});
+
+	it('sits beside the date, which is still required, and survives a sync request (rules out stripping or replacing)', () => {
+		const records = [{ ...set, sessionId: 'evo5-w02-mon' }, { ...session, sessionId: 'evo5-w02-tue' }];
+		expect(SyncRequest.parse({ records })).toStrictEqual({ records });
+		expect(LogRecord.safeParse({ ...set, sessionId: 'evo5-w02-mon', sessionDate: undefined }).success).toBe(false);
+	});
+
+	it('must be a plan session id', () => {
+		expect(LogRecord.safeParse({ ...set, sessionId: '2026-12-07' }).success).toBe(false);
+		expect(SessionRecord.safeParse({ ...session, sessionId: 'monday' }).success).toBe(false);
+	});
+});
+
 describe('LogRecord', () => {
 	const record = { ...entry, revision: 1 };
 

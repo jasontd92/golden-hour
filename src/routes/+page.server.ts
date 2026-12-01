@@ -1,4 +1,5 @@
 import { featureFlag } from '#lib/server/flags.ts';
+import { loadPlan } from '#lib/server/plan.ts';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = () => ({ startEnabled: featureFlag('today', 'start') });
+export const load: PageServerLoad = () => ({ plan: loadPlan(), startEnabled: featureFlag('today', 'start') });

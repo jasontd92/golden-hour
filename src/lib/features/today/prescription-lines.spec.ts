@@ -21,22 +21,28 @@ const work = (name: string, prescriptions: Prescription[], notes?: string): Bloc
 
 describe('blockLines', () => {
 	it('loads percent sets from the training max and collapses a uniform group', () => {
-		expect(linesOf(blockNamed('01', '2026-12-07', 'Back squat'))).toEqual([
+		expect(linesOf(blockNamed('02', '2026-12-07', 'Back squat'))).toEqual([
 			{ text: '140 × 5', tone: 'plain' },
 			{ text: '160 × 5', tone: 'plain' },
 			{ text: '185 × 5', tone: 'plain' },
-			{ text: '5 × 5 at 140', tone: 'plain' }
+			{ text: '3 × 5 at 140', tone: 'plain' }
 		]);
 	});
 
 	it('renders an AMRAP set strong and the block note quiet', () => {
-		expect(linesOf(blockNamed('08', '2027-01-25', 'Back squat'))).toEqual([
-			{ text: '155 × 5', tone: 'plain' },
-			{ text: '175 × 5', tone: 'plain' },
-			{ text: '200 × 5+', tone: 'strong' },
-			{ text: '3 × 5 at 155', tone: 'plain' },
-			{ text: 'PR set: stop a rep before a grind', tone: 'quiet' }
+		expect(linesOf(blockNamed('09', '2027-01-25', 'Back squat'))).toEqual([
+			{ text: '165 × 3', tone: 'plain' },
+			{ text: '190 × 3', tone: 'plain' },
+			{ text: '210 × 3+', tone: 'strong' },
+			{ text: '3 × 5 at 165', tone: 'plain' },
+			{ text: 'Last set: 7 reps ends it', tone: 'quiet' }
 		]);
+	});
+
+	it('leaves a block’s coach detail out of its lines (rules out showing it before More is opened)', () => {
+		const press = blockNamed('01', '2026-12-01', 'Shoulder press');
+		expect(press?.detail?.map((d) => d.label)).toContain('Scaling');
+		expect(linesOf(press).some((l) => l.text.includes('bar speed steady'))).toBe(false);
 	});
 
 	it('heads interval, for-time and steady work with its scheme, but not with the block name', () => {
@@ -54,16 +60,16 @@ describe('blockLines', () => {
 		expect(linesOf(hold).map((l) => l.text)).toEqual(['25 s L-sit']);
 	});
 
-	it('lists the ring-dip max beside the other checkpoint maxes, with its logged reps', () => {
-		const maxes = blockNamed('08', '2027-01-26', 'Gymnastics maxes');
-		if (!maxes) throw new Error('no maxes block');
-		expect(linesOf(maxes).map((l) => l.text).slice(0, 3)).toEqual(['25 s L-sit', 'Max dips', 'Push-ups 1 × 50']);
-		const log = dayLog([set(3, 0, 11, 0, 1)], '2026-12-07');
-		expect(blockLines(maxes).map((line) => loggedText(line, 3, log)).slice(0, 3)).toEqual([undefined, '✓ 11', undefined]);
+	it('lists the ring-dip max beside the other skill maxes, with its logged reps', () => {
+		const maxes = blockNamed('13', '2027-02-23', 'Skill tests');
+		if (!maxes) throw new Error('no skill tests block');
+		expect(linesOf(maxes)[1]?.text).toBe('Max dips');
+		const log = dayLog([set(1, 0, 11, 0, 1)], '2026-12-07');
+		expect(blockLines(maxes).map((line) => loggedText(line, 1, log)).slice(0, 3)).toEqual([undefined, '✓ 11', undefined]);
 	});
 
 	it('keeps free text quiet', () => {
-		expect(linesOf(blockNamed('01', '2026-12-07', 'Cool-down'))).toEqual([{ text: 'Easy walk · stretch', tone: 'quiet' }]);
+		expect(linesOf(blockNamed('01', '2026-12-01', 'Cool-down'))).toEqual([{ text: 'Easy walk · stretch', tone: 'quiet' }]);
 	});
 });
 
@@ -92,7 +98,7 @@ const sessionRecord = (score?: SessionRecord['score']): SessionRecord => ({
 });
 
 describe('loggedText', () => {
-	const squat = blockNamed('01', '2026-12-07', 'Back squat');
+	const squat = blockNamed('02', '2026-12-07', 'Back squat');
 
 	it('puts the logged reps beside each set line, and every set of a collapsed group on its line', () => {
 		if (!squat) throw new Error('no squat block');
@@ -125,6 +131,16 @@ describe('movementLine', () => {
 });
 
 describe('distance and duration', () => {
+	it('reads fractional miles as miles, as the plan prescribes them (rules out 322 m, 0.20 mi and floating-point tails)', () => {
+		expect([0.15, 0.2, 0.25, 0.3, 1.5].map((miles) => distance(miles * 1609.344))).toEqual(['0.15 mi', '0.2 mi', '0.25 mi', '0.3 mi', '1.5 mi']);
+		const bike = blockNamed('02', '2026-12-11', 'Metcon');
+		expect(linesOf(bike).map((l) => l.text)).toContain('0.2 mi bike');
+	});
+
+	it('leaves track distances in meters (rules out 400 m reading as a quarter mile and 800 m as a half)', () => {
+		expect([100, 200, 400, 500, 800, 1200].map(distance)).toEqual(['100 m', '200 m', '400 m', '500 m', '800 m', '1200 m']);
+	});
+
 	it('reads whole miles and whole kilometers in those units, everything else in meters', () => {
 		expect([1609, 3219, 10000, 5000, 400, 1500].map(distance)).toEqual(['1 mi', '2 mi', '10 km', '5 km', '400 m', '1500 m']);
 	});

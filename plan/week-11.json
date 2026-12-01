@@ -1,9 +1,18 @@
 [
 	{
-		"date": "2027-02-15",
+		"id": "evo5-w11-mon",
+		"date": "2027-02-08",
 		"week": 11,
-		"title": "Squat + intervals",
-		"why": "Training-max test: a max-rep set at 100% checks the TM before the last Anchor. Hard 30–120 s efforts at 1:2 rest train the glycolytic pathway.",
+		"title": "Squat + Fight Gone Bad",
+		"why": "Deload: light squats before Fight Gone Bad, a week from the CrossFit Total.",
+		"label": "Fight Gone Bad",
+		"tests": [
+			"fight-gone-bad"
+		],
+		"signedBy": [
+			"wendler",
+			"glassman"
+		],
 		"location": "home",
 		"blocks": [
 			{
@@ -12,55 +21,58 @@
 				"minutes": 10,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "General warm-up · 3 × 5 box jumps" }
+					{ "kind": "freeText", "text": "General warm-up, then 3x5 warm-up sets. No box jumps this week." }
 				]
 			},
 			{
 				"name": "Back squat",
 				"kind": "strength",
-				"minutes": 14,
+				"minutes": 9,
 				"hard": false,
 				"prescriptions": [
 					{
 						"kind": "percentSets",
 						"lift": "back_squat",
-						"trainingMax": 245,
+						"trainingMax": 235,
 						"sets": [
-							{ "pct": 0.7, "reps": 5, "amrap": false },
-							{ "pct": 0.8, "reps": 5, "amrap": false },
-							{ "pct": 0.9, "reps": 5, "amrap": false },
-							{ "pct": 1, "reps": 3, "amrap": true }
+							{ "pct": 0.4, "reps": 5, "amrap": false },
+							{ "pct": 0.5, "reps": 5, "amrap": false },
+							{ "pct": 0.6, "reps": 5, "amrap": false }
 						]
 					}
 				],
-				"notes": "Fewer than 3 reps at 100% → TM −10%"
+				"coach": "wendler",
+				"detail": [
+					{ "label": "Scaling", "text": "Should feel easy. If any set is not, stop and log it." },
+					{ "label": "Rest", "text": "Main sets 60-90 s." }
+				]
 			},
 			{
-				"name": "Intervals",
+				"name": "Fight Gone Bad",
 				"kind": "metcon",
-				"minutes": 11,
+				"minutes": 18,
 				"hard": true,
 				"prescriptions": [
 					{
 						"kind": "intervals",
 						"rounds": 3,
-						"restSeconds": 120,
+						"restSeconds": 60,
 						"movements": [
-							{ "movement": "run", "meters": 300 }
+							{ "movement": "thruster", "load": 25, "seconds": 60 },
+							{ "movement": "sdhp", "load": 75, "seconds": 60 },
+							{ "movement": "box_jump", "heightInches": 20, "seconds": 60 },
+							{ "movement": "push_press", "load": 75, "seconds": 60 },
+							{ "movement": "burpee", "seconds": 60 }
 						]
 					}
 				],
-				"notes": "Hold the same output every round"
-			},
-			{
-				"name": "Single-leg",
-				"kind": "strength",
-				"minutes": 8,
-				"hard": false,
-				"prescriptions": [
-					{ "kind": "fixedSets", "movement": "lunge", "sets": 3, "reps": 10 }
-				],
-				"notes": "Reps per leg"
+				"notes": "Most reps · dumbbell thrusters, 25 lb each",
+				"coach": "glassman",
+				"detail": [
+					{ "label": "How", "text": "Planned session RPE 9 (test). 3 rounds, 1 min at each station, no rest between: dumbbell thrusters (25s), SDHP 75, 20 in box jumps, push press 75, burpees; 1 min rest after each round. Score = total reps. November 236 (89/76/71). Same 25 lb pair; step down from box jumps." },
+					{ "label": "Purpose", "text": "Mixed stamina benchmark. Set up every station before starting; warmup 10 min includes a 30 s run-through. Log." },
+					{ "label": "Scaling", "text": "None for the test; pain at a station, skip it and log it." }
+				]
 			},
 			{
 				"name": "Cool-down",
@@ -74,113 +86,78 @@
 		]
 	},
 	{
-		"date": "2027-02-16",
+		"id": "evo5-w11-tue",
+		"date": "2027-02-09",
 		"week": 11,
-		"title": "Press + Z1 run",
-		"why": "Press and gymnastics skill, then an easy Z1 run between two hard days.",
+		"title": "Press + Pull-ups",
+		"why": "Deload press. The CrossFit Total is next Monday.",
+		"signedBy": [
+			"wendler",
+			"glassman",
+			"bare"
+		],
 		"location": "home",
 		"blocks": [
 			{
 				"name": "Warm-up",
 				"kind": "warmup",
-				"minutes": 6,
+				"minutes": 10,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "General warm-up · 3 × 5 plyo push-ups" }
+					{ "kind": "freeText", "text": "General warm-up, then 3x5 warm-up sets. No box jumps this week." }
 				]
 			},
 			{
 				"name": "Shoulder press",
 				"kind": "strength",
-				"minutes": 14,
+				"minutes": 8,
 				"hard": false,
 				"prescriptions": [
 					{
 						"kind": "percentSets",
 						"lift": "shoulder_press",
-						"trainingMax": 150,
+						"trainingMax": 145,
 						"sets": [
-							{ "pct": 0.7, "reps": 5, "amrap": false },
-							{ "pct": 0.8, "reps": 5, "amrap": false },
-							{ "pct": 0.9, "reps": 5, "amrap": false },
-							{ "pct": 1, "reps": 3, "amrap": true }
+							{ "pct": 0.4, "reps": 5, "amrap": false },
+							{ "pct": 0.5, "reps": 5, "amrap": false },
+							{ "pct": 0.6, "reps": 5, "amrap": false }
 						]
 					}
 				],
-				"notes": "Fewer than 3 reps at 100% → TM −10%"
-			},
-			{
-				"name": "Gymnastics",
-				"kind": "skill",
-				"minutes": 8,
-				"hard": false,
-				"prescriptions": [
-					{
-						"kind": "intervals",
-						"rounds": 5,
-						"restSeconds": 30,
-						"movements": [
-							{ "movement": "l_sit", "seconds": 15 }
-						]
-					}
-				],
-				"notes": "Then ring dips: 4 sets of half your max"
-			},
-			{
-				"name": "Z1 run",
-				"kind": "conditioning",
-				"minutes": 35,
-				"hard": false,
-				"prescriptions": [
-					{ "kind": "steady", "movement": "run", "minutes": 35 }
-				],
-				"notes": "9:49/mi or slower · HR <75% max · RPE ≤3"
-			}
-		]
-	},
-	{
-		"date": "2027-02-17",
-		"week": 11,
-		"title": "Threshold intervals",
-		"why": "Threshold reps with the pace as a ceiling, never faster. Pull-up sets at half your max build toward 20.",
-		"location": "home",
-		"blocks": [
-			{
-				"name": "Warm-up",
-				"kind": "warmup",
-				"minutes": 8,
-				"hard": false,
-				"prescriptions": [
-					{ "kind": "freeText", "text": "5 min easy jog · drills · 4 strides" }
+				"coach": "wendler",
+				"detail": [
+					{ "label": "Scaling", "text": "Should feel easy. If any set is not, stop and log it." },
+					{ "label": "Rest", "text": "Main sets 60-90 s." }
 				]
 			},
 			{
-				"name": "3 × 10 min",
-				"kind": "conditioning",
-				"minutes": 34,
-				"hard": true,
-				"prescriptions": [
-					{
-						"kind": "intervals",
-						"rounds": 3,
-						"restSeconds": 120,
-						"movements": [
-							{ "movement": "run", "seconds": 600 }
-						]
-					}
-				],
-				"notes": "8:49–8:53/mi · HR 85–90% max ceiling"
-			},
-			{
 				"name": "Pull-ups",
-				"kind": "strength",
-				"minutes": 10,
+				"kind": "skill",
+				"minutes": 6,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "fixedSets", "movement": "pull_up", "sets": 5, "reps": 6 },
-					{ "kind": "fixedSets", "movement": "ring_row", "sets": 2, "reps": 10 }
+					{ "kind": "fixedSets", "movement": "pull_up", "sets": 3, "reps": 5 },
+					{ "kind": "freeText", "text": "Rest 60 s. Fran is Fri; keep it easy. RPE 6 or less; stop when a rep slows." }
 				],
-				"notes": "Strict, from a dead hang"
+				"coach": "glassman",
+				"detail": [
+					{ "label": "Purpose", "text": "Cutback before Fran." },
+					{ "label": "Scaling", "text": "One rep fewer per set, then one set fewer, then ring rows at the same reps." }
+				]
+			},
+			{
+				"name": "Accessory",
+				"kind": "strength",
+				"minutes": 6,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Close-hand push-up 1 x 8, no vest, feet on the floor; row 1 x 8 at 80% of your last row weight, RPE 5-6. No load rule applies." }
+				],
+				"coach": "bare",
+				"detail": [
+					{ "label": "Purpose", "text": "Deload; keep the pattern, finish fresher than you started. Fight Gone Bad was Monday, Fran is Friday." },
+					{ "label": "Scaling", "text": "Skip if Fight Gone Bad left the shoulders or grip tired." }
+				]
 			},
 			{
 				"name": "Cool-down",
@@ -194,49 +171,114 @@
 		]
 	},
 	{
-		"date": "2027-02-18",
+		"id": "evo5-w11-wed",
+		"date": "2027-02-10",
 		"week": 11,
-		"title": "Z1 run + gymnastics",
-		"why": "Easy day before the deadlift: nothing harder than Z1. The max pull-up set resets next week’s sets.",
+		"title": "4 x 8 min",
+		"why": "Repeat Week 9's session and compare output at the same effort, ten days before the 10k. This is a checkpoint, not a race.",
+		"signedBy": [
+			"seiler"
+		],
 		"location": "home",
 		"blocks": [
 			{
-				"name": "Z1 run",
+				"name": "4 x 8 min",
 				"kind": "conditioning",
-				"minutes": 35,
-				"hard": false,
+				"minutes": 53,
+				"hard": true,
 				"prescriptions": [
-					{ "kind": "steady", "movement": "run", "minutes": 35 }
+					{ "kind": "freeText", "text": "About 53 min, about 5.4 mi. Same place, warmup, recoveries, cooldown and shoes as Week 9. Same rules: 4 x 8 min, 2 min walk, RPE 8, pace check 8:02/mi–8:22/mi, effort governs, 5% fade rule." }
 				],
-				"notes": "9:49/mi or slower · HR <75% max · RPE ≤3"
-			},
-			{
-				"name": "Gymnastics",
-				"kind": "skill",
-				"minutes": 10,
-				"hard": false,
-				"prescriptions": [
-					{ "kind": "fixedSets", "movement": "hspu", "sets": 3, "reps": 5 }
-				],
-				"notes": "Pike or box HSPU until strict wall HSPU is solid"
-			},
-			{
-				"name": "Pull-up max",
-				"kind": "skill",
-				"minutes": 3,
-				"hard": false,
-				"prescriptions": [
-					{ "kind": "fixedSets", "movement": "pull_up", "sets": 1, "reps": 13 }
-				],
-				"notes": "One unbroken strict set to failure"
+				"coach": "seiler",
+				"detail": [
+					{ "label": "How", "text": "Plan RPE 8, whole session." },
+					{ "label": "Compare", "text": "Average pace of the reps against Week 9, only if RPE and place match. Faster at equal RPE is progress; same is fine. Report it and do not change any pace; numbers change only at tests." },
+					{ "label": "Scaling", "text": "Fight Gone Bad on Monday left the legs heavy, or you are not sure: 3 x 8 min, about 43 min and 4.3 mi; then compare with Week 9's first three reps. Pain or tight calf or hamstring: skip it. Missed: dropped, not moved. Friday's Fran goes ahead." },
+					{ "label": "After today", "text": "Thursday easy, Friday Fran; the 10k is Sat 2/20." },
+					{ "label": "Log", "text": "As Week 9, plus Monday's Fight Gone Bad score and how the legs felt." }
+				]
 			}
 		]
 	},
 	{
-		"date": "2027-02-19",
+		"id": "evo5-w11-thu",
+		"date": "2027-02-11",
 		"week": 11,
-		"title": "Deadlift + bike",
-		"why": "Deadlift, then bike intervals after the lift. The bike uses the pathway Monday didn’t.",
+		"title": "Easy run + Skill practice",
+		"why": "Short easy miles between 4 x 8 min and Fran.",
+		"signedBy": [
+			"first",
+			"glassman",
+			"bare"
+		],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Easy run",
+				"kind": "conditioning",
+				"minutes": 17,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "1.5 mi easy, no faster than 10:04/mi." }
+				],
+				"coach": "first",
+				"detail": [
+					{ "label": "Scaling", "text": "Fight Gone Bad or the 4 x 8 left legs heavy: drop it." }
+				]
+			},
+			{
+				"name": "Skill practice",
+				"kind": "skill",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Ring dips 2 x 50% of your ring dip max, at least 2; L-sit 2 x 50% of your L-sit max, at least 5 s. No HSPU. RPE 6 or less; stop when a rep slows." }
+				],
+				"coach": "glassman",
+				"detail": [
+					{ "label": "Purpose", "text": "Keep the positions, nothing tiring before Fran and the CrossFit Total." },
+					{ "label": "Scaling", "text": "If a baseline is blank or 0, use feet-assisted ring dips x 5 for dips, pike push-ups x 5 for HSPU, tuck holds x 10 s for L-sit; same number of sets. Otherwise one rep fewer, then one set fewer. Pain: skip." }
+				]
+			},
+			{
+				"name": "Trunk",
+				"kind": "strength",
+				"minutes": 2,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Dead bug 1 x 8/side." }
+				],
+				"coach": "bare",
+				"detail": [
+					{ "label": "Purpose", "text": "Trunk only, as Week 1." },
+					{ "label": "Scaling", "text": "Skip freely." }
+				]
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Easy walk · stretch" }
+				]
+			}
+		]
+	},
+	{
+		"id": "evo5-w11-fri",
+		"date": "2027-02-12",
+		"week": 11,
+		"title": "Deadlift + Fran",
+		"why": "Deload deadlift, three days before the CrossFit Total.",
+		"label": "Fran",
+		"tests": [
+			"fran"
+		],
+		"signedBy": [
+			"wendler",
+			"glassman"
+		],
 		"location": "home",
 		"blocks": [
 			{
@@ -245,45 +287,59 @@
 				"minutes": 10,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "General warm-up · 3 × 5 broad jumps" }
+					{ "kind": "freeText", "text": "General warm-up, then 3x5 warm-up sets. No box jumps this week." }
 				]
 			},
 			{
 				"name": "Deadlift",
 				"kind": "strength",
-				"minutes": 14,
+				"minutes": 8,
 				"hard": false,
 				"prescriptions": [
 					{
 						"kind": "percentSets",
 						"lift": "deadlift",
-						"trainingMax": 310,
+						"trainingMax": 300,
 						"sets": [
-							{ "pct": 0.7, "reps": 5, "amrap": false },
-							{ "pct": 0.8, "reps": 5, "amrap": false },
-							{ "pct": 0.9, "reps": 5, "amrap": false },
-							{ "pct": 1, "reps": 3, "amrap": true }
+							{ "pct": 0.4, "reps": 5, "amrap": false },
+							{ "pct": 0.5, "reps": 5, "amrap": false },
+							{ "pct": 0.6, "reps": 5, "amrap": false }
 						]
 					}
 				],
-				"notes": "Fewer than 3 reps at 100% → TM −10%"
+				"coach": "wendler",
+				"detail": [
+					{ "label": "Scaling", "text": "Should feel easy. If any set is not, stop and log it." },
+					{ "label": "Rest", "text": "Main sets 60-90 s." }
+				]
 			},
 			{
-				"name": "Bike sprints",
-				"kind": "conditioning",
-				"minutes": 7,
+				"name": "Fran",
+				"kind": "metcon",
+				"minutes": 10,
 				"hard": true,
 				"prescriptions": [
 					{
-						"kind": "intervals",
-						"rounds": 5,
-						"restSeconds": 45,
+						"kind": "forTime",
+						"rounds": 1,
+						"timeCapMinutes": 10,
 						"movements": [
-							{ "movement": "bike", "seconds": 15 }
+							{ "movement": "thruster", "load": 95, "reps": 21 },
+							{ "movement": "pull_up", "reps": 21 },
+							{ "movement": "thruster", "load": 95, "reps": 15 },
+							{ "movement": "pull_up", "reps": 15 },
+							{ "movement": "thruster", "load": 95, "reps": 9 },
+							{ "movement": "pull_up", "reps": 9 }
 						]
 					}
 				],
-				"notes": "All out · each ≥0.10 mi"
+				"notes": "Same pull-up style and load as Week 2",
+				"coach": "glassman",
+				"detail": [
+					{ "label": "How", "text": "Planned session RPE 9 (test). 21-15-9 thrusters 95, pull-ups; same standard and pull-up style as Week 2; log, beside Week 2." },
+					{ "label": "Purpose", "text": "Retest of the squat-pull couplet." },
+					{ "label": "Scaling", "text": "As Week 2; log it. Fresher than Week 2's Fran (Week 2 followed heavy squats), so part of any gain is freshness. Cap 10 min." }
+				]
 			},
 			{
 				"name": "Cool-down",
@@ -297,29 +353,27 @@
 		]
 	},
 	{
-		"date": "2027-02-20",
+		"id": "evo5-w11-sat",
+		"date": "2027-02-13",
 		"week": 11,
 		"title": "Long run",
-		"why": "The long Z1 run builds the aerobic base. Easy means easy: slower is fine.",
+		"why": "The last long run, seven days before the 10k and two before the CrossFit Total; keep it easy.",
+		"signedBy": [
+			"first"
+		],
 		"location": "home",
 		"blocks": [
 			{
 				"name": "Long run",
 				"kind": "conditioning",
-				"minutes": 90,
+				"minutes": 77,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "steady", "movement": "run", "minutes": 90 }
+					{ "kind": "freeText", "text": "7 mi easy, no faster than 10:04/mi. 5 mi if Fight Gone Bad or Fran left legs or back heavy. Never more than 10% past your longest run of the last 30 days." }
 				],
-				"notes": "9:49/mi or slower · HR <75% max · RPE ≤3"
-			},
-			{
-				"name": "Cool-down",
-				"kind": "cooldown",
-				"minutes": 5,
-				"hard": false,
-				"prescriptions": [
-					{ "kind": "freeText", "text": "Walk · calf and hip stretch" }
+				"coach": "first",
+				"detail": [
+					{ "label": "Scaling", "text": "Tight back or hamstrings: 4 mi or the bike. Fresh legs for Monday's CrossFit Total count more than the last 2 mi." }
 				]
 			}
 		]

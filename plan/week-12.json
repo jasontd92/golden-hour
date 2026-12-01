@@ -1,326 +1,90 @@
 [
 	{
-		"date": "2027-02-22",
+		"id": "evo5-w12-mon",
+		"date": "2027-02-15",
 		"week": 12,
-		"title": "Squat + Diane",
-		"why": "Anchor block: the last set is a PR set. A benchmark Girl after squats: compare it only with other in-plan Girls.",
+		"title": "CrossFit Total + Pull-up max",
+		"why": "Test what the block built. Compare with 750 (255/160/335) in November; no target load. Nothing hard Sat or Sun before it.",
+		"label": "CrossFit Total",
+		"tests": [
+			"crossfit-total",
+			"strict-pullups-max"
+		],
+		"signedBy": [
+			"wendler",
+			"glassman"
+		],
 		"location": "home",
 		"blocks": [
 			{
 				"name": "Warm-up",
 				"kind": "warmup",
-				"minutes": 10,
+				"minutes": 8,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "General warm-up · 3 × 5 box jumps" }
+					{ "kind": "freeText", "text": "General warm-up." }
 				]
 			},
 			{
-				"name": "Back squat",
+				"name": "CrossFit Total",
 				"kind": "strength",
-				"minutes": 15,
-				"hard": false,
-				"prescriptions": [
-					{
-						"kind": "percentSets",
-						"lift": "back_squat",
-						"trainingMax": 245,
-						"sets": [
-							{ "pct": 0.65, "reps": 5, "amrap": false },
-							{ "pct": 0.75, "reps": 5, "amrap": false },
-							{ "pct": 0.85, "reps": 5, "amrap": true }
-						]
-					},
-					{
-						"kind": "percentSets",
-						"lift": "back_squat",
-						"trainingMax": 245,
-						"sets": [
-							{ "pct": 0.65, "reps": 5, "amrap": false },
-							{ "pct": 0.65, "reps": 5, "amrap": false },
-							{ "pct": 0.65, "reps": 5, "amrap": false }
-						]
-					}
-				],
-				"notes": "PR set: stop a rep before a grind"
-			},
-			{
-				"name": "Diane",
-				"kind": "metcon",
-				"minutes": 12,
+				"minutes": 36,
 				"hard": true,
 				"prescriptions": [
-					{
-						"kind": "forTime",
-						"rounds": 1,
-						"movements": [
-							{ "movement": "deadlift", "load": 225, "reps": 21 },
-							{ "movement": "hspu", "reps": 21 },
-							{ "movement": "deadlift", "load": 225, "reps": 15 },
-							{ "movement": "hspu", "reps": 15 },
-							{ "movement": "deadlift", "load": 225, "reps": 9 },
-							{ "movement": "hspu", "reps": 9 }
-						]
-					}
+					{ "kind": "freeText", "text": "Back squat" },
+					{ "kind": "fixedSets", "movement": "back_squat", "sets": 1, "reps": 5, "load": 100 },
+					{ "kind": "fixedSets", "movement": "back_squat", "sets": 1, "reps": 3, "load": 155 },
+					{ "kind": "fixedSets", "movement": "back_squat", "sets": 1, "reps": 1, "load": 190 },
+					{ "kind": "fixedSets", "movement": "back_squat", "sets": 1, "reps": 1, "load": 210 },
+					{ "kind": "fixedSets", "movement": "back_squat", "sets": 1, "reps": 1, "load": 230 },
+					{ "kind": "fixedSets", "movement": "back_squat", "sets": 1, "reps": 1, "load": 245 },
+					{ "kind": "freeText", "text": "Third attempt by feel, up to 260" },
+					{ "kind": "fixedSets", "movement": "back_squat", "sets": 1, "reps": 1 },
+					{ "kind": "freeText", "text": "Shoulder press" },
+					{ "kind": "fixedSets", "movement": "shoulder_press", "sets": 1, "reps": 5, "load": 65 },
+					{ "kind": "fixedSets", "movement": "shoulder_press", "sets": 1, "reps": 3, "load": 95 },
+					{ "kind": "fixedSets", "movement": "shoulder_press", "sets": 1, "reps": 1, "load": 120 },
+					{ "kind": "fixedSets", "movement": "shoulder_press", "sets": 1, "reps": 1, "load": 135 },
+					{ "kind": "fixedSets", "movement": "shoulder_press", "sets": 1, "reps": 1, "load": 145 },
+					{ "kind": "fixedSets", "movement": "shoulder_press", "sets": 1, "reps": 1, "load": 155 },
+					{ "kind": "freeText", "text": "Third attempt by feel, up to 165" },
+					{ "kind": "fixedSets", "movement": "shoulder_press", "sets": 1, "reps": 1 },
+					{ "kind": "freeText", "text": "Deadlift" },
+					{ "kind": "fixedSets", "movement": "deadlift", "sets": 1, "reps": 5, "load": 135 },
+					{ "kind": "fixedSets", "movement": "deadlift", "sets": 1, "reps": 3, "load": 200 },
+					{ "kind": "fixedSets", "movement": "deadlift", "sets": 1, "reps": 1, "load": 250 },
+					{ "kind": "fixedSets", "movement": "deadlift", "sets": 1, "reps": 1, "load": 280 },
+					{ "kind": "fixedSets", "movement": "deadlift", "sets": 1, "reps": 1, "load": 300 },
+					{ "kind": "fixedSets", "movement": "deadlift", "sets": 1, "reps": 1, "load": 325 },
+					{ "kind": "freeText", "text": "Third attempt by feel, up to 340" },
+					{ "kind": "fixedSets", "movement": "deadlift", "sets": 1, "reps": 1 }
 				],
-				"notes": "Same standard as before"
-			},
-			{
-				"name": "Single-leg",
-				"kind": "strength",
-				"minutes": 8,
-				"hard": false,
-				"prescriptions": [
-					{ "kind": "fixedSets", "movement": "lunge", "sets": 3, "reps": 10 }
-				],
-				"notes": "Reps per leg"
-			},
-			{
-				"name": "Cool-down",
-				"kind": "cooldown",
-				"minutes": 5,
-				"hard": false,
-				"prescriptions": [
-					{ "kind": "freeText", "text": "Easy walk · stretch" }
+				"notes": "Squat, press, deadlift · three attempts each, best good lift counts",
+				"coach": "wendler",
+				"detail": [
+					{ "label": "Scaling", "text": "A missed attempt may be repeated once at the same weight; never go up after a miss. Form breaks: that lift ends. Use safeties on squat, and no spotter-assisted reps. Back pain: skip the deadlift and record the rest." }
 				]
-			}
-		]
-	},
-	{
-		"date": "2027-02-23",
-		"week": 12,
-		"title": "Press + checkpoint tests",
-		"why": "Press, then the checkpoint: the submax at November’s pace (a lower HR means aerobic gain) and gymnastics maxes against the ladders.",
-		"location": "home",
-		"blocks": [
-			{
-				"name": "Warm-up",
-				"kind": "warmup",
-				"minutes": 6,
-				"hard": false,
-				"prescriptions": [
-					{ "kind": "freeText", "text": "General warm-up · 3 × 5 plyo push-ups" }
-				]
-			},
-			{
-				"name": "Shoulder press",
-				"kind": "strength",
-				"minutes": 15,
-				"hard": false,
-				"prescriptions": [
-					{
-						"kind": "percentSets",
-						"lift": "shoulder_press",
-						"trainingMax": 150,
-						"sets": [
-							{ "pct": 0.65, "reps": 5, "amrap": false },
-							{ "pct": 0.75, "reps": 5, "amrap": false },
-							{ "pct": 0.85, "reps": 5, "amrap": true }
-						]
-					},
-					{
-						"kind": "percentSets",
-						"lift": "shoulder_press",
-						"trainingMax": 150,
-						"sets": [
-							{ "pct": 0.65, "reps": 5, "amrap": false },
-							{ "pct": 0.65, "reps": 5, "amrap": false },
-							{ "pct": 0.65, "reps": 5, "amrap": false }
-						]
-					}
-				],
-				"notes": "PR set: stop a rep before a grind"
-			},
-			{
-				"name": "Submax run",
-				"kind": "conditioning",
-				"minutes": 30,
-				"hard": false,
-				"prescriptions": [
-					{ "kind": "steady", "movement": "run", "minutes": 30 }
-				],
-				"notes": "Treadmill 1% · 9:49/mi fixed · log avg HR and RPE"
-			},
-			{
-				"name": "Gymnastics maxes",
-				"kind": "skill",
-				"minutes": 8,
-				"hard": false,
-				"prescriptions": [
-					{
-						"kind": "intervals",
-						"rounds": 1,
-						"restSeconds": 0,
-						"movements": [
-							{ "movement": "l_sit", "seconds": 25 }
-						]
-					},
-					{ "kind": "maxReps", "movement": "dip" },
-					{ "kind": "fixedSets", "movement": "push_up", "sets": 1, "reps": 50 }
-				],
-				"notes": "One max L-sit hold, then max unbroken ring dips, then max push-ups · ladders: push-ups 50/75/100, L-hold to 3:00"
-			}
-		]
-	},
-	{
-		"date": "2027-02-24",
-		"week": 12,
-		"title": "Threshold intervals",
-		"why": "Longer threshold reps: hold rep 1’s pace through rep 4. Pull-up sets at half your max build toward 20.",
-		"location": "home",
-		"blocks": [
-			{
-				"name": "Warm-up",
-				"kind": "warmup",
-				"minutes": 8,
-				"hard": false,
-				"prescriptions": [
-					{ "kind": "freeText", "text": "5 min easy jog · drills · 4 strides" }
-				]
-			},
-			{
-				"name": "4 × 8 min",
-				"kind": "conditioning",
-				"minutes": 38,
-				"hard": true,
-				"prescriptions": [
-					{
-						"kind": "intervals",
-						"rounds": 4,
-						"restSeconds": 120,
-						"movements": [
-							{ "movement": "run", "seconds": 480 }
-						]
-					}
-				],
-				"notes": "8:34–8:48/mi · hold rep 1’s pace through rep 4 · HR ~90% max"
-			},
-			{
-				"name": "Pull-ups",
-				"kind": "strength",
-				"minutes": 14,
-				"hard": false,
-				"prescriptions": [
-					{ "kind": "fixedSets", "movement": "pull_up", "sets": 8, "reps": 6 },
-					{ "kind": "fixedSets", "movement": "ring_row", "sets": 3, "reps": 10 }
-				],
-				"notes": "Strict, from a dead hang"
-			},
-			{
-				"name": "Cool-down",
-				"kind": "cooldown",
-				"minutes": 5,
-				"hard": false,
-				"prescriptions": [
-					{ "kind": "freeText", "text": "Easy walk · stretch" }
-				]
-			}
-		]
-	},
-	{
-		"date": "2027-02-25",
-		"week": 12,
-		"title": "Z1 bike + gymnastics",
-		"why": "Easy Z1 flow before the long session. The max pull-up set resets next week’s sets.",
-		"location": "home",
-		"blocks": [
-			{
-				"name": "Z1 bike",
-				"kind": "conditioning",
-				"minutes": 25,
-				"hard": false,
-				"prescriptions": [
-					{ "kind": "steady", "movement": "bike", "minutes": 25 }
-				],
-				"notes": "RPE ≤4 · HR <75% max"
-			},
-			{
-				"name": "Gymnastics",
-				"kind": "skill",
-				"minutes": 10,
-				"hard": false,
-				"prescriptions": [
-					{ "kind": "fixedSets", "movement": "hspu", "sets": 3, "reps": 5 }
-				],
-				"notes": "Pike or box HSPU until strict wall HSPU is solid"
 			},
 			{
 				"name": "Pull-up max",
 				"kind": "skill",
-				"minutes": 3,
+				"minutes": 12,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "fixedSets", "movement": "pull_up", "sets": 1, "reps": 13 }
+					{ "kind": "maxReps", "movement": "pull_up" }
 				],
-				"notes": "One unbroken strict set to failure"
-			}
-		]
-	},
-	{
-		"date": "2027-02-26",
-		"week": 12,
-		"title": "Mile TT + deadlift",
-		"why": "Mile checkpoint: it resets the speed paces. Deadlift follows with lighter supplemental work.",
-		"location": "home",
-		"blocks": [
-			{
-				"name": "Warm-up",
-				"kind": "warmup",
-				"minutes": 10,
-				"hard": false,
-				"prescriptions": [
-					{ "kind": "freeText", "text": "5 min easy jog · drills · 4 strides" }
+				"notes": "Strict, 10 min after the total",
+				"coach": "glassman",
+				"detail": [
+					{ "label": "How", "text": "Max unbroken strict pull-ups, one set, November's order." },
+					{ "label": "Purpose", "text": "Retest, beside 13. Log. Rest 10 min after the total." },
+					{ "label": "Scaling", "text": "None; elbow or shoulder pain, skip it." }
 				]
-			},
-			{
-				"name": "Mile time trial",
-				"kind": "conditioning",
-				"minutes": 10,
-				"hard": true,
-				"prescriptions": [
-					{
-						"kind": "forTime",
-						"rounds": 1,
-						"movements": [
-							{ "movement": "run", "meters": 1609 }
-						]
-					}
-				],
-				"notes": "Even effort, all out · log peak HR"
-			},
-			{
-				"name": "Deadlift",
-				"kind": "strength",
-				"minutes": 15,
-				"hard": false,
-				"prescriptions": [
-					{
-						"kind": "percentSets",
-						"lift": "deadlift",
-						"trainingMax": 310,
-						"sets": [
-							{ "pct": 0.65, "reps": 5, "amrap": false },
-							{ "pct": 0.75, "reps": 5, "amrap": false },
-							{ "pct": 0.85, "reps": 5, "amrap": true }
-						]
-					},
-					{
-						"kind": "percentSets",
-						"lift": "deadlift",
-						"trainingMax": 310,
-						"sets": [
-							{ "pct": 0.65, "reps": 5, "amrap": false },
-							{ "pct": 0.65, "reps": 5, "amrap": false },
-							{ "pct": 0.65, "reps": 5, "amrap": false }
-						]
-					}
-				],
-				"notes": "Broad jumps 3 × 5 first. PR set: stop a rep before a grind"
 			},
 			{
 				"name": "Cool-down",
 				"kind": "cooldown",
-				"minutes": 5,
+				"minutes": 3,
 				"hard": false,
 				"prescriptions": [
 					{ "kind": "freeText", "text": "Easy walk · stretch" }
@@ -329,29 +93,100 @@
 		]
 	},
 	{
-		"date": "2027-02-27",
+		"id": "evo5-w12-wed",
+		"date": "2027-02-17",
 		"week": 12,
-		"title": "Long run",
-		"why": "The long Z1 run builds the aerobic base. Easy means easy: slower is fine.",
+		"title": "4 x 200",
+		"why": "Keep the legs quick between the CrossFit Total and Saturday's 10k. Sharpening, not training.",
+		"signedBy": [
+			"hinshaw"
+		],
 		"location": "home",
 		"blocks": [
 			{
-				"name": "Long run",
+				"name": "4 x 200",
 				"kind": "conditioning",
-				"minutes": 90,
+				"minutes": 27,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "steady", "movement": "run", "minutes": 90 }
+					{ "kind": "freeText", "text": "Warmup, 11 min: 800 m easy jog, 3 min drills, 2 x (100 m stride, 100 m walk)." },
+					{ "kind": "freeText", "text": "Main, about 12 min: 4 x 200 m in 45.3 s each, 200 m walk and about 2 min between." },
+					{ "kind": "freeText", "text": "Cooldown, 4 min: 600 m easy jog." },
+					{ "kind": "freeText", "text": "Total 2.0 mi (800 + 400 + 800 + 600 + 600 m), about 27 min." }
 				],
-				"notes": "9:49/mi or slower · HR <75% max · RPE ≤3"
-			},
+				"coach": "hinshaw",
+				"detail": [
+					{ "label": "Where", "text": "Track or measured flat ground. Planned session RPE 4, label EASY (sharpening). If it is above 4, you were too fast." },
+					{ "label": "Scaling", "text": "Legs heavy from Monday's CrossFit Total: 2 x 200. Any tightness: 2 mi easy. Never add reps." }
+				]
+			}
+		]
+	},
+	{
+		"id": "evo5-w12-thu",
+		"date": "2027-02-18",
+		"week": 12,
+		"title": "Easy run",
+		"why": "Easy, two days before the 10k.",
+		"signedBy": [
+			"first"
+		],
+		"location": "home",
+		"blocks": [
 			{
-				"name": "Cool-down",
-				"kind": "cooldown",
-				"minutes": 5,
+				"name": "Easy run",
+				"kind": "conditioning",
+				"minutes": 17,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "Walk · calf and hip stretch" }
+					{ "kind": "freeText", "text": "1.5 mi easy, no faster than 10:04/mi." }
+				],
+				"coach": "first",
+				"detail": [
+					{ "label": "Scaling", "text": "Legs heavy from the CrossFit Total: walk 20 min instead. Friday 2/19 is off or a 20 min walk: no run, no hard work." }
+				]
+			}
+		]
+	},
+	{
+		"id": "evo5-w12-sat",
+		"date": "2027-02-20",
+		"week": 12,
+		"title": "10k",
+		"why": "Measure the block. November's 53:03 was run tired after the CrossFit Total and the bike, so part of any gain is freshness; report both facts beside the result.",
+		"label": "10k",
+		"tests": [
+			"run-10k"
+		],
+		"signedBy": [
+			"first"
+		],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "10k",
+				"kind": "conditioning",
+				"minutes": 80,
+				"hard": true,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Warmup, 14 min: 1 mi easy, then 4 x 20 s at about 10k pace, walk back; start within 5 min." },
+					{ "kind": "freeText", "text": "Main: 10 km for time. Mile 1 at 8:32/mi, no faster; it will feel easy. Miles 2-4 by effort at RPE 8, as fast as keeps you even. From mile 5 race what is left. Record each mile split." },
+					{ "kind": "freeText", "text": "Cooldown: walk 10 min, then easy stretching if wanted." },
+					{
+						"kind": "forTime",
+						"rounds": 1,
+						"movements": [
+							{ "movement": "run", "meters": 10000 }
+						]
+					}
+				],
+				"coach": "first",
+				"detail": [
+					{ "label": "Where", "text": "The November course if you know it, otherwise a flat measured 6.2137 mi or a certified route. Not a treadmill. Record course, surface, climb, temperature and shoes." },
+					{ "label": "How", "text": "Planned session RPE 9 (test)." },
+					{ "label": "Scaling", "text": "None; it is a test. Pain, illness or unsafe ground: do not run it. It is dropped, not moved into Week 13 (the mile and 400 are there), and the 10k pace stays November's." },
+					{ "label": "Report", "text": "Log the time; it sets the next block's 10k pace; the 10k pace keeps November's value through Week 13. Change from 3183 s, mile splits, RPE. Best-era marks: 47:34 (Oct 2023), 47:47 (Aug 2023)." },
+					{ "label": "After", "text": "No full-effort running until the Thu mile. The new 10k pace is for the next block." }
 				]
 			}
 		]

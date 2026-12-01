@@ -1,7 +1,23 @@
 import { z } from 'zod';
 import { MovementId } from './movements.ts';
 
-export const planWeeks = 17;
+export const planWeeks = 13;
+
+export const coaches = ['glassman', 'wendler', 'hinshaw', 'seiler', 'first', 'bare'] as const;
+export const Coach = z.enum(coaches);
+export type Coach = z.infer<typeof Coach>;
+
+export const coachNames: Record<Coach, string> = {
+	glassman: 'Glassman',
+	wendler: 'Wendler',
+	hinshaw: 'Hinshaw',
+	seiler: 'Seiler',
+	first: 'FIRST',
+	bare: 'Bare'
+};
+
+export const SessionId = z.string().regex(/^evo\d+-w\d{2}-(mon|tue|wed|thu|fri|sat)$/);
+export type SessionId = z.infer<typeof SessionId>;
 
 const positiveInt = z.int().positive();
 const loadLb = z.number().positive();
@@ -69,15 +85,21 @@ export const Block = z.strictObject({
 	minutes: positiveInt,
 	hard: z.boolean(),
 	prescriptions: z.array(Prescription).min(1),
-	notes: z.string().min(1).max(140).optional()
+	notes: z.string().min(1).max(140).optional(),
+	coach: Coach.optional(),
+	detail: z.array(z.strictObject({ label: z.string().min(1).max(40), text: z.string().min(1) })).optional()
 });
 export type Block = z.infer<typeof Block>;
 
 export const PlanSession = z.strictObject({
+	id: SessionId,
 	date: z.iso.date(),
 	week: z.int().min(1).max(planWeeks),
 	title: z.string().min(1).max(40),
 	why: z.string().min(1).max(280),
+	label: z.string().min(1).max(24).optional(),
+	tests: z.array(z.string().min(1)).optional(),
+	signedBy: z.array(Coach),
 	location: z.enum(['home', 'rec']),
 	blocks: z.array(Block).min(1)
 });

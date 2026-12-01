@@ -42,6 +42,18 @@ describe('openLogStore', () => {
 		expect(await store.pendingCount()).toBe(0);
 	});
 
+	it('keeps a session id through save, amend and undo, and adds none to an old record', async () => {
+		const store = await fresh();
+		const named = { ...entry, sessionId: 'evo5-w02-mon' };
+		await store.save(named);
+		await store.save({ ...entry, id: '019a8f3e-7c2b-7d41-9a6e-3f2b1c0d4e62' });
+		await store.amend(entry.id, { rpe: 8 });
+		const saved = await store.pending(10);
+		expect(saved.find((r) => r.id === entry.id)).toEqual({ ...named, rpe: 8, revision: 2 });
+		expect(saved.find((r) => r.id !== entry.id)).not.toHaveProperty('sessionId');
+		expect(await store.saveSession({ ...session, sessionId: 'evo5-w02-tue' })).toEqual({ ...session, sessionId: 'evo5-w02-tue', revision: 1 });
+	});
+
 	it('undo writes a pending tombstone instead of deleting', async () => {
 		const store = await fresh();
 		await store.save(entry);

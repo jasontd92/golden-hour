@@ -25,10 +25,43 @@
 				<p class={line.tone}>{line.text}</p>
 			{/if}
 		{/each}
+		{#if block.detail?.length}
+			<details class="more">
+				<summary>More</summary>
+				<div class="parts">
+					{#each block.detail as part, i (i)}<p class="quiet"><strong>{part.label}.</strong> {part.text}</p>{/each}
+				</div>
+			</details>
+		{/if}
 	</div>
 </details>
 
 <style>
+	.more summary {
+		min-height: 44px;
+		padding: 0;
+		display: flex;
+		align-items: center;
+		border: 0;
+		color: var(--text-muted);
+		font-size: 15px;
+	}
+
+	.parts {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+
+	.parts p {
+		font-size: 15px;
+	}
+
+	.more strong {
+		font-weight: 500;
+		color: var(--text-primary);
+	}
+
 	.block {
 		border-top: 1px solid var(--border-glass);
 	}

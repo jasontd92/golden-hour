@@ -10,12 +10,14 @@ export const prerender = true;
 export const load: PageServerLoad = () => {
 	const benchmarks = topBenchmarkRows(workouts, results);
 	const mainLifts = mainLiftRows(lifts);
-	const firstMonday = mondayOf(loadPlan()[0]?.date ?? localIsoDate(Date.now()));
+	const plan = loadPlan();
+	const firstMonday = mondayOf(plan[0]?.date ?? localIsoDate(Date.now()));
 	return {
 		benchmarks,
 		lifts: mainLifts,
 		benchmarkCount: benchmarkRows(workouts, results).length,
 		liftCount: liftRows(lifts).length,
+		plan,
 		firstMonday,
 		details: [
 			...benchmarks.flatMap((row) => {

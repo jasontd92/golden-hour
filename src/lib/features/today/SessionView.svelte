@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import type { DayLog } from '#lib/domain/log.ts';
-	import { sessionMinutes, type PlanSession } from '#lib/domain/plan.ts';
+	import { coachNames, sessionMinutes, type PlanSession } from '#lib/domain/plan.ts';
 	import BlockRow from './BlockRow.svelte';
 
 	let {
@@ -42,6 +42,7 @@
 		<details class="why">
 			<summary><span class="closed">Why this session</span><span class="opened">Hide why</span></summary>
 			<p class="why-text">{session.why}</p>
+			{#if session.signedBy.length > 0}<p class="signed">Signed, {session.signedBy.map((coach) => coachNames[coach]).join(', ')}</p>{/if}
 		</details>
 	</svelte:element>
 	{#if startable}
@@ -132,6 +133,14 @@
 		font-size: 15px;
 		line-height: 1.5;
 		color: var(--text-muted);
+	}
+
+	.signed {
+		margin: 12px 0 0;
+		padding: 0 8px;
+		font-size: 15px;
+		font-style: italic;
+		color: var(--text-primary);
 	}
 
 	.why[open] .why-text {
