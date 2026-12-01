@@ -77,7 +77,7 @@
 					{@render link(entry, picks + 1)}
 				</li>
 			{:else}
-				<li class="none">{failed ? 'History could not load' : 'No match'}</li>
+				<li class="none">{failed ? 'Search could not load' : 'No match'}</li>
 			{/each}
 		</ul>
 	{/if}

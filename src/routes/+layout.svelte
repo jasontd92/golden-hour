@@ -13,7 +13,7 @@
 	import UpdatePrompt from '#lib/ui/UpdatePrompt.svelte';
 	import type { LayoutProps } from './$types';
 
-	let { children, data }: LayoutProps = $props();
+	let { children }: LayoutProps = $props();
 
 	trackHydration();
 	trackToday();
@@ -28,7 +28,7 @@
 
 {#snippet headerSearch(phone: boolean)}
 	{#await searching then { default: HeaderSearch }}
-		{#key scope}<HeaderSearch plan={data.plan} {scope} {phone} />{/key}
+		{#key scope}<HeaderSearch {scope} {phone} />{/key}
 	{/await}
 {/snippet}
 
