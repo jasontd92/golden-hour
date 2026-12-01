@@ -252,7 +252,7 @@ function estimated(ctx: Context): string[] {
 
 function pieceBlock(ctx: Context, piece: Piece, structured: Structured | undefined): Block {
 	const { lines, rest } = workLines(ctx, piece);
-	const notes = [structured?.notes, ...unwellNote(ctx, piece), ...(piece.heading.startsWith('Run') ? estimated(ctx) : [])].filter(Boolean).join(' · ');
+	const notes = [structured?.notes, ...unwellNote(ctx, piece)].filter(Boolean).join(' · ');
 	const work = structured ? [...(structured.keepText ? lines : []), ...structured.work] : lines;
 	const shown = structured?.keepText || !structured ? rest : piece.fields;
 	return {
@@ -262,7 +262,7 @@ function pieceBlock(ctx: Context, piece: Piece, structured: Structured | undefin
 		hard: structured?.hard ?? false,
 		coach: piece.coach,
 		...(isOptional(piece) ? { optional: true as const } : {}),
-		prescriptions: work,
+		prescriptions: [...work, ...(piece.heading.startsWith('Run') ? estimated(ctx).map(text) : [])],
 		...(notes ? { notes } : {}),
 		detail: detailOf(ctx, shown.filter((f) => !internal.test(f.label) || (structured && !structured.keepText && f.label === 'step')))
 	};

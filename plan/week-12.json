@@ -129,10 +129,10 @@
 					{ "kind": "freeText", "text": "Main, about 12 min: 4 x 200 m in 45.3 s each, 200 m walk and about 2 min between." },
 					{ "kind": "freeText", "text": "Cooldown, 4 min: 600 m easy jog." },
 					{ "kind": "freeText", "text": "Total 2.0 mi (800 + 400 + 800 + 600 + 600 m), about 27 min." },
+					{ "kind": "freeText", "text": "Estimate: your measured mile is not entered" },
 					{ "kind": "freeText", "text": "RPE 4, whole session, label EASY. Above 4: you were too fast." },
 					{ "kind": "freeText", "text": "Reps follow the pace. More than 1 s fast: slow down. More than 3% slow on two reps: stop and go to the cooldown. Tightness or pain: stop. Missed: dropped." }
 				],
-				"notes": "Estimate: your measured mile is not entered",
 				"coach": "hinshaw",
 				"detail": [
 					{ "label": "Where", "text": "Track or measured flat ground. Planned session RPE 4, label EASY (sharpening). If it is above 4, you were too fast." },

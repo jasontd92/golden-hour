@@ -212,10 +212,11 @@
 					{ "kind": "freeText", "text": "Main, about 20 min, 3 sets: 500 in 100.4 s, 200 m easy jog, 100 in 17.5 s, no rest inside the set. 5 min walking or standing between sets." },
 					{ "kind": "freeText", "text": "Cooldown, 4 min: 400 m easy jog." },
 					{ "kind": "freeText", "text": "Total 3.0 mi (1200 + 800 + 2400 + 400 m), about 41 min." },
+					{ "kind": "freeText", "text": "Estimate: your measured mile is not entered" },
+					{ "kind": "freeText", "text": "Uses 70 s: your Week 8 400 is not entered" },
 					{ "kind": "freeText", "text": "RPE 8, whole session; pace governs the reps." },
 					{ "kind": "freeText", "text": "Reps follow the pace. More than 1 s fast: slow down. More than 3% slow on two reps: stop and go to the cooldown. Tightness or pain: stop. Missed: dropped." }
 				],
-				"notes": "Estimate: your measured mile is not entered · Uses 70 s: your Week 8 400 is not entered",
 				"coach": "hinshaw",
 				"detail": [
 					{ "label": "Where", "text": "400 m track or measured flat ground. Planned RPE 8." },

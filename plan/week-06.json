@@ -223,10 +223,10 @@
 					{ "kind": "freeText", "text": "Main, about 32 min, 2 rounds: 600 in 136 s, rest 2:00; 400 in 90.7 s, rest 1:30; 300 in 68 s, rest 1:00; 200 in 45.3 s, rest 0:30; then 800 m easy jog. Rests standing or walking in place." },
 					{ "kind": "freeText", "text": "Cooldown, 5 min: 640 m easy jog." },
 					{ "kind": "freeText", "text": "Total 4.5 mi (1200 + 800 + 3000 + 1600 + 640 m), about 54 min." },
+					{ "kind": "freeText", "text": "Estimate: your measured mile is not entered" },
 					{ "kind": "freeText", "text": "RPE 8, whole session; pace governs the reps." },
 					{ "kind": "freeText", "text": "Reps follow the pace. More than 1 s fast: slow down. More than 3% slow on two reps: stop and go to the cooldown. Tightness or pain: stop. Missed: dropped." }
 				],
-				"notes": "Estimate: your measured mile is not entered",
 				"coach": "hinshaw",
 				"detail": [
 					{ "label": "Where", "text": "400 m track or measured flat ground; another lap length is fine at the same pace. Planned RPE 8." },

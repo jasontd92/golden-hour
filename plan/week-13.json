@@ -159,11 +159,11 @@
 							{ "movement": "run", "meters": 1609.344 }
 						]
 					},
+					{ "kind": "freeText", "text": "Estimate: your measured mile is not entered" },
 					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." },
 					{ "kind": "freeText", "text": "RPE 9-10 (test)." },
 					{ "kind": "freeText", "text": "Tomorrow, Friday: off, or an easy 20 min walk. No run, no hard work. Off if anything is sore." }
 				],
-				"notes": "Estimate: your measured mile is not entered",
 				"coach": "hinshaw",
 				"detail": [
 					{ "label": "How", "text": "Wed 2/24: off or easy. Planned RPE 9-10." },
@@ -211,10 +211,10 @@
 							{ "movement": "run", "meters": 400 }
 						]
 					},
+					{ "kind": "freeText", "text": "Uses 70 s: your Week 8 400 is not entered" },
 					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." },
 					{ "kind": "freeText", "text": "RPE 9 for the day, 400 and Grace (test)." }
 				],
-				"notes": "Uses 70 s: your Week 8 400 is not entered",
 				"coach": "hinshaw",
 				"detail": [
 					{ "label": "Where", "text": "Week 8's track if possible; choose a venue with a barbell near enough for Grace 10-15 min later. If there is none, log the gap. Planned RPE 9 for the day." },
