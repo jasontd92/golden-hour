@@ -31,6 +31,7 @@
 	const rest = restCountdown(() => flow.restEndsAt);
 
 	let noteOpen = $state(false);
+	const efforts = Array.from({ length: maxRpe - minRpe + 1 }, (_, i) => minRpe + i);
 	const rpeChoices = Array.from({ length: 19 }, (_, i) => 1 + i / 2);
 	const status = $derived(!logSync.online ? 'Offline' : logSync.notSynced ? 'Not synced' : undefined);
 
@@ -67,14 +68,12 @@
 				</div>
 			{:else}
 				<div class="swap session-fields">
-					<div class="stepper">
-						<button type="button" class="step" aria-label="Easier" disabled={flow.sessionRpe <= minRpe} onclick={() => flow.easier()}>−</button>
-						<div class="count">
-							<span class="num" aria-live="polite">{flow.sessionRpe}</span>
-							<span class="count-label">RPE</span>
-						</div>
-						<button type="button" class="step" aria-label="Harder" disabled={flow.sessionRpe >= maxRpe} onclick={() => flow.harder()}>+</button>
+					<div class="efforts" role="group" aria-label="RPE">
+						{#each efforts as effort (effort)}
+							<button type="button" class="effort num" aria-pressed={flow.sessionRpe === effort} onclick={() => (flow.sessionRpe = effort)}>{effort}</button>
+						{/each}
 					</div>
+					<span class="count-label">RPE</span>
 					{#if flow.scored}
 						{@const field = scoreField[flow.scored.type]}
 						<label class="score">
@@ -103,7 +102,7 @@
 		{/if}
 		<footer>
 			{#if !flow.savedSession}
-				<button type="button" class="primary" disabled={flow.scoreInvalid} onclick={done}>Done</button>
+				<button type="button" class="primary" disabled={flow.scoreInvalid || flow.sessionRpe === undefined} onclick={done}>Done</button>
 				<button
 					type="button"
 					class="secondary"
@@ -275,9 +274,24 @@
 		gap: 28px;
 	}
 
-	.step:disabled {
-		color: var(--text-muted);
-		opacity: 0.4;
+	.efforts {
+		display: grid;
+		grid-template-columns: repeat(5, 56px);
+		gap: 10px;
+	}
+
+	.effort {
+		height: 56px;
+		border: 0;
+		border-radius: 16px;
+		background: var(--bg-glass);
+		color: var(--text-primary);
+		font-size: 22px;
+	}
+
+	.effort[aria-pressed='true'] {
+		background: var(--accent);
+		color: var(--bg-base);
 	}
 
 	.score {

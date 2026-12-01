@@ -33,6 +33,7 @@
 		<p class="day">{dayLabel}</p>
 		<svelte:element this={nested ? 'h2' : 'h1'} class="title">{session.title}</svelte:element>
 		<p class="minutes"><span class="num">{sessionMinutes(session)}</span> min{status ? ` · ${status}` : ''}{rpe}</p>
+		{#if session.check}<p class="check">{session.check}</p>{/if}
 	</header>
 	<svelte:element this={nested ? 'div' : 'main'} class="blocks">
 		{#each session.blocks as block, i (i)}
@@ -71,6 +72,11 @@
 		margin: 0;
 		font-size: 15px;
 		color: var(--text-muted);
+	}
+
+	header .check {
+		margin-top: 6px;
+		color: var(--text-primary);
 	}
 
 	.title {

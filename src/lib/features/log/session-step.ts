@@ -1,5 +1,5 @@
 import type { SessionScore } from '#lib/domain/log.ts';
-import { isHardSession, type PlanSession } from '#lib/domain/plan.ts';
+import type { PlanSession } from '#lib/domain/plan.ts';
 import { formatScore, parseScore } from '#lib/domain/score.ts';
 
 export type ScoredType = 'time' | 'rounds_reps';
@@ -20,9 +20,6 @@ export function scoredPrescription(session: PlanSession): ScoredPrescription | u
 	}
 	return undefined;
 }
-
-// why: Seiler's session-RPE bands (1–4 easy, 7+ hard) give a starting point the athlete nudges, like reps start at the prescription
-export const defaultSessionRpe = (session: PlanSession) => (isHardSession(session) ? 7 : 4);
 
 export const minRpe = 1;
 export const maxRpe = 10;

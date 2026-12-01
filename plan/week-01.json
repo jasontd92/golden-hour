@@ -107,6 +107,7 @@
 		"week": 1,
 		"title": "4 x 4 min",
 		"why": "Start accumulating hard-but-controlled running. Learn what a repeatable 4-minute effort feels like. The first hard run of the block, so finish feeling one more rep was there.",
+		"check": "Fever in the last 24 h, chest symptoms or worse than Tuesday: rest. Any other symptom, or Tuesday skipped or cut short because of how you felt: easy run only. In doubt: easy.",
 		"signedBy": [
 			"seiler"
 		],
@@ -212,6 +213,7 @@
 		"week": 1,
 		"title": "Deadlift + Metcon",
 		"why": "Learn the metcon load on a light single, then the first deadlifts of the block. Sat is the long run, so finish fresh.",
+		"check": "Still unwell: rest, the whole session.",
 		"signedBy": [
 			"wendler",
 			"glassman"

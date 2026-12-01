@@ -55,7 +55,7 @@
 
 	function dayAria(day: GridDay): string {
 		const parts = [`${weekdayShort(day.date)} ${monthDay(day.date)}`, day.session?.title ?? day.holiday ?? 'Rest'];
-		if (day.hard) parts.push(day.scaled ? 'hard, scaled' : 'hard');
+		if (day.hard) parts.push('hard');
 		if (day.date === today) parts.push('today');
 		const state = status(day.date);
 		if (state) parts.push(state.toLowerCase());
@@ -109,7 +109,6 @@
 			</div>
 			<div class="key" aria-hidden="true">
 				<span><i class="dot"></i>Hard</span>
-				<span><i class="dot hollow"></i>Scaled</span>
 				<span><i class="swatch"></i>Logged</span>
 			</div>
 		</header>
@@ -158,7 +157,7 @@
 								bind:this={() => cells[row]?.[col], (el) => ((cells[row] ??= [])[col] = el)}
 								onclick={() => select(row, col)}
 							>
-								{#if day.hard}<i class="dot" class:hollow={day.scaled}></i>{/if}
+								{#if day.hard}<i class="dot"></i>{/if}
 								{#if stateOf(day.date, day.session).kind === 'off'}
 									<span class="trunc muted off">{status(day.date)}</span>
 								{:else if day.label}
@@ -286,9 +285,6 @@
 		border: 1.5px solid var(--accent);
 	}
 
-	.dot.hollow {
-		background: transparent;
-	}
 
 	.row {
 		display: grid;

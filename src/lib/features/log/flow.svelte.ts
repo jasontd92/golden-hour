@@ -2,7 +2,7 @@ import type { LogRecord, SessionRecord } from '#lib/domain/log.ts';
 import type { PlanSession, SessionId } from '#lib/domain/plan.ts';
 import { newLogEntry, newSessionLog } from './entry.ts';
 import { restSeconds, wallClock, type Rest } from './rest.ts';
-import { defaultSessionRpe, maxRpe, minRpe, readScore, scoredPrescription, scoreText, type ScoredPrescription } from './session-step.ts';
+import { readScore, scoredPrescription, scoreText, type ScoredPrescription } from './session-step.ts';
 import { loggedAt, logSteps, nextLabel, type LogStep } from './steps.ts';
 import type { LogStore } from './store.ts';
 
@@ -24,7 +24,7 @@ export class LogFlow {
 	note = $state('');
 	saved = $state<LogRecord | undefined>();
 	restEndsAt = $state<number | undefined>();
-	sessionRpe = $state(0);
+	sessionRpe = $state<number | undefined>();
 	score = $state('');
 	savedSession = $state<SessionRecord | undefined>();
 	ready = $state(false);
@@ -32,7 +32,6 @@ export class LogFlow {
 	readonly #sessionId: SessionId;
 	readonly steps: readonly LogStep[];
 	readonly scored: ScoredPrescription | undefined;
-	readonly #defaultRpe: number;
 	readonly #deps: FlowDeps;
 	#busy = false;
 	#existing: SessionRecord | undefined;
@@ -42,7 +41,6 @@ export class LogFlow {
 		this.#sessionId = session.id;
 		this.steps = logSteps(session);
 		this.scored = scoredPrescription(session);
-		this.#defaultRpe = defaultSessionRpe(session);
 		this.#deps = deps;
 		this.#show(0);
 	}
@@ -74,14 +72,14 @@ export class LogFlow {
 		this.rpe = saved?.rpe;
 		this.note = saved?.note ?? '';
 		this.savedSession = undefined;
-		this.sessionRpe = this.#defaultRpe;
+		this.sessionRpe = undefined;
 		this.score = '';
 	}
 
 	#showSession(existing = this.#existing): void {
 		this.#show(this.steps.length);
 		this.savedSession = existing?.deletedAt ? undefined : existing;
-		this.sessionRpe = existing?.rpe ?? this.#defaultRpe;
+		this.sessionRpe = existing?.rpe;
 		this.score = existing?.score ? scoreText(existing.score) : '';
 		this.note = existing?.note ?? '';
 	}
@@ -113,14 +111,6 @@ export class LogFlow {
 
 	more(): void {
 		this.reps += 1;
-	}
-
-	easier(): void {
-		this.sessionRpe = Math.max(minRpe, this.sessionRpe - 1);
-	}
-
-	harder(): void {
-		this.sessionRpe = Math.min(maxRpe, this.sessionRpe + 1);
 	}
 
 	async #guarded(work: () => Promise<void>): Promise<void> {
@@ -166,14 +156,15 @@ export class LogFlow {
 
 	async #doneSession(): Promise<void> {
 		const score = this.scored ? readScore(this.score, this.scored) : undefined;
-		if (this.savedSession || score === 'invalid') return;
+		const rpe = this.sessionRpe;
+		if (this.savedSession || score === 'invalid' || rpe === undefined) return;
 		await this.#guarded(async () => {
 			const note = this.note.trim();
 			const sessionLog = newSessionLog(
 				{
 					sessionId: this.#sessionId,
 					sessionDate: this.sessionDate,
-					rpe: this.sessionRpe,
+					rpe,
 					...(score ? { score } : {}),
 					...(note ? { note } : {})
 				},

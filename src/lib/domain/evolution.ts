@@ -26,8 +26,6 @@ export function phaseName(week: number): Phase {
 	return week < 7 ? 'Leader' : 'Anchor';
 }
 
-export const introductoryWeeks: ReadonlySet<number> = new Set([1, 2]);
-
 const measured = z.number().nonnegative().nullable();
 const perLift = <T extends z.ZodType>(value: T) => z.strictObject({ squat: value, press: value, dl: value });
 

@@ -14,11 +14,12 @@ const BlockText = z.strictObject({
 	replace: byName.optional(),
 	extend: byName.optional(),
 	more: byName.optional(),
+	rewrite: byName.optional(),
 	swap: z.record(z.string(), z.array(z.tuple([z.string().min(1), z.string()]))).optional()
 });
 type BlockText = z.infer<typeof BlockText>;
 
-const AppText = z.record(z.string(), z.record(z.string(), BlockText));
+const AppText = z.record(z.string(), z.strictObject({ check: z.string().min(1).optional(), blocks: z.record(z.string(), BlockText).optional() }));
 export type AppText = z.infer<typeof AppText>;
 
 export const readAppText = (file = appTextFile): AppText => AppText.parse(JSON.parse(readFileSync(file, 'utf8')));
@@ -46,7 +47,14 @@ function editBlock(block: Block, edit: BlockText, where: string): Block {
 	for (const [start, text] of Object.entries(edit.extend ?? {})) prescriptions = editLine(prescriptions, start, where, (line) => `${line} ${text}`);
 	const detail = new Map((block.detail ?? []).map((d) => [d.label, d.text]));
 	for (const [label, swaps] of Object.entries(edit.swap ?? {})) detail.set(label, swapped(detail.get(label) ?? '', swaps, `${where}, ${label}`));
-	for (const [label, text] of Object.entries(edit.more ?? {})) detail.set(label, text);
+	for (const [label, text] of Object.entries(edit.rewrite ?? {})) {
+		if (!detail.has(label)) throw new Error(`${where}: no line "${label}" to rewrite`);
+		detail.set(label, text);
+	}
+	for (const [label, text] of Object.entries(edit.more ?? {})) {
+		if (detail.has(label)) throw new Error(`${where}: "${label}" is already there`);
+		detail.set(label, text);
+	}
 	const { notes, ...rest } = block;
 	if (edit.dropNote && notes === undefined) throw new Error(`${where}: no note to drop`);
 	return {
@@ -58,12 +66,14 @@ function editBlock(block: Block, edit: BlockText, where: string): Block {
 }
 
 export function withAppText(session: PlanSession, texts: AppText): PlanSession {
-	const edits = texts[session.id];
-	if (!edits) return session;
+	const text = texts[session.id];
+	if (!text) return session;
+	const edits = text.blocks ?? {};
 	const missing = Object.keys(edits).filter((name) => !session.blocks.some((b) => b.name === name));
 	if (missing.length > 0) throw new Error(`${session.id}: no block named ${missing.join(', ')}`);
 	return {
 		...session,
+		...(text.check ? { check: text.check } : {}),
 		blocks: session.blocks.map((block) => {
 			const edit = edits[block.name];
 			return edit ? editBlock(block, edit, `${session.id}, ${block.name}`) : block;
