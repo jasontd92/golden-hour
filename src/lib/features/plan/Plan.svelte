@@ -10,6 +10,7 @@
 
 	let {
 		plan,
+		picked,
 		today,
 		logged,
 		stateOf,
@@ -17,6 +18,7 @@
 		actions
 	}: {
 		plan: PlanSession[];
+		picked?: string | undefined;
 		today: string;
 		logged: ReadonlySet<string>;
 		stateOf: (date: string, session: PlanSession | undefined) => DayState;
@@ -31,7 +33,8 @@
 	const homeWeek = $derived(plan.find((s) => s.date >= home)?.week ?? plan[0]?.week ?? 1);
 	const span = $derived(grid.length > 0 ? dateRange(grid[0]?.monday ?? '', addDays(grid.at(-1)?.monday ?? '', 6)) : '');
 
-	let chosen = $state<Selection | null | undefined>();
+	const pickedDay = (): Selection | undefined => (picked && plan.some((s) => s.date === picked) ? { kind: 'day', date: picked } : undefined);
+	let chosen = $state<Selection | null | undefined>(pickedDay());
 	const selection = $derived(chosen === undefined ? { kind: 'day' as const, date: home } : chosen);
 	let focus = $state<{ row: number; col: number } | undefined>();
 	const cells: (HTMLButtonElement | undefined)[][] = [];

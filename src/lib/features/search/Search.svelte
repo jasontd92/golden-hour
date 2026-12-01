@@ -1,0 +1,170 @@
+<script lang="ts">
+	import type { Snippet } from 'svelte';
+	import { search, type SearchEntry } from '#lib/domain/search.ts';
+
+	let {
+		label,
+		entries,
+		link,
+		failed = false,
+		onopen
+	}: { label: string; entries: SearchEntry[]; link: Snippet<[entry: SearchEntry, turn: number]>; failed?: boolean; onopen?: () => void } = $props();
+
+	let query = $state('');
+	let open = $state(false);
+	let root = $state<HTMLElement>();
+	let input = $state<HTMLInputElement>();
+	let picks = $state(0);
+
+	const found = $derived(search(entries, query));
+	const links = () => [...(root?.querySelectorAll('a') ?? [])];
+
+	function begin(): void {
+		open = true;
+		onopen?.();
+	}
+
+	function close(): void {
+		open = false;
+		query = '';
+	}
+
+	function picked(): void {
+		picks += 1;
+		close();
+		input?.blur();
+	}
+
+	function onkeydown(event: KeyboardEvent): void {
+		if (event.key === 'Escape') {
+			event.stopPropagation();
+			close();
+			input?.blur();
+			return;
+		}
+		const step = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
+		if (step !== 0) {
+			event.preventDefault();
+			const all = links();
+			const at = all.findIndex((link) => link === document.activeElement) + step;
+			if (at < 0) input?.focus();
+			else all[Math.min(at, all.length - 1)]?.focus();
+		} else if (event.key === 'Enter' && document.activeElement === input) links()[0]?.click();
+	}
+
+	function onfocusout(event: FocusEvent): void {
+		if (!(event.relatedTarget instanceof Node && root?.contains(event.relatedTarget))) close();
+	}
+</script>
+
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+<div class="search" role="search" bind:this={root} {onkeydown} {onfocusout}>
+	<input
+		type="search"
+		aria-label={label}
+		placeholder="Search"
+		autocomplete="off"
+		enterkeyhint="search"
+		bind:this={input}
+		bind:value={query}
+		onfocus={begin}
+	/>
+	{#if open && query.trim()}
+		<ul aria-label="Search results">
+			{#each found as entry (entry.key)}
+				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+				<li onclick={picked}>
+					{@render link(entry, picks + 1)}
+				</li>
+			{:else}
+				<li class="none">{failed ? 'Search could not load' : 'No match'}</li>
+			{/each}
+		</ul>
+	{/if}
+</div>
+
+<style>
+	.search {
+		position: relative;
+	}
+
+	input {
+		width: 120px;
+		height: 44px;
+		padding: 0 12px;
+		border: 0;
+		border-radius: var(--radius);
+		background: transparent;
+		color: var(--text-primary);
+		font: inherit;
+		font-size: 16px;
+		text-align: right;
+		appearance: none;
+		transition: width 200ms var(--ease-out);
+	}
+
+	input::placeholder {
+		color: var(--text-muted);
+	}
+
+	input:focus {
+		width: min(220px, 45vw);
+		background: var(--bg-glass);
+		text-align: left;
+		outline: none;
+	}
+
+	input::-webkit-search-cancel-button {
+		display: none;
+	}
+
+	ul {
+		position: absolute;
+		z-index: 10;
+		top: 48px;
+		right: 0;
+		width: min(340px, calc(100vw - 32px));
+		max-height: 60vh;
+		overflow: auto;
+		margin: 0;
+		padding: 4px;
+		list-style: none;
+		border: 1px solid var(--border-glass);
+		border-radius: var(--radius);
+		background: var(--bg-base);
+	}
+
+	li :global(a),
+	.none {
+		min-height: 44px;
+		padding: 0 10px;
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		border-radius: var(--radius);
+		font-size: 15px;
+		color: var(--text-primary);
+		text-decoration: none;
+	}
+
+	li :global(.title) {
+		flex: 1;
+	}
+
+	li :global(.note),
+	.none {
+		font-size: 13px;
+		color: var(--text-muted);
+		white-space: nowrap;
+	}
+
+	li :global(a:focus-visible) {
+		background: var(--bg-glass);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		li :global(a:hover) {
+			background: var(--bg-glass);
+		}
+	}
+</style>

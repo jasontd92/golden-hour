@@ -17,6 +17,7 @@
 		benchmarks,
 		lifts,
 		details,
+		picked,
 		plan,
 		firstMonday,
 		today
@@ -24,6 +25,7 @@
 		benchmarks: ProgressRow[];
 		lifts: ProgressRow[];
 		details: ProgressDetail[];
+		picked?: ProgressDetail | undefined;
 		plan: PlanSession[];
 		firstMonday: string;
 		today: string;
@@ -37,7 +39,7 @@
 	let range = $state<(typeof ranges)[number]>('Evolution');
 	const key = (kind: string, id: string) => `${kind}:${id}`;
 	const selected = $derived(
-		details.find((d) => key(d.kind, d.id) === chosen) ?? details[0]
+		details.find((d) => key(d.kind, d.id) === chosen) ?? picked ?? details[0]
 	);
 	const week = $derived(Math.floor(weeksSince(firstMonday, today)) + 1);
 	const next = $derived(selected ? nextAttempt(plan, selected.kind, selected.id, today) : undefined);

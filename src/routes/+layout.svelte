@@ -20,11 +20,23 @@
 	watchServiceWorker();
 	keepSyncing();
 
+	const scope = $derived(page.route.id?.startsWith('/progress') ? 'history' : 'plan');
+	const phoneSearch = $derived(page.route.id === '/week' || page.route.id === '/progress');
+	const searching = import('#lib/features/search/HeaderSearch.svelte');
 	const midSession = $derived(page.url.pathname.startsWith('/log'));
 </script>
 
+{#snippet headerSearch(phone: boolean)}
+	{#await searching then { default: HeaderSearch }}
+		{#key scope}<HeaderSearch {scope} {phone} />{/key}
+	{/await}
+{/snippet}
+
 <div class="shell" class:mid-session={midSession}>
-	{#if !midSession}<Viewport only="desk"><DeskNav /></Viewport>{/if}
+	{#if !midSession}<Viewport only="desk"><DeskNav>{@render headerSearch(false)}</DeskNav></Viewport>{/if}
+	{#if phoneSearch}
+		<Viewport only="phone"><div class="phone-search">{@render headerSearch(true)}</div></Viewport>
+	{/if}
 	{@render children()}
 	{#if !midSession}<Viewport only="phone"><TabBar /></Viewport>{/if}
 	{#if appUpdate.ready && !midSession}<UpdatePrompt />{/if}
@@ -32,6 +44,7 @@
 
 <style>
 	.shell {
+		position: relative;
 		--tab-bar-height: 48px;
 		--shell-width: 100%;
 		width: 100%;
@@ -41,6 +54,13 @@
 		padding-bottom: calc(var(--tab-bar-height) + 12px);
 		display: flex;
 		flex-direction: column;
+	}
+
+	.phone-search {
+		position: absolute;
+		z-index: 5;
+		top: 12px;
+		right: 12px;
 	}
 
 	.mid-session {

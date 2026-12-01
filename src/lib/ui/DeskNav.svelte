@@ -1,11 +1,15 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import type { Snippet } from 'svelte';
+
+	let { children }: { children?: Snippet } = $props();
 </script>
 
 <nav aria-label="Main">
 	<a href={resolve('/')} aria-current={page.route.id === '/' ? 'page' : undefined}>Plan</a>
 	<a href={resolve('/progress')} aria-current={page.route.id?.startsWith('/progress') === true ? 'page' : undefined}>Progress</a>
+	{#if children}<div class="end">{@render children()}</div>{/if}
 </nav>
 
 <style>
@@ -17,6 +21,10 @@
 		align-items: center;
 		gap: 28px;
 		font-size: 15px;
+	}
+
+	.end {
+		margin-left: auto;
 	}
 
 	a {
