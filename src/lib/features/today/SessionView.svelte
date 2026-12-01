@@ -45,6 +45,8 @@
 			<p class="why-text">{session.why}</p>
 			{#if session.signedBy.length > 0}<p class="signed">Signed, {session.signedBy.map((coach) => coachNames[coach]).join(', ')}</p>{/if}
 		</details>
+		<p class="always">Pain: stop that exercise and log it.
+			<a href={resolve('/rules')}>Missed days, sick, hurt or skied? Read this first.</a></p>
 	</svelte:element>
 	{#if startable}
 		<div class="start">
@@ -147,6 +149,21 @@
 		font-size: 15px;
 		font-style: italic;
 		color: var(--text-primary);
+	}
+
+	.always {
+		margin: 4px 0 8px;
+		padding: 0 8px;
+		font-size: 15px;
+		line-height: 1.5;
+		color: var(--text-muted);
+	}
+
+	.always a {
+		display: flex;
+		align-items: center;
+		min-height: 44px;
+		color: inherit;
 	}
 
 	.why[open] .why-text {

@@ -10,7 +10,7 @@
 	import { LogFlow, sessionStepLabel } from './flow.svelte.ts';
 	import { localLog } from './local.ts';
 	import { formatRest, rememberedRest, rememberRest } from './rest.ts';
-	import { clockDigits, maxRpe, minRpe, scoreField, scoreText } from './session-step.ts';
+	import { clockDigits, maxRpe, minRpe, runLines, scoreField, scoreText } from './session-step.ts';
 	import { repsTarget, stepTitle } from './steps.ts';
 
 	let { session }: { session: PlanSession } = $props();
@@ -29,6 +29,7 @@
 			})
 	);
 	resumeOnOpen(flow);
+	const runText = $derived(runLines(session));
 	const rest = restCountdown(() => flow.restEndsAt);
 
 	let noteOpen = $state(false);
@@ -57,6 +58,11 @@
 	</header>
 	{#if flow.ready && flow.onSession}
 		<main>
+			{#if runText.length > 0 && !flow.savedSession}
+				<div class="run-text" data-testid="run-text">
+					{#each runText as line, i (i)}<p>{line}</p>{/each}
+				</div>
+			{/if}
 			<div class="target">
 				<div class="load session-title">{session.title}</div>
 			</div>
@@ -328,6 +334,21 @@
 			opacity: 0;
 			transform: translateY(6px);
 		}
+	}
+
+	.run-text {
+		align-self: stretch;
+		padding: 0 24px 20px;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		font-size: 15px;
+		line-height: 1.5;
+		color: var(--text-primary);
+	}
+
+	.run-text p {
+		margin: 0;
 	}
 
 	.stepper {

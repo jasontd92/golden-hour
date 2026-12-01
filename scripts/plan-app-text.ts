@@ -7,6 +7,8 @@ export const appTextFile = 'team/evo5/app-text.json';
 const lines = z.array(z.string().min(1));
 const byName = z.record(z.string(), z.string().min(1));
 
+const swaps = z.record(z.string(), z.array(z.tuple([z.string().min(1), z.string()])));
+
 const BlockText = z.strictObject({
 	dropNote: z.literal(true).optional(),
 	before: lines.optional(),
@@ -15,7 +17,8 @@ const BlockText = z.strictObject({
 	extend: byName.optional(),
 	more: byName.optional(),
 	rewrite: byName.optional(),
-	swap: z.record(z.string(), z.array(z.tuple([z.string().min(1), z.string()]))).optional()
+	swap: swaps.optional(),
+	reword: swaps.optional()
 });
 type BlockText = z.infer<typeof BlockText>;
 
@@ -32,9 +35,9 @@ function editLine(prescriptions: Prescription[], start: string, where: string, e
 	return prescriptions.map((p) => (p === found[0] && p.kind === 'freeText' ? spoken(edit(p.text)) : p));
 }
 
-function swapped(text: string, swaps: [string, string][], where: string) {
+function swapped(text: string, pairs: [string, string][], where: string) {
 	let out = text;
-	for (const [from, to] of swaps) {
+	for (const [from, to] of pairs) {
 		if (!out.includes(from)) throw new Error(`${where}: "${from}" not found`);
 		out = out.replace(from, () => to);
 	}
@@ -45,8 +48,9 @@ function editBlock(block: Block, edit: BlockText, where: string): Block {
 	let prescriptions = block.prescriptions;
 	for (const [start, text] of Object.entries(edit.replace ?? {})) prescriptions = editLine(prescriptions, start, where, () => text);
 	for (const [start, text] of Object.entries(edit.extend ?? {})) prescriptions = editLine(prescriptions, start, where, (line) => `${line} ${text}`);
+	for (const [start, pairs] of Object.entries(edit.reword ?? {})) prescriptions = editLine(prescriptions, start, where, (line) => swapped(line, pairs, where));
 	const detail = new Map((block.detail ?? []).map((d) => [d.label, d.text]));
-	for (const [label, swaps] of Object.entries(edit.swap ?? {})) detail.set(label, swapped(detail.get(label) ?? '', swaps, `${where}, ${label}`));
+	for (const [label, pairs] of Object.entries(edit.swap ?? {})) detail.set(label, swapped(detail.get(label) ?? '', pairs, `${where}, ${label}`));
 	for (const [label, text] of Object.entries(edit.rewrite ?? {})) {
 		if (!detail.has(label)) throw new Error(`${where}: no line "${label}" to rewrite`);
 		detail.set(label, text);

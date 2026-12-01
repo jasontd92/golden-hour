@@ -85,6 +85,7 @@ export const Block = z.strictObject({
 	kind: BlockKind,
 	minutes: positiveInt,
 	hard: z.boolean(),
+	optional: z.literal(true).optional(),
 	prescriptions: z.array(Prescription).min(1),
 	notes: z.string().min(1).max(140).optional(),
 	coach: Coach.optional(),
@@ -126,7 +127,7 @@ export const PlanWeek = z
 export type PlanWeek = z.infer<typeof PlanWeek>;
 
 export const sessionMinutes = (session: PlanSession) =>
-	session.blocks.reduce((total, block) => total + block.minutes, 0);
+	session.blocks.reduce((total, block) => total + (block.optional ? 0 : block.minutes), 0);
 
 export const isHardSession = (session: PlanSession) => session.blocks.some((block) => block.hard);
 

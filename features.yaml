@@ -9,6 +9,9 @@
 - name: day
   route: /day/[date]
   e2e: e2e/week.e2e.ts
+- name: rules
+  route: /rules
+  e2e: e2e/today.e2e.ts
 - name: progress
   route: /progress
   e2e: e2e/progress.e2e.ts

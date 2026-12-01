@@ -64,7 +64,7 @@ Where: measured 400 m track if clear, else rec-center indoor track. Not a treadm
 - Cooldown, 8 min: 400 m easy jog and walking.
 
 Total 2.5 mi (1200 + 800 + 1609 + 400 m), about 32 min.
-Scale: none; it is a test. If ill, sore or the ground is unsafe, run 2.5 mi easy instead. The mile then takes my W6 Wed session, and Tmile stays the estimate until then.
+Scale: none; it is a test. Ill: no session. Sore or unsafe ground: 2.5 mi easy instead. In each case the mile moves once to W6 Wed, and Tmile stays the estimate until then. [INFERENCE]
 
 Checkpoint W4: Tmile = the measured time, used from W5. FF_s = {{ln(Tmile/T400)/ln(1609.34/400)-1}}. The bands are my reading of the 20–22% target [INFERENCE]:
 - FF_s above 0.22: aerobic limiter. Protect the Wed long reps, tempo and easy miles; if a week must lose something, cut reps in my sessions first.

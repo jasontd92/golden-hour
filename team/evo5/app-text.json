@@ -6,14 +6,6 @@
 					"Not back to normal: main sets only, no back-off sets · Still unwell: rest, the whole session; dropped, not made up.",
 					"Log every set as clean or not. One missed or ugly rep: the next training max does not rise."
 				],
-				"swap": {
-					"Scaling": [
-						[
-							"Still unwell: rest; dropped, not made up.",
-							"Still unwell: rest, the whole session; dropped, not made up."
-						]
-					]
-				},
 				"dropNote": true
 			},
 			"Pull-ups": {
@@ -24,7 +16,10 @@
 			"Accessory": {
 				"after": [
 					"Per hand: choose the pair that gives 8-10 clean reps; round 1 is RPE 6, so it can be the lighter pair. If the 80s give under 8 clean reps and the 45s give 10 below RPE 6, do push-ups in the vest instead, same sets and reps; log the vest lb, 0 if none, and say so. Log dumbbells per hand. Pain: stop."
-				]
+				],
+				"more": {
+					"Load rule": "Row: if every work set reached 10 at RPE 8 or less, add 5 lb next time; otherwise keep the weight. Work sets in week 1 are rounds 2 and 3. Floor press: keep the pair; add reps to 10, then a 3 s lowering, then a 1 s pause with the upper arms on the floor. Vest push-ups: if every work set reached 10 at RPE 8 or less, go from no vest to 20 lb, then 5 lb at a time to 40 (nearest setting); at 40 use the lowering and pause. Compare with your last normal week: not week 4, not a one-arm row, not a return session. Skipped week: keep the last weight. No baseline yet: do the week 1 prescription (weeks 4 and 7: 2 rounds, RPE 7) and its weights are your baseline; row and press separately; if that is week 4, week 5 uses the week 4 weight."
+				}
 			}
 		}
 	},
@@ -67,14 +62,6 @@
 					"The run miles stand. Short of time: trunk work goes first, then skill.",
 					"No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first."
 				],
-				"swap": {
-					"Scaling": [
-						[
-							"Fever, chest symptoms or aches: no session.",
-							"Fever, chest symptoms or illness aches (not muscle soreness): no session."
-						]
-					]
-				},
 				"more": {
 					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
 					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
@@ -99,7 +86,10 @@
 			"Metcon": {
 				"after": [
 					"RPE 6 for the whole day. Pull-ups unbroken; if not, one rep fewer per set. Pain: stop."
-				]
+				],
+				"more": {
+					"Fatigue rule": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on."
+				}
 			},
 			"Clean and jerk single": {
 				"before": [
@@ -133,6 +123,1344 @@
 				"rewrite": {
 					"Scaling": "Fever, chest symptoms or illness aches (not muscle soreness): no session. If Fri's deadlift left the back tight, or you are not fully recovered: stop at 4 mi or use the bike. Pain or calf tightness: stop, walk home, log it."
 				}
+			}
+		}
+	},
+	"evo5-w02-mon": {
+		"blocks": {
+			"Fran": {
+				"after": [
+					"RPE 9 for the day (test).",
+					"If round one of thrusters needs more than 2 breaks, finish at 80 lb and log scaled."
+				],
+				"more": {
+					"Fatigue rule": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them."
+				}
+			},
+			"Back squat": {
+				"after": [
+					"Log every set as clean or not. One missed or ugly rep: the next training max does not rise."
+				]
+			}
+		},
+		"check": "Pain on a run or lift in the last 7 days: no test; the lifts stand unless they hurt."
+	},
+	"evo5-w02-fri": {
+		"blocks": {
+			"Metcon": {
+				"after": [
+					"RPE 7 for the day.",
+					"Pace round 2 within 10 s of round 1. Push-ups go to singles: ease off."
+				],
+				"more": {
+					"Fatigue rule": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them."
+				}
+			},
+			"Deadlift": {
+				"after": [
+					"Log every set as clean or not. One missed or ugly rep: the next training max does not rise.",
+					"Thursday's run went above RPE 4: 3 x 5 back-off sets instead of 5 x 5."
+				]
+			}
+		}
+	},
+	"evo5-w03-mon": {
+		"blocks": {
+			"Long metcon": {
+				"after": [
+					"RPE 8 for the day.",
+					"Cleans unbroken; even rounds.",
+					"No clean and jerk logged: use a load you could cycle for 10 unbroken cleans."
+				],
+				"more": {
+					"Fatigue rule": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them."
+				}
+			},
+			"Back squat": {
+				"after": [
+					"Log every set as clean or not. One missed or ugly rep: the next training max does not rise. Skipped: the training max does not rise."
+				]
+			}
+		}
+	},
+	"evo5-w03-fri": {
+		"blocks": {
+			"Pacing metcon": {
+				"after": [
+					"RPE 7 for the day.",
+					"Fatigue rule fired, so easy practice today: RPE 4 or less, no clock, no runs at 10k pace; bike 0.3 mi easy for each. Runs on pace; lose time elsewhere."
+				],
+				"more": {
+					"Fatigue rule": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them.",
+					"Run effort": "Runs RPE 6. Log the drift: last split minus first."
+				},
+				"before": [
+					"Bike 0.3 mi for each run if you were off 3 or more days and that ended in the last 14 days, if any run in the last two weeks was not completed pain-free, if you are back from missed days and any run is still easy or shortened, if your Week 1 or Week 2 Wednesday was dropped or reduced for illness, or if legs or back are heavy."
+				]
+			},
+			"Deadlift": {
+				"after": [
+					"Log every set as clean or not. One missed or ugly rep: the next training max does not rise. Skipped: the training max does not rise.",
+					"Thursday's run went above RPE 4: no back-off sets."
+				]
+			}
+		}
+	},
+	"evo5-w04-mon": {
+		"blocks": {
+			"Metcon": {
+				"after": [
+					"RPE 6 for the day.",
+					"First round unbroken overhead; toes-to-bar in sets of 3 or more.",
+					"No clean and jerk logged: use a load you could cycle for 10 unbroken cleans."
+				],
+				"more": {
+					"Fatigue rule": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them."
+				}
+			},
+			"Back squat": {
+				"after": [
+					"Log every set as clean or not. One missed or ugly rep: the next training max does not rise."
+				]
+			}
+		}
+	},
+	"evo5-w05-mon": {
+		"blocks": {
+			"Metcon": {
+				"after": [
+					"RPE 7 for the day.",
+					"First set of cleans unbroken.",
+					"No clean and jerk logged: use a load you could cycle for 10 unbroken cleans."
+				],
+				"more": {
+					"Fatigue rule": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them."
+				}
+			},
+			"Back squat": {
+				"after": [
+					"Log every set as clean or not. One missed or ugly rep: the next training max does not rise."
+				]
+			}
+		}
+	},
+	"evo5-w06-mon": {
+		"blocks": {
+			"EMOM, then 3 rounds": {
+				"after": [
+					"RPE 8 for the day.",
+					"Drop to 2 reps if sets slow.",
+					"Easy runs in weeks 1-4 above RPE 4, the fatigue rule fired in weeks 3-4, or the Week 4 checkpoint failed: 2 rounds in part C.",
+					"No clean and jerk logged: use a load you could cycle for 10 unbroken cleans."
+				],
+				"more": {
+					"Fatigue rule": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them."
+				}
+			},
+			"Back squat": {
+				"after": [
+					"Log every set as clean or not. One missed or ugly rep: the next training max does not rise."
+				]
+			}
+		}
+	},
+	"evo5-w06-fri": {
+		"blocks": {
+			"Diane": {
+				"after": [
+					"RPE 9 for the day (test).",
+					"Flat back on every deadlift; stop deadlifts if position goes. Scale in order: 200 lb, then handstand push-ups to ab-mats or pike push-ups if your max is under 8, then 15-12-9."
+				],
+				"more": {
+					"Fatigue rule": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them."
+				}
+			},
+			"Deadlift": {
+				"after": [
+					"Log every set as clean or not. One missed or ugly rep: the next training max does not rise."
+				]
+			}
+		},
+		"check": "Pain on a run or lift in the last 7 days: no test; the lifts stand unless they hurt."
+	},
+	"evo5-w07-mon": {
+		"blocks": {
+			"Long metcon": {
+				"after": [
+					"RPE 7, not max; tempo is Wed."
+				],
+				"more": {
+					"Fatigue rule": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them."
+				}
+			},
+			"Back squat": {
+				"after": [
+					"Under 3 clean reps: the training max drops 10%. Session missed, or reps left blank: it stays. A ramp set not clean: no last set, log 0, and it drops 10%. No Joker."
+				],
+				"more": {
+					"Return rules": "First session back under the return rules: ramp sets only, leave the reps blank."
+				}
+			}
+		}
+	},
+	"evo5-w07-fri": {
+		"blocks": {
+			"Metcon": {
+				"after": [
+					"RPE 6 for the day."
+				],
+				"more": {
+					"Fatigue rule": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them."
+				}
+			},
+			"Deadlift": {
+				"after": [
+					"Under 3 clean reps: the training max drops 10%. Session missed, or reps left blank: it stays. A ramp set not clean: no last set, log 0, and it drops 10%. No Joker."
+				],
+				"more": {
+					"Return rules": "First session back under the return rules: ramp sets only, leave the reps blank."
+				}
+			}
+		}
+	},
+	"evo5-w08-fri": {
+		"blocks": {
+			"Row 5k": {
+				"after": [
+					"RPE 9 for the day.",
+					"No rower, or back tight after deadlifts: 12 min easy AMRAP (as many rounds as possible) of 6 push-ups, 6 ab-mat sit-ups, 0.2 mi bike at RPE 4; no test, the day is easy."
+				],
+				"more": {
+					"Fatigue rule": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them."
+				}
+			}
+		},
+		"check": "Pain on a run or lift in the last 7 days: no test; the lifts stand unless they hurt."
+	},
+	"evo5-w09-mon": {
+		"blocks": {
+			"Grace": {
+				"after": [
+					"RPE 9 for the day (test).",
+					"If the first 5 reps at 135 are not sound, finish at 115 and log scaled. Cap 10 min."
+				],
+				"more": {
+					"Fatigue rule": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them."
+				}
+			}
+		},
+		"check": "Pain on a run or lift in the last 7 days: no test; the lifts stand unless they hurt."
+	},
+	"evo5-w09-fri": {
+		"blocks": {
+			"Pacing metcon": {
+				"after": [
+					"RPE 7 for the day.",
+					"Fatigue rule fired, so easy practice today: RPE 4 or less, no clock, no runs at 10k pace; bike 0.3 mi easy for each. Runs on pace; lose time elsewhere."
+				],
+				"more": {
+					"Fatigue rule": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them.",
+					"Run effort": "Runs RPE 6-7. Log every split. Set splits 1-3 and the drift beside Week 3's. The rounds differ, so equal splits do not mean equal fatigue. If run 1 is already slow, Wednesday's 4 x 8 was not recovered."
+				},
+				"before": [
+					"Bike 0.3 mi for each run if you were off 3 or more days and that ended in the last 14 days, if any run in the last two weeks was not completed pain-free, if you are back from missed days and any run is still easy or shortened, or if legs or back are heavy."
+				]
+			},
+			"Deadlift": {
+				"after": [
+					"Three reps and no more; no PR set today."
+				],
+				"before": [
+					"Fatigue rule fired by Week 9 Wed: easy practice replaces the metcon; the deadlift stands."
+				]
+			}
+		}
+	},
+	"evo5-w10-mon": {
+		"blocks": {
+			"Most Improved WOD #3": {
+				"after": [
+					"RPE 9 for the day (test)."
+				],
+				"more": {
+					"Fatigue rule": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them."
+				},
+				"before": [
+					"Use the fallback if: no rec center; the fatigue rule fired in Week 9; or any run of Weeks 8-9 was not completed pain-free. Fallback: 20 min AMRAP of 0.3 mi bike, 15 ab-mat sit-ups, 8 dumbbell hang power cleans (35 lb each)."
+				]
+			}
+		},
+		"check": "Pain on a run or lift in the last 7 days: no test; the lifts stand unless they hurt. No rec center, Week 9 fatigue rule, or a painful run in Weeks 8-9: use the fallback."
+	},
+	"evo5-w10-fri": {
+		"blocks": {
+			"Metcon": {
+				"after": [
+					"RPE 7 for the day."
+				],
+				"more": {
+					"Fatigue rule": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them."
+				},
+				"before": [
+					"Fatigue rule fired on Week 9 Fri: easy practice today, RPE 4 or less, no clock. Easy practice replaces the metcon; the deadlift stands."
+				]
+			},
+			"Deadlift": {
+				"after": [
+					"Thursday's run went above RPE 4: no back-off sets.",
+					"Drop back-off sets if the back is tired after the PR set."
+				]
+			}
+		}
+	},
+	"evo5-w11-mon": {
+		"blocks": {
+			"Fight Gone Bad": {
+				"after": [
+					"RPE 9 for the day (test).",
+					"Pain at a station: skip it and log it."
+				],
+				"more": {
+					"Fatigue rule": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them."
+				}
+			}
+		},
+		"check": "Pain on a run or lift in the last 7 days: no test; the lifts stand unless they hurt."
+	},
+	"evo5-w11-fri": {
+		"blocks": {
+			"Fran": {
+				"after": [
+					"RPE 9 for the day (test)."
+				],
+				"more": {
+					"Fatigue rule": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them."
+				}
+			}
+		},
+		"check": "Pain on a run or lift in the last 7 days: no test; the lifts stand unless they hurt."
+	},
+	"evo5-w13-mon": {
+		"blocks": {
+			"Bike 2 mi": {
+				"after": [
+					"RPE 9 for the day (test)."
+				],
+				"more": {
+					"Fatigue rule": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them."
+				}
+			}
+		},
+		"check": "Pain on a run or lift in the last 7 days: no test."
+	},
+	"evo5-w08-mon": {
+		"blocks": {
+			"Barbell practice": {
+				"after": [
+					"RPE 4 or less, no clock.",
+					"No clean and jerk logged: use a load you could cycle for 10 unbroken cleans."
+				],
+				"more": {
+					"Fatigue rule": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them."
+				}
+			}
+		}
+	},
+	"evo5-w02-tue": {
+		"blocks": {
+			"Shoulder press": {
+				"after": [
+					"Log every set as clean or not. One missed or ugly rep: the next training max does not rise.",
+					"Main sets, rest 3 min, then the handstand push-up max and pull-ups below, then come back for the back-off sets."
+				]
+			},
+			"Accessory": {
+				"replace": {
+					"Row at": "Row and floor press by the load rule, 8-10 reps, RPE 8. 12 min left: 3 rounds. 8 min: 2. Under 8: skip and log it."
+				},
+				"rewrite": {
+					"Purpose": "Handstand push-up baseline has priority; weights move only by the load rule."
+				},
+				"more": {
+					"Load rule": "Row: if every work set reached 10 at RPE 8 or less, add 5 lb next time; otherwise keep the weight. Work sets in week 1 are rounds 2 and 3. Floor press: keep the pair; add reps to 10, then a 3 s lowering, then a 1 s pause with the upper arms on the floor. Vest push-ups: if every work set reached 10 at RPE 8 or less, go from no vest to 20 lb, then 5 lb at a time to 40 (nearest setting); at 40 use the lowering and pause. Compare with your last normal week: not week 4, not a one-arm row, not a return session. Skipped week: keep the last weight. No baseline yet: do the week 1 prescription (weeks 4 and 7: 2 rounds, RPE 7) and its weights are your baseline; row and press separately; if that is week 4, week 5 uses the week 4 weight.",
+					"After missed days": "First Tuesday back after 3 or more missed days, or after any sick or hurt day: 2 rounds at RPE 7, last normal weights, stop at 8 reps (6 from week 8), no added weight or tempo. After 14 or more: row 10% lighter, rounded down to 5 lb; same dumbbells, stop at 6; vest 10 lb less, none if under 20. Skip what hurts. Next Tuesday uses the weights from before the gap. If the plan is lighter that day (weeks 4, 7, 11), or sets a baseline in week 8, do the plan. A first week 1 baseline done that day is 2 rounds at RPE 7 and stands."
+				},
+				"after": [
+					"Short of time or legs heavy: cut these sets first, then back-off sets; main sets last."
+				]
+			},
+			"Handstand push-up max": {
+				"after": [
+					"One attempt, stop when form breaks. Then 3 x 5 strict pull-ups, RPE 6 or less."
+				],
+				"dropNote": true
+			}
+		},
+		"check": "Pain on a run or lift in the last 7 days: no test; the lifts stand unless they hurt."
+	},
+	"evo5-w03-tue": {
+		"blocks": {
+			"Shoulder press": {
+				"after": [
+					"Log every set as clean or not. One missed or ugly rep: the next training max does not rise. Skipped: the training max does not rise."
+				]
+			},
+			"Accessory": {
+				"replace": {
+					"3 rounds": "3 rounds: row and floor press by the load rule, 8-10 reps; dumbbells, add a 3 s lowering if every set reached 10 last time. RPE 8. 2 rounds if press runs past 20 min."
+				},
+				"rewrite": {
+					"Scaling": "Floor press to push-up; barbell row to one-arm DB row, free hand on the box, if the back is tired."
+				},
+				"more": {
+					"Load rule": "Row: if every work set reached 10 at RPE 8 or less, add 5 lb next time; otherwise keep the weight. Work sets in week 1 are rounds 2 and 3. Floor press: keep the pair; add reps to 10, then a 3 s lowering, then a 1 s pause with the upper arms on the floor. Vest push-ups: if every work set reached 10 at RPE 8 or less, go from no vest to 20 lb, then 5 lb at a time to 40 (nearest setting); at 40 use the lowering and pause. Compare with your last normal week: not week 4, not a one-arm row, not a return session. Skipped week: keep the last weight. No baseline yet: do the week 1 prescription (weeks 4 and 7: 2 rounds, RPE 7) and its weights are your baseline; row and press separately; if that is week 4, week 5 uses the week 4 weight.",
+					"After missed days": "First Tuesday back after 3 or more missed days, or after any sick or hurt day: 2 rounds at RPE 7, last normal weights, stop at 8 reps (6 from week 8), no added weight or tempo. After 14 or more: row 10% lighter, rounded down to 5 lb; same dumbbells, stop at 6; vest 10 lb less, none if under 20. Skip what hurts. Next Tuesday uses the weights from before the gap. If the plan is lighter that day (weeks 4, 7, 11), or sets a baseline in week 8, do the plan. A first week 1 baseline done that day is 2 rounds at RPE 7 and stands."
+				},
+				"after": [
+					"Short of time or legs heavy: cut these sets first, then back-off sets; main sets last."
+				]
+			}
+		}
+	},
+	"evo5-w04-tue": {
+		"blocks": {
+			"Shoulder press": {
+				"after": [
+					"Log every set as clean or not. One missed or ugly rep: the next training max does not rise."
+				]
+			},
+			"Accessory": {
+				"replace": {
+					"2 rounds": "2 rounds: row and floor press at your week 3 weights x 8. RPE 7 or less; no load increase, no tempo. Week 3 missed: the last normal weights."
+				},
+				"more": {
+					"Load rule": "Row: if every work set reached 10 at RPE 8 or less, add 5 lb next time; otherwise keep the weight. Work sets in week 1 are rounds 2 and 3. Floor press: keep the pair; add reps to 10, then a 3 s lowering, then a 1 s pause with the upper arms on the floor. Vest push-ups: if every work set reached 10 at RPE 8 or less, go from no vest to 20 lb, then 5 lb at a time to 40 (nearest setting); at 40 use the lowering and pause. Compare with your last normal week: not week 4, not a one-arm row, not a return session. Skipped week: keep the last weight. No baseline yet: do the week 1 prescription (weeks 4 and 7: 2 rounds, RPE 7) and its weights are your baseline; row and press separately; if that is week 4, week 5 uses the week 4 weight.",
+					"After missed days": "First Tuesday back after 3 or more missed days, or after any sick or hurt day: 2 rounds at RPE 7, last normal weights, stop at 8 reps (6 from week 8), no added weight or tempo. After 14 or more: row 10% lighter, rounded down to 5 lb; same dumbbells, stop at 6; vest 10 lb less, none if under 20. Skip what hurts. Next Tuesday uses the weights from before the gap. If the plan is lighter that day (weeks 4, 7, 11), or sets a baseline in week 8, do the plan. A first week 1 baseline done that day is 2 rounds at RPE 7 and stands."
+				},
+				"after": [
+					"Short of time or legs heavy: cut these sets first, then back-off sets; main sets last."
+				]
+			}
+		}
+	},
+	"evo5-w04-fri": {
+		"blocks": {
+			"Deadlift": {
+				"after": [
+					"Log every set as clean or not. One missed or ugly rep: the next training max does not rise.",
+					"Thursday's run went above RPE 4: no back-off sets."
+				]
+			}
+		}
+	},
+	"evo5-w05-tue": {
+		"blocks": {
+			"Shoulder press": {
+				"after": [
+					"Log every set as clean or not. One missed or ugly rep: the next training max does not rise."
+				]
+			},
+			"Accessory": {
+				"replace": {
+					"3 rounds": "3 rounds: floor press x 8-10 (dumbbells: 3 s lowering once every set has reached 10); barbell row x 8-10; weights by the load rule from week 3 (week 4 does not count). Rest 60-75 s. RPE 8. 2 rounds if press runs past 20 min."
+				},
+				"rewrite": {
+					"Log": "Bodyweight, record only."
+				},
+				"more": {
+					"Load rule": "Row: if every work set reached 10 at RPE 8 or less, add 5 lb next time; otherwise keep the weight. Work sets in week 1 are rounds 2 and 3. Floor press: keep the pair; add reps to 10, then a 3 s lowering, then a 1 s pause with the upper arms on the floor. Vest push-ups: if every work set reached 10 at RPE 8 or less, go from no vest to 20 lb, then 5 lb at a time to 40 (nearest setting); at 40 use the lowering and pause. Compare with your last normal week: not week 4, not a one-arm row, not a return session. Skipped week: keep the last weight. No baseline yet: do the week 1 prescription (weeks 4 and 7: 2 rounds, RPE 7) and its weights are your baseline; row and press separately; if that is week 4, week 5 uses the week 4 weight.",
+					"After missed days": "First Tuesday back after 3 or more missed days, or after any sick or hurt day: 2 rounds at RPE 7, last normal weights, stop at 8 reps (6 from week 8), no added weight or tempo. After 14 or more: row 10% lighter, rounded down to 5 lb; same dumbbells, stop at 6; vest 10 lb less, none if under 20. Skip what hurts. Next Tuesday uses the weights from before the gap. If the plan is lighter that day (weeks 4, 7, 11), or sets a baseline in week 8, do the plan. A first week 1 baseline done that day is 2 rounds at RPE 7 and stands."
+				},
+				"after": [
+					"Short of time or legs heavy: cut these sets first, then back-off sets; main sets last."
+				]
+			}
+		}
+	},
+	"evo5-w05-fri": {
+		"blocks": {
+			"Deadlift": {
+				"after": [
+					"Log every set as clean or not. One missed or ugly rep: the next training max does not rise.",
+					"Thursday's run went above RPE 4: no back-off sets."
+				]
+			}
+		}
+	},
+	"evo5-w06-tue": {
+		"blocks": {
+			"Shoulder press": {
+				"after": [
+					"Log every set as clean or not. One missed or ugly rep: the next training max does not rise."
+				]
+			},
+			"Accessory": {
+				"replace": {
+					"As Week 5": "3 rounds: floor press x 8-10, barbell row x 8-10, weights by the load rule. Dumbbells add a 1 s pause with the upper arms on the floor if week 5 reached 10 on every set with the 3 s lowering. Rest 60-75 s. RPE 8. 2 rounds if press runs past 20 min."
+				},
+				"rewrite": {
+					"Scaling": "2 rounds if Mon or the pull-up ladder left the elbows or grip tired. One-arm DB row, free hand on the box, if the back is tired.",
+					"Purpose": "Top of the dose for weeks 1 to 6."
+				},
+				"more": {
+					"Load rule": "Row: if every work set reached 10 at RPE 8 or less, add 5 lb next time; otherwise keep the weight. Work sets in week 1 are rounds 2 and 3. Floor press: keep the pair; add reps to 10, then a 3 s lowering, then a 1 s pause with the upper arms on the floor. Vest push-ups: if every work set reached 10 at RPE 8 or less, go from no vest to 20 lb, then 5 lb at a time to 40 (nearest setting); at 40 use the lowering and pause. Compare with your last normal week: not week 4, not a one-arm row, not a return session. Skipped week: keep the last weight. No baseline yet: do the week 1 prescription (weeks 4 and 7: 2 rounds, RPE 7) and its weights are your baseline; row and press separately; if that is week 4, week 5 uses the week 4 weight.",
+					"After missed days": "First Tuesday back after 3 or more missed days, or after any sick or hurt day: 2 rounds at RPE 7, last normal weights, stop at 8 reps (6 from week 8), no added weight or tempo. After 14 or more: row 10% lighter, rounded down to 5 lb; same dumbbells, stop at 6; vest 10 lb less, none if under 20. Skip what hurts. Next Tuesday uses the weights from before the gap. If the plan is lighter that day (weeks 4, 7, 11), or sets a baseline in week 8, do the plan. A first week 1 baseline done that day is 2 rounds at RPE 7 and stands."
+				},
+				"after": [
+					"Short of time or legs heavy: cut these sets first, then back-off sets; main sets last."
+				]
+			}
+		}
+	},
+	"evo5-w07-tue": {
+		"blocks": {
+			"Shoulder press": {
+				"after": [
+					"Under 3 clean reps: the training max drops 10%. Session missed, or reps left blank: it stays. A ramp set not clean: no last set, log 0, and it drops 10%. No Joker."
+				],
+				"more": {
+					"Return rules": "First session back under the return rules: ramp sets only, leave the reps blank."
+				}
+			},
+			"Accessory": {
+				"replace": {
+					"Expect to skip": "Expect to skip this: the run fills the hour. Only if the easy run is dropped: 2 rounds, floor press x 8 and barbell row x 8 at your week 6 weights, RPE 7, no load increase. Skip if the press test left the shoulders or elbows tired. No make-up."
+				},
+				"more": {
+					"Load rule": "Row: if every work set reached 10 at RPE 8 or less, add 5 lb next time; otherwise keep the weight. Work sets in week 1 are rounds 2 and 3. Floor press: keep the pair; add reps to 10, then a 3 s lowering, then a 1 s pause with the upper arms on the floor. Vest push-ups: if every work set reached 10 at RPE 8 or less, go from no vest to 20 lb, then 5 lb at a time to 40 (nearest setting); at 40 use the lowering and pause. Compare with your last normal week: not week 4, not a one-arm row, not a return session. Skipped week: keep the last weight. No baseline yet: do the week 1 prescription (weeks 4 and 7: 2 rounds, RPE 7) and its weights are your baseline; row and press separately; if that is week 4, week 5 uses the week 4 weight.",
+					"After missed days": "First Tuesday back after 3 or more missed days, or after any sick or hurt day: 2 rounds at RPE 7, last normal weights, stop at 8 reps (6 from week 8), no added weight or tempo. After 14 or more: row 10% lighter, rounded down to 5 lb; same dumbbells, stop at 6; vest 10 lb less, none if under 20. Skip what hurts. Next Tuesday uses the weights from before the gap. If the plan is lighter that day (weeks 4, 7, 11), or sets a baseline in week 8, do the plan. A first week 1 baseline done that day is 2 rounds at RPE 7 and stands."
+				},
+				"after": [
+					"Short of time or legs heavy: cut these sets first, then back-off sets; main sets last."
+				]
+			},
+			"Easy run": {
+				"replace": {
+					"1.5 mi easy": "Only if every run in Weeks 5-6 was completed pain-free and no easy run was above RPE 4, and the Week 4 checkpoint passed: 1.5 mi easy, no faster than 10:04/mi, after press and skill. Otherwise skip it; dropped, not moved. RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine."
+				},
+				"after": [
+					"Pain or calf tightness: stop, walk home, log it."
+				],
+				"more": {
+					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
+					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
+				}
+			},
+			"Pull-ups": {
+				"after": [
+					"If the easy run is done, it comes last."
+				]
+			}
+		},
+		"check": "Run only if Weeks 5-6 runs were pain-free and easy."
+	},
+	"evo5-w12-mon": {
+		"blocks": {
+			"CrossFit Total": {
+				"after": [
+					"Rest 2-3 min between attempts. Never go up after a miss; one repeat at the same weight. Log the best good weight per lift and the total.",
+					"Lifted less than the listed attempt 2? Attempt 3 is at most 7.5% (squat) or 5% (press, deadlift) above what you lifted, rounded down to 5 lb, or November's best + 5 lb if that is more. The + 5 does not apply to a lift that failed the Week 7 test and whose estimate is still under November's best. Form breaks: that lift ends. Safeties on squat, no spotter-assisted reps. Back pain: skip the deadlift."
+				],
+				"more": {
+					"Ramp": "Rest about 1 min. Press and deadlift can skip the first set.",
+					"Return rules": "Under the return rules, attempt 1 not fast: attempt 3 is at most that percentage, no + 5. Back from missed days in the last three weeks? See the return rules for attempt 1."
+				}
+			},
+			"Pull-up max": {
+				"after": [
+					"Elbow or shoulder pain: skip it."
+				]
+			}
+		},
+		"check": "Back less than 4 days after missed days (8 after 14 or more), or pain on a run or lift in the last 7 days: no test."
+	},
+	"evo5-w08-tue": {
+		"blocks": {
+			"Accessory": {
+				"replace": {
+					"Close-hand": "Close-hand push-up 2 x 6-8, vest if needed, feet on the 20 in box, hands just inside the shoulders, elbows close, chest to the floor; all sets, then barbell row 2 x 6-8. Rest 60-90 s. Build up in one or two light sets, work sets at RPE 7. Log vest lb (0 if none), row weight, reps, RPE."
+				},
+				"more": {
+					"Load rule": "Start in week 8 at RPE 7. From week 9: every set reached 8 at RPE 8 or less, row adds 5 lb; vest goes from none to 20 lb, then 5 lb at a time to 40 (nearest setting). At 40 add a 3 s lowering, then a 1 s pause at the bottom. Otherwise keep it. Not a one-arm row or a return session. Feet on the floor instead of the box: log it and keep it. Week 8 missed: the first of week 9 or 10 is 2 sets each at RPE 7, 6-8 reps, and those weights stand.",
+					"After missed days": "First Tuesday back after 3 or more missed days, or after any sick or hurt day: 2 rounds at RPE 7, last normal weights, stop at 8 reps (6 from week 8), no added weight or tempo. After 14 or more: row 10% lighter, rounded down to 5 lb; same dumbbells, stop at 6; vest 10 lb less, none if under 20. Skip what hurts. Next Tuesday uses the weights from before the gap. If the plan is lighter that day (weeks 4, 7, 11), or sets a baseline in week 8, do the plan. A first week 1 baseline done that day is 2 rounds at RPE 7 and stands."
+				},
+				"after": [
+					"Short of time or legs heavy: cut these sets first, then back-off sets; main sets last."
+				]
+			}
+		}
+	},
+	"evo5-w09-tue": {
+		"blocks": {
+			"Accessory": {
+				"replace": {
+					"Close-hand": "Close-hand push-up, feet on the 20 in box, 3 x 6-8, RPE 8; then barbell row 3 x 6-8, RPE 8; vest and row weight by the load rule. Rest 60-90 s. Press stalls or slows: cut the push-up first, before the row."
+				},
+				"more": {
+					"Load rule": "Start in week 8 at RPE 7. From week 9: every set reached 8 at RPE 8 or less, row adds 5 lb; vest goes from none to 20 lb, then 5 lb at a time to 40 (nearest setting). At 40 add a 3 s lowering, then a 1 s pause at the bottom. Otherwise keep it. Not a one-arm row or a return session. Feet on the floor instead of the box: log it and keep it. Week 8 missed: the first of week 9 or 10 is 2 sets each at RPE 7, 6-8 reps, and those weights stand.",
+					"After missed days": "First Tuesday back after 3 or more missed days, or after any sick or hurt day: 2 rounds at RPE 7, last normal weights, stop at 8 reps (6 from week 8), no added weight or tempo. After 14 or more: row 10% lighter, rounded down to 5 lb; same dumbbells, stop at 6; vest 10 lb less, none if under 20. Skip what hurts. Next Tuesday uses the weights from before the gap. If the plan is lighter that day (weeks 4, 7, 11), or sets a baseline in week 8, do the plan. A first week 1 baseline done that day is 2 rounds at RPE 7 and stands."
+				},
+				"after": [
+					"Short of time or legs heavy: cut these sets first, then back-off sets; main sets last."
+				]
+			}
+		}
+	},
+	"evo5-w10-tue": {
+		"blocks": {
+			"Accessory": {
+				"replace": {
+					"Close-hand": "Close-hand push-up, feet on the 20 in box, 2 x 6-8, RPE 8; then barbell row 2 x 6-8, RPE 8; vest and row weight by the load rule. Two row sets, also on the fallback. Press stalls or slows: cut the push-up first, before the row."
+				},
+				"more": {
+					"Load rule": "Start in week 8 at RPE 7. From week 9: every set reached 8 at RPE 8 or less, row adds 5 lb; vest goes from none to 20 lb, then 5 lb at a time to 40 (nearest setting). At 40 add a 3 s lowering, then a 1 s pause at the bottom. Otherwise keep it. Not a one-arm row or a return session. Feet on the floor instead of the box: log it and keep it. Week 8 missed: the first of week 9 or 10 is 2 sets each at RPE 7, 6-8 reps, and those weights stand.",
+					"After missed days": "First Tuesday back after 3 or more missed days, or after any sick or hurt day: 2 rounds at RPE 7, last normal weights, stop at 8 reps (6 from week 8), no added weight or tempo. After 14 or more: row 10% lighter, rounded down to 5 lb; same dumbbells, stop at 6; vest 10 lb less, none if under 20. Skip what hurts. Next Tuesday uses the weights from before the gap. If the plan is lighter that day (weeks 4, 7, 11), or sets a baseline in week 8, do the plan. A first week 1 baseline done that day is 2 rounds at RPE 7 and stands."
+				},
+				"after": [
+					"Short of time or legs heavy: cut these sets first, then back-off sets; main sets last."
+				]
+			}
+		}
+	},
+	"evo5-w11-tue": {
+		"blocks": {
+			"Accessory": {
+				"replace": {
+					"Close-hand": "Close-hand push-up 1 x 8, no vest, feet on the floor; RPE 5-6. Row 1 x 8 at 80% of your week 10 row weight (week 9's if week 10 was missed), to the nearest 5 lb; no row weight logged: skip the row. RPE 5-6. No load rule applies."
+				},
+				"more": {
+					"After missed days": "First Tuesday back after 3 or more missed days, or after any sick or hurt day: 2 rounds at RPE 7, last normal weights, stop at 8 reps (6 from week 8), no added weight or tempo. After 14 or more: row 10% lighter, rounded down to 5 lb; same dumbbells, stop at 6; vest 10 lb less, none if under 20. Skip what hurts. Next Tuesday uses the weights from before the gap. If the plan is lighter that day (weeks 4, 7, 11), or sets a baseline in week 8, do the plan. A first week 1 baseline done that day is 2 rounds at RPE 7 and stands."
+				},
+				"after": [
+					"Short of time or legs heavy: cut these sets first, then back-off sets; main sets last."
+				]
+			}
+		}
+	},
+	"evo5-w03-thu": {
+		"blocks": {
+			"Trunk": {
+				"rewrite": {
+					"Scaling": "Skip if the L-sit work left the trunk tired, or the run took over 28 min."
+				}
+			},
+			"Easy run": {
+				"extend": {
+					"2.3 mi easy": "RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine. The first 10 min is the warm-up, slower than the rest, talk test from the first step."
+				},
+				"after": [
+					"The run miles stand. Short of time: trunk work goes first, then skill.",
+					"Pain or calf tightness: stop, walk home, log it."
+				],
+				"more": {
+					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
+					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
+				}
+			}
+		}
+	},
+	"evo5-w02-thu": {
+		"blocks": {
+			"Easy run": {
+				"extend": {
+					"2.5 mi easy": "RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine. The first 10 min is the warm-up, slower than the rest, talk test from the first step."
+				},
+				"after": [
+					"The run miles stand. Short of time: trunk work goes first, then skill.",
+					"Pain or calf tightness: stop, walk home, log it."
+				],
+				"more": {
+					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
+					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
+				}
+			},
+			"Ring dip and L-sit max": {
+				"after": [
+					"One attempt each, 3 min rest. Shoulder or wrist pain: skip and log it."
+				],
+				"dropNote": true
+			}
+		},
+		"check": "Pain on a run or lift in the last 7 days: no test; the easy run stands unless it hurts."
+	},
+	"evo5-w02-sat": {
+		"blocks": {
+			"Long run": {
+				"extend": {
+					"5.5 mi easy": "RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine."
+				},
+				"after": [
+					"Pain or calf tightness: stop, walk home, log it."
+				],
+				"more": {
+					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
+					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
+				}
+			}
+		}
+	},
+	"evo5-w03-sat": {
+		"blocks": {
+			"Long run": {
+				"extend": {
+					"6 mi easy": "RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine."
+				},
+				"after": [
+					"Pain or calf tightness: stop, walk home, log it."
+				],
+				"more": {
+					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
+					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
+				}
+			}
+		}
+	},
+	"evo5-w04-thu": {
+		"blocks": {
+			"Easy run": {
+				"extend": {
+					"2.5 mi easy": "RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine. The first 10 min is the warm-up, slower than the rest, talk test from the first step."
+				},
+				"after": [
+					"The run miles stand. Short of time: trunk work goes first, then skill.",
+					"Pain or calf tightness: stop, walk home, log it."
+				],
+				"more": {
+					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
+					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
+				}
+			}
+		}
+	},
+	"evo5-w04-sat": {
+		"blocks": {
+			"Long run": {
+				"extend": {
+					"5 mi easy": "RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine."
+				},
+				"after": [
+					"Pain or calf tightness: stop, walk home, log it.",
+					"Checkpoint: every easy run at RPE 4 or less, no pain, no long run missed for pain or illness (skiing, travel or a holiday is not a failure): month 2 as signed. Otherwise, until the Week 8 checkpoint: every long run is at most 6 mi (and at most 10% past your longest run of the last 30 days), drop the Week 7 Tue run, everything else as written."
+				],
+				"more": {
+					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
+					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
+				},
+				"rewrite": {
+					"Checkpoint Week 4": "Every easy run at RPE 4 or less, no pain, no long run missed for pain or illness (skiing, travel or a holiday is not a failure): month 2 as signed. Otherwise, until the Week 8 checkpoint: every long run is at most 6 mi (and at most 10% past your longest run of the last 30 days), drop the Week 7 Tue run, everything else as written."
+				}
+			}
+		}
+	},
+	"evo5-w05-thu": {
+		"blocks": {
+			"Easy run": {
+				"extend": {
+					"1.5 mi easy": "RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine. The first 10 min is the warm-up, slower than the rest, talk test from the first step."
+				},
+				"after": [
+					"The run miles stand. Short of time: trunk work goes first, then skill.",
+					"Pain or calf tightness: stop, walk home, log it."
+				],
+				"more": {
+					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
+					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
+				},
+				"swap": {
+					"Scaling": [
+						[
+							"bike at the same minutes if sore.",
+							"bike at the same minutes if sore. 12/31: dropped if the day is lost."
+						]
+					]
+				}
+			}
+		}
+	},
+	"evo5-w05-sat": {
+		"blocks": {
+			"Long run": {
+				"extend": {
+					"6.5 mi easy": "RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine."
+				},
+				"after": [
+					"Pain or calf tightness: stop, walk home, log it."
+				],
+				"more": {
+					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
+					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
+				}
+			}
+		}
+	},
+	"evo5-w06-thu": {
+		"blocks": {
+			"Easy run": {
+				"extend": {
+					"2.5 mi easy": "RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine. The first 10 min is the warm-up, slower than the rest, talk test from the first step."
+				},
+				"after": [
+					"The run miles stand. Short of time: trunk work goes first, then skill.",
+					"Pain or calf tightness: stop, walk home, log it."
+				],
+				"more": {
+					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
+					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
+				}
+			}
+		}
+	},
+	"evo5-w06-sat": {
+		"blocks": {
+			"Long run": {
+				"extend": {
+					"7 mi easy": "RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine."
+				},
+				"after": [
+					"Pain or calf tightness: stop, walk home, log it."
+				],
+				"more": {
+					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
+					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
+				}
+			}
+		}
+	},
+	"evo5-w07-thu": {
+		"blocks": {
+			"Easy run": {
+				"extend": {
+					"2.5 mi easy": "RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine. The first 10 min is the warm-up, slower than the rest, talk test from the first step."
+				},
+				"after": [
+					"The run miles stand. Short of time: trunk work goes first, then skill.",
+					"Pain or calf tightness: stop, walk home, log it."
+				],
+				"more": {
+					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
+					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
+				}
+			}
+		}
+	},
+	"evo5-w07-sat": {
+		"blocks": {
+			"Long run": {
+				"extend": {
+					"7.5 mi easy": "RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine."
+				},
+				"after": [
+					"Pain or calf tightness: stop, walk home, log it."
+				],
+				"more": {
+					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
+					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
+				}
+			}
+		}
+	},
+	"evo5-w08-thu": {
+		"blocks": {
+			"Easy run": {
+				"extend": {
+					"3.5 mi easy": "RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine. The first 10 min is the warm-up, slower than the rest, talk test from the first step."
+				},
+				"after": [
+					"The run miles stand. Short of time: trunk work goes first, then skill.",
+					"Pain or calf tightness: stop, walk home, log it."
+				],
+				"more": {
+					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
+					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
+				}
+			},
+			"Skill practice": {
+				"after": [
+					"Skip if the run took over 39 min."
+				]
+			}
+		}
+	},
+	"evo5-w08-sat": {
+		"blocks": {
+			"Long run": {
+				"extend": {
+					"6 mi easy": "RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine."
+				},
+				"after": [
+					"Pain or calf tightness: stop, walk home, log it.",
+					"Checkpoint: all easy runs at RPE 4 or less, no pain, no long run missed for pain or illness: Week 9-Week 11 as signed. Otherwise every long run in Weeks 9-11 is the smallest of: the planned miles; your last long run not shortened by a return or ski rule; 10% past your longest run of the last 30 days. Everything else as written."
+				],
+				"more": {
+					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
+					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
+				},
+				"rewrite": {
+					"Checkpoint Week 8": "All easy runs at RPE 4 or less, no pain, no long run missed for pain or illness: Week 9-Week 11 as signed. Otherwise every long run in Weeks 9-11 is the smallest of: the planned miles; your last long run not shortened by a return or ski rule; 10% past your longest run of the last 30 days. Everything else as written."
+				}
+			}
+		}
+	},
+	"evo5-w09-thu": {
+		"blocks": {
+			"Easy run": {
+				"extend": {
+					"2 mi easy": "RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine. The first 10 min is the warm-up, slower than the rest, talk test from the first step."
+				},
+				"after": [
+					"The run miles stand. Short of time: trunk work goes first, then skill.",
+					"Pain or calf tightness: stop, walk home, log it."
+				],
+				"more": {
+					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
+					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
+				}
+			}
+		}
+	},
+	"evo5-w09-sat": {
+		"blocks": {
+			"Long run": {
+				"extend": {
+					"8 mi easy": "RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine."
+				},
+				"after": [
+					"Pain or calf tightness: stop, walk home, log it."
+				],
+				"more": {
+					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
+					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
+				}
+			}
+		}
+	},
+	"evo5-w10-thu": {
+		"blocks": {
+			"Easy run": {
+				"extend": {
+					"3 mi easy": "RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine. The first 10 min is the warm-up, slower than the rest, talk test from the first step."
+				},
+				"after": [
+					"The run miles stand. Short of time: trunk work goes first, then skill.",
+					"Pain or calf tightness: stop, walk home, log it."
+				],
+				"more": {
+					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
+					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
+				}
+			}
+		}
+	},
+	"evo5-w10-sat": {
+		"blocks": {
+			"Long run": {
+				"extend": {
+					"8.5 mi easy": "RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine."
+				},
+				"after": [
+					"Pain or calf tightness: stop, walk home, log it."
+				],
+				"more": {
+					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
+					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
+				}
+			}
+		}
+	},
+	"evo5-w11-thu": {
+		"blocks": {
+			"Easy run": {
+				"extend": {
+					"1.5 mi easy": "RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine. The first 10 min is the warm-up, slower than the rest, talk test from the first step."
+				},
+				"after": [
+					"The run miles stand. Short of time: trunk work goes first, then skill.",
+					"Pain or calf tightness: stop, walk home, log it."
+				],
+				"more": {
+					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
+					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
+				}
+			}
+		}
+	},
+	"evo5-w11-sat": {
+		"blocks": {
+			"Long run": {
+				"extend": {
+					"7 mi easy": "RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine."
+				},
+				"after": [
+					"Pain or calf tightness: stop, walk home, log it."
+				],
+				"more": {
+					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
+					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
+				}
+			}
+		}
+	},
+	"evo5-w12-thu": {
+		"blocks": {
+			"Easy run": {
+				"extend": {
+					"1.5 mi easy": "RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine. The first 10 min is the warm-up, slower than the rest, talk test from the first step."
+				},
+				"after": [
+					"Pain or calf tightness: stop, walk home, log it.",
+					"Tomorrow, Friday: off, or an easy 20 min walk. No run, no hard work. Off if anything is sore."
+				],
+				"more": {
+					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
+					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
+				}
+			}
+		}
+	},
+	"evo5-w13-tue": {
+		"blocks": {
+			"Easy run": {
+				"extend": {
+					"1.5 mi easy": "RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine."
+				},
+				"after": [
+					"Pain or calf tightness: stop, walk home, log it.",
+					"Tomorrow, Wednesday: off, or an easy 20 min walk. No run, no hard work. Off if anything is sore."
+				],
+				"more": {
+					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",
+					"Log": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY."
+				}
+			},
+			"Skill tests": {
+				"after": [
+					"Pain: skip and log it."
+				]
+			}
+		},
+		"check": "Pain on a run or lift in the last 7 days: no test; the easy run stands unless it hurts."
+	},
+	"evo5-w03-wed": {
+		"blocks": {
+			"2 mi tempo": {
+				"after": [
+					"Pain or calf tightness: stop, walk home, log it."
+				],
+				"more": {
+					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first."
+				}
+			}
+		}
+	},
+	"evo5-w07-wed": {
+		"blocks": {
+			"2.5 mi tempo": {
+				"after": [
+					"Pain or calf tightness: stop, walk home, log it.",
+					"Plan RPE 7, whole session."
+				],
+				"more": {
+					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first."
+				}
+			}
+		}
+	},
+	"evo5-w12-sat": {
+		"blocks": {
+			"10k": {
+				"after": [
+					"Pain or calf tightness: stop, walk home, log it.",
+					"Planned session RPE 9 (test)."
+				],
+				"more": {
+					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first."
+				},
+				"before": [
+					"Run it only if: no pain on a run or lift in the last 7 days; no illness; this is not a run that the missed-days rules make easy or shortened; any sick or hurt absence of 3 or more days ended at least 7 days ago; any absence of 14 or more days ended at least 14 days ago; and your longest run of the last 30 days is 5.7 mi or more. Longest 5.7 to 6.59 mi: no 1 mi warm-up, warm up on the bike. If any condition fails, drop the 10k: pain or illness, rest; otherwise easy, at most 6 mi and at most 10% past your longest run of the last 30 days, with the missed-days multiplier if one applies. The 10k pace stays November's."
+				],
+				"swap": {
+					"Report": [
+						[
+							"3183 s",
+							"53:03 (3183 s)"
+						]
+					]
+				}
+			}
+		},
+		"check": "Open the conditions first; any one fails: no 10k."
+	},
+	"evo5-w04-wed": {
+		"blocks": {
+			"Mile test": {
+				"after": [
+					"Pain or calf tightness: stop, walk home, log it.",
+					"RPE 9-10 (test)."
+				],
+				"more": {
+					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"Fatigue factor": "Fatigue factor = ln(mile seconds / 70) / 1.392 - 1. (70 is November's 400.)"
+				},
+				"before": [
+					"Any symptom this morning counts as ill: no session. Pain on a run or lift in the last 7 days: no test. Back from missed days: day 4 at the earliest after 1-6 days off, day 11 after 7-13, day 15 after 14 or more, and not while runs are easy or shortened by the return rules. Travel or other, 1-2 days: as written."
+				],
+				"rewrite": {
+					"Scaling": "Ill: no session. Sore or unsafe ground: 2.5 mi easy instead. In each case the mile moves once to Week 6 Wed."
+				}
+			}
+		},
+		"check": "Any symptom today: no session. Pain on a run or lift in the last 7 days: no test. Back from missed days: open the test first."
+	},
+	"evo5-w08-wed": {
+		"blocks": {
+			"400 test": {
+				"after": [
+					"Pain or calf tightness: stop, walk home, log it.",
+					"RPE 8, whole session (test)."
+				],
+				"more": {
+					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first."
+				},
+				"before": [
+					"Any symptom this morning counts as ill: no session. Pain on a run or lift in the last 7 days: no test. Back from missed days: day 4 at the earliest after 1-6 days off, day 11 after 7-13, day 15 after 14 or more, and not while runs are easy or shortened by the return rules. Travel or other, 1-2 days: as written."
+				],
+				"rewrite": {
+					"Scaling": "Ill: no session. Tight hamstring or calf, or unsafe ground: 2.5 mi easy. In each case no 400, the 400 time stays 70."
+				},
+				"reword": {
+					"Easy running": [
+						[
+							"at the easy ceiling or slower",
+							"at 10:04/mi or slower"
+						]
+					]
+				}
+			}
+		},
+		"check": "Any symptom today: no session. Pain on a run or lift in the last 7 days: no test. Back from missed days: open the test first."
+	},
+	"evo5-w13-thu": {
+		"blocks": {
+			"Mile test": {
+				"after": [
+					"Pain or calf tightness: stop, walk home, log it.",
+					"RPE 9-10 (test).",
+					"Tomorrow, Friday: off, or an easy 20 min walk. No run, no hard work. Off if anything is sore."
+				],
+				"more": {
+					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first."
+				},
+				"before": [
+					"Any symptom this morning counts as ill: no session. Pain on a run or lift in the last 7 days: no test. Back from missed days: day 4 at the earliest after 1-6 days off, day 11 after 7-13, day 15 after 14 or more, and not while runs are easy or shortened by the return rules. Travel or other, 1-2 days: as written."
+				],
+				"reword": {
+					"Main: 1 mile": [
+						[
+							"Log each 400, and the time; the mile time stays the Week 4 mile.",
+							"Log each 400 and the finish time as your retest; paces keep using the Week 4 mile."
+						]
+					]
+				}
+			}
+		},
+		"check": "Any symptom today: no session. Pain on a run or lift in the last 7 days: no test. Back from missed days: open the test first."
+	},
+	"evo5-w13-sat": {
+		"blocks": {
+			"400 test": {
+				"after": [
+					"Pain or calf tightness: stop, walk home, log it.",
+					"RPE 9 for the day, 400 and Grace (test)."
+				],
+				"more": {
+					"Coming back": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first.",
+					"Fatigue factor": "Fatigue factor = ln(mile seconds / 400 seconds) / 1.392 - 1, both from this week."
+				},
+				"before": [
+					"Any symptom this morning counts as ill: no session. Pain on a run or lift in the last 7 days: no test. Back from missed days: day 4 at the earliest after 1-6 days off, day 11 after 7-13, day 15 after 14 or more, and not while runs are easy or shortened by the return rules. Travel or other, 1-2 days: as written."
+				],
+				"reword": {
+					"Main: one 400": [
+						[
+							"Record the 200 split, and the time; the 400 time stays the Week 8 value for today's target.",
+							"Record the 200 split and the finish time as your retest; today's target keeps the Week 8 time."
+						]
+					]
+				}
+			}
+		},
+		"check": "Any symptom today: no session. Pain on a run or lift in the last 7 days: no test. Back from missed days: open the test first."
+	},
+	"evo5-w05-wed": {
+		"blocks": {
+			"5 x 5 min": {
+				"before": [
+					"Week 1 reps dropped, or the Week 4 checkpoint failed: run 4 x 5 min. Skied yesterday or today at RPE 5 or more, or RPE not logged, or three hard days already used this week: read Ski week under More first."
+				],
+				"extend": {
+					"5 x 5 min": "If the pace needs more than RPE 8, run slower. A rep more than 5% slower than rep 1: stop the reps."
+				},
+				"swap": {
+					"The step up": [
+						[
+							"If Week 4's checkpoint failed, the checkpoint miles apply; run 4 x 5 min.",
+							"If Week 4's checkpoint failed: long runs are the smaller of 6 mi and 10% past your longest run of the last 30 days until the Week 8 checkpoint, no Week 7 Tue run; run 4 x 5 min."
+						]
+					],
+					"5% fade rule": [
+						[
+							"(slower than 5% over your first rep)",
+							""
+						]
+					]
+				},
+				"after": [
+					"Plan RPE 8, whole session.",
+					"Pain, or calf or hamstring tightness that starts or worsens during the run: stop, walk home, log it.",
+					"Write pace per rep, minutes and label in the note."
+				],
+				"more": {
+					"Fatigue rule": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them."
+				}
+			}
+		},
+		"check": "Skied yesterday or today at RPE 5 or more, or RPE not logged, or three hard days already used this week: open the run first."
+	},
+	"evo5-w09-wed": {
+		"blocks": {
+			"4 x 8 min": {
+				"before": [
+					"Week 8 checkpoint failed: 3 x 8 min."
+				],
+				"extend": {
+					"4 x 8 min": "If the pace needs more than RPE 8, run slower. A rep more than 5% slower than rep 1: stop the reps."
+				},
+				"swap": {
+					"The step up": [
+						[
+							"If the Week 8 checkpoint failed, 3 x 8 min and the checkpoint miles.",
+							"If the Week 8 checkpoint failed: 3 x 8 min and the long runs held as in Week 8's checkpoint."
+						]
+					],
+					"5% fade rule": [
+						[
+							"(slower than 5% over your first rep)",
+							""
+						]
+					]
+				},
+				"after": [
+					"Plan RPE 8, whole session.",
+					"Pain, or calf or hamstring tightness that starts or worsens during the run: stop, walk home, log it.",
+					"Write pace per rep, minutes and label in the note."
+				],
+				"more": {
+					"Fatigue rule": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them."
+				}
+			}
+		}
+	},
+	"evo5-w11-wed": {
+		"blocks": {
+			"4 x 8 min": {
+				"before": [
+					"Week 9 run as fewer than 4 x 8 min, or not run: 3 x 8 min today."
+				],
+				"extend": {
+					"About 53": "If the pace needs more than RPE 8, run slower. A rep more than 5% slower than rep 1: stop the reps."
+				},
+				"after": [
+					"Plan RPE 8, whole session.",
+					"Pain, or calf or hamstring tightness that starts or worsens during the run: stop, walk home, log it.",
+					"Write pace per rep, minutes and label in the note."
+				],
+				"more": {
+					"Fatigue rule": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them."
+				}
+			}
+		}
+	},
+	"evo5-w02-wed": {
+		"blocks": {
+			"8 x 200": {
+				"after": [
+					"RPE 6-7, whole session; pace governs the reps.",
+					"Reps follow the pace. More than 1 s fast: slow down. More than 3% slow on two reps: stop and go to the cooldown. Tightness or pain: stop. Missed: dropped.",
+					"Another lap length: run the nearest measured distance at 0.227 s per metre (160 m: 36.3 s)."
+				],
+				"before": [
+					"Any symptom this morning: no session. Week 1 Wed dropped or run easy for illness: 6 reps."
+				],
+				"reword": {
+					"Main, about 18": [
+						[
+							"(the mile time provisional, from November's fatigue factor)",
+							"(from an estimated mile time, until the Week 4 test)"
+						]
+					]
+				}
+			}
+		},
+		"check": "Any symptom this morning: no session."
+	},
+	"evo5-w06-wed": {
+		"blocks": {
+			"Descending ladder": {
+				"after": [
+					"RPE 8, whole session; pace governs the reps.",
+					"Reps follow the pace. More than 1 s fast: slow down. More than 3% slow on two reps: stop and go to the cooldown. Tightness or pain: stop. Missed: dropped."
+				],
+				"swap": {
+					"If the Week 4 mile was not run": [
+						[
+							"2.5 mi.",
+							"2.5 mi. Log the mile time in the note."
+						]
+					]
+				}
+			}
+		}
+	},
+	"evo5-w10-wed": {
+		"blocks": {
+			"Bombolini": {
+				"after": [
+					"RPE 8, whole session; pace governs the reps.",
+					"Reps follow the pace. More than 1 s fast: slow down. More than 3% slow on two reps: stop and go to the cooldown. Tightness or pain: stop. Missed: dropped."
+				]
+			}
+		}
+	},
+	"evo5-w12-wed": {
+		"blocks": {
+			"4 x 200": {
+				"after": [
+					"RPE 4, whole session, label EASY. Above 4: you were too fast.",
+					"Reps follow the pace. More than 1 s fast: slow down. More than 3% slow on two reps: stop and go to the cooldown. Tightness or pain: stop. Missed: dropped."
+				]
 			}
 		}
 	}

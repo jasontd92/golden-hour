@@ -9,6 +9,7 @@
 		"tests": [
 			"fight-gone-bad"
 		],
+		"check": "Pain on a run or lift in the last 7 days: no test; the lifts stand unless they hurt.",
 		"signedBy": [
 			"wendler",
 			"glassman"
@@ -39,7 +40,8 @@
 							{ "pct": 0.5, "reps": 5, "amrap": false },
 							{ "pct": 0.6, "reps": 5, "amrap": false }
 						]
-					}
+					},
+					{ "kind": "freeText", "text": "Projected: assumes the Week 7 test passes. The loads change once its result is entered." }
 				],
 				"coach": "wendler",
 				"detail": [
@@ -64,14 +66,17 @@
 							{ "movement": "push_press", "load": 75, "seconds": 60 },
 							{ "movement": "burpee", "seconds": 60 }
 						]
-					}
+					},
+					{ "kind": "freeText", "text": "RPE 9 for the day (test)." },
+					{ "kind": "freeText", "text": "Pain at a station: skip it and log it." }
 				],
 				"notes": "Most reps · dumbbell thrusters, 25 lb each",
 				"coach": "glassman",
 				"detail": [
 					{ "label": "How", "text": "Planned session RPE 9 (test). 3 rounds, 1 min at each station, no rest between: dumbbell thrusters (25s), SDHP 75, 20 in box jumps, push press 75, burpees; 1 min rest after each round. Score = total reps. November 236 (89/76/71). Same 25 lb pair; step down from box jumps." },
 					{ "label": "Purpose", "text": "Mixed stamina benchmark. Set up every station before starting; warmup 10 min includes a 30 s run-through. Log." },
-					{ "label": "Scaling", "text": "None for the test; pain at a station, skip it and log it." }
+					{ "label": "Scaling", "text": "None for the test; pain at a station, skip it and log it." },
+					{ "label": "Fatigue rule", "text": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them." }
 				]
 			},
 			{
@@ -122,7 +127,8 @@
 							{ "pct": 0.5, "reps": 5, "amrap": false },
 							{ "pct": 0.6, "reps": 5, "amrap": false }
 						]
-					}
+					},
+					{ "kind": "freeText", "text": "Projected: assumes the Week 7 test passes. The loads change once its result is entered." }
 				],
 				"coach": "wendler",
 				"detail": [
@@ -151,12 +157,14 @@
 				"minutes": 6,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "Close-hand push-up 1 x 8, no vest, feet on the floor; row 1 x 8 at 80% of your last row weight, RPE 5-6. No load rule applies." }
+					{ "kind": "freeText", "text": "Close-hand push-up 1 x 8, no vest, feet on the floor; RPE 5-6. Row 1 x 8 at 80% of your week 10 row weight (week 9's if week 10 was missed), to the nearest 5 lb; no row weight logged: skip the row. RPE 5-6. No load rule applies." },
+					{ "kind": "freeText", "text": "Short of time or legs heavy: cut these sets first, then back-off sets; main sets last." }
 				],
 				"coach": "bare",
 				"detail": [
 					{ "label": "Purpose", "text": "Deload; keep the pattern, finish fresher than you started. Fight Gone Bad was Monday, Fran is Friday." },
-					{ "label": "Scaling", "text": "Skip if Fight Gone Bad left the shoulders or grip tired." }
+					{ "label": "Scaling", "text": "Skip if Fight Gone Bad left the shoulders or grip tired." },
+					{ "label": "After missed days", "text": "First Tuesday back after 3 or more missed days, or after any sick or hurt day: 2 rounds at RPE 7, last normal weights, stop at 8 reps (6 from week 8), no added weight or tempo. After 14 or more: row 10% lighter, rounded down to 5 lb; same dumbbells, stop at 6; vest 10 lb less, none if under 20. Skip what hurts. Next Tuesday uses the weights from before the gap. If the plan is lighter that day (weeks 4, 7, 11), or sets a baseline in week 8, do the plan. A first week 1 baseline done that day is 2 rounds at RPE 7 and stands." }
 				]
 			},
 			{
@@ -187,15 +195,20 @@
 				"minutes": 53,
 				"hard": true,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "About 53 min, about 5.4 mi. Same place, warmup, recoveries, cooldown and shoes as Week 9. Same rules: 4 x 8 min, 2 min walk, RPE 8, pace check 8:02/mi–8:22/mi, effort governs, 5% fade rule." }
+					{ "kind": "freeText", "text": "Week 9 run as fewer than 4 x 8 min, or not run: 3 x 8 min today." },
+					{ "kind": "freeText", "text": "About 53 min, about 5.4 mi. Same place, warmup, recoveries, cooldown and shoes as Week 9. Same rules: 4 x 8 min, 2 min walk, RPE 8, pace check 8:02/mi–8:22/mi, effort governs, 5% fade rule. If the pace needs more than RPE 8, run slower. A rep more than 5% slower than rep 1: stop the reps." },
+					{ "kind": "freeText", "text": "Plan RPE 8, whole session." },
+					{ "kind": "freeText", "text": "Pain, or calf or hamstring tightness that starts or worsens during the run: stop, walk home, log it." },
+					{ "kind": "freeText", "text": "Write pace per rep, minutes and label in the note." }
 				],
 				"coach": "seiler",
 				"detail": [
 					{ "label": "How", "text": "Plan RPE 8, whole session." },
 					{ "label": "Compare", "text": "Average pace of the reps against Week 9, only if RPE and place match. Faster at equal RPE is progress; same is fine. Report it and do not change any pace; numbers change only at tests." },
-					{ "label": "Scaling", "text": "Fight Gone Bad on Monday left the legs heavy, or you are not sure: 3 x 8 min, about 43 min and 4.3 mi; then compare with Week 9's first three reps. Pain or tight calf or hamstring: skip it. Missed: dropped, not moved. Friday's Fran goes ahead." },
+					{ "label": "Scaling", "text": "Week 9 run as fewer than 4 x 8 min, or not run: 3 x 8 min today. Fight Gone Bad on Monday left the legs heavy, or you are not sure: 3 x 8 min, about 43 min and 4.3 mi; then compare with Week 9's first three reps. Pain or tight calf or hamstring: skip it. Missed: dropped, not moved. Friday's Fran goes ahead." },
 					{ "label": "After today", "text": "Thursday easy, Friday Fran; the 10k is Sat 2/20." },
-					{ "label": "Log", "text": "As Week 9, plus Monday's Fight Gone Bad score and how the legs felt." }
+					{ "label": "Log", "text": "As Week 9, plus Monday's Fight Gone Bad score and how the legs felt." },
+					{ "label": "Fatigue rule", "text": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them." }
 				]
 			}
 		]
@@ -219,11 +232,16 @@
 				"minutes": 17,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "1.5 mi easy, no faster than 10:04/mi." }
+					{ "kind": "freeText", "text": "1.5 mi easy, no faster than 10:04/mi. RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine. The first 10 min is the warm-up, slower than the rest, talk test from the first step." },
+					{ "kind": "freeText", "text": "The run miles stand. Short of time: trunk work goes first, then skill." },
+					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." }
 				],
 				"coach": "first",
 				"detail": [
-					{ "label": "Scaling", "text": "Fight Gone Bad or the 4 x 8 left legs heavy: drop it." }
+					{ "label": "Scaling", "text": "Fight Gone Bad or the 4 x 8 left legs heavy: drop it." },
+					{ "label": "Coming back", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." },
+					{ "label": "If it is not going well", "text": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up." },
+					{ "label": "Log", "text": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY." }
 				]
 			},
 			{
@@ -275,6 +293,7 @@
 		"tests": [
 			"fran"
 		],
+		"check": "Pain on a run or lift in the last 7 days: no test; the lifts stand unless they hurt.",
 		"signedBy": [
 			"wendler",
 			"glassman"
@@ -305,7 +324,8 @@
 							{ "pct": 0.5, "reps": 5, "amrap": false },
 							{ "pct": 0.6, "reps": 5, "amrap": false }
 						]
-					}
+					},
+					{ "kind": "freeText", "text": "Projected: assumes the Week 7 test passes. The loads change once its result is entered." }
 				],
 				"coach": "wendler",
 				"detail": [
@@ -331,14 +351,16 @@
 							{ "movement": "thruster", "load": 95, "reps": 9 },
 							{ "movement": "pull_up", "reps": 9 }
 						]
-					}
+					},
+					{ "kind": "freeText", "text": "RPE 9 for the day (test)." }
 				],
 				"notes": "Same pull-up style and load as Week 2",
 				"coach": "glassman",
 				"detail": [
 					{ "label": "How", "text": "Planned session RPE 9 (test). 21-15-9 thrusters 95, pull-ups; same standard and pull-up style as Week 2; log, beside Week 2." },
 					{ "label": "Purpose", "text": "Retest of the squat-pull couplet." },
-					{ "label": "Scaling", "text": "As Week 2; log it. Fresher than Week 2's Fran (Week 2 followed heavy squats), so part of any gain is freshness. Cap 10 min." }
+					{ "label": "Scaling", "text": "As Week 2; log it. Fresher than Week 2's Fran (Week 2 followed heavy squats), so part of any gain is freshness. Cap 10 min." },
+					{ "label": "Fatigue rule", "text": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them." }
 				]
 			},
 			{
@@ -369,11 +391,15 @@
 				"minutes": 77,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "7 mi easy, no faster than 10:04/mi. 5 mi if Fight Gone Bad or Fran left legs or back heavy. Never more than 10% past your longest run of the last 30 days." }
+					{ "kind": "freeText", "text": "7 mi easy, no faster than 10:04/mi. 5 mi if Fight Gone Bad or Fran left legs or back heavy. Never more than 10% past your longest run of the last 30 days. RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine." },
+					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." }
 				],
 				"coach": "first",
 				"detail": [
-					{ "label": "Scaling", "text": "Tight back or hamstrings: 4 mi or the bike. Fresh legs for Monday's CrossFit Total count more than the last 2 mi." }
+					{ "label": "Scaling", "text": "Tight back or hamstrings: 4 mi or the bike. Fresh legs for Monday's CrossFit Total count more than the last 2 mi." },
+					{ "label": "Coming back", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." },
+					{ "label": "If it is not going well", "text": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up." },
+					{ "label": "Log", "text": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY." }
 				]
 			}
 		]

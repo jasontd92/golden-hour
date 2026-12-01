@@ -76,7 +76,7 @@ Each piece states: purpose, prescription (formulas in {{ }}, no hand-computed lo
 ## 10. Monitoring and adaptation
 - Log session RPE x minutes and a goal label (easy/hard) every session; talk test on easy runs. Easy run above RPE 4: slow the next. Effort reps fade over 5%, or RPE 2 above plan, on two consecutive hard days: next Fri metcon becomes easy practice, then resume. Missed sessions are dropped, never doubled (one exception: a missed W4 mile takes W6 Wed, hinshaw). Thresholds [INFERENCE]. (seiler)
 - If the trigger above fires in W9, W10 Mon uses the no-run fallback. Cost stated: W9 and W10 are back to back at 50% easy by run count, the block's lowest (seiler accepts).
-- Poor sleep or heavy legs: cut accessories, then swap the easy Tue/Thu run for the bike; the long run is shortened to its stated stop, or takes the bike where that day says so, and is dropped only for pain; main sets stay unless painful. A day's own Scaling line comes first (bare, first). Pain: stop and tell the coaches [INFERENCE].
+- Poor sleep or heavy legs: cut accessories, then swap the easy Tue/Thu run for the bike; the long run is shortened to its stated stop, or takes the bike where that day says so, and is dropped only for pain; main sets stay unless painful. A day's own Scaling line comes first (bare, first). Pain: stop and log it [INFERENCE].
 - Bodyweight W1, then monthly; record only, no target, no intake advice (athlete: about 195).
 - Metcon scaling down: first round unbroken, or load down, then volume, then movement. (glassman)
 - Lifting cut order and triggers: agree-lifting.md, minus Thu single-leg. (wendler, bare)

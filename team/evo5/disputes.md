@@ -89,6 +89,12 @@
 - 2026-11-30 | early start, W3/W5 Fri swap | Seiler APPROVE with a W3 Fri bike condition after illness; stale lines listed in final-seiler.md 50 | outcome: pending glassman
 - 2026-11-30 | rules-return.md (item 55) | Hinshaw OBJECT x2: Wed reduction can apply twice; mile/400 day 4 can fall on an easy-by-rule run | outcome: accepted (59), closed
 - 2026-11-30 | rules-return.md Wed double cut; mile/400 inside easy-by-rule | HINSHAW OBJECT x2 | both accepted verbatim (59)
-- 2026-11-30 | rules-return.md Tests, last line | Hinshaw OBJECT: W13 mile and 400 also fall under the looser W13 retest line | outcome: pending glassman
+- 2026-11-30 | rules-return.md Tests, last line | Hinshaw OBJECT: W13 mile and 400 also fall under the looser W13 retest line | outcome: accepted (65), closed
 - 2026-11-30 | rules-return.md Tests last line covered mile/400 | HINSHAW OBJECT | accepted (65)
 - 2026-11-30 | start, leg isolation, item 48, return rules (48-66) | affected authors (not asked: wendler 62-66, bare 63-66, first 64-65, seiler and hinshaw 65-66) | rows above marked pending are resolved as in late-changes 48-66
+- 2026-12-01 | app text, weeks 2-13 | Hinshaw OBJECT B4, B5, B6 (labels), B7: see reviews/consult-hinshaw.md; own W4 and W8 illness lines contradict rules-return.md | outcome: pending glassman
+- 2026-12-01 | consult-ruling.md | Hinshaw OBJECT entry 4 reference; corrections to 27, 41, 42 (clean flag) | outcome: accepted, closed
+
+## Consultation 2026-12-01 (glassman)
+Ruling: reviews/consult-ruling.md (entries 1-49) and consult-urgent.md. Items 67-77 closed, all six coaches asked. No open objection. Source edits by their owners; 75 in shape.md and rules-return.md by glassman.
+- 2026-12-01 | consult-ruling.md 5, 40, 44 | Hinshaw: easy practice on W3/W9 Fri vs gear runs at 10k pace; bike 0.3 mi easy | outcome: accepted with Seiler clause (40), closed
