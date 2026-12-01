@@ -238,7 +238,7 @@
 				"hard": false,
 				"prescriptions": [
 					{ "kind": "freeText", "text": "Build by feel from the empty bar in small jumps (3, 2, 2, then singles, rest 60-90 s) to one sound single at about RPE 8. Stop at the first slow rep or any miss. Log it. Not back to normal, or Thursday's run went above RPE 4: skip it, log nothing for it, do the main sets. Still unwell: rest, the whole session; dropped, not made up." },
-					{ "kind": "fixedSets", "movement": "clean_and_jerk", "sets": 1, "reps": 1, "enterLoad": true }
+					{ "kind": "fixedSets", "movement": "clean_and_jerk", "sets": 1, "reps": 1, "enterLoad": true, "caption": "Last sound single" }
 				],
 				"coach": "wendler",
 				"detail": [

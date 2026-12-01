@@ -481,7 +481,9 @@
 					"Row at": "Row and floor press by the load rule, 8-10 reps, RPE 8. 12 min left: 3 rounds. 8 min: 2. Under 8: skip and log it."
 				},
 				"rewrite": {
-					"Purpose": "Handstand push-up baseline has priority; weights move only by the load rule."
+					"Purpose": "Handstand push-up baseline has priority; weights move only by the load rule.",
+					"Order today": "Press main sets, handstand push-up baseline, press back-off sets 3x5, then this only if time remains.",
+					"Scaling": "Pressing tired after handstand push-ups: rows only."
 				},
 				"more": {
 					"Load rule": "Row: if every work set reached 10 at RPE 8 or less, add 5 lb next time; otherwise keep the weight. Work sets in week 1 are rounds 2 and 3. Floor press: keep the pair; add reps to 10, then a 3 s lowering, then a 1 s pause with the upper arms on the floor. Vest push-ups: if every work set reached 10 at RPE 8 or less, go from no vest to 20 lb, then 5 lb at a time to 40 (nearest setting); at 40 use the lowering and pause. Compare with your last normal week: not week 4, not a one-arm row, not a return session. Skipped week: keep the last weight. No baseline yet: do the week 1 prescription (weeks 4 and 7: 2 rounds, RPE 7) and its weights are your baseline; row and press separately; if that is week 4, week 5 uses the week 4 weight.",
@@ -634,7 +636,10 @@
 				},
 				"after": [
 					"Short of time or legs heavy: cut these sets first, then back-off sets; main sets last."
-				]
+				],
+				"rewrite": {
+					"Purpose": "Half the accessory work in the week of the training max tests; the run has first claim on time."
+				}
 			},
 			"Easy run": {
 				"replace": {
@@ -662,7 +667,8 @@
 			"CrossFit Total": {
 				"after": [
 					"Rest 2-3 min between attempts. Never go up after a miss; one repeat at the same weight. Log the best good weight per lift and the total.",
-					"Lifted less than the listed attempt 2? Attempt 3 is at most 7.5% (squat) or 5% (press, deadlift) above what you lifted, rounded down to 5 lb, or November's best + 5 lb if that is more. The + 5 does not apply to a lift that failed the Week 7 test and whose estimate is still under November's best. Form breaks: that lift ends. Safeties on squat, no spotter-assisted reps. Back pain: skip the deadlift."
+					"Lifted less than the listed attempt 2? Attempt 3 is at most 7.5% (squat) or 5% (press, deadlift) above what you lifted, rounded down to 5 lb, or November's best + 5 lb if that is more. The + 5 does not apply to a lift that failed the Week 7 test and whose estimate is still under November's best. Form breaks: that lift ends. Safeties on squat, no spotter-assisted reps. Back pain: skip the deadlift.",
+					"Lifted a different weight? Put it in the note."
 				],
 				"more": {
 					"Ramp": "Rest about 1 min. Press and deadlift can skip the first set.",
@@ -705,7 +711,10 @@
 				},
 				"after": [
 					"Short of time or legs heavy: cut these sets first, then back-off sets; main sets last."
-				]
+				],
+				"rewrite": {
+					"Log": "Bodyweight, record only."
+				}
 			}
 		}
 	},

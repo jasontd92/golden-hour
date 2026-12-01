@@ -42,7 +42,7 @@
 						]
 					},
 					{ "kind": "freeText", "text": "Last set: at least 1, stop at 4, or sooner with one rep left in the tank. The target is a stopping point, not a requirement. Log load and reps." },
-					{ "kind": "freeText", "text": "Projected: assumes the Week 7 test passes. The loads change once its result is entered." }
+					{ "kind": "freeText", "text": "Projected: assumes the Week 7 test passes. Test missed or no result entered: do not lift these loads; the training max stays until it is entered." }
 				],
 				"coach": "wendler",
 				"detail": [
@@ -129,7 +129,7 @@
 						]
 					},
 					{ "kind": "freeText", "text": "Last set: at least 1, stop at 5, or sooner with one rep left in the tank. The target is a stopping point, not a requirement. Log load and reps." },
-					{ "kind": "freeText", "text": "Projected: assumes the Week 7 test passes. The loads change once its result is entered." },
+					{ "kind": "freeText", "text": "Projected: assumes the Week 7 test passes. Test missed or no result entered: do not lift these loads; the training max stays until it is entered." },
 					{ "kind": "freeText", "text": "Joker (one extra heavier single), only if the PR set (last set for extra reps up to a target) was 3 or more clean reps and the bar moved fast, and the shoulders are not tired: one single @ 145 after 3 min rest, before back-off sets. Never miss; otherwise skip it. No other Joker in the block." },
 					{
 						"kind": "percentSets",
@@ -333,7 +333,7 @@
 						]
 					},
 					{ "kind": "freeText", "text": "Last set: at least 1, stop at 6, or sooner with one rep left in the tank. The target is a stopping point, not a requirement. Log load and reps." },
-					{ "kind": "freeText", "text": "Projected: assumes the Week 7 test passes. The loads change once its result is entered." },
+					{ "kind": "freeText", "text": "Projected: assumes the Week 7 test passes. Test missed or no result entered: do not lift these loads; the training max stays until it is entered." },
 					{
 						"kind": "percentSets",
 						"lift": "deadlift",

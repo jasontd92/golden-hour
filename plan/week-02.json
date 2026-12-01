@@ -186,7 +186,10 @@
 						]
 					}
 				],
-				"coach": "wendler"
+				"coach": "wendler",
+				"detail": [
+					{ "label": "Rest", "text": "60-90 s." }
+				]
 			},
 			{
 				"name": "Accessory",
@@ -200,8 +203,8 @@
 				"coach": "bare",
 				"detail": [
 					{ "label": "Purpose", "text": "Handstand push-up baseline has priority; weights move only by the load rule." },
-					{ "label": "Order today", "text": "Press main sets, HSPU baseline, press back-off sets 3x5, then this only if time remains." },
-					{ "label": "Scaling", "text": "Pressing tired after HSPU: rows only." },
+					{ "label": "Order today", "text": "Press main sets, handstand push-up baseline, press back-off sets 3x5, then this only if time remains." },
+					{ "label": "Scaling", "text": "Pressing tired after handstand push-ups: rows only." },
 					{ "label": "Load rule", "text": "Row: if every work set reached 10 at RPE 8 or less, add 5 lb next time; otherwise keep the weight. Work sets in week 1 are rounds 2 and 3. Floor press: keep the pair; add reps to 10, then a 3 s lowering, then a 1 s pause with the upper arms on the floor. Vest push-ups: if every work set reached 10 at RPE 8 or less, go from no vest to 20 lb, then 5 lb at a time to 40 (nearest setting); at 40 use the lowering and pause. Compare with your last normal week: not week 4, not a one-arm row, not a return session. Skipped week: keep the last weight. No baseline yet: do the week 1 prescription (weeks 4 and 7: 2 rounds, RPE 7) and its weights are your baseline; row and press separately; if that is week 4, week 5 uses the week 4 weight." },
 					{ "label": "After missed days", "text": "First Tuesday back after 3 or more missed days, or after any sick or hurt day: 2 rounds at RPE 7, last normal weights, stop at 8 reps (6 from week 8), no added weight or tempo. After 14 or more: row 10% lighter, rounded down to 5 lb; same dumbbells, stop at 6; vest 10 lb less, none if under 20. Skip what hurts. Next Tuesday uses the weights from before the gap. If the plan is lighter that day (weeks 4, 7, 11), or sets a baseline in week 8, do the plan. A first week 1 baseline done that day is 2 rounds at RPE 7 and stands." }
 				]

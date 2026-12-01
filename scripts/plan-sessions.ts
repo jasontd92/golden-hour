@@ -108,7 +108,7 @@ function singleBlock(piece: Piece): Block[] {
 			minutes: singleMinutes,
 			hard: false,
 			coach: piece.coach,
-			prescriptions: [{ kind: 'fixedSets', movement: 'clean_and_jerk', sets: 1, reps: 1, enterLoad: true }]
+			prescriptions: [{ kind: 'fixedSets', movement: 'clean_and_jerk', sets: 1, reps: 1, enterLoad: true, caption: 'Last sound single' }]
 		}
 	];
 }
@@ -118,14 +118,14 @@ const splitMinutes = { skill: 8, backOff: 6 };
 function backOffBlock(ctx: Context, piece: Piece): Block[] {
 	const backOff = field(piece, /^FSL/);
 	if (backOff === undefined || field(piece, /^Order/) === undefined) return [];
-	return [{ name: 'Back-off sets', kind: 'strength', minutes: splitMinutes.backOff, hard: false, coach: piece.coach, prescriptions: [percentSets(ctx, backOff)] }];
+	return [{ name: 'Back-off sets', kind: 'strength', minutes: splitMinutes.backOff, hard: false, coach: piece.coach, prescriptions: [percentSets(ctx, backOff)], detail: [{ label: 'Rest', text: '60-90 s.' }] }];
 }
 
 function projected(ctx: Context, main: string): Prescription[] {
 	const lift = /TM_(\w+?)_c3/.exec(main)?.[1];
 	if (lift !== 'squat' && lift !== 'press' && lift !== 'dl') return [];
 	if (ctx.inputs.testReps[lift] !== null) return [];
-	return [text('Projected: assumes the Week 7 test passes. The loads change once its result is entered.')];
+	return [text('Projected: assumes the Week 7 test passes. Test missed or no result entered: do not lift these loads; the training max stays until it is entered.')];
 }
 
 function liftBlock(ctx: Context, piece: Piece): Block {
@@ -190,7 +190,7 @@ function totalLines(ctx: Context, key: (typeof totalLifts)[number][0], growth: n
 		text('Attempt 2: a lift you expect to make'),
 		set(1, second),
 		text(`Attempt 3: by feel, up to ${ceiling}: full jump only if attempt 2 was fast, about half if slow, none if it was a grind`),
-		{ kind: 'fixedSets', movement: lift.movement, sets: 1, reps: 1 }
+		{ kind: 'fixedSets', movement: lift.movement, sets: 1, reps: 1, enterLoad: true, caption: 'Attempt 3' }
 	];
 }
 

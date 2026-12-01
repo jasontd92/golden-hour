@@ -36,7 +36,7 @@
 							{ "pct": 0.85, "reps": 5, "amrap": false }
 						]
 					},
-					{ "kind": "freeText", "text": "Projected: assumes the Week 7 test passes. The loads change once its result is entered." },
+					{ "kind": "freeText", "text": "Projected: assumes the Week 7 test passes. Test missed or no result entered: do not lift these loads; the training max stays until it is entered." },
 					{
 						"kind": "percentSets",
 						"lift": "back_squat",
@@ -129,7 +129,7 @@
 							{ "pct": 0.85, "reps": 5, "amrap": false }
 						]
 					},
-					{ "kind": "freeText", "text": "Projected: assumes the Week 7 test passes. The loads change once its result is entered." },
+					{ "kind": "freeText", "text": "Projected: assumes the Week 7 test passes. Test missed or no result entered: do not lift these loads; the training max stays until it is entered." },
 					{
 						"kind": "percentSets",
 						"lift": "shoulder_press",
@@ -352,7 +352,7 @@
 							{ "pct": 0.85, "reps": 5, "amrap": false }
 						]
 					},
-					{ "kind": "freeText", "text": "Projected: assumes the Week 7 test passes. The loads change once its result is entered." }
+					{ "kind": "freeText", "text": "Projected: assumes the Week 7 test passes. Test missed or no result entered: do not lift these loads; the training max stays until it is entered." }
 				],
 				"coach": "wendler",
 				"detail": [

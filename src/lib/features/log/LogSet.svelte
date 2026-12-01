@@ -123,7 +123,7 @@
 			<div class="target">
 				{#if step.enterLoad}
 					<div class="load session-title">{stepTitle(step).split(' · ')[0]}</div>
-					<div class="sub">Last sound single</div>
+					<div class="sub">{step.caption}</div>
 				{:else if step.load === undefined}
 					<div class="load bodyweight">Bodyweight</div>
 					<div class="sub">{repsTarget(step)}</div>

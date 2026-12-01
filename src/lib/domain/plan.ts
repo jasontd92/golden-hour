@@ -54,7 +54,8 @@ export const Prescription = z.discriminatedUnion('kind', [
 		sets: positiveInt,
 		reps: positiveInt,
 		load: loadLb.optional(),
-		enterLoad: z.literal(true).optional()
+		enterLoad: z.literal(true).optional(),
+		caption: z.string().min(1).max(40).optional()
 	}),
 	z.strictObject({ kind: z.literal('maxReps'), movement: MovementId }),
 	z.strictObject({ kind: z.literal('amrap'), minutes: positiveInt, movements }),

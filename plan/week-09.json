@@ -42,7 +42,7 @@
 						]
 					},
 					{ "kind": "freeText", "text": "Last set: at least 3, stop at 7, or sooner with one rep left in the tank. The target is a stopping point, not a requirement. Log load and reps." },
-					{ "kind": "freeText", "text": "Projected: assumes the Week 7 test passes. The loads change once its result is entered." },
+					{ "kind": "freeText", "text": "Projected: assumes the Week 7 test passes. Test missed or no result entered: do not lift these loads; the training max stays until it is entered." },
 					{
 						"kind": "percentSets",
 						"lift": "back_squat",
@@ -136,7 +136,7 @@
 						]
 					},
 					{ "kind": "freeText", "text": "Last set: at least 3, stop at 7, or sooner with one rep left in the tank. The target is a stopping point, not a requirement. Log load and reps." },
-					{ "kind": "freeText", "text": "Projected: assumes the Week 7 test passes. The loads change once its result is entered." },
+					{ "kind": "freeText", "text": "Projected: assumes the Week 7 test passes. Test missed or no result entered: do not lift these loads; the training max stays until it is entered." },
 					{
 						"kind": "percentSets",
 						"lift": "shoulder_press",
@@ -181,7 +181,7 @@
 				"coach": "bare",
 				"detail": [
 					{ "label": "Purpose", "text": "Heaviest accessory work of the block, behind the press PR set." },
-					{ "label": "Log", "text": "Bodyweight, record only (athlete's own target, no advice)." },
+					{ "label": "Log", "text": "Bodyweight, record only." },
 					{ "label": "Scaling", "text": "Grace was Monday: back tired, one-arm DB row, free hand on the box; shoulders tired, push-ups 2 sets. Press ran past 18: 2 sets each." },
 					{ "label": "Load rule", "text": "Start in week 8 at RPE 7. From week 9: every set reached 8 at RPE 8 or less, row adds 5 lb; vest goes from none to 20 lb, then 5 lb at a time to 40 (nearest setting). At 40 add a 3 s lowering, then a 1 s pause at the bottom. Otherwise keep it. Not a one-arm row or a return session. Feet on the floor instead of the box: log it and keep it. Week 8 missed: the first of week 9 or 10 is 2 sets each at RPE 7, 6-8 reps, and those weights stand." },
 					{ "label": "After missed days", "text": "First Tuesday back after 3 or more missed days, or after any sick or hurt day: 2 rounds at RPE 7, last normal weights, stop at 8 reps (6 from week 8), no added weight or tempo. After 14 or more: row 10% lighter, rounded down to 5 lb; same dumbbells, stop at 6; vest 10 lb less, none if under 20. Skip what hurts. Next Tuesday uses the weights from before the gap. If the plan is lighter that day (weeks 4, 7, 11), or sets a baseline in week 8, do the plan. A first week 1 baseline done that day is 2 rounds at RPE 7 and stands." }
@@ -344,7 +344,7 @@
 							{ "pct": 0.9, "reps": 3, "amrap": false }
 						]
 					},
-					{ "kind": "freeText", "text": "Projected: assumes the Week 7 test passes. The loads change once its result is entered." },
+					{ "kind": "freeText", "text": "Projected: assumes the Week 7 test passes. Test missed or no result entered: do not lift these loads; the training max stays until it is entered." },
 					{ "kind": "freeText", "text": "Three reps and no more; no PR set (last set for extra reps up to a target) today." }
 				],
 				"coach": "wendler",
