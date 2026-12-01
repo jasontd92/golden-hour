@@ -517,11 +517,13 @@ describe('the Friday clean and jerk single', () => {
 		expect(flow.onSession).toBe(true);
 	});
 
-	it('no planned step other than the single can be skipped or needs a typed weight (rules out a skip keyed to a missing load, as bodyweight sets have)', () => {
+	it('no planned step other than the single and the three third attempts can be skipped or needs a typed weight (rules out a skip keyed to a missing load, as bodyweight sets have)', () => {
 		let others = 0;
 		for (const session of plannedSessions) {
 			const flow = harness(session).flow();
-			const steps = flow.steps.filter((step) => session.id !== friday.id || step.movement !== 'clean_and_jerk');
+			const entered = session.id === friday.id ? [0] : session.id === 'evo5-w12-mon' ? [6, 13, 20] : [];
+			expect(entered.map((i) => flow.steps[i]?.enterLoad), session.id).toEqual(entered.map(() => true));
+			const steps = flow.steps.filter((_, i) => !entered.includes(i));
 			others += steps.length;
 			expect(steps.filter((step) => step.enterLoad), session.id).toEqual([]);
 			if (session.id === friday.id || flow.steps.length === 0) continue;
@@ -562,6 +564,45 @@ describe('the Friday clean and jerk single', () => {
 		await saving;
 		expect(await store.entries()).toMatchObject([{ movement: 'clean_and_jerk', load: 135 }]);
 		expect(flow.saved === undefined || flow.saved.movement === flow.step?.movement).toBe(true);
+	});
+});
+
+describe('the CrossFit Total third attempt', () => {
+	const total = plannedSessions.find((s) => s.id === 'evo5-w12-mon')!;
+
+	async function atSquatThird() {
+		const h = harness(total);
+		const flow = h.flow();
+		await flow.resume();
+		for (let i = 0; i < 6; i++) {
+			await flow.done();
+			flow.advance();
+		}
+		expect(flow.step).toMatchObject({ movement: 'back_squat', enterLoad: true, caption: 'Attempt 3' });
+		return { h, flow, store: await h.store };
+	}
+
+	it('starts empty, saves nothing without a weight, then saves the weight typed (rules out a prefilled cap, or attempt 2 carried over)', async () => {
+		const { flow, store } = await atSquatThird();
+		expect(flow.load).toBeUndefined();
+		await flow.done();
+		expect(await store.entries()).toHaveLength(6);
+		flow.load = 257.5;
+		await flow.done();
+		expect((await store.entries()).filter((r) => r.load === 257.5)).toMatchObject([{ movement: 'back_squat', reps: 1 }]);
+	});
+
+	it('skipped, logs nothing, goes to the first press set and stays skipped after a reload (rules out a zero record, or jumping past the press)', async () => {
+		const { h, flow, store } = await atSquatThird();
+		flow.skip();
+		expect(flow.step).toMatchObject({ movement: 'shoulder_press', load: 65 });
+		expect(await store.entries()).toHaveLength(6);
+		await flow.done();
+		flow.advance();
+		const reloaded = h.flow();
+		await reloaded.resume();
+		expect(reloaded.step).toMatchObject({ movement: 'shoulder_press' });
+		expect((await store.entries()).filter((r) => r.movement === 'back_squat')).toHaveLength(6);
 	});
 });
 

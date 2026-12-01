@@ -15,7 +15,7 @@ describe('logSteps', () => {
 	it('steps through percent sets in plan order and skips non-set work', () => {
 		expect(steps.map((s) => [s.blockIndex, s.prescriptionIndex, s.setIndex])).toEqual([
 			[1, 0, 0], [1, 0, 1], [1, 0, 2],
-			[1, 1, 0], [1, 1, 1], [1, 1, 2]
+			[1, 3, 0], [1, 3, 1], [1, 3, 2]
 		]);
 		expect(logSteps(sessions.at(-1)!)).toEqual([]);
 	});
@@ -50,6 +50,7 @@ describe('logSteps', () => {
 	it('logs every CrossFit Total attempt, the third by feel with no load (rules out dropping the attempts that can set a max)', () => {
 		const total = logSteps(PlanWeek.parse(weekTwelve)[0]!).filter((s) => s.movement === 'back_squat');
 		expect(total.map((s) => [s.load, s.reps])).toEqual([[100, 5], [155, 3], [190, 1], [210, 1], [230, 1], [245, 1], [undefined, 1]]);
+		expect(total.map((s) => [s.enterLoad, s.caption])).toEqual([...Array(6).fill([undefined, undefined]), [true, 'Attempt 3']]);
 	});
 });
 

@@ -55,7 +55,7 @@ function signedSets(body: string, maxes: TrainingMaxes): string[][] {
 	const main = /^\*\*Main.*$/m.exec(body)?.[0] ?? '';
 	const straight = [...main.matchAll(new RegExp(String.raw`(\d) @ ${formula}`, 'g'))].map((m) => `${load(m[2]!, m[3]!, m[4]!)}x${m[1]}`);
 	const record = [...main.matchAll(new RegExp(String.raw`PR set @ ${formula}: at least (\d)`, 'g'))].map((m) => `${load(m[1]!, m[2]!, m[3]!)}x${m[4]}+`);
-	const test = [...main.matchAll(new RegExp(String.raw`${formula} for reps, stop at (\d)`, 'g'))].map((m) => `${load(m[1]!, m[2]!, m[3]!)}x${m[4]}+`);
+	const test = [...main.matchAll(new RegExp(String.raw`${formula} for reps, stop at (\d)`, 'g'))].map((m) => `${load(m[1]!, m[2]!, m[3]!)}x${m[4]}`);
 	const backOff = new RegExp(String.raw`^\*\*FSL:\*\* (\d)x5 @ ${formula}`, 'm').exec(body);
 	const mainSets = [...straight, ...record, ...test];
 	return [
@@ -124,16 +124,15 @@ describe('the plan follows the signed weeks', () => {
 		for (const day of others) expect(plannedSets(on(day.date)), day.id).toEqual([]);
 	});
 
-	it("sets each PR set's rep target from November's max (rules out one target for every lift)", () => {
-		const target = (date: string) => on(date)?.blocks.flatMap((b) => (b.notes?.startsWith('Last set') ? [b.notes] : []));
-		expect(['2027-01-25', '2027-01-26', '2027-02-01', '2027-02-02', '2027-02-05'].map(target)).toEqual([
-			['Last set: 7 reps ends it'],
-			['Last set: 7 reps ends it'],
-			['Last set: 4 reps ends it'],
-			['Last set: 5 reps ends it'],
-			['Last set: 6 reps ends it']
-		]);
+	it("gives each PR set its minimum, its target from November's max and the rep left in the tank (rules out one target for every lift, or the old line)", () => {
+		const target = (date: string) =>
+			on(date)?.blocks.flatMap((b) => b.prescriptions.flatMap((p) => (p.kind === 'freeText' && p.text.startsWith('Last set') ? [p.text] : [])));
+		const line = (least: number, stop: number) => [
+			`Last set: at least ${least}, stop at ${stop}, or sooner with one rep left in the tank. The target is a stopping point, not a requirement. Log load and reps.`
+		];
+		expect(['2027-01-25', '2027-01-26', '2027-02-01', '2027-02-02', '2027-02-05'].map(target)).toEqual([line(3, 7), line(3, 7), line(1, 4), line(1, 5), line(1, 6)]);
 		expect(target('2027-01-29')).toEqual([]);
+		expect(JSON.stringify(committed)).not.toContain('reps ends it');
 	});
 
 	it('runs the miles of every easy and long run at the 10:04 ceiling (rules out the 30-day cap replacing the distance)', () => {
@@ -144,7 +143,7 @@ describe('the plan follows the signed weeks', () => {
 		expect(runs.length).toBeGreaterThan(20);
 		for (const run of runs) {
 			const lines = on(run.date)?.blocks.flatMap((b) => b.prescriptions.flatMap((p) => (p.kind === 'freeText' ? [p.text] : []))) ?? [];
-			const line = lines.find((l) => l.startsWith(`${run.miles} mi easy, no faster than 10:04/mi`));
+			const line = lines.find((l) => l.startsWith(`${run.miles} mi easy, no faster than 10:04/mi`) || l.includes(`: ${run.miles} mi easy, no faster than 10:04/mi`));
 			expect(line, run.id).toBeDefined();
 			expect(line?.includes('10% past your longest run of the last 30 days'), run.id).toBe(run.capped);
 		}
@@ -192,9 +191,13 @@ describe('the plan follows the signed weeks', () => {
 			expect(face('Deadlift')).toContain('Log every set as clean or not. One missed or ugly rep: the next training max does not rise.');
 		});
 
-		it('is one set of one rep whose weight is entered, and the only such step in the plan (rules out build-up sets, or weights left blank on other lifts)', () => {
+		it('is one set of one rep whose weight is entered, and the only such step outside the CrossFit Total (rules out build-up sets, or weights left blank on other lifts)', () => {
 			const entered = sessions.flatMap((s) => s.blocks.flatMap((b) => b.prescriptions.flatMap((p) => ('enterLoad' in p && p.enterLoad ? [[s.id, b.name, p]] : []))));
-			expect(entered).toEqual([['evo5-w01-fri', 'Clean and jerk single', { kind: 'fixedSets', movement: 'clean_and_jerk', sets: 1, reps: 1, enterLoad: true }]]);
+			const single = (movement: string, caption: string) => ({ kind: 'fixedSets', movement, sets: 1, reps: 1, enterLoad: true, caption });
+			expect(entered).toEqual([
+				['evo5-w01-fri', 'Clean and jerk single', single('clean_and_jerk', 'Last sound single')],
+				...['back_squat', 'shoulder_press', 'deadlift'].map((lift) => ['evo5-w12-mon', 'CrossFit Total', single(lift, 'Attempt 3')])
+			]);
 		});
 
 		it('gets no target from a measured clean and jerk, and moves no training max (rules out a prefilled number from the inputs)', () => {

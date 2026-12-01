@@ -444,12 +444,66 @@ test.describe('the Friday clean and jerk single', () => {
 
 	test('the unwell line is on the face of the single and the clean-or-not line on the face of Deadlift (rules out either behind More)', async ({ page }, testInfo) => {
 		await openOn(page, friday);
-		await openDisclosure(page, /^Clean and jerk single/);
-		await expect(page.getByText('Still unwell: rest, the whole session; dropped, not made up.')).toBeVisible();
+		const single = (await openDisclosure(page, /^Clean and jerk single/)).locator('xpath=..');
+		await expect(single.getByText('Still unwell: rest, the whole session; dropped, not made up.')).toBeVisible();
 		await captureEvidence(page, testInfo, 'single-face');
 		await openDisclosure(page, /^Deadlift/);
 		await expect(page.getByText('Log every set as clean or not. One missed or ugly rep: the next training max does not rise.')).toBeVisible();
 	});
+});
+
+test.describe('the run text after Start', () => {
+	for (const [date, first, last] of [
+		['2026-12-09', 'Any symptom this morning: no session.', 'Another lap length:'],
+		['2027-01-12', 'Only if every run in Weeks 5-6', 'Pain or calf tightness: stop, walk home, log it.']
+	] as const) {
+		test(`${date}: is above the effort buttons and gone once saved (rules out it below the buttons, on run-only days, or beside the saved session)`, async ({ page }, testInfo) => {
+			await openOn(page, date, `/log/${date}`);
+			await expect(page.getByRole('button', { name: 'Done' })).toBeVisible();
+			await throughTheSets(page);
+			const run = page.getByTestId('run-text');
+			await expect(run.locator('p').first()).toContainText(first);
+			await expect(run.locator('p').last()).toContainText(last);
+			await settled(page.locator('.session-fields'));
+			const text = (await run.boundingBox())!;
+			const buttons = (await page.getByRole('group', { name: 'RPE' }).boundingBox())!;
+			expect(text.y + text.height).toBeLessThanOrEqual(buttons.y);
+			await captureEvidence(page, testInfo, `run-text-${date}`);
+			await effort(page, 4).click();
+			await page.getByRole('button', { name: 'Done' }).click();
+			await expect(page.getByTestId('saved')).toContainText('Session saved');
+			await expect(run).toHaveCount(0);
+			await page.reload();
+			await expect(page.getByTestId('saved')).toContainText('Session saved');
+			await expect(run).toHaveCount(0);
+		});
+	}
+
+	test('is not shown on a day without a run (rules out an empty box, or lifting lines)', async ({ page }) => {
+		await openOn(page, '2026-12-07', '/log/2026-12-07');
+		await expect(page.getByRole('button', { name: 'Done' })).toBeVisible();
+		await throughTheSets(page);
+		await expect(efforts(page).first()).toBeVisible();
+		await expect(page.getByTestId('run-text')).toHaveCount(0);
+	});
+});
+
+test('the third CrossFit Total squat is captioned Attempt 3, starts empty and can be skipped (rules out the clean and jerk caption, or Skip on the ramp)', async ({ page }, testInfo) => {
+	await openOn(page, '2027-02-15', '/log/2027-02-15');
+	const skip = page.getByRole('button', { name: 'Skip', exact: true });
+	for (let set = 0; set < 6; set++) {
+		await expect(page.getByRole('button', { name: 'Done' })).toBeVisible();
+		await expect(skip).toHaveCount(0);
+		await page.getByRole('button', { name: 'Done' }).click();
+		await page.getByRole('button', { name: /^Next: / }).click();
+	}
+	await expect(page.getByText('Attempt 3', { exact: true })).toBeVisible();
+	await expect(page.getByText('Last sound single')).toHaveCount(0);
+	await expect(page.getByRole('spinbutton', { name: 'Weight' })).toHaveValue('');
+	await expect(page.getByRole('button', { name: 'Done' })).toBeDisabled();
+	await captureEvidence(page, testInfo, 'total-attempt-3');
+	await skip.click();
+	await expect(stepTitle(page)).toHaveText(/^Shoulder press/);
 });
 
 for (const [from, date, open] of [

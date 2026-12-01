@@ -25,17 +25,35 @@ describe('blockLines', () => {
 			{ text: '140 × 5', tone: 'plain' },
 			{ text: '160 × 5', tone: 'plain' },
 			{ text: '185 × 5', tone: 'plain' },
-			{ text: '3 × 5 at 140', tone: 'plain' }
+			{ text: '3 × 5 at 140', tone: 'plain' },
+			{ text: 'Log every set as clean or not. One missed or ugly rep: the next training max does not rise.', tone: 'quiet' }
 		]);
 	});
 
-	it('renders an AMRAP set strong and the block note quiet', () => {
+	it('shows the week 7 test set as five reps with no plus sign, and the block note quiet and last (rules out a set that invites more than five)', () => {
+		for (const [date, name, load] of [
+			['2027-01-11', 'Back squat', 225],
+			['2027-01-12', 'Shoulder press', 140],
+			['2027-01-15', 'Deadlift', 290]
+		] as const) {
+			const lines = linesOf(blockNamed('07', date, name));
+			expect(lines[3], name).toEqual({ text: `${load} × 5`, tone: 'plain' });
+			expect(lines.filter((l) => l.text.includes('+')), name).toEqual([]);
+			expect(lines.at(-1), name).toEqual({ text: 'Last set: for reps, stop at 5', tone: 'quiet' });
+		}
+	});
+
+	it('renders a PR set strong and the lines around it quiet', () => {
 		expect(linesOf(blockNamed('09', '2027-01-25', 'Back squat'))).toEqual([
 			{ text: '165 × 3', tone: 'plain' },
 			{ text: '190 × 3', tone: 'plain' },
 			{ text: '210 × 3+', tone: 'strong' },
-			{ text: '3 × 5 at 165', tone: 'plain' },
-			{ text: 'Last set: 7 reps ends it', tone: 'quiet' }
+			{ text: 'Last set: at least 3, stop at 7, or sooner with one rep left in the tank. The target is a stopping point, not a requirement. Log load and reps.', tone: 'quiet' },
+			{
+				text: 'Projected: assumes the Week 7 test passes. Test missed or no result entered: do not lift these loads; the training max stays until it is entered.',
+				tone: 'quiet'
+			},
+			{ text: '3 × 5 at 165', tone: 'plain' }
 		]);
 	});
 
@@ -103,14 +121,14 @@ describe('loggedText', () => {
 	it('puts the logged reps beside each set line, and every set of a collapsed group on its line', () => {
 		if (!squat) throw new Error('no squat block');
 		const log = dayLog([set(1, 0, 5), set(1, 1, 5), set(1, 2, 7), set(1, 0, 5, 3, 1), set(1, 1, 4, 4, 1)], '2026-12-07');
-		expect(blockLines(squat).map((line) => loggedText(line, 1, log))).toEqual(['✓ 5', '✓ 5', '✓ 7', '✓ 5/4']);
+		expect(blockLines(squat).map((line) => loggedText(line, 1, log))).toEqual(['✓ 5', '✓ 5', '✓ 7', '✓ 5/4', undefined]);
 	});
 
 	it('shows nothing for sets that are not logged, and the latest of a set logged twice', () => {
 		if (!squat) throw new Error('no squat block');
 		const log = dayLog([set(1, 2, 9, 2), set(1, 2, 6, 1)], '2026-12-07');
-		expect(blockLines(squat).map((line) => loggedText(line, 1, log))).toEqual([undefined, undefined, '✓ 9', undefined]);
-		expect(blockLines(squat).map((line) => loggedText(line, 0, log))).toEqual([undefined, undefined, undefined, undefined]);
+		expect(blockLines(squat).map((line) => loggedText(line, 1, log))).toEqual([undefined, undefined, '✓ 9', undefined, undefined]);
+		expect(blockLines(squat).map((line) => loggedText(line, 0, log))).toEqual([undefined, undefined, undefined, undefined, undefined]);
 	});
 
 	it("puts the session score on the scored prescription's first line", () => {
@@ -156,6 +174,31 @@ describe('the Friday clean and jerk single on the day', () => {
 		const lines = blockLines(friday.blocks[deadlift]!);
 		const log = dayLog([set(deadlift, 2, 5), sessionRecord()], '2026-12-07');
 		expect(lines.map((line) => loggedText(line, deadlift, log)).slice(0, 3)).toEqual([undefined, undefined, '✓ 5']);
+	});
+});
+
+describe('the CrossFit Total third attempts on the day', () => {
+	const total = planWeek('12').find((s) => s.id === 'evo5-w12-mon')!;
+	const blockIndex = total.blocks.findIndex((b) => b.name === 'CrossFit Total');
+	const block = total.blocks[blockIndex]!;
+	const thirds = block.prescriptions.flatMap((p, i) => (p.kind === 'fixedSets' && p.enterLoad ? [i] : []));
+	const firstPress = block.prescriptions.findIndex((p) => p.kind === 'fixedSets' && p.movement === 'shoulder_press');
+	const marks = (records: LogRecord[]) =>
+		blockLines(block)
+			.filter((line) => line.at?.enterLoad)
+			.map((line) => loggedText(line, blockIndex, dayLog(records, '2026-12-07')));
+
+	it('are three, and the press starts after the first (positive control)', () => {
+		expect(thirds).toHaveLength(3);
+		expect(firstPress).toBeGreaterThan(thirds[0]!);
+	});
+
+	it('show the weight on the lift it was typed for (rules out one weight for all three)', () => {
+		expect(marks([{ ...set(blockIndex, 0, 1, 0, thirds[0]), load: 257.5 }])).toEqual(['✓ 257.5 lb', undefined, undefined]);
+	});
+
+	it('read Skipped on squat once a press set is logged, and the later two stay blank (rules out Skipped only from a later block, or on every unlogged attempt)', () => {
+		expect(marks([set(blockIndex, 0, 5, 0, firstPress)])).toEqual(['Skipped', undefined, undefined]);
 	});
 });
 

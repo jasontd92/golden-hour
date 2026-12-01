@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { disclosure, expect, expectDisclosure, hydrated, openDisclosure, test } from './test.ts';
 import { openOn } from './clock.ts';
 import { captureEvidence } from './evidence.ts';
@@ -181,6 +182,53 @@ test("today's date picks the session, and a day without one is rest", async ({ p
 		await expect(page.getByRole('heading', { level: 1, name: 'Rest' })).toBeVisible();
 	}
 });
+
+const rules = (JSON.parse(readFileSync('plan/rules.json', 'utf8')) as { sections: { title: string; lines: string[] }[] }).sections;
+const returnLine = rules[0]!.lines[0]!.split(' Any pain:')[0]!;
+
+test('every session has the pain line and the link to the rules, with every block closed (rules out lift days only, or lines inside a block)', async ({ page }) => {
+	test.slow();
+	const dates = Array.from({ length: 13 }, (_, i) => i + 1).flatMap((week) =>
+		(JSON.parse(readFileSync(`plan/week-${String(week).padStart(2, '0')}.json`, 'utf8')) as { date: string }[]).map((s) => s.date)
+	);
+	expect(dates.length).toBeGreaterThan(70);
+	await openOn(page, '2026-12-08');
+	for (const date of dates) {
+		await page.goto(`/day/${date}`);
+		await expect(page.getByText('Pain: stop that exercise and log it.'), date).toBeVisible();
+		await expect(page.getByRole('link', { name: 'Missed days, sick, hurt or skied? Read this first.' }), date).toHaveAttribute('href', '/rules');
+	}
+});
+
+test('the Rules page, reached from a session, lists every section of plan/rules.json and opens to its lines (rules out a hand-kept list, or lines cut short)', async ({ page }, testInfo) => {
+	await openOn(page, '2026-12-08');
+	await page.getByRole('link', { name: 'Missed days, sick, hurt or skied? Read this first.' }).click();
+	await expect(page).toHaveURL('/rules');
+	await expect(page.locator('main details > summary')).toHaveText(rules.map((s) => s.title));
+	for (const [i, section] of rules.entries()) {
+		const group = page.locator('main details').nth(i);
+		if (!(await group.evaluate((el) => (el as HTMLDetailsElement).open))) await group.locator('summary').click();
+		await expect(group.locator('p')).toHaveText(section.lines);
+		await expect(group.locator('p').first()).toBeVisible();
+	}
+	await captureEvidence(page, testInfo, 'rules');
+});
+
+for (const reason of ['Sick', 'Hurt', 'Traveling', 'Couldn’t make it']) {
+	test(`a day off, ${reason}, shows the return line; a planned day does not (rules out sick days only, or every day)`, async ({ page }, testInfo) => {
+		await openOn(page, '2026-12-08');
+		const line = page.getByText(returnLine);
+		const skip = page.getByRole('button', { name: 'Skip', exact: true });
+		await expect(skip).toBeVisible();
+		await expect(line).toHaveCount(0);
+		await skip.click();
+		await page.getByRole('button', { name: reason, exact: true }).click();
+		await page.getByRole('dialog').getByRole('button', { name: 'Done', exact: true }).click();
+		await expect(line).toBeVisible();
+		await expect(line).toContainText('Days off 1-2: the next planned hard day; 3-6: back day 2; 7-13: day 4; 14 or more: day 8.');
+		await captureEvidence(page, testInfo, `day-off-${reason.split(/\W/)[0]!.toLowerCase()}`);
+	});
+}
 
 test('phones default to Today, not the desktop Plan', async ({ page }) => {
 	await openOn(page, '2026-12-09');
