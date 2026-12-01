@@ -64,7 +64,8 @@
 				},
 				"after": [
 					"Fever, chest symptoms or illness aches (not muscle soreness): no session, skill and trunk included. Not fully recovered from Monday's illness: 1 mi or the bike, 10 min, all at warm-up pace. Pain or calf tightness: stop and walk home.",
-					"The run miles stand. Short of time: trunk work goes first, then skill."
+					"The run miles stand. Short of time: trunk work goes first, then skill.",
+					"No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first."
 				],
 				"swap": {
 					"Scaling": [
@@ -99,6 +100,19 @@
 				"after": [
 					"RPE 6 for the whole day. Pull-ups unbroken; if not, one rep fewer per set. Pain: stop."
 				]
+			},
+			"Clean and jerk single": {
+				"before": [
+					"Build by feel from the empty bar in small jumps (3, 2, 2, then singles, rest 60-90 s) to one sound single at about RPE 8. Stop at the first slow rep or any miss. Log it. Not back to normal, or Thursday's run went above RPE 4: skip it, log nothing for it, do the main sets. Still unwell: rest, the whole session; dropped, not made up."
+				],
+				"more": {
+					"Purpose": "It sets metcon loads; it is not a max. No previous clean and jerk max is used as a target. Fast lift before slow, on a light deadlift day."
+				}
+			},
+			"Deadlift": {
+				"after": [
+					"Log every set as clean or not. One missed or ugly rep: the next training max does not rise."
+				]
 			}
 		}
 	},
@@ -109,7 +123,8 @@
 					"5 mi easy": "RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine."
 				},
 				"after": [
-					"Fever, chest symptoms or illness aches (not muscle soreness): no session. If Fri's deadlift left the back tight, or you are not fully recovered: stop at 4 mi or use the bike. Pain or calf tightness: stop, walk home, log it."
+					"Fever, chest symptoms or illness aches (not muscle soreness): no session. If Fri's deadlift left the back tight, or you are not fully recovered: stop at 4 mi or use the bike. Pain or calf tightness: stop, walk home, log it.",
+					"No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first."
 				],
 				"more": {
 					"If it is not going well": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up.",

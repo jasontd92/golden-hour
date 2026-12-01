@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { expect, test } from './test.ts';
+import { expect, openDisclosure, test } from './test.ts';
 import { estimatedOneRm } from '../src/lib/domain/strength.ts';
 import { openOn } from './clock.ts';
 import { captureEvidence } from './evidence.ts';
@@ -354,6 +354,135 @@ test('a scored session takes its score in the right keyboard and quietly refuses
 		time ? ['time', 1114] : ['rounds_reps', 5.012]
 	]);
 });
+
+test.describe('the Friday clean and jerk single', () => {
+	const friday = '2026-12-04';
+	const weight = (page: Page) => page.getByRole('spinbutton', { name: 'Weight' });
+	const doneButton = (page: Page) => page.getByRole('button', { name: 'Done' });
+	const skipButton = (page: Page) => page.getByRole('button', { name: 'Skip', exact: true });
+	const openSingle = async (page: Page) => {
+		await openOn(page, friday, `/log/${friday}`);
+		await expect(stepTitle(page)).toHaveText('Clean and jerk · 1 of 1');
+	};
+
+	test('starts empty with Done off; the first step up is 45; zero, negative and cleared keep Done off (rules out a prefilled bar, or a check for empty only)', async ({ page }, testInfo) => {
+		await openSingle(page);
+		await expect(weight(page)).toHaveValue('');
+		await expect(doneButton(page)).toBeDisabled();
+		await captureEvidence(page, testInfo, 'single-empty');
+		await page.getByRole('button', { name: 'Heavier' }).click();
+		await expect(weight(page)).toHaveValue('45');
+		await expect(doneButton(page)).toBeEnabled();
+		for (const bad of ['0', '-45', '']) {
+			await weight(page).fill(bad);
+			await expect(doneButton(page), `weight "${bad}"`).toBeDisabled();
+		}
+		expect(await localRecords(page)).toEqual([]);
+	});
+
+	for (const typed of ['0.5', '132.5']) {
+		test(`${typed} typed key by key is saved as typed, with no estimated max, and survives Undo and a reload (rules out whole plates only, or the 1RM line)`, async ({ page }, testInfo) => {
+			await openSingle(page);
+			await weight(page).pressSequentially(typed);
+			await expect(weight(page)).toHaveValue(typed);
+			await doneButton(page).click();
+			const saved = page.getByTestId('saved');
+			await expect(saved).toContainText(`${typed} lb`);
+			await expect(page.getByText(/estimated max/i)).toHaveCount(0);
+			await settled(saved);
+			await captureEvidence(page, testInfo, `single-saved-${typed}`);
+			expect((await localRecords(page)).map((r) => [r.record.load, r.record.reps])).toEqual([[Number(typed), 1]]);
+
+			await page.reload();
+			await expect(saved).toContainText(`${typed} lb`);
+			await page.getByRole('button', { name: 'Undo' }).click();
+			await expect(weight(page)).toHaveValue(typed);
+			await expect(doneButton(page)).toBeEnabled();
+		});
+	}
+
+	test('Skip logs nothing, is only on the single, survives a reload after a deadlift set, and the day reads Skipped (rules out a Skip on every set, or a skip that reads as not reached)', async ({ page }, testInfo) => {
+		await openOn(page, friday, `/day/${friday}`);
+		await openDisclosure(page, /^Clean and jerk single/);
+		await expect(page.getByText('Skipped', { exact: true })).toHaveCount(0);
+
+		await page.goto(`/log/${friday}`);
+		await skipButton(page).click();
+		await expect(stepTitle(page)).toHaveText('Deadlift · 1 of 3');
+		await expect(skipButton(page)).toHaveCount(0);
+		expect(await localRecords(page)).toEqual([]);
+		await doneButton(page).click();
+		await expect(page.getByTestId('saved')).toBeVisible();
+		await page.reload();
+		await expect(stepTitle(page)).toHaveText('Deadlift · 1 of 3');
+		await expect(page.getByTestId('saved')).toBeVisible();
+		await page.getByRole('button', { name: /^Next: / }).click();
+		await expect(await throughTheSets(page)).toBe('Next: Session');
+		await expect(skipButton(page)).toHaveCount(0);
+		await effort(page, 6).click();
+		await doneButton(page).click();
+		await expect(page.getByTestId('saved')).toContainText('Session saved');
+
+		await page.goto(`/day/${friday}`);
+		await openDisclosure(page, /^Clean and jerk single/);
+		await expect(page.getByText('Skipped', { exact: true })).toBeVisible();
+		await captureEvidence(page, testInfo, 'single-skipped');
+	});
+
+	test('a logged single reads its weight on the day, not Skipped (rules out Skipped whenever later sets exist)', async ({ page }) => {
+		await openSingle(page);
+		await weight(page).fill('132.5');
+		await doneButton(page).click();
+		await page.getByRole('button', { name: /^Next: / }).click();
+		await doneButton(page).click();
+		await expect(page.getByTestId('saved')).toBeVisible();
+		await page.goto(`/day/${friday}`);
+		await openDisclosure(page, /^Clean and jerk single/);
+		await expect(page.getByText('✓ 132.5 lb')).toBeVisible();
+		await expect(page.getByText('Skipped', { exact: true })).toHaveCount(0);
+	});
+
+	test('the unwell line is on the face of the single and the clean-or-not line on the face of Deadlift (rules out either behind More)', async ({ page }, testInfo) => {
+		await openOn(page, friday);
+		await openDisclosure(page, /^Clean and jerk single/);
+		await expect(page.getByText('Still unwell: rest, the whole session; dropped, not made up.')).toBeVisible();
+		await captureEvidence(page, testInfo, 'single-face');
+		await openDisclosure(page, /^Deadlift/);
+		await expect(page.getByText('Log every set as clean or not. One missed or ugly rep: the next training max does not rise.')).toBeVisible();
+	});
+});
+
+for (const [from, date, open] of [
+	['a rest day', '2026-12-06', ['Add activity']],
+	['skipping a planned day', '2026-12-04', ['Skip', 'Did something else']]
+] as const) {
+	test(`another activity from ${from} offers ten efforts, none chosen, and cannot be saved until one is (rules out a default of 5, by button or by Enter)`, async ({ page }, testInfo) => {
+		await openOn(page, date);
+		for (const name of open) await page.getByRole('button', { name, exact: true }).click();
+		const group = page.getByRole('group', { name: 'Effort' });
+		const chosen = group.getByRole('button', { pressed: true });
+		await expect(group.getByRole('button')).toHaveText(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
+		await expect(chosen).toHaveCount(0);
+		await page.getByRole('textbox', { name: 'Activity' }).fill('Hike');
+		const minutes = page.getByRole('spinbutton', { name: 'Minutes' });
+		await minutes.fill('90');
+		const save = page.getByRole('dialog').getByRole('button', { name: 'Save' });
+		await expect(save).toBeDisabled();
+		await captureEvidence(page, testInfo, `activity-effort-${date}`);
+		await minutes.press('Enter');
+		await expect(page.getByRole('dialog')).toBeVisible();
+		await page.getByRole('dialog').locator('form').evaluate((form) => form.dispatchEvent(new SubmitEvent('submit', { cancelable: true, bubbles: true })));
+		await expect(page.getByRole('dialog')).toBeVisible();
+
+		for (const value of [5, 10, 3]) {
+			await group.getByRole('button', { name: String(value), exact: true }).click();
+			await expect(chosen).toHaveText([String(value)]);
+		}
+		await save.click();
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+		await expect(page.getByText('Hike · 90 min · RPE 3')).toHaveCount(1);
+	});
+}
 
 test('without a token a set waits as Not synced, and the token entered once on /sync sends it', async ({ page }) => {
 	await openOn(page, logDate, `/log/${logDate}`);

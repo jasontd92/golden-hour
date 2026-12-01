@@ -96,12 +96,29 @@ function restText(main: string, backOff: string | undefined): string {
 	return `Main sets ${between}${last}.${after ? ` Back-off sets ${after}.` : ''}`;
 }
 
+const singleMinutes = 12;
+
+function singleBlock(piece: Piece): Block[] {
+	if (!piece.fields.some((f) => f.label.startsWith('Clean and jerk'))) return [];
+	return [
+		{
+			name: 'Clean and jerk single',
+			kind: 'strength',
+			minutes: singleMinutes,
+			hard: false,
+			coach: piece.coach,
+			prescriptions: [{ kind: 'fixedSets', movement: 'clean_and_jerk', sets: 1, reps: 1, enterLoad: true }]
+		}
+	];
+}
+
 function liftBlock(ctx: Context, piece: Piece): Block {
 	const key = /Squat/.test(piece.heading) ? 'squat' : /Press/.test(piece.heading) ? 'press' : 'dl';
 	const main = field(piece, /^Main/);
 	if (main === undefined) throw new Error(`${ctx.where}: no main sets`);
 	const backOff = field(piece, /^FSL/);
-	const extras = piece.fields.filter((f) => /^(?:Clean and jerk|Joker|Order)/.test(f.label));
+	const extras = piece.fields.filter((f) => /^(?:Joker|Order)/.test(f.label));
+	const single = piece.fields.some((f) => f.label.startsWith('Clean and jerk'));
 	const spoken = (label: string) => extras.filter((f) => f.label.startsWith(label)).map((f) => text(say(ctx, `${f.label.startsWith('Joker') ? f.label : f.label.replace(/, .*/, '')}: ${f.text}`)));
 	const order = spoken('Order').length > 0 ? 'Main sets, then handstand push-up max, then back-off sets' : '';
 	const target = /target (\{\{.*?\}\}) reps/.exec(main)?.[1];
@@ -114,11 +131,10 @@ function liftBlock(ctx: Context, piece: Piece): Block {
 	return {
 		name: lifts[key]?.name ?? piece.heading,
 		kind: 'strength',
-		minutes: minutesOf(piece, 15),
+		minutes: minutesOf(piece, 15) - (single ? singleMinutes : 0),
 		hard: false,
 		coach: piece.coach,
 		prescriptions: [
-			...spoken('Clean and jerk'),
 			percentSets(ctx, main),
 			...spoken('Joker'),
 			...(backOff === undefined ? [] : [percentSets(ctx, backOff)])
@@ -226,7 +242,7 @@ function dayBlocks(ctx: Context, day: Day): Block[] {
 		if (piece.heading.includes('gear note')) {
 			const before = blocks.at(-1);
 			if (before) before.detail = [...(before.detail ?? []), ...detailOf(ctx, piece.fields.filter((f) => /^(?:Pace rule|Gear|Warmup)$/.test(f.label)))];
-		} else if (piece.heading.startsWith('Lift')) blocks.push(liftBlock(ctx, piece));
+		} else if (piece.heading.startsWith('Lift')) blocks.push(...singleBlock(piece), liftBlock(ctx, piece));
 		else if (piece.heading === 'CrossFit Total') blocks.push(totalBlock(ctx, piece));
 		else blocks.push(pieceBlock(ctx, piece, structured.find((s) => s.piece.test(piece.heading))));
 	}
@@ -255,7 +271,7 @@ function warmUp(ctx: Context, day: Day): Block[] {
 const coolDown: Block = { name: 'Cool-down', kind: 'cooldown', minutes: 5, hard: false, prescriptions: [text('Easy walk · stretch')] };
 
 function titleOf(blocks: Block[]): string {
-	const named = blocks.filter((b) => !['Trunk', 'Accessory', 'Warm-up', 'Cool-down'].includes(b.name));
+	const named = blocks.filter((b) => !['Trunk', 'Accessory', 'Warm-up', 'Cool-down', 'Clean and jerk single'].includes(b.name));
 	const short = named.map((b) => b.name.replace('Back squat', 'Squat').replace('Shoulder press', 'Press'));
 	const title = short.slice(0, 2).join(' + ');
 	return title.length <= 40 ? title : (short[0] ?? 'Session').slice(0, 40);

@@ -12,6 +12,7 @@ export interface LogStep {
 	movement: MovementId;
 	load?: number;
 	reps?: number;
+	enterLoad?: true;
 	amrap: boolean;
 	groupSummary: string;
 }
@@ -55,6 +56,7 @@ function prescriptionSteps(p: Prescription, blockIndex: number, prescriptionInde
 				setCount: p.sets,
 				movement: p.movement,
 				...(p.load === undefined ? {} : { load: p.load }),
+				...(p.enterLoad ? { enterLoad: p.enterLoad } : {}),
 				reps: p.reps,
 				amrap: false,
 				groupSummary
@@ -95,4 +97,9 @@ export const isAt = (record: SetPosition, step: SetPosition) =>
 
 export function loggedAt(steps: readonly LogStep[], records: readonly LogRecord[]): (LogRecord | undefined)[] {
 	return steps.map((step) => records.findLast((record) => isAt(record, step)));
+}
+
+export function passedOver(steps: readonly LogStep[], logged: readonly (LogRecord | undefined)[]): boolean[] {
+	const last = logged.findLastIndex((record) => record !== undefined);
+	return steps.map((step, i) => step.enterLoad === true && logged[i] === undefined && i < last);
 }

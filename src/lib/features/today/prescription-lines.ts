@@ -10,6 +10,7 @@ export type LineTone = 'plain' | 'quiet' | 'strong';
 export interface LinePosition {
 	prescriptionIndex: number;
 	setIndexes: number[];
+	enterLoad?: true;
 }
 
 export interface Line {
@@ -89,8 +90,10 @@ function prescriptionLines(p: Prescription, blockName: string, prescriptionIndex
 			return percentSetLines(p.trainingMax, p.sets, prescriptionIndex);
 		case 'fixedSets': {
 			const load = p.load === undefined ? '' : ` at ${p.load}`;
-			const text = `${capitalize(label(p.movement, p.reps))} ${p.sets} × ${p.reps}${load}`;
-			return [{ ...plain(text), at: { prescriptionIndex, setIndexes: indexes(p.sets) } }];
+			const name = capitalize(label(p.movement, p.reps));
+			const text = p.enterLoad ? `${name} · log the weight` : `${name} ${p.sets} × ${p.reps}${load}`;
+			const enterLoad = p.enterLoad ? { enterLoad: p.enterLoad } : {};
+			return [{ ...plain(text), at: { prescriptionIndex, setIndexes: indexes(p.sets), ...enterLoad } }];
 		}
 		case 'maxReps':
 			return [{ ...plain(`Max ${label(p.movement, 2)}`), at: { prescriptionIndex, setIndexes: [0] } }];
@@ -117,11 +120,16 @@ export function blockLines(block: Block): Line[] {
 
 export function loggedText(line: Line, blockIndex: number, log: DayLog): string | undefined {
 	if (!line.at) return undefined;
-	const { prescriptionIndex, setIndexes } = line.at;
+	const { prescriptionIndex, setIndexes, enterLoad } = line.at;
 	const score = log.session?.score;
 	if (setIndexes.length === 0) {
 		const scored = score?.blockIndex === blockIndex && score.prescriptionIndex === prescriptionIndex;
 		return score && scored ? `✓ ${formatScore(score.value, score.type)}` : undefined;
+	}
+	const here = log.sets.findLast((r) => r.blockIndex === blockIndex && r.prescriptionIndex === prescriptionIndex);
+	if (enterLoad) {
+		const passed = log.session !== undefined || log.sets.some((r) => r.blockIndex > blockIndex);
+		return here ? `✓ ${here.load} lb` : passed ? 'Skipped' : undefined;
 	}
 	const reps = setIndexes.flatMap((setIndex) => {
 		const set = log.sets.findLast(

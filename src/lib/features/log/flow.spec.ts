@@ -392,3 +392,176 @@ describe('LogFlow', () => {
 	});
 });
 
+describe('the Friday clean and jerk single', () => {
+	const friday = plannedSessions.find((s) => s.id === 'evo5-w01-fri')!;
+
+	async function atTheSingle() {
+		const h = harness(friday);
+		const flow = h.flow();
+		await flow.resume();
+		expect(flow.step?.movement).toBe('clean_and_jerk');
+		return { h, flow, store: await h.store };
+	}
+
+	const reopen = async (h: ReturnType<typeof harness>) => {
+		const flow = h.flow();
+		await flow.resume();
+		return flow;
+	};
+
+	it('starts with no weight, steps up from empty to 45, and steps back down to empty (rules out a prefilled bar, or a first step of 5)', async () => {
+		const { flow } = await atTheSingle();
+		expect(flow.load).toBeUndefined();
+		flow.lighter();
+		expect(flow.load).toBeUndefined();
+		flow.heavier();
+		expect(flow.load).toBe(45);
+		flow.heavier();
+		expect(flow.load).toBeGreaterThan(45);
+		for (let i = 0; i < 5; i++) flow.lighter();
+		expect(flow.load).toBeUndefined();
+	});
+
+	it.each([undefined, 0, -45, Number.NaN])('done() with a weight of %s saves nothing and stays on the step (rules out guarding only the button, or only undefined)', async (load) => {
+		const { h, flow, store } = await atTheSingle();
+		flow.load = load;
+		await flow.done();
+		expect(flow.saved).toBeUndefined();
+		expect(flow.step?.movement).toBe('clean_and_jerk');
+		expect(await store.pending(10)).toEqual([]);
+		expect(h.syncRequests()).toBe(0);
+	});
+
+	it.each([0.5, 33, 102.5, 135])('a weight of %s lb is saved as typed: one clean and jerk set of one rep (rules out rounding to plates, a 45 lb floor, or a saved prescription load)', async (load) => {
+		const { flow, store } = await atTheSingle();
+		flow.load = load;
+		await flow.done();
+		expect(await store.entries()).toMatchObject([{ sessionId: 'evo5-w01-fri', movement: 'clean_and_jerk', setIndex: 0, reps: 1, load }]);
+	});
+
+	it('the typed weight stays on the single: every deadlift set keeps its own lift, load and reps (rules out the weight carrying into later sets)', async () => {
+		const { flow, store } = await atTheSingle();
+		flow.load = 155;
+		for (let i = 0; i < 4; i++) {
+			await flow.done();
+			flow.advance();
+		}
+		expect(flow.onSession).toBe(true);
+		const entries = (await store.entries()).toSorted((a, b) => a.blockIndex - b.blockIndex || a.setIndex - b.setIndex);
+		expect(entries.map((r) => [r.movement, r.load, r.reps])).toEqual([
+			['clean_and_jerk', 155, 1],
+			['deadlift', 180, 5],
+			['deadlift', 210, 5],
+			['deadlift', 240, 5]
+		]);
+	});
+
+	it('Skip logs nothing, asks for no sync and moves to the first deadlift set (rules out saving a zero or empty record)', async () => {
+		const { h, flow, store } = await atTheSingle();
+		flow.load = 135;
+		flow.skip();
+		expect(flow.step).toMatchObject({ movement: 'deadlift', setIndex: 0 });
+		expect(flow.saved).toBeUndefined();
+		expect(flow.load).toBeUndefined();
+		expect(await store.pending(10)).toEqual([]);
+		expect(h.syncRequests()).toBe(0);
+	});
+
+	it('a skipped single does not block finishing, and a reload returns to the Session step (rules out counting it as an open set)', async () => {
+		const { h, flow, store } = await atTheSingle();
+		flow.skip();
+		for (let i = 0; i < 3; i++) {
+			await flow.done();
+			flow.advance();
+		}
+		expect(flow.onSession).toBe(true);
+		const reloaded = await reopen(h);
+		expect(reloaded.onSession).toBe(true);
+		reloaded.sessionRpe = 6;
+		await reloaded.done();
+		expect([...(await store.sessions()).values()]).toMatchObject([{ sessionId: 'evo5-w01-fri', rpe: 6 }]);
+		expect((await store.entries()).map((r) => r.movement)).toEqual(['deadlift', 'deadlift', 'deadlift']);
+		expect((await reopen(h)).savedSession?.rpe).toBe(6);
+	});
+
+	it('a skip survives a reload once a later set is logged, resting or not (rules out a reload going back to the single)', async () => {
+		const { h, flow } = await atTheSingle();
+		flow.skip();
+		await flow.done();
+		const resting = await reopen(h);
+		expect(resting.step).toMatchObject({ movement: 'deadlift', setIndex: 0 });
+		expect(resting.saved?.id).toBe(flow.saved?.id);
+		resting.advance();
+		expect((await reopen(h)).step).toMatchObject({ movement: 'deadlift', setIndex: 1 });
+	});
+
+	it('a reload before the single is reached or skipped opens on it, still empty (rules out treating every unlogged single as skipped)', async () => {
+		const { h } = await atTheSingle();
+		const reloaded = await reopen(h);
+		expect(reloaded.step?.movement).toBe('clean_and_jerk');
+		expect(reloaded.load).toBeUndefined();
+	});
+
+	it('skip() does nothing on a deadlift set, a saved single or the Session step (rules out skipping any set)', async () => {
+		const { flow } = await atTheSingle();
+		flow.load = 135;
+		await flow.done();
+		flow.skip();
+		expect(flow.step?.movement).toBe('clean_and_jerk');
+		expect(flow.saved?.load).toBe(135);
+		flow.advance();
+		flow.skip();
+		expect(flow.step).toMatchObject({ movement: 'deadlift', setIndex: 0 });
+		flow.finishEarly();
+		flow.skip();
+		expect(flow.onSession).toBe(true);
+	});
+
+	it('no planned step other than the single can be skipped or needs a typed weight (rules out a skip keyed to a missing load, as bodyweight sets have)', () => {
+		let others = 0;
+		for (const session of plannedSessions) {
+			const flow = harness(session).flow();
+			const steps = flow.steps.filter((step) => session.id !== friday.id || step.movement !== 'clean_and_jerk');
+			others += steps.length;
+			expect(steps.filter((step) => step.enterLoad), session.id).toEqual([]);
+			if (session.id === friday.id || flow.steps.length === 0) continue;
+			flow.skip();
+			expect(flow.index, session.id).toBe(0);
+			expect(flow.loadMissing, session.id).toBe(false);
+		}
+		expect(others).toBeGreaterThan(100);
+	});
+
+	it('Undo keeps the weight, and saving again keeps it (rules out Undo emptying the field)', async () => {
+		const { flow, store } = await atTheSingle();
+		flow.load = 132.5;
+		await flow.done();
+		await flow.undo();
+		expect(flow.load).toBe(132.5);
+		expect(await store.entries()).toEqual([]);
+		await flow.done();
+		expect(await store.entries()).toMatchObject([{ load: 132.5, reps: 1 }]);
+	});
+
+	it('reopening a logged single shows its weight, and Undo there keeps it (rules out reopening empty, or with the bar)', async () => {
+		const { h, flow } = await atTheSingle();
+		flow.load = 132.5;
+		await flow.done();
+		const reopened = await reopen(h);
+		expect(reopened.step?.movement).toBe('clean_and_jerk');
+		expect([reopened.saved?.load, reopened.load]).toEqual([132.5, 132.5]);
+		await reopened.undo();
+		expect(reopened.load).toBe(132.5);
+	});
+
+	it('a Skip pressed while Done is still saving does not show the single as the first deadlift set (rules out a save landing on the step moved to)', async () => {
+		const { flow, store } = await atTheSingle();
+		flow.load = 135;
+		const saving = flow.done();
+		flow.skip();
+		await saving;
+		expect(await store.entries()).toMatchObject([{ movement: 'clean_and_jerk', load: 135 }]);
+		expect(flow.saved === undefined || flow.saved.movement === flow.step?.movement).toBe(true);
+	});
+});
+

@@ -8,6 +8,7 @@
 	import { deviceId } from './device.ts';
 	import { dayRecords } from './effects.svelte.ts';
 	import { newActivity, newTimeOff } from './entry.ts';
+	import EffortButtons from '#lib/ui/EffortButtons.svelte';
 	import { maxRpe, minRpe } from './session-step.ts';
 
 	let {
@@ -32,11 +33,11 @@
 	let timeOff = $state.raw(untrack(() => existing));
 	let name = $state('');
 	let minutes = $state<number | undefined>();
-	let rpe = $state(5);
+	let rpe = $state<number | undefined>();
 	let until = $state(false);
 
 	const uid = $props.id();
-	const ready = $derived(name.trim().length > 0 && Number.isInteger(minutes) && (minutes ?? 0) > 0);
+	const ready = $derived(name.trim().length > 0 && Number.isInteger(minutes) && (minutes ?? 0) > 0 && rpe !== undefined);
 	const span = $derived(!timeOff ? undefined : timeOff.to === undefined ? 'open' : timeOff.to === timeOff.from && !until ? 'day' : 'until');
 
 	const show = (dialog: HTMLDialogElement) => dialog.showModal();
@@ -63,7 +64,7 @@
 
 	async function saveActivity(event: SubmitEvent): Promise<void> {
 		event.preventDefault();
-		if (!ready || minutes === undefined) return;
+		if (!ready || minutes === undefined || rpe === undefined) return;
 		if (skipped) await dayRecords.addTimeOff(newTimeOff({ from: date, to: date, reason: 'other_activity' }, deviceId()));
 		await dayRecords.addActivity(newActivity({ date, name: name.trim(), minutes, rpe }, deviceId()));
 		onclose();
@@ -116,10 +117,8 @@
 			<form onsubmit={saveActivity}>
 				<label class="field"><span>Activity</span><input type="text" maxlength="40" autocomplete="off" bind:value={name} /></label>
 				<label class="field"><span>Minutes</span><input class="num" type="number" inputmode="numeric" min="1" max="1440" bind:value={minutes} /></label>
-				<label class="field">
-					<span>Effort <span class="num">{rpe}</span></span>
-					<input type="range" min={minRpe} max={maxRpe} bind:value={rpe} aria-label="Effort" />
-				</label>
+				<div class="field"><span>Effort</span></div>
+				<EffortButtons bind:value={rpe} min={minRpe} max={maxRpe} label="Effort" />
 				<div class="end"><button type="submit" class="primary" disabled={!ready}>Save</button></div>
 			</form>
 		{/if}
@@ -238,11 +237,6 @@
 		width: 100%;
 		padding: 12px;
 		resize: none;
-	}
-
-	input[type='range'] {
-		padding: 0;
-		accent-color: var(--accent);
 	}
 
 	summary {

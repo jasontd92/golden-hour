@@ -2,6 +2,7 @@
 	import { untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import type { PlanSession } from '#lib/domain/plan.ts';
+	import EffortButtons from '#lib/ui/EffortButtons.svelte';
 	import { estimatedOneRm } from '#lib/domain/strength.ts';
 	import { deviceId } from './device.ts';
 	import { logSync, requestSync, restCountdown, resumeOnOpen } from './effects.svelte.ts';
@@ -31,7 +32,6 @@
 	const rest = restCountdown(() => flow.restEndsAt);
 
 	let noteOpen = $state(false);
-	const efforts = Array.from({ length: maxRpe - minRpe + 1 }, (_, i) => minRpe + i);
 	const rpeChoices = Array.from({ length: 19 }, (_, i) => 1 + i / 2);
 	const status = $derived(!logSync.online ? 'Offline' : logSync.notSynced ? 'Not synced' : undefined);
 
@@ -68,11 +68,7 @@
 				</div>
 			{:else}
 				<div class="swap session-fields">
-					<div class="efforts" role="group" aria-label="RPE">
-						{#each efforts as effort (effort)}
-							<button type="button" class="effort num" aria-pressed={flow.sessionRpe === effort} onclick={() => (flow.sessionRpe = effort)}>{effort}</button>
-						{/each}
-					</div>
+					<EffortButtons bind:value={flow.sessionRpe} min={minRpe} max={maxRpe} label="RPE" />
 					<span class="count-label">RPE</span>
 					{#if flow.scored}
 						{@const field = scoreField[flow.scored.type]}
@@ -119,7 +115,10 @@
 		{@const step = flow.step}
 		<main>
 			<div class="target">
-				{#if step.load === undefined}
+				{#if step.enterLoad}
+					<div class="load session-title">{stepTitle(step).split(' · ')[0]}</div>
+					<div class="sub">Last sound single</div>
+				{:else if step.load === undefined}
 					<div class="load bodyweight">Bodyweight</div>
 					<div class="sub">{repsTarget(step)}</div>
 				{:else}
@@ -130,14 +129,23 @@
 			{#if flow.saved}
 				{@const saved = flow.saved}
 				<div class="swap saved" data-testid="saved">
-					<div class="saved-reps">{saved.reps} {saved.reps === 1 ? 'rep' : 'reps'} saved</div>
-					{#if saved.load !== undefined}
+					<div class="saved-reps">{#if step.enterLoad}{saved.load} lb saved{:else}{saved.reps} {saved.reps === 1 ? 'rep' : 'reps'} saved{/if}</div>
+					{#if saved.load !== undefined && !step.enterLoad}
 						<div class="estimate">Estimated max <span class="num">{estimatedOneRm(saved.load, saved.reps)}</span> lb</div>
 					{/if}
 					{#if rest.left !== undefined}
 						<div class="rest num" role="timer">{formatRest(rest.left)}</div>
 						<div class="rest-label">rest</div>
 					{/if}
+				</div>
+			{:else if step.enterLoad}
+				<div class="swap stepper">
+					<button type="button" class="step" aria-label="Lighter" onclick={() => flow.lighter()}>−</button>
+					<label class="count">
+						<input class="num weight" type="number" inputmode="decimal" min="0" step="any" placeholder="–" aria-label="Weight" bind:value={() => flow.load ?? null, (v) => (flow.load = v ?? undefined)} />
+						<span class="count-label">lb</span>
+					</label>
+					<button type="button" class="step" aria-label="Heavier" onclick={() => flow.heavier()}>+</button>
 				</div>
 			{:else}
 				<div class="swap stepper">
@@ -164,7 +172,8 @@
 		{/if}
 		<footer>
 			{#if !flow.saved}
-				<button type="button" class="primary" onclick={done}>Done</button>
+				<button type="button" class="primary" disabled={flow.loadMissing} onclick={done}>Done</button>
+				{#if step.enterLoad}<button type="button" class="secondary" onclick={() => flow.skip()}>Skip</button>{/if}
 				<button
 					type="button"
 					class="secondary"
@@ -274,25 +283,6 @@
 		gap: 28px;
 	}
 
-	.efforts {
-		display: grid;
-		grid-template-columns: repeat(5, 56px);
-		gap: 10px;
-	}
-
-	.effort {
-		height: 56px;
-		border: 0;
-		border-radius: 16px;
-		background: var(--bg-glass);
-		color: var(--text-primary);
-		font-size: 22px;
-	}
-
-	.effort[aria-pressed='true'] {
-		background: var(--accent);
-		color: var(--bg-base);
-	}
 
 	.score {
 		display: flex;
@@ -369,6 +359,21 @@
 	.count .num {
 		font-size: 44px;
 		font-weight: 600;
+	}
+
+	.weight {
+		width: 4ch;
+		border: 0;
+		background: transparent;
+		color: var(--text-primary);
+		font-size: 44px;
+		font-weight: 600;
+		text-align: center;
+		appearance: textfield;
+	}
+
+	.weight::-webkit-inner-spin-button {
+		appearance: none;
 	}
 
 	.count-label,

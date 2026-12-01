@@ -3,7 +3,7 @@ import type { PlanSession, SessionId } from '#lib/domain/plan.ts';
 import { newLogEntry, newSessionLog } from './entry.ts';
 import { restSeconds, wallClock, type Rest } from './rest.ts';
 import { readScore, scoredPrescription, scoreText, type ScoredPrescription } from './session-step.ts';
-import { loggedAt, logSteps, nextLabel, type LogStep } from './steps.ts';
+import { loggedAt, logSteps, nextLabel, passedOver, type LogStep } from './steps.ts';
 import type { LogStore } from './store.ts';
 
 export interface FlowDeps {
@@ -15,11 +15,15 @@ export interface FlowDeps {
 	now?: () => Date;
 }
 
+const emptyBar = 45;
+const loadStep = 5;
+
 export const sessionStepLabel = 'Session';
 
 export class LogFlow {
 	index = $state(0);
 	reps = $state(0);
+	load = $state<number | undefined>();
 	rpe = $state<number | undefined>();
 	note = $state('');
 	saved = $state<LogRecord | undefined>();
@@ -69,6 +73,7 @@ export class LogFlow {
 		this.saved = saved;
 		this.restEndsAt = restEndsAt;
 		this.reps = saved?.reps ?? this.steps[index]?.reps ?? 0;
+		this.load = saved?.load;
 		this.rpe = saved?.rpe;
 		this.note = saved?.note ?? '';
 		this.savedSession = undefined;
@@ -90,7 +95,8 @@ export class LogFlow {
 		this.#existing = await store.sessionOn(this.sessionDate);
 		const sessionLog = this.#existing?.deletedAt ? undefined : this.#existing;
 		const logged = loggedAt(this.steps, records);
-		const firstOpen = logged.findIndex((record) => !record);
+		const skipped = passedOver(this.steps, logged);
+		const firstOpen = logged.findIndex((record, i) => !record && !skipped[i]);
 		const lastIndex = (firstOpen === -1 ? this.steps.length : firstOpen) - 1;
 		const last = logged[lastIndex];
 		const rest = this.#deps.recallRest();
@@ -101,8 +107,26 @@ export class LogFlow {
 		this.ready = true;
 	}
 
+	lighter(): void {
+		if (this.load !== undefined) this.load = this.load <= emptyBar ? undefined : this.load - loadStep;
+	}
+
+	heavier(): void {
+		this.load = this.load === undefined ? emptyBar : this.load + loadStep;
+	}
+
+	get loadMissing(): boolean {
+		return this.step?.enterLoad === true && !(this.load !== undefined && this.load > 0);
+	}
+
+	skip(): void {
+		if (this.#busy || !this.step?.enterLoad || this.saved) return;
+		this.#deps.keepRest(undefined);
+		this.#next();
+	}
+
 	finishEarly(): void {
-		this.#showSession();
+		if (!this.#busy) this.#showSession();
 	}
 
 	less(): void {
@@ -126,7 +150,8 @@ export class LogFlow {
 	async done(): Promise<void> {
 		if (this.onSession) return this.#doneSession();
 		const step = this.step;
-		if (!step || this.saved) return;
+		const load = step?.enterLoad ? this.load : step?.load;
+		if (!step || this.saved || this.loadMissing) return;
 		await this.#guarded(async () => {
 			const note = this.note.trim();
 			const entry = newLogEntry(
@@ -138,7 +163,7 @@ export class LogFlow {
 					setIndex: step.setIndex,
 					movement: step.movement,
 					reps: this.reps,
-					...(step.load === undefined ? {} : { load: step.load }),
+					...(load === undefined ? {} : { load }),
 					...(this.rpe === undefined ? {} : { rpe: this.rpe }),
 					...(note ? { note } : {})
 				},
@@ -193,6 +218,10 @@ export class LogFlow {
 	advance(): void {
 		if (!this.saved || this.onSession) return;
 		this.#deps.keepRest(undefined);
+		this.#next();
+	}
+
+	#next(): void {
 		if (this.index + 1 === this.steps.length) this.#showSession();
 		else this.#show(this.index + 1);
 	}

@@ -53,6 +53,25 @@ describe('logSteps', () => {
 	});
 });
 
+describe('the Friday clean and jerk single', () => {
+	const friday = PlanWeek.parse(weekOne).find((s) => s.id === 'evo5-w01-fri')!;
+	const steps = logSteps(friday);
+
+	it('is one step of one rep with no load, then the three deadlift sets (rules out logging the build-up, or a prescribed load)', () => {
+		expect(steps.map((s) => [s.movement, s.load, s.reps, s.setCount, s.enterLoad])).toEqual([
+			['clean_and_jerk', undefined, 1, 1, true],
+			['deadlift', 180, 5, 3, undefined],
+			['deadlift', 210, 5, 3, undefined],
+			['deadlift', 240, 5, 3, undefined]
+		]);
+	});
+
+	it('is announced and titled as a single (rules out it taking the deadlift title or label)', () => {
+		expect(stepTitle(steps[0]!)).toBe('Clean and jerk · 1 of 1');
+		expect(nextLabel(steps, 0)).toBe('180 × 5');
+	});
+});
+
 describe('a max set with no target', () => {
 	const steps = logSteps(PlanWeek.parse(weekThirteen)[1]!);
 	const dips = steps.findIndex((s) => s.movement === 'dip');

@@ -278,6 +278,10 @@
 										"load": {
 											"type": "number",
 											"exclusiveMinimum": 0
+										},
+										"enterLoad": {
+											"type": "boolean",
+											"const": true
 										}
 									},
 									"required": [
