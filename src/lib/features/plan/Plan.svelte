@@ -332,12 +332,16 @@
 		padding: 0 var(--cell-pad);
 		display: flex;
 		align-items: center;
-		gap: 8px;
+		gap: 4px;
 		background: transparent;
 		color: var(--text-primary);
 		font-size: 13px;
 		text-align: left;
 		cursor: pointer;
+	}
+
+	.day .trunc {
+		letter-spacing: -0.04em;
 	}
 
 	.cell::before {

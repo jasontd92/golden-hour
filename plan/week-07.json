@@ -44,7 +44,7 @@
 				"detail": [
 					{ "label": "Read it", "text": "3 or more clean reps is a pass; 5 is the target and the end of the set. Under 3 is a fail. Say so in the log if any Leader 2 rep was missed or ugly." },
 					{ "label": "Scaling", "text": "Stop at the first rep that slows badly or loses form; it does not count. No missed reps, and use safeties on squat and press. If a ramp set (70, 80, 90) is not clean, skip the 100% set and log it as 0. If the test session is skipped, the training max holds for that lift." },
-					{ "label": "Rest", "text": "2 min" }
+					{ "label": "Rest", "text": "Main sets 2 min, 3 min before the last set." }
 				]
 			},
 			{
@@ -129,7 +129,7 @@
 				"detail": [
 					{ "label": "Read it", "text": "3 or more clean reps is a pass; 5 is the target and the end of the set. Under 3 is a fail. Say so in the log if any Leader 2 rep was missed or ugly." },
 					{ "label": "Scaling", "text": "Stop at the first rep that slows badly or loses form; it does not count. No missed reps, and use safeties on squat and press. If a ramp set (70, 80, 90) is not clean, skip the 100% set and log it as 0. If the test session is skipped, the training max holds for that lift." },
-					{ "label": "Rest", "text": "2 min" }
+					{ "label": "Rest", "text": "Main sets 2 min, 3 min before the last set." }
 				]
 			},
 			{
@@ -313,7 +313,7 @@
 				"detail": [
 					{ "label": "Read it", "text": "3 or more clean reps is a pass; 5 is the target and the end of the set. Under 3 is a fail. Say so in the log if any Leader 2 rep was missed or ugly." },
 					{ "label": "Scaling", "text": "Stop at the first rep that slows badly or loses form; it does not count. No missed reps, and use safeties on squat and press. If a ramp set (70, 80, 90) is not clean, skip the 100% set and log it as 0. If the test session is skipped, the training max holds for that lift." },
-					{ "label": "Rest", "text": "2 min" }
+					{ "label": "Rest", "text": "Main sets 2 min, 3 min before the last set." }
 				]
 			},
 			{

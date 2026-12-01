@@ -52,7 +52,7 @@
 				"coach": "wendler",
 				"detail": [
 					{ "label": "Scaling", "text": "Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set and log it; do not chase it. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last. Any missed or ugly Leader 2 rep keeps the training max where it is even if the Week 7 test passes." },
-					{ "label": "Rest", "text": "2 min" }
+					{ "label": "Rest", "text": "Main sets 2 min. Back-off sets 60-90 s." }
 				]
 			},
 			{
@@ -148,7 +148,7 @@
 				"coach": "wendler",
 				"detail": [
 					{ "label": "Scaling", "text": "Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set and log it; do not chase it. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last. Any missed or ugly Leader 2 rep keeps the training max where it is even if the Week 7 test passes." },
-					{ "label": "Rest", "text": "2 min" }
+					{ "label": "Rest", "text": "Main sets 2 min. Back-off sets 60-90 s." }
 				]
 			},
 			{
@@ -340,7 +340,7 @@
 				"coach": "wendler",
 				"detail": [
 					{ "label": "Scaling", "text": "Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set and log it; do not chase it. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last. Any missed or ugly Leader 2 rep keeps the training max where it is even if the Week 7 test passes." },
-					{ "label": "Rest", "text": "2 min" }
+					{ "label": "Rest", "text": "Main sets 2 min. Back-off sets 60-90 s." }
 				]
 			},
 			{

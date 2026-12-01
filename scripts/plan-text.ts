@@ -76,6 +76,15 @@ export function parseWeek(markdown: string): Day[] {
 }
 
 const wording: [RegExp, string][] = [
+	[/ An indoor track with another lap length is fine: run the nearest measured d and use [^.]*\./g, ' An indoor track with another lap length is fine: keep the same pace.'],
+	[/; another lap length is fine, with [^.]*\./g, '; another lap length is fine at the same pace.'],
+	[/ Pacing is \[INFERENCE\]: no 10k plan in my sources \(§8\)\./g, ''],
+	[/log as `?T10k_re`?; [^;]*is the next block's P10k/gi, "log the time; it sets the next block's 10k pace"],
+	[/there is no retest FF_s/g, 'there is no retest fatigue factor'],
+	[/\bFF_s at the retest: [^,]*,/g, 'The fatigue factor at the retest, worked out from both times,'],
+	[/\bFF_s = [^.]*\. The bands/g, 'Work out the fatigue factor from the two times. The bands'],
+	[/\b0\.(\d)0? CJ\b/g, '$10% of your Week 1 clean and jerk'],
+	[/\bM-G-W\b/g, 'weights, gymnastics and bike'],
 	[/ Ending early \[INFERENCE\]\./g, ''],
 	[/\s*\[INFERENCE[^\]]*\]/g, ''],
 	[/\s*\((?:shape |§)[^)]*\)/g, ''],
@@ -154,10 +163,15 @@ const wording: [RegExp, string][] = [
 	[/ {2,}/g, ' ']
 ];
 
-export const plainWords = (text: string): string =>
-	wording.reduce((out, [pattern, to]) => out.replaceAll(pattern, to), text).trim();
+const sentenceStart = /(?<!\b[A-Z]|e\.g|i\.e)([.!?] )([a-z])/g;
 
-const shorthand = /\{\{|§|INFERENCE|\bFSL\b|\bTM\b|\bTM_|\b[A-Z]+\d*_\w+|\be1RM\b|\blongest_30d\b|\bP10k\b|\bT400\b|\bTmile\b|\bPRO\b|\bIF\(|\w+_x\b|reps7|hold2/;
+export const plainWords = (text: string): string =>
+	wording
+		.reduce((out, [pattern, to]) => out.replaceAll(pattern, to), text)
+		.replaceAll(sentenceStart, (_, stop: string, letter: string) => stop + letter.toUpperCase())
+		.trim();
+
+const shorthand = /\{\{|§|INFERENCE|\bCJ\b|\bmy sources\b|\bFSL\b|\bTM\b|\bTM_|\b[A-Z]+\d*_\w+|\be1RM\b|\blongest_30d\b|\bP10k\b|\bT400\b|\bTmile\b|\bPRO\b|\bIF\(|\w+_x\b|reps7|hold2/;
 
 export function assertPlain(text: string, where: string): string {
 	const found = shorthand.exec(text);

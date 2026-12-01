@@ -115,7 +115,7 @@ export function weekSummary(plan: readonly PlanSession[], week: number): WeekSum
 		const found = sets.find((p) => p.lift === lift);
 		return found ? [{ lift, value: found.trainingMax }] : [];
 	});
-	const longRun = sessions.find((s) => weekdayIndex(s.date) === 5);
+	const longRun = sessions.find((s) => weekdayIndex(s.date) === 5 && s.tests === undefined);
 	const runMinutes = longRun?.blocks.filter((b) => b.kind === 'conditioning').map((b) => b.minutes) ?? [];
 	return {
 		week,

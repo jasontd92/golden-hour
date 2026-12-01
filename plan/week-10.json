@@ -46,7 +46,7 @@
 				"detail": [
 					{ "label": "Rec center", "text": "If it is not available and the fallback metcon is used, lift at home, same sets, still no back-off sets." },
 					{ "label": "Scaling", "text": "Every rep clean, bar speed steady. Stop a set when a rep slows badly or form breaks; never miss. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last." },
-					{ "label": "Rest", "text": "2 min" }
+					{ "label": "Rest", "text": "Main sets 2 min, 3 min before the PR set." }
 				]
 			},
 			{
@@ -70,7 +70,7 @@
 				"coach": "glassman",
 				"detail": [
 					{ "label": "How", "text": "Planned session RPE 9 (test). 4 rounds for time: 500 m row, 25 ab-mat sit-ups, 400 m run, 15 hand-release push-ups. History 21:43 (2022), 21:45 (Nov 2026, rec center while traveling). Fallback (no rec center, or trigger): 20 min AMRAP: 0.3 mi bike, 15 ab-mat sit-ups, 8 DB hang power cleans (35s). Run condition: only if every run of Week 8-Week 9 was completed pain-free; otherwise use the fallback." },
-					{ "label": "Purpose", "text": "Mixed work with running. Runs by feel, splits logged; 1.0 mi run total counts in weekly miles. Not fresh (after squat). If the fatigue rule fired in Week 9, this Monday uses the fallback. If it fired by Week 9 Wed, Week 9 Fri is also easy practice; if it fired on Week 9 Fri, Week 10 Fri is easy practice. log the time." },
+					{ "label": "Purpose", "text": "Mixed work with running. Runs by feel, splits logged; 1.0 mi run total counts in weekly miles. Not fresh (after squat). If the fatigue rule fired in Week 9, this Monday uses the fallback. If it fired by Week 9 Wed, Week 9 Fri is also easy practice; if it fired on Week 9 Fri, Week 10 Fri is easy practice. Log the time." },
 					{ "label": "Scaling", "text": "3 rounds, then 300 m runs, then knee push-ups; log it as scaled." }
 				]
 			},
@@ -123,6 +123,7 @@
 							{ "pct": 0.95, "reps": 1, "amrap": true }
 						]
 					},
+					{ "kind": "freeText", "text": "Joker, only if the PR set was 3 or more clean reps and the bar moved fast, and the shoulders are not tired: one single @ 145 after 3 min rest, before back-off sets. Never miss; otherwise skip it. No other Joker in the block." },
 					{
 						"kind": "percentSets",
 						"lift": "shoulder_press",
@@ -132,14 +133,13 @@
 							{ "pct": 0.75, "reps": 5, "amrap": false },
 							{ "pct": 0.75, "reps": 5, "amrap": false }
 						]
-					},
-					{ "kind": "freeText", "text": "Joker: one single @ 145 after 3 min rest, before back-off sets. Never miss; otherwise skip it. No other Joker in the block." }
+					}
 				],
 				"notes": "Last set: 5 reps ends it",
 				"coach": "wendler",
 				"detail": [
 					{ "label": "Scaling", "text": "Every rep clean, bar speed steady. Stop a set when a rep slows badly or form breaks; never miss. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last." },
-					{ "label": "Rest", "text": "2 min" }
+					{ "label": "Rest", "text": "Main sets 2 min, 3 min before the PR set. Back-off sets 60-90 s." }
 				]
 			},
 			{
@@ -330,7 +330,7 @@
 				"coach": "wendler",
 				"detail": [
 					{ "label": "Scaling", "text": "Every rep clean, bar speed steady. Stop a set when a rep slows badly or form breaks; never miss. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last." },
-					{ "label": "Rest", "text": "2 min" }
+					{ "label": "Rest", "text": "Main sets 2 min, 3 min before the PR set. Back-off sets 60-90 s." }
 				]
 			},
 			{

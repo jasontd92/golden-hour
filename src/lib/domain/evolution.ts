@@ -47,6 +47,6 @@ export const PlanInputs = z.strictObject({
 	lSitSeconds: measured,
 	missedRepInCycle1: perLift(z.boolean()),
 	missedRepInCycle2: perLift(z.boolean()),
-	testReps: perLift(measured)
+	testReps: perLift(z.union([measured, z.literal('skipped')]))
 });
 export type PlanInputs = z.infer<typeof PlanInputs>;

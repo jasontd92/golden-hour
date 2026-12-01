@@ -19,7 +19,7 @@
 			{
 				"name": "Warm-up",
 				"kind": "warmup",
-				"minutes": 10,
+				"minutes": 8,
 				"hard": false,
 				"prescriptions": [
 					{ "kind": "freeText", "text": "General warm-up." }
@@ -32,51 +32,30 @@
 				"hard": true,
 				"prescriptions": [
 					{ "kind": "freeText", "text": "Back squat" },
-					{
-						"kind": "percentSets",
-						"lift": "back_squat",
-						"trainingMax": 255,
-						"sets": [
-							{ "pct": 0.4, "reps": 5, "amrap": false },
-							{ "pct": 0.6, "reps": 3, "amrap": false },
-							{ "pct": 0.75, "reps": 1, "amrap": false },
-							{ "pct": 0.83, "reps": 1, "amrap": false },
-							{ "pct": 0.9, "reps": 1, "amrap": false },
-							{ "pct": 0.97, "reps": 1, "amrap": false }
-						]
-					},
+					{ "kind": "fixedSets", "movement": "back_squat", "sets": 1, "reps": 5, "load": 100 },
+					{ "kind": "fixedSets", "movement": "back_squat", "sets": 1, "reps": 3, "load": 155 },
+					{ "kind": "fixedSets", "movement": "back_squat", "sets": 1, "reps": 1, "load": 190 },
+					{ "kind": "fixedSets", "movement": "back_squat", "sets": 1, "reps": 1, "load": 210 },
+					{ "kind": "fixedSets", "movement": "back_squat", "sets": 1, "reps": 1, "load": 230 },
+					{ "kind": "fixedSets", "movement": "back_squat", "sets": 1, "reps": 1, "load": 245 },
 					{ "kind": "freeText", "text": "Third attempt by feel, up to 260" },
 					{ "kind": "fixedSets", "movement": "back_squat", "sets": 1, "reps": 1 },
 					{ "kind": "freeText", "text": "Shoulder press" },
-					{
-						"kind": "percentSets",
-						"lift": "shoulder_press",
-						"trainingMax": 160,
-						"sets": [
-							{ "pct": 0.4, "reps": 5, "amrap": false },
-							{ "pct": 0.6, "reps": 3, "amrap": false },
-							{ "pct": 0.75, "reps": 1, "amrap": false },
-							{ "pct": 0.83, "reps": 1, "amrap": false },
-							{ "pct": 0.9, "reps": 1, "amrap": false },
-							{ "pct": 0.97, "reps": 1, "amrap": false }
-						]
-					},
+					{ "kind": "fixedSets", "movement": "shoulder_press", "sets": 1, "reps": 5, "load": 65 },
+					{ "kind": "fixedSets", "movement": "shoulder_press", "sets": 1, "reps": 3, "load": 95 },
+					{ "kind": "fixedSets", "movement": "shoulder_press", "sets": 1, "reps": 1, "load": 120 },
+					{ "kind": "fixedSets", "movement": "shoulder_press", "sets": 1, "reps": 1, "load": 135 },
+					{ "kind": "fixedSets", "movement": "shoulder_press", "sets": 1, "reps": 1, "load": 145 },
+					{ "kind": "fixedSets", "movement": "shoulder_press", "sets": 1, "reps": 1, "load": 155 },
 					{ "kind": "freeText", "text": "Third attempt by feel, up to 165" },
 					{ "kind": "fixedSets", "movement": "shoulder_press", "sets": 1, "reps": 1 },
 					{ "kind": "freeText", "text": "Deadlift" },
-					{
-						"kind": "percentSets",
-						"lift": "deadlift",
-						"trainingMax": 335,
-						"sets": [
-							{ "pct": 0.4, "reps": 5, "amrap": false },
-							{ "pct": 0.6, "reps": 3, "amrap": false },
-							{ "pct": 0.75, "reps": 1, "amrap": false },
-							{ "pct": 0.83, "reps": 1, "amrap": false },
-							{ "pct": 0.9, "reps": 1, "amrap": false },
-							{ "pct": 0.97, "reps": 1, "amrap": false }
-						]
-					},
+					{ "kind": "fixedSets", "movement": "deadlift", "sets": 1, "reps": 5, "load": 135 },
+					{ "kind": "fixedSets", "movement": "deadlift", "sets": 1, "reps": 3, "load": 200 },
+					{ "kind": "fixedSets", "movement": "deadlift", "sets": 1, "reps": 1, "load": 250 },
+					{ "kind": "fixedSets", "movement": "deadlift", "sets": 1, "reps": 1, "load": 280 },
+					{ "kind": "fixedSets", "movement": "deadlift", "sets": 1, "reps": 1, "load": 300 },
+					{ "kind": "fixedSets", "movement": "deadlift", "sets": 1, "reps": 1, "load": 325 },
 					{ "kind": "freeText", "text": "Third attempt by feel, up to 340" },
 					{ "kind": "fixedSets", "movement": "deadlift", "sets": 1, "reps": 1 }
 				],
@@ -105,7 +84,7 @@
 			{
 				"name": "Cool-down",
 				"kind": "cooldown",
-				"minutes": 5,
+				"minutes": 3,
 				"hard": false,
 				"prescriptions": [
 					{ "kind": "freeText", "text": "Easy walk · stretch" }
@@ -206,7 +185,7 @@
 					{ "label": "Where", "text": "The November course if you know it, otherwise a flat measured 6.2137 mi or a certified route. Not a treadmill. Record course, surface, climb, temperature and shoes." },
 					{ "label": "How", "text": "Planned session RPE 9 (test)." },
 					{ "label": "Scaling", "text": "None; it is a test. Pain, illness or unsafe ground: do not run it. It is dropped, not moved into Week 13 (the mile and 400 are there), and the 10k pace stays November's." },
-					{ "label": "Report", "text": "Log; the number you log is the next block's 10k pace; the 10k pace keeps November's value through Week 13. Change from 3183 s, mile splits, RPE. Best-era marks: 47:34 (Oct 2023), 47:47 (Aug 2023). Pacing is: no 10k plan in my sources." },
+					{ "label": "Report", "text": "Log the time; it sets the next block's 10k pace; the 10k pace keeps November's value through Week 13. Change from 3183 s, mile splits, RPE. Best-era marks: 47:34 (Oct 2023), 47:47 (Aug 2023)." },
 					{ "label": "After", "text": "No full-effort running until the Thu mile. The new 10k pace is for the next block." }
 				]
 			}

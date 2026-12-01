@@ -30,8 +30,10 @@ export function planVariables(inputs: PlanInputs): Variables {
 	for (const lift of ['squat', 'press', 'dl'] as const) {
 		const c1 = floorTo(0.85 * inputs.maxes[lift], 5);
 		const c2 = raisedMax(c1, steps[lift], inputs.missedRepInCycle1[lift]);
-		const reps = inputs.testReps[lift];
-		const c3 = reps !== null && reps < 3 ? floorTo(0.9 * c2, 5) : raisedMax(c2, steps[lift], inputs.missedRepInCycle2[lift]);
+		const tested = inputs.testReps[lift];
+		const reps = tested === 'skipped' ? null : tested;
+		const c3 = tested === 'skipped' ? c2 : reps !== null && reps < 3 ? floorTo(0.9 * c2, 5) : raisedMax(c2, steps[lift], inputs.missedRepInCycle2[lift]);
+		values.set(`failed_${lift}`, reps !== null && reps < 3 ? 1 : 0);
 		values.set(`RM_${lift}`, inputs.maxes[lift]);
 		for (const [cycle, value] of [c1, c2, c3].entries()) values.set(`TM_${lift}_c${cycle + 1}`, value);
 	}

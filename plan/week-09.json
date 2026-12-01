@@ -55,7 +55,7 @@
 				"coach": "wendler",
 				"detail": [
 					{ "label": "Scaling", "text": "Every rep clean, bar speed steady. Stop a set when a rep slows badly or form breaks; never miss. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last." },
-					{ "label": "Rest", "text": "2 min" }
+					{ "label": "Rest", "text": "Main sets 2 min, 3 min before the PR set. Back-off sets 60-90 s." }
 				]
 			},
 			{
@@ -145,7 +145,7 @@
 				"coach": "wendler",
 				"detail": [
 					{ "label": "Scaling", "text": "Every rep clean, bar speed steady. Stop a set when a rep slows badly or form breaks; never miss. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last." },
-					{ "label": "Rest", "text": "2 min" }
+					{ "label": "Rest", "text": "Main sets 2 min, 3 min before the PR set. Back-off sets 60-90 s." }
 				]
 			},
 			{
@@ -328,7 +328,7 @@
 				"coach": "wendler",
 				"detail": [
 					{ "label": "Scaling", "text": "Every rep clean, bar speed steady. Stop a set when a rep slows badly or form breaks; never miss. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last." },
-					{ "label": "Rest", "text": "2 min" }
+					{ "label": "Rest", "text": "Main sets 2 min." }
 				]
 			},
 			{

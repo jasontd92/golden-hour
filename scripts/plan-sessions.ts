@@ -87,13 +87,21 @@ function unwellNote(ctx: Context, piece: Piece): string[] {
 	return found && ctx.week === 1 ? [say(ctx, found.replace(/\.$/, ''))] : [];
 }
 
+function restText(main: string, backOff: string | undefined): string {
+	const rest = (source: string) => /[Rr]est (\d[\d-]* (?:min|s))/.exec(source)?.[1];
+	const last = /rest 3 min, then/.test(main) ? ', 3 min before the last set' : /3 before the PR set/.test(main) ? ', 3 min before the PR set' : '';
+	const between = rest(main) ?? '2 min';
+	const after = backOff === undefined ? undefined : rest(backOff);
+	return `Main sets ${between}${last}.${after ? ` Back-off sets ${after}.` : ''}`;
+}
+
 function liftBlock(ctx: Context, piece: Piece): Block {
 	const key = /Squat/.test(piece.heading) ? 'squat' : /Press/.test(piece.heading) ? 'press' : 'dl';
 	const main = field(piece, /^Main/);
 	if (main === undefined) throw new Error(`${ctx.where}: no main sets`);
 	const backOff = field(piece, /^FSL/);
 	const extras = piece.fields.filter((f) => /^(?:Clean and jerk|Joker|Order)/.test(f.label));
-	const spoken = (label: string) => extras.filter((f) => f.label.startsWith(label)).map((f) => text(say(ctx, `${f.label.replace(/, .*/, '')}: ${f.text}`)));
+	const spoken = (label: string) => extras.filter((f) => f.label.startsWith(label)).map((f) => text(say(ctx, `${f.label.startsWith('Joker') ? f.label : f.label.replace(/, .*/, '')}: ${f.text}`)));
 	const order = spoken('Order').length > 0 ? 'Main sets, then handstand push-up max, then back-off sets' : '';
 	const target = /target (\{\{.*?\}\}) reps/.exec(main)?.[1];
 	const notes = [
@@ -111,13 +119,13 @@ function liftBlock(ctx: Context, piece: Piece): Block {
 		prescriptions: [
 			...spoken('Clean and jerk'),
 			percentSets(ctx, main),
-			...(backOff === undefined ? [] : [percentSets(ctx, backOff)]),
-			...spoken('Joker')
+			...spoken('Joker'),
+			...(backOff === undefined ? [] : [percentSets(ctx, backOff)])
 		],
 		...(notes.length > 0 ? { notes: notes.join(' · ') } : {}),
 		detail: detailOf(ctx, [
 			...piece.fields.filter((f) => !internal.test(f.label) && !/^(?:Clean and jerk|Joker|Order)/.test(f.label)),
-			{ label: 'Rest', text: /[Rr]est (\d[^.;{]*)/.exec(main.replace(/, then.*/, ''))?.[1] ?? '2 min' }
+			{ label: 'Rest', text: restText(main, backOff) }
 		])
 	};
 }
@@ -130,15 +138,17 @@ const totalLifts = [
 
 function totalBlock(ctx: Context, piece: Piece): Block {
 	const prescriptions = totalLifts.flatMap(([key, growth]): Prescription[] => {
-		const max = ctx.variables(`RM_${key}`) ?? 0;
+		const oneRepMax = ctx.variables(`RM_${key}`) ?? 0;
+		const failed = ctx.variables(`failed_${key}`) === 1;
+		const max = failed ? (ctx.variables(`TM_${key}_c3`) ?? 0) / 0.85 : oneRepMax;
 		const second = evaluate(`MROUND(0.97*${max},5)`, ctx.variables) ?? 0;
-		const ceiling = Math.max(Math.floor((growth * second) / 5) * 5, max + 5);
+		const ceiling = Math.max(Math.floor((growth * second) / 5) * 5, max >= oneRepMax ? oneRepMax + 5 : 0);
 		const lift = lifts[key];
 		if (!lift) return [];
 		const ramp = [[0.4, 5], [0.6, 3], [0.75, 1], [0.83, 1], [0.9, 1], [0.97, 1]] as const;
 		return [
 			text(lift.name),
-			{ kind: 'percentSets', lift: lift.movement, trainingMax: max, sets: ramp.map(([pct, reps]) => ({ pct, reps, amrap: false })) },
+			...ramp.map(([pct, reps]): Prescription => ({ kind: 'fixedSets', movement: lift.movement, sets: 1, reps, load: evaluate(`MROUND(${pct}*${max},5)`, ctx.variables) ?? max })),
 			text(`Third attempt by feel, up to ${ceiling}`),
 			{ kind: 'fixedSets', movement: lift.movement, sets: 1, reps: 1 }
 		];
@@ -234,7 +244,7 @@ function warmUp(ctx: Context, day: Day): Block[] {
 		{
 			name: 'Warm-up',
 			kind: 'warmup',
-			minutes: /^8 min/.test(stated) ? 8 : 10,
+			minutes: /^8 min/.test(stated) || day.pieces[0]?.heading === 'CrossFit Total' ? 8 : 10,
 			hard: false,
 			prescriptions: [text(say(ctx, stated.replace(/^8 min: /, '')))]
 		}
@@ -276,7 +286,7 @@ function buildSession(inputs: PlanInputs, week: number, day: Day): PlanSession {
 		...(tests ? { label: tests.label, tests: tests.tests } : week === 7 && lifting ? { label: 'Max-rep set' } : {}),
 		signedBy: day.signedBy,
 		location: day.rec ? 'rec' : 'home',
-		blocks: [...warmUp(ctx, day), ...work, ...(ends && !runsItself ? [coolDown] : [])]
+		blocks: [...warmUp(ctx, day), ...work, ...(ends && !runsItself ? [day.pieces[0]?.heading === 'CrossFit Total' ? { ...coolDown, minutes: 3 } : coolDown] : [])]
 	};
 }
 

@@ -44,7 +44,7 @@
 				"coach": "wendler",
 				"detail": [
 					{ "label": "Scaling", "text": "Should feel easy. If any set is not, stop and log it." },
-					{ "label": "Rest", "text": "60-90 s" }
+					{ "label": "Rest", "text": "Main sets 60-90 s." }
 				]
 			},
 			{
@@ -127,7 +127,7 @@
 				"coach": "wendler",
 				"detail": [
 					{ "label": "Scaling", "text": "Should feel easy. If any set is not, stop and log it." },
-					{ "label": "Rest", "text": "60-90 s" }
+					{ "label": "Rest", "text": "Main sets 60-90 s." }
 				]
 			},
 			{
@@ -310,7 +310,7 @@
 				"coach": "wendler",
 				"detail": [
 					{ "label": "Scaling", "text": "Should feel easy. If any set is not, stop and log it." },
-					{ "label": "Rest", "text": "60-90 s" }
+					{ "label": "Rest", "text": "Main sets 60-90 s." }
 				]
 			},
 			{
