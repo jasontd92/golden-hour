@@ -132,7 +132,7 @@
 					},
 					{ "kind": "freeText", "text": "Last set: at least 1, stop at 5, or sooner with one rep left in the tank. The target is a stopping point, not a requirement. Log load and reps." },
 					{ "kind": "freeText", "text": "Projected: assumes the Week 7 test passes. Test missed or no result entered: do not lift these loads; the training max stays until it is entered." },
-					{ "kind": "freeText", "text": "Joker (extra heavier single): 145 × 1, 3 min after the PR set, before back-off sets." },
+					{ "kind": "freeText", "text": "Joker (extra heavier single): 145 × 1, before back-off sets. Rest 3 min first." },
 					{ "kind": "freeText", "text": "Only if the PR set (last set, for extra reps) was 3+ clean, fast reps and the shoulders are fresh." },
 					{ "kind": "freeText", "text": "Never miss; otherwise skip it. No other Joker this block." },
 					{
