@@ -3,6 +3,7 @@ import { sessionId, type PlanInputs, type Weekday } from '#lib/domain/evolution.
 import { coachNames, isHardSession, planWeeks, sessionMinutes, type Block, type Coach, type PlanSession, type PlanWeek } from '#lib/domain/plan.ts';
 import { RulesPage } from '#lib/domain/rules.ts';
 import { blockLines as appLines } from '#lib/features/today/prescription-lines.ts';
+import { blockBody, blockHeader } from '../plan-fixes.ts';
 import { resolveText, planVariables } from '../plan-formula.ts';
 import { generatePlan, weekSource } from '../plan-sessions.ts';
 import { parseWeek, plainWords, type Piece } from '../plan-text.ts';
@@ -19,12 +20,7 @@ export interface Unit {
 
 const dayOf = (session: PlanSession) => session.id.slice(-3) as Weekday;
 
-const blockLines = (block: Block): string[] => [
-	`## ${block.name} | ${block.minutes} min${block.hard ? ' | hard' : ''}${block.optional ? ' | optional, not in the session minutes' : ''}`,
-	...appLines(block).map((line) => `${line.tone === 'quiet' ? 'FACE' : 'WORK'} ${line.text}`),
-	...block.prescriptions.flatMap((p) => (p.kind === 'fixedSets' && p.caption ? [`LOG STEP ${p.caption}`] : [])),
-	...(block.detail ?? []).map((d) => `MORE ${d.label}: ${d.text}`)
-];
+const blockLines = (block: Block): string[] => [blockHeader(block), ...blockBody(block)];
 
 const planningOnly = /^(?:Minutes|Why|Source|Variables|Main|FSL|Purpose)/;
 const bare = (text: string) => text.toLowerCase().replaceAll(/[^a-z0-9]+/g, ' ').trim();
@@ -91,7 +87,7 @@ export const coachesOf = (session: PlanSession): Coach[] => [...new Set(session.
 const frame = (session: PlanSession) =>
 	[
 		`TITLE ${session.title} | ${sessionMinutes(session)} min | ${session.location}${session.label ? ` | ${session.label}` : ''}`,
-		...(session.check ? [`UNDER THE TITLE ${session.check}`] : []),
+		...(session.check?.split('\n').map((line) => `UNDER THE TITLE ${line}`) ?? []),
 		`ORDER ${session.blocks.map((b) => `${b.name} ${b.minutes}${b.hard ? ' hard' : ''}`).join(' > ')}`,
 		`WHY ${session.why}`,
 		...session.blocks.filter((b) => !b.coach).flatMap(blockLines)

@@ -3,7 +3,7 @@ import type { PlanSession, SessionId } from '#lib/domain/plan.ts';
 import { newLogEntry, newSessionLog } from './entry.ts';
 import { restSeconds, wallClock, type Rest } from './rest.ts';
 import { readScore, scoredPrescription, scoreText, type ScoredPrescription } from './session-step.ts';
-import { loggedAt, logSteps, nextLabel, passedOver, type LogStep } from './steps.ts';
+import { canSkip, loggedAt, logSteps, nextLabel, passedOver, type LogStep } from './steps.ts';
 import type { LogStore } from './store.ts';
 
 export interface FlowDeps {
@@ -133,7 +133,7 @@ export class LogFlow {
 	}
 
 	skip(): void {
-		if (this.#busy || !this.step?.enterLoad || this.saved) return;
+		if (this.#busy || !this.step || !canSkip(this.step) || this.saved) return;
 		this.#deps.keepRest(undefined);
 		this.#next();
 	}

@@ -52,7 +52,7 @@
 			{@const text = `${(session.tests?.length ?? 0) > 1 ? `${score.name} ` : 'Last '}${score.score} · ${today ? ago(score.date, today) : score.date}`}
 			{#if score.linked}<a class="last" href={resolve('/progress/benchmarks/[id]', { id: score.workout })}>{text}</a>{:else}<p class="last">{text}</p>{/if}
 		{/each}
-		{#if session.check}<p class="check">{session.check}</p>{/if}
+		{#each session.check?.split('\n') ?? [] as line, i (i)}<p class="check">{line}</p>{/each}
 	</header>
 	<svelte:element this={nested ? 'div' : 'main'} class="blocks">
 		{#each session.blocks as block, i (i)}

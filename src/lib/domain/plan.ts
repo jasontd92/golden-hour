@@ -48,15 +48,19 @@ export const Prescription = z.discriminatedUnion('kind', [
 		trainingMax: loadLb,
 		sets: z.array(PercentSet).min(1)
 	}),
-	z.strictObject({
-		kind: z.literal('fixedSets'),
-		movement: MovementId,
-		sets: positiveInt,
-		reps: positiveInt,
-		load: loadLb.optional(),
-		enterLoad: z.literal(true).optional(),
-		caption: z.string().min(1).max(40).optional()
-	}),
+	z
+		.strictObject({
+			kind: z.literal('fixedSets'),
+			movement: MovementId,
+			name: z.string().min(1).max(40).optional(),
+			sets: positiveInt,
+			reps: positiveInt,
+			repsTo: positiveInt.optional(),
+			load: loadLb.optional(),
+			enterLoad: z.literal(true).optional(),
+			caption: z.string().min(1).max(40).optional()
+		})
+		.refine((p) => p.repsTo === undefined || p.repsTo > p.reps, { message: 'repsTo is above reps' }),
 	z.strictObject({ kind: z.literal('maxReps'), movement: MovementId }),
 	z.strictObject({ kind: z.literal('amrap'), minutes: positiveInt, movements }),
 	z.strictObject({

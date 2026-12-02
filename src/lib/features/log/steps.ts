@@ -11,13 +11,16 @@ export interface LogStep {
 	setIndex: number;
 	setCount: number;
 	movement: MovementId;
+	name?: string;
 	load?: number;
 	reps?: number;
+	repsTo?: number;
 	enterLoad?: true;
 	caption?: string;
 	amrap: boolean;
 	groupSummary: string;
 	backOff?: true;
+	optional?: true;
 }
 
 type SetPosition = Pick<LogRecord, 'blockIndex' | 'prescriptionIndex' | 'setIndex'>;
@@ -52,12 +55,15 @@ function prescriptionSteps(p: Prescription, blockIndex: number, prescriptionInde
 		}
 		case 'fixedSets': {
 			const load = p.load === undefined ? '' : ` at ${p.load}`;
-			const groupSummary = `${capitalize(repsLabel(p.movement, p.reps))} ${p.sets} × ${p.reps}${load}`;
+			const reps = p.repsTo === undefined ? p.reps : `${p.reps}-${p.repsTo}`;
+			const groupSummary = `${p.name ?? capitalize(repsLabel(p.movement, p.reps))} ${p.sets} × ${reps}${load}`;
 			return Array.from({ length: p.sets }, (_, setIndex) => ({
 				...at,
 				setIndex,
 				setCount: p.sets,
 				movement: p.movement,
+				...(p.name === undefined ? {} : { name: p.name }),
+				...(p.repsTo === undefined ? {} : { repsTo: p.repsTo }),
 				...(p.load === undefined ? {} : { load: p.load }),
 				...(p.enterLoad ? { enterLoad: p.enterLoad } : {}),
 				...(p.caption === undefined ? {} : { caption: p.caption }),
@@ -82,23 +88,31 @@ function prescriptionSteps(p: Prescription, blockIndex: number, prescriptionInde
 
 const blockSteps = (block: Block, blockIndex: number): LogStep[] =>
 	block.prescriptions.flatMap((p, i) => {
-		const steps = prescriptionSteps(p, blockIndex, i);
+		const steps = prescriptionSteps(p, blockIndex, i).map((step) => (block.optional ? { ...step, optional: true as const } : step));
 		return backOffAt(block, i) ? steps.map((step) => ({ ...step, backOff: true as const })) : steps;
 	});
 
 export const logSteps = (session: PlanSession): LogStep[] => session.blocks.flatMap((block, b) => blockSteps(block, b));
 
 export const stepTitle = (step: LogStep) =>
-	`${capitalize(movementLabels[step.movement][0])} · ${step.setIndex + 1} of ${step.setCount}`;
+	`${step.name ?? capitalize(movementLabels[step.movement][0])} · ${step.setIndex + 1} of ${step.setCount}`;
+
+export const repRange = (step: LogStep) => (step.repsTo === undefined ? undefined : `${step.reps}-${step.repsTo} reps`);
+
+export const offTarget = (step: LogStep, reps: number) =>
+	step.reps !== undefined && (reps < step.reps || reps > (step.repsTo ?? step.reps));
+
+export const canSkip = (step: LogStep) => step.enterLoad === true || step.optional === true;
 
 export const repsTarget = (step: LogStep) =>
-	step.reps === undefined ? 'max reps' : `${step.reps}${step.amrap ? ' or more' : ''} ${step.reps === 1 ? 'rep' : 'reps'}`;
+	step.reps === undefined ? 'max reps' : (repRange(step) ?? `${step.reps}${step.amrap ? ' or more' : ''} ${step.reps === 1 ? 'rep' : 'reps'}`);
 
 export function nextLabel(steps: readonly LogStep[], index: number): string | undefined {
 	const next = steps[index + 1];
 	if (!next) return undefined;
 	if (next.setIndex === 0 || next.reps === undefined) return next.groupSummary;
-	return next.load === undefined ? `${next.reps} ${repsLabel(next.movement, next.reps)}` : loadedSet(next.load, next.reps, next.amrap);
+	if (next.load !== undefined) return loadedSet(next.load, next.reps, next.amrap);
+	return repRange(next) ?? `${next.reps} ${next.name === undefined ? repsLabel(next.movement, next.reps) : 'reps'}`;
 }
 
 export const isAt = (record: SetPosition, step: SetPosition) =>
@@ -110,5 +124,5 @@ export function loggedAt(steps: readonly LogStep[], records: readonly LogRecord[
 
 export function passedOver(steps: readonly LogStep[], logged: readonly (LogRecord | undefined)[]): boolean[] {
 	const last = logged.findLastIndex((record) => record !== undefined);
-	return steps.map((step, i) => step.enterLoad === true && logged[i] === undefined && i < last);
+	return steps.map((step, i) => canSkip(step) && logged[i] === undefined && i < last);
 }

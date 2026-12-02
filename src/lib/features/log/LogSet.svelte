@@ -15,7 +15,7 @@
 	import { localLog } from './local.ts';
 	import { formatRest, rememberedRest, rememberRest } from './rest.ts';
 	import { clockDigits, maxRpe, minRpe, runLines, scoreField, scoreText } from './session-step.ts';
-	import { stepTitle } from './steps.ts';
+	import { canSkip, offTarget, repRange, stepTitle } from './steps.ts';
 
 	let { session, last = [], today }: { session: PlanSession; last?: LastScore[]; today: string } = $props();
 
@@ -151,10 +151,12 @@
 						<button type="button" class="load num load-button" aria-label="{load} lb, change weight" disabled={saved !== undefined || step.enterLoad === true} onclick={() => (changingAt = changingLoad ? undefined : flow.index)}>{load}</button>
 						{#if changingLoad && !saved}<button type="button" class="step small" aria-label="Heavier" onclick={() => flow.heavier()}>+</button>{/if}
 					</div>
-					<div class="sub">{#if load !== step.load && step.load !== undefined}<s class="num">{step.load}</s>&nbsp;{/if}lb{#if reps !== undefined && (saved || step.amrap)}&nbsp;·&nbsp;<span class="num">{reps}</span>{#if step.amrap}<span class="plus">+</span>{/if}&nbsp;{reps === 1 ? 'rep' : 'reps'}{#if reps !== step.reps && step.reps !== undefined}&nbsp;<s class="num">{step.reps}</s>{/if}{/if}</div>
+					<div class="sub">{#if load !== step.load && step.load !== undefined}<s class="num">{step.load}</s>&nbsp;{/if}lb{#if reps !== undefined && (saved || step.amrap)}&nbsp;·&nbsp;<span class="num">{reps}</span>{#if step.amrap}<span class="plus">+</span>{/if}&nbsp;{reps === 1 ? 'rep' : 'reps'}{#if offTarget(step, reps)}&nbsp;<s class="num">{step.repsTo === undefined ? step.reps : `${step.reps}-${step.repsTo}`}</s>{/if}{/if}</div>
 				{:else if saved || reps === undefined}
 					<div class="load num">{reps ?? 'Max'}</div>
-					<div class="sub">{#if reps !== undefined}{reps === 1 ? 'rep' : 'reps'}{#if reps !== step.reps && step.reps !== undefined}&nbsp;<s class="num">{step.reps}</s>{/if}{/if}</div>
+					<div class="sub">{#if reps !== undefined}{reps === 1 ? 'rep' : 'reps'}{#if offTarget(step, reps)}&nbsp;<s class="num">{step.repsTo === undefined ? step.reps : `${step.reps}-${step.repsTo}`}</s>{/if}{/if}</div>
+				{:else if step.repsTo !== undefined}
+					<div class="sub">{repRange(step)}</div>
 				{/if}
 			</div>
 			{#if step.setCount > 1}
@@ -210,7 +212,7 @@
 		<footer>
 			{#if !flow.saved}
 				<button type="button" class="primary" disabled={flow.loadMissing} onclick={done}>Done</button>
-				{#if step.enterLoad}<button type="button" class="secondary" onclick={() => flow.skip()}>Skip</button>{/if}
+				{#if canSkip(step)}<button type="button" class="secondary" onclick={() => flow.skip()}>Skip</button>{/if}
 				<button
 					type="button"
 					class="secondary"
