@@ -4,7 +4,7 @@
 	import { ago, type LastScore } from '#lib/domain/last-score.ts';
 	import type { DayLog } from '#lib/domain/log.ts';
 	import { coachNames, sessionMinutes, type PlanSession } from '#lib/domain/plan.ts';
-	import { blockProgress } from '#lib/domain/block-progress.ts';
+	import { blockProgress, setOrder } from '#lib/domain/block-progress.ts';
 	import BlockRow from './BlockRow.svelte';
 
 	let {
@@ -16,7 +16,9 @@
 		log,
 		last = [],
 		today,
-		actions
+		actions,
+		markDone,
+		undoMark
 	}: {
 		session: PlanSession;
 		dayLabel: string;
@@ -27,6 +29,8 @@
 		last?: LastScore[];
 		today?: string;
 		actions?: Snippet;
+		markDone?: (blockIndex: number) => Promise<string[]>;
+		undoMark?: (ids: string[]) => Promise<void>;
 	} = $props();
 
 	const rpe = $derived(log?.session ? ` · RPE ${log.session.rpe}` : '');
@@ -39,6 +43,9 @@
 		if (p.done === p.total) return 'done';
 		return p.done > 0 ? `${p.done}/${p.total}` : undefined;
 	}
+
+	const markable = $derived(log !== undefined && today !== undefined && session.date <= today);
+	const canMark = (i: number) => markable && (setOrder(session.blocks[i]!).length > 0) && (progress?.[i]?.done ?? 0) < (progress?.[i]?.total ?? 0);
 
 	const uid = $props.id();
 </script>
@@ -56,7 +63,7 @@
 	</header>
 	<svelte:element this={nested ? 'div' : 'main'} class="blocks">
 		{#each session.blocks as block, i (i)}
-			<BlockRow {block} blockIndex={i} {log} mark={markOf(i)} group="{uid}-blocks" />
+			<BlockRow {block} blockIndex={i} {log} mark={markOf(i)} group="{uid}-blocks" canMark={canMark(i)} {markDone} {undoMark} />
 		{/each}
 		<div class="rule"></div>
 		<details class="why">
