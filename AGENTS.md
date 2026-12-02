@@ -24,3 +24,6 @@ A reviewer flags a behaviour change that skipped the oracle, and tests that woul
 - **Local and agent checks** leave nothing behind unless they record a run in `verification/runs/`. `pnpm mutate`, `pnpm proof:sync`, `pnpm e2e:local` and `pnpm oracle` do it automatically, and the guard hook records each block. After any other agent verification (`/code-review`, Codex, a verifier), record it: `pnpm ledger agent <name> --tokens N [--caught N] [--usd X] [--minutes M] [--pr N] [--detail "..."]`, where `--caught` counts only findings that led to a fix commit, so the evidence is the fix, not the agent's own grading.
 - **Escapes:** every mistake found after merge (on main, by the canary, or by you) gets `pnpm ledger escape "<what>" --found-by <who> --should-have-caught <check> [--introduced-in <pr>]`. Escapes are the outcome that matters.
 - Commit the new files under `verification/` with the PR they belong to.
+
+## Coach sign-off
+Plan text is signed by its coaches at its exact rendered text and frozen; `pnpm check` fails on unsigned text. The process and every `pnpm coach` command: `team/protocol.md`, "After approval".
