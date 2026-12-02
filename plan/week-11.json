@@ -141,6 +141,7 @@
 				"kind": "skill",
 				"minutes": 6,
 				"hard": false,
+				"restSeconds": 60,
 				"prescriptions": [
 					{ "kind": "fixedSets", "movement": "pull_up", "sets": 3, "reps": 5 },
 					{ "kind": "freeText", "text": "Strict, rest 60 s. RPE 6 or less; stop when a rep slows." },

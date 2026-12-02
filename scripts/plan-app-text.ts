@@ -94,3 +94,23 @@ export function withAlternation(session: PlanSession): PlanSession {
 	if (!session.blocks.some(alternates)) return session;
 	return { ...session, blocks: session.blocks.map((block) => (alternates(block) ? { ...block, alternate: true as const } : block)) };
 }
+
+const statedRest = /\brest (\d+)(?:\s*[-\u2013]\s*\d+)?\s*s\b/i;
+const loggable = (p: Prescription) => p.kind === 'fixedSets' || p.kind === 'percentSets' || p.kind === 'maxReps';
+
+// why: the rest timer starts at the low end of a stated range; the athlete may take the rest of it
+export function withRest(session: PlanSession): PlanSession {
+	const restOf = (block: Block) => {
+		if (!block.prescriptions.some(loggable)) return undefined;
+		const stated = block.prescriptions.flatMap((p) => (p.kind === 'freeText' ? [statedRest.exec(p.text)?.[1]] : [])).find((s) => s !== undefined);
+		return stated === undefined ? undefined : Number(stated);
+	};
+	if (!session.blocks.some((block) => restOf(block) !== undefined)) return session;
+	return {
+		...session,
+		blocks: session.blocks.map((block) => {
+			const restSeconds = restOf(block);
+			return restSeconds === undefined ? block : { ...block, restSeconds };
+		})
+	};
+}

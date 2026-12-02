@@ -184,7 +184,7 @@ export class LogFlow {
 				this.#now()
 			);
 			const record = await (await this.#deps.store()).save(entry);
-			const endsAt = step.noRest ? undefined : Date.parse(record.loggedAt) + restSeconds * 1000;
+			const endsAt = step.noRest ? undefined : Date.parse(record.loggedAt) + (step.restSeconds ?? restSeconds) * 1000;
 			this.#deps.keepRest(endsAt === undefined ? undefined : { sessionDate: this.sessionDate, entryId: record.id, endsAt });
 			this.saved = record;
 			this.restEndsAt = endsAt;
