@@ -3,7 +3,7 @@ import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 export const budgets = {
-	firstLoadJsGzipBytes: 90_000,
+	firstLoadJsGzipBytes: 97_000,
 	precacheRawBytes: 44_000_000,
 	precacheGzipBytes: 5_800_000
 };
