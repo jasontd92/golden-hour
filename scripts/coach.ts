@@ -1,7 +1,7 @@
 import { coachNames, coaches, type Coach } from '#lib/domain/plan.ts';
 import { readAnswer, readRulings, type Answer } from './coach/answers.ts';
 import { planProblems, readabilityWarnings } from './coach/lint.ts';
-import { route } from './coach/route.ts';
+import { route, type Asked } from './coach/route.ts';
 import { makeShown, openRound, packet, roundDir, wakeOrder, writePackets, writeShown, type Shown } from './coach/rounds.ts';
 import { readSettings } from './coach/settings.ts';
 import { settleUnit, type Outcome } from './coach/settle.ts';
@@ -15,7 +15,8 @@ const help = `pnpm coach <command>: coaches sign the exact app text, once.
   status              what is unsigned or deferred, and which coach owns it
   show <coach>        that coach's text as the app shows it now, unsigned lines marked
   lint                rote checks: run sums, minutes, hard days, leg isolation, long-run growth; readability warnings
-  open <round>        batch every unsigned change into one round: one packet per coach, wake order printed
+  open <round> [--all]  batch every unsigned change into one round: one packet per coach, wake order printed;
+                      --all also puts each owner's signed text in their packet, for a full rewrite pass
   settle              read the answers on disk, sign what matches, list what is still open
   close [--carry]     end the round; refuses while anything is unsigned unless --carry
   check               CI: fails if any app text is unsigned (this is the freeze)
@@ -80,14 +81,25 @@ function lint(): number {
 	return problems.length;
 }
 
-function open(name: string): void {
+function withEverything(asked: Asked[], units: readonly Unit[]): Asked[] {
+	const byId = new Map(asked.map((a) => [a.unit.id, a]));
+	for (const unit of units) {
+		const entry = byId.get(unit.id) ?? { unit, change: 'words' as const, before: unit.text, coaches: {} };
+		for (const owner of unit.owners) entry.coaches[owner] ??= 'yours';
+		byId.set(unit.id, entry);
+	}
+	return [...byId.values()];
+}
+
+function open(name: string, all: boolean): void {
 	if (!/^[a-z0-9-]+$/.test(name)) fail('round names are lower-case letters, digits and dashes');
 	const current = openRound();
 	if (current) fail(`round ${current.round} is still open: settle and close it first`);
 	if (lint() > 0) fail('fix the lint problems before coaches read the text');
 	const { settings, signatures, units } = load();
-	const asked = route(unsignedBy(signatures, units), settings);
-	if (asked.length === 0) fail('nothing is unsigned; no round needed');
+	const routed = route(unsignedBy(signatures, units), settings);
+	if (routed.length === 0 && !all) fail('nothing is unsigned; no round needed');
+	const asked = all ? withEverything(routed, units) : routed;
 	const shown = makeShown(name, asked);
 	writeShown(shown);
 	writePackets(shown, settings);
@@ -190,7 +202,7 @@ switch (command) {
 		if (lint() > 0) process.exitCode = 1;
 		break;
 	case 'open':
-		open(args[0] ?? fail('pnpm coach open <round>'));
+		open(args[0] ?? fail('pnpm coach open <round> [--all]'), args.includes('--all'));
 		break;
 	case 'settle':
 		settle();
