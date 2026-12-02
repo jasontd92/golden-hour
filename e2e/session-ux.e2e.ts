@@ -40,7 +40,7 @@ async function saveSessionEarly(page: Page, date: string): Promise<void> {
 }
 
 test.describe('Today marks each block and the Start link follows the log (Dec 1 Press + Pull-ups)', () => {
-	test('Start shows minutes; one set reads Continue and 1/6; all press sets read a Done check; saved with pull-ups missing reads Review, 0/5 and Done on the free-text blocks (rules out a check on partial blocks, Start after logging, or minutes on a saved day)', async ({ page }, testInfo) => {
+	test('Start shows minutes; one set reads Continue and 1/6; all press sets read a Done check; saved with pull-ups and the alternating accessory unlogged reads Review, 0/5 and 0/6 with no check, and Done on the free-text blocks (rules out a check on partial or unlogged set blocks, Start after logging, or minutes on a saved day)', async ({ page }, testInfo) => {
 		await openOn(page, pressDay);
 		const block = (name: RegExp) => disclosure(page, name);
 		await expect(startLink(page)).toHaveText('Start');
@@ -73,7 +73,9 @@ test.describe('Today marks each block and the Start link follows the log (Dec 1 
 		await expect(startLink(page)).toHaveAttribute('href', `/log/${pressDay}`);
 		await expect(block(/^Pull-ups/)).toContainText('0/5');
 		await expect(doneMark(block(/^Pull-ups/))).toHaveCount(0);
-		for (const name of [/^Warm-up/, /^Shoulder press/, /^Accessory/, /^Cool-down/]) await expect(doneMark(block(name)), String(name)).toBeVisible();
+		await expect(block(/^Accessory/)).toContainText('0/6');
+		await expect(doneMark(block(/^Accessory/))).toHaveCount(0);
+		for (const name of [/^Warm-up/, /^Shoulder press/, /^Cool-down/]) await expect(doneMark(block(name)), String(name)).toBeVisible();
 		await captureEvidence(page, testInfo, 'today-review');
 
 		await page.goto(`/day/${pressDay}`);
@@ -82,7 +84,7 @@ test.describe('Today marks each block and the Start link follows the log (Dec 1 
 		await expect(doneMark(disclosure(page, /^Warm-up/))).toBeVisible();
 	});
 
-	test('the optional clean and jerk single reads Done once passed over by a deadlift set, without being logged (rules out a skipped single holding the block partial)', async ({ page }) => {
+	test('the optional clean and jerk single reads Done once passed over by a deadlift set, without being logged, and Deadlift reads 1/6 across its 3 main and 3 back-off sets (rules out a skipped single holding the block partial, or the skipped single counted as a deadlift set)', async ({ page }) => {
 		const friday = '2026-12-04';
 		await openOn(page, friday, `/log/${friday}`);
 		await page.getByRole('button', { name: 'Skip', exact: true }).click();
@@ -91,7 +93,7 @@ test.describe('Today marks each block and the Start link follows the log (Dec 1 
 		await expect(nextButton(page)).toBeVisible();
 		await page.goto('/');
 		await expect(doneMark(disclosure(page, /^Clean and jerk single/))).toBeVisible();
-		await expect(disclosure(page, /^Deadlift/)).toContainText('1/3');
+		await expect(disclosure(page, /^Deadlift/)).toContainText('1/6');
 		await expect(startLink(page)).toHaveText('Continue');
 	});
 });

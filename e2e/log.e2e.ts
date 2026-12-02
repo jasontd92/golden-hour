@@ -449,20 +449,21 @@ test.describe('the Friday clean and jerk single', () => {
 		await expect(page.getByText('Skipped', { exact: true })).toHaveCount(0);
 	});
 
-	test('the unwell line is on the face of the single and the clean-or-not line on the face of Deadlift (rules out either behind More)', async ({ page }, testInfo) => {
+	test("the single's skip line and unwell line are on its face, and the clean-or-not line on the face of Deadlift (rules out any of them behind More, or in another block)", async ({ page }, testInfo) => {
 		await openOn(page, friday);
 		const single = (await openDisclosure(page, /^Clean and jerk single/)).locator('xpath=..');
-		await expect(single.getByText('Still unwell: rest, the whole session; dropped, not made up.')).toBeVisible();
+		await expect(single.getByText("Not back to normal, or Thursday's run above RPE 4: skip it, log nothing, do the main sets.", { exact: true })).toBeVisible();
+		await expect(single.getByText('Still unwell: rest the whole session; dropped, not made up.', { exact: true })).toBeVisible();
 		await captureEvidence(page, testInfo, 'single-face');
-		await openDisclosure(page, /^Deadlift/);
-		await expect(page.getByText('Log every set as clean or not. One missed or ugly rep: the next training max does not rise.')).toBeVisible();
+		const deadlift = (await openDisclosure(page, /^Deadlift/)).locator('xpath=..');
+		await expect(deadlift.getByText('Log every set as clean or not. One missed or ugly rep: the next training max does not rise.', { exact: true })).toBeVisible();
 	});
 });
 
 test.describe('the run text after Start', () => {
 	for (const [date, first, last] of [
 		['2026-12-09', 'Any symptom this morning: no session.', 'Another lap length:'],
-		['2027-01-12', 'Only if every run in Weeks 5-6', 'Pain or calf tightness: stop, walk home, log it.']
+		['2027-01-12', '1.5 mi easy, no faster than 10:04/mi', 'Pain or calf tightness: stop, walk home, log it.']
 	] as const) {
 		test(`${date}: is above the effort buttons and gone once saved (rules out it below the buttons, on run-only days, or beside the saved session)`, async ({ page }, testInfo) => {
 			await openOn(page, date, `/log/${date}`);
