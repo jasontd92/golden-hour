@@ -86,7 +86,7 @@ export function withAppText(session: PlanSession, texts: AppText): PlanSession {
 	};
 }
 
-const saysAlternate = /\bAlternate\b/;
+const saysAlternate = /\balternate\b/i;
 
 export function withAlternation(session: PlanSession): PlanSession {
 	const alternates = (block: Block) =>
