@@ -1,0 +1,7 @@
+{
+	"at": "2026-12-02T07:49:12.155Z",
+	"what": "plan-fixes read data/curated/movements.json relative to cwd; set lines failed to generate outside the repo root",
+	"found_by": "implementer",
+	"should_have_caught": "oracle",
+	"introduced_in": 53
+}
