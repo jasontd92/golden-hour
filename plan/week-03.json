@@ -158,7 +158,8 @@
 				"hard": false,
 				"prescriptions": [
 					{ "kind": "fixedSets", "movement": "pull_up", "sets": 5, "reps": 6 },
-					{ "kind": "freeText", "text": "Rest 60–75 s. Add 1 rep in the last set if it moves well. RPE 6 or less; stop when a rep slows." }
+					{ "kind": "freeText", "text": "Strict, rest 60–75 s. RPE 6 or less; stop when a rep slows." },
+					{ "kind": "freeText", "text": "Moving well: add 1 rep to the last set." }
 				],
 				"coach": "glassman",
 				"detail": [
@@ -172,7 +173,11 @@
 				"minutes": 12,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "3 rounds: row and floor press by the load rule, 8-10 reps; dumbbells, add a 3 s lowering if every set reached 10 last time. RPE 8. 2 rounds if press runs past 20 min." },
+					{ "kind": "fixedSets", "movement": "bench_press", "name": "Floor press", "sets": 3, "reps": 8, "repsTo": 10 },
+					{ "kind": "fixedSets", "movement": "weighted_row", "name": "Barbell row", "sets": 3, "reps": 8, "repsTo": 10 },
+					{ "kind": "freeText", "text": "Load: by the load rule, RPE 8. Alternate; rest 60-75 s after each pair." },
+					{ "kind": "freeText", "text": "Dumbbells: every set reached 10 last time? Add a 3 s lowering." },
+					{ "kind": "freeText", "text": "Press ran past 20 min: 2 sets each." },
 					{ "kind": "freeText", "text": "Short of time or legs heavy: cut these sets first, then back-off sets; main sets last." }
 				],
 				"coach": "bare",
@@ -213,7 +218,8 @@
 				"prescriptions": [
 					{ "kind": "freeText", "text": "Total 3.25 mi. Plan RPE 7, whole session." },
 					{ "kind": "freeText", "text": "Warmup: 0.75 mi easy, then 3 x 20 s relaxed pick-ups." },
-					{ "kind": "freeText", "text": "Main: 2 mi continuous at 8:32/mi, which is the fast limit. RPE 6-7. Allowed band 8:32/mi to 8:53/mi. Above RPE 7, slow down, past the band if needed. Do not race it." },
+					{ "kind": "freeText", "text": "Main: 2 mi continuous at 8:32/mi to 8:53/mi, RPE 6-7; 8:32/mi is the fast limit." },
+					{ "kind": "freeText", "text": "Above RPE 7: slow down, past 8:53/mi if needed. Do not race it." },
 					{ "kind": "freeText", "text": "Cooldown: 0.5 mi easy." },
 					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." }
 				],
@@ -245,7 +251,8 @@
 				"minutes": 25,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "2.3 mi easy, no faster than 10:04/mi. RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine. The first 10 min is the warm-up, slower than the rest, talk test from the first step." },
+					{ "kind": "freeText", "text": "2.3 mi easy, no faster than 10:04/mi. First 10 min slower, as the warm-up." },
+					{ "kind": "freeText", "text": "RPE 4 or less, full sentences from the first step. Talk test beats pace, slower is never wrong, walk breaks are fine." },
 					{ "kind": "freeText", "text": "The run miles stand. Short of time: trunk work goes first, then skill." },
 					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." }
 				],
@@ -263,7 +270,10 @@
 				"minutes": 8,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "Ring dips 3 x 50% of your ring dip max, at least 2; HSPU 3 x 50% of your handstand push-up max, at least 1; L-sit 3 x 50% of your L-sit max, at least 5 s. RPE 6 or less; stop when a rep slows." }
+					{ "kind": "freeText", "text": "Ring dips 3 x 50% of your ring dip max, at least 2" },
+					{ "kind": "freeText", "text": "HSPU 3 x 50% of your handstand push-up max, at least 1" },
+					{ "kind": "freeText", "text": "L-sit 3 x 50% of your L-sit max, at least 5 s" },
+					{ "kind": "freeText", "text": "RPE 6 or less; stop when a rep slows." }
 				],
 				"coach": "glassman",
 				"detail": [
@@ -359,7 +369,12 @@
 				"minutes": 11,
 				"hard": true,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "Bike 0.3 mi for each run if you were off 3 or more days and that ended in the last 14 days, if any run in the last two weeks was not completed pain-free, if you are back from missed days and any run is still easy or shortened, if your Week 1 or Week 2 Wednesday was dropped or reduced for illness, or if legs or back are heavy." },
+					{ "kind": "freeText", "text": "Bike 0.3 mi instead of each run if:" },
+					{ "kind": "freeText", "text": "you were off 3+ days and that ended in the last 14 days;" },
+					{ "kind": "freeText", "text": "a run in the last 2 weeks was not pain-free;" },
+					{ "kind": "freeText", "text": "you are back from missed days and a run is still easy or shortened;" },
+					{ "kind": "freeText", "text": "your Week 1 or 2 Wednesday was dropped or cut for illness;" },
+					{ "kind": "freeText", "text": "or legs or back are heavy." },
 					{
 						"kind": "forTime",
 						"rounds": 3,
@@ -370,13 +385,14 @@
 						]
 					},
 					{ "kind": "freeText", "text": "RPE 7 for the day." },
-					{ "kind": "freeText", "text": "If the fatigue rule fired: easy practice today, RPE 4 or less, no clock, no runs at 10k pace; bike 0.3 mi easy for each. The deadlift stands." },
+					{ "kind": "freeText", "text": "Fatigue rule fired: easy practice, RPE 4 or less, no clock." },
+					{ "kind": "freeText", "text": "Bike 0.3 mi easy for each run. The deadlift stands." },
 					{ "kind": "freeText", "text": "Runs on pace; lose time elsewhere." }
 				],
 				"notes": "Runs at 10k pace · strict pull-ups · dumbbells 35 lb each",
 				"coach": "glassman",
 				"detail": [
-					{ "label": "How", "text": "Planned session RPE 7. Gear and pace: Hinshaw. 3 rounds for time: 0.15 mi run in 76.8 s (treadmill 7 mph), 6 strict pull-ups, 10 DB push press (35s). Run condition: the runs stand only if every run so far in the block's last two weeks was completed pain-free; otherwise bike 0.3 mi for each." },
+					{ "label": "How", "text": "Planned session RPE 7. Gear and pace: Hinshaw. 3 rounds for time: 0.15 mi run in 76.8 s (treadmill 7 mph), 6 strict pull-ups, 10 DB push press (35s)." },
 					{ "label": "Purpose", "text": "Pacing under fatigue, not threshold dose." },
 					{ "label": "Scaling", "text": "DB 25s, then ring rows, then 2 rounds. Score total time and each run split. Run total 0.45 mi; if legs or back are heavy, skip the runs and bike 0.3 mi each." },
 					{ "label": "Gear", "text": "10k pace. Each 0.15 mi in 76.8 s, treadmill 7 mph. Set the belt before the round, step on at speed, time from step-on." },
@@ -414,7 +430,8 @@
 				"minutes": 66,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "6 mi easy, no faster than 10:04/mi. Never more than 10% past your longest run of the last 30 days. RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine." },
+					{ "kind": "freeText", "text": "6 mi easy, no faster than 10:04/mi. Never over 10% past your longest run of the last 30 days." },
+					{ "kind": "freeText", "text": "RPE 4 or less, full sentences the whole way. Talk test beats pace, slower is never wrong, walk breaks are fine." },
 					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." }
 				],
 				"coach": "first",

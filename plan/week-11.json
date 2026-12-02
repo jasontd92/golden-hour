@@ -143,7 +143,8 @@
 				"hard": false,
 				"prescriptions": [
 					{ "kind": "fixedSets", "movement": "pull_up", "sets": 3, "reps": 5 },
-					{ "kind": "freeText", "text": "Rest 60 s. Fran is Fri; keep it easy. RPE 6 or less; stop when a rep slows." }
+					{ "kind": "freeText", "text": "Strict, rest 60 s. RPE 6 or less; stop when a rep slows." },
+					{ "kind": "freeText", "text": "Fran is Fri: keep it easy." }
 				],
 				"coach": "glassman",
 				"detail": [
@@ -157,7 +158,11 @@
 				"minutes": 6,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "Close-hand push-up 1 x 8, no vest, feet on the floor; RPE 5-6. Row 1 x 8 at 80% of your week 10 row weight (week 9's if week 10 was missed), to the nearest 5 lb; no row weight logged: skip the row. RPE 5-6. No load rule applies." },
+					{ "kind": "fixedSets", "movement": "push_up", "name": "Close-hand push-up", "sets": 1, "reps": 8 },
+					{ "kind": "fixedSets", "movement": "weighted_row", "name": "Barbell row", "sets": 1, "reps": 8 },
+					{ "kind": "freeText", "text": "Load: RPE 5-6. Push-up: no vest, feet on the floor." },
+					{ "kind": "freeText", "text": "Row: 80% of your week 10 row weight (week 9's if week 10 was missed), nearest 5 lb." },
+					{ "kind": "freeText", "text": "No row weight logged: skip the row. No load rule applies." },
 					{ "kind": "freeText", "text": "Short of time or legs heavy: cut these sets first, then back-off sets; main sets last." }
 				],
 				"coach": "bare",
@@ -196,16 +201,17 @@
 				"hard": true,
 				"prescriptions": [
 					{ "kind": "freeText", "text": "Week 9 run as fewer than 4 x 8 min, or not run: 3 x 8 min today." },
-					{ "kind": "freeText", "text": "About 53 min, about 5.4 mi. Same place, warmup, recoveries, cooldown and shoes as Week 9. Same rules: 4 x 8 min, 2 min walk, RPE 8, pace check 8:02/mi–8:22/mi, effort governs, 5% fade rule. If the pace needs more than RPE 8, run slower. A rep more than 5% slower than rep 1: stop the reps." },
-					{ "kind": "freeText", "text": "Plan RPE 8, whole session." },
+					{ "kind": "freeText", "text": "Same place, warmup, recoveries, cooldown and shoes as Week 9. About 53 min, 5.4 mi." },
+					{ "kind": "freeText", "text": "4 x 8 min, 2 min walk between, RPE 8. Pace check 8:02/mi–8:22/mi. Needs more than RPE 8: run slower." },
+					{ "kind": "freeText", "text": "A rep over 5% slower than rep 1: stop the reps, walk the cooldown, log \"fade\"." },
 					{ "kind": "freeText", "text": "Pain, or calf or hamstring tightness that starts or worsens during the run: stop, walk home, log it." },
 					{ "kind": "freeText", "text": "Write pace per rep, minutes and label in the note." }
 				],
 				"coach": "seiler",
 				"detail": [
-					{ "label": "How", "text": "Plan RPE 8, whole session." },
+					{ "label": "How", "text": "Plan RPE 8, whole session. Effort governs." },
 					{ "label": "Compare", "text": "Average pace of the reps against Week 9, only if RPE and place match. Faster at equal RPE is progress; same is fine. Report it and do not change any pace; numbers change only at tests." },
-					{ "label": "Scaling", "text": "Week 9 run as fewer than 4 x 8 min, or not run: 3 x 8 min today. Fight Gone Bad on Monday left the legs heavy, or you are not sure: 3 x 8 min, about 43 min and 4.3 mi; then compare with Week 9's first three reps. Pain or tight calf or hamstring: skip it. Missed: dropped, not moved. Friday's Fran goes ahead." },
+					{ "label": "Scaling", "text": "Fight Gone Bad on Monday left the legs heavy, or you are not sure: 3 x 8 min, about 43 min and 4.3 mi; then compare with Week 9's first three reps. Pain or tight calf or hamstring: skip it. Missed: dropped, not moved. Friday's Fran goes ahead." },
 					{ "label": "After today", "text": "Thursday easy, Friday Fran; the 10k is Sat 2/20." },
 					{ "label": "Log", "text": "As Week 9, plus Monday's Fight Gone Bad score and how the legs felt." },
 					{ "label": "Fatigue rule", "text": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them." }
@@ -232,7 +238,8 @@
 				"minutes": 17,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "1.5 mi easy, no faster than 10:04/mi. RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine. The first 10 min is the warm-up, slower than the rest, talk test from the first step." },
+					{ "kind": "freeText", "text": "1.5 mi easy, no faster than 10:04/mi. First 10 min slower, as the warm-up." },
+					{ "kind": "freeText", "text": "RPE 4 or less, full sentences from the first step. Talk test beats pace, slower is never wrong, walk breaks are fine." },
 					{ "kind": "freeText", "text": "The run miles stand. Short of time: trunk work goes first, then skill." },
 					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." }
 				],
@@ -250,7 +257,10 @@
 				"minutes": 5,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "Ring dips 2 x 50% of your ring dip max, at least 2; L-sit 2 x 50% of your L-sit max, at least 5 s. No HSPU. RPE 6 or less; stop when a rep slows." }
+					{ "kind": "freeText", "text": "Ring dips 2 x 50% of your ring dip max, at least 2" },
+					{ "kind": "freeText", "text": "L-sit 2 x 50% of your L-sit max, at least 5 s" },
+					{ "kind": "freeText", "text": "No handstand push-ups." },
+					{ "kind": "freeText", "text": "RPE 6 or less; stop when a rep slows." }
 				],
 				"coach": "glassman",
 				"detail": [
@@ -391,7 +401,9 @@
 				"minutes": 77,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "7 mi easy, no faster than 10:04/mi. 5 mi if Fight Gone Bad or Fran left legs or back heavy. Never more than 10% past your longest run of the last 30 days. RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine." },
+					{ "kind": "freeText", "text": "7 mi easy, no faster than 10:04/mi; 5 mi if Fight Gone Bad or Fran left legs or back heavy." },
+					{ "kind": "freeText", "text": "Never over 10% past your longest run of the last 30 days." },
+					{ "kind": "freeText", "text": "RPE 4 or less, full sentences the whole way. Talk test beats pace, slower is never wrong, walk breaks are fine." },
 					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." }
 				],
 				"coach": "first",

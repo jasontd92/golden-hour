@@ -59,8 +59,8 @@ Signed: seiler
 ## Thu 12-03 (easy)
 ### Run [first]
 **Purpose:** easy miles the day after the first hard run; settle the talk-test pace.
-**Prescription:** 1.5 mi easy, no faster than `{{1.18*P10k}}`.
-**Minutes:** about 15-17.
+**Prescription:** 2.5 mi easy, no faster than `{{1.18*P10k}}`.
+**Minutes:** about 26-28.
 **Scaling:** legs stiff from Wed: slower, walk breaks. Heavy: the bike at the same minutes. Not fully recovered from Monday's illness: 1 mi or the bike, 10 min. Fever, chest symptoms or illness aches (not muscle soreness): no session, skill and trunk included [INFERENCE].
 
 ### Skill (practice, 8 min) [glassman]
@@ -78,15 +78,17 @@ Signed: first, glassman, bare
 
 ## Fri 12-04 (HARD)
 ### Lift: Deadlift [wendler]
-**Purpose:** Learn the metcon load on a light single, then the first deadlifts of the block. Sat is the long run, so finish fresh.
+**Purpose:** Learn the metcon load on a light single, then the first deadlifts of the block with 3 back-off sets. Sat is the long run, so finish fresh.
 
 **Warmup:** In the 10-min warmup: 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down).
 
-**Clean and jerk, before the main sets, replaces deadlift FSL (12 min):** build by feel from the empty bar in small jumps (3, 2, 2, then singles, rest 60-90 s) to one sound single at about RPE 8. Stop at the first slow rep or any miss. Log it as `CJ`. It sets metcon loads; it is not a max. No previous clean and jerk max is used as a target. Then deadlift main sets. Fast lift before slow, on a light deadlift day [INFERENCE]. If not back to normal, or Thu's run went above RPE 4, skip the single, leave `CJ` blank and do the main sets; the metcons' no-CJ rule covers it.
+**Clean and jerk, before the main sets (12 min):** build by feel from the empty bar in small jumps (3, 2, 2, then singles, rest 60-90 s) to one sound single at about RPE 8. Stop at the first slow rep or any miss. Log it as `CJ`. It sets metcon loads; it is not a max. No previous clean and jerk max is used as a target. Then deadlift main sets. Fast lift before slow, on a light deadlift day [INFERENCE]. If not back to normal, or Thu's run went above RPE 4, skip the single, leave `CJ` blank and do the main sets; the metcons' no-CJ rule covers it.
 
 **Main (5's PRO, no extra reps):** 5 @ {{MROUND(0.65*TM_dl_c1,5)}}, 5 @ {{MROUND(0.75*TM_dl_c1,5)}}, 5 @ {{MROUND(0.85*TM_dl_c1,5)}}. Rest 2 min.
 
-**Minutes:** C&J 12, deadlift main 8-9; about 21 of 40. Metcon follows, 6-9 (glassman).
+**FSL:** 3x5 @ {{MROUND(0.65*TM_dl_c1,5)}}. Rest 60-90 s.
+
+**Minutes:** C&J 12, deadlift main 8-9, FSL 5; about 26 of 40. Metcon follows, 6-9 (glassman).
 
 **Scaling:** Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set, log it, and do not chase it; TM then holds (shape §8). If legs are heavy, follow the agreed cut order: accessories, then FSL; main sets last. Still unwell: rest, the whole session; dropped, not made up.
 

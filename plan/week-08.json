@@ -154,7 +154,8 @@
 				"hard": false,
 				"prescriptions": [
 					{ "kind": "fixedSets", "movement": "pull_up", "sets": 3, "reps": 6 },
-					{ "kind": "freeText", "text": "Rest 75 s. Log total: checkpoint 2. RPE 6 or less; stop when a rep slows." }
+					{ "kind": "freeText", "text": "Strict, rest 75 s. RPE 6 or less; stop when a rep slows." },
+					{ "kind": "freeText", "text": "Log the total: checkpoint 2." }
 				],
 				"coach": "glassman",
 				"detail": [
@@ -168,7 +169,13 @@
 				"minutes": 10,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "Close-hand push-up 2 x 6-8, vest if needed, feet on the 20 in box, hands just inside the shoulders, elbows close, chest to the floor; all sets, then barbell row 2 x 6-8. Rest 60-90 s. Build up in one or two light sets, work sets at RPE 7. Log vest lb (0 if none), row weight, reps, RPE." },
+					{ "kind": "fixedSets", "movement": "push_up", "name": "Close-hand push-up", "sets": 2, "reps": 6, "repsTo": 8 },
+					{ "kind": "fixedSets", "movement": "weighted_row", "name": "Barbell row", "sets": 2, "reps": 6, "repsTo": 8 },
+					{ "kind": "freeText", "text": "All push-up sets first, then rows. Rest 60-90 s." },
+					{ "kind": "freeText", "text": "Push-up: feet on the 20 in box, vest if needed." },
+					{ "kind": "freeText", "text": "Hands just inside the shoulders, elbows close, chest to the floor." },
+					{ "kind": "freeText", "text": "Load: build up in one or two light sets; work sets at RPE 7." },
+					{ "kind": "freeText", "text": "Log vest lb (0 if none), row weight, reps, RPE." },
 					{ "kind": "freeText", "text": "Short of time or legs heavy: cut these sets first, then back-off sets; main sets last." }
 				],
 				"coach": "bare",
@@ -212,7 +219,9 @@
 				"minutes": 39,
 				"hard": true,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "Any symptom this morning counts as ill: no session. Pain on a run or lift in the last 7 days: no test. Back from missed days: day 4 at the earliest after 1-6 days off, day 11 after 7-13, day 15 after 14 or more, and not while runs are easy or shortened by the return rules. Travel or other, 1-2 days: as written." },
+					{ "kind": "freeText", "text": "Any symptom this morning: no session. Pain on a run or lift in the last 7 days: no test." },
+					{ "kind": "freeText", "text": "After missed days, test no earlier than day 4 (1-6 days off), day 11 (7-13) or day 15 (14 or more)." },
+					{ "kind": "freeText", "text": "Not while return rules keep runs easy or short. Missed 1-2 days for travel or other: as written." },
 					{ "kind": "freeText", "text": "Warmup, 20 min: 1200 m easy jog, 4 min drills, 4 x (100 m stride, 100 m walk), the last two near 400 speed. Walk 3 min." },
 					{ "kind": "freeText", "text": "Main: one 400 all-out. First 200 in 35 s or up to 1 s faster, then hold form to the line. Record the 200 split." },
 					{ "kind": "freeText", "text": "Recovery, 10 min: 400 m walking and easy jogging." },
@@ -230,7 +239,7 @@
 				],
 				"coach": "hinshaw",
 				"detail": [
-					{ "label": "Where", "text": "Measured 400 m track if clear, else rec-center indoor track; not a treadmill. Record track, surface, temperature and shoes. Planned RPE 8 for the session." },
+					{ "label": "Where", "text": "Measured 400 m track if clear, else rec-center indoor track; not a treadmill. Record track, surface, temperature and shoes." },
 					{ "label": "Scaling", "text": "Ill: no session. Tight hamstring or calf, or unsafe ground: 2.5 mi easy. In each case no 400, the 400 time stays 70. Do not repeat it this week; Row 5k is Friday." },
 					{ "label": "Checkpoint Week 8", "text": "A clean run (full effort, measured track, no tightness) becomes the 400 time for the Week 10 Bombolini. The mile time and 10k pace do not change." },
 					{ "label": "Coming back from pain", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." }
@@ -257,7 +266,8 @@
 				"minutes": 39,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "3.5 mi easy, no faster than 10:04/mi. RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine. The first 10 min is the warm-up, slower than the rest, talk test from the first step." },
+					{ "kind": "freeText", "text": "3.5 mi easy, no faster than 10:04/mi. First 10 min slower, as the warm-up." },
+					{ "kind": "freeText", "text": "RPE 4 or less, full sentences from the first step. Talk test beats pace, slower is never wrong, walk breaks are fine." },
 					{ "kind": "freeText", "text": "The run miles stand. Short of time: trunk work goes first, then skill." },
 					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." }
 				],
@@ -276,7 +286,9 @@
 				"minutes": 5,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "Ring dips 2 x 50% of your ring dip max, at least 2; HSPU 2 x 50% of your handstand push-up max, at least 1. RPE 6 or less; stop when a rep slows." },
+					{ "kind": "freeText", "text": "Ring dips 2 x 50% of your ring dip max, at least 2" },
+					{ "kind": "freeText", "text": "HSPU 2 x 50% of your handstand push-up max, at least 1" },
+					{ "kind": "freeText", "text": "RPE 6 or less; stop when a rep slows." },
 					{ "kind": "freeText", "text": "Skip if the run took over 39 min." }
 				],
 				"coach": "glassman",
@@ -374,12 +386,14 @@
 						]
 					},
 					{ "kind": "freeText", "text": "RPE 9 for the day." },
-					{ "kind": "freeText", "text": "No rower, or back tight after deadlifts: 12 min easy AMRAP (as many rounds as possible) of 6 push-ups, 6 ab-mat sit-ups, 0.2 mi bike at RPE 4; no test, the day is easy." }
+					{ "kind": "freeText", "text": "No rower, or back tight after deadlifts: no test, easy day." },
+					{ "kind": "freeText", "text": "Instead, 12 min AMRAP (as many rounds as possible) at RPE 4:" },
+					{ "kind": "freeText", "text": "6 push-ups, 6 ab-mat sit-ups, 0.2 mi bike." }
 				],
 				"notes": "Even splits",
 				"coach": "glassman",
 				"detail": [
-					{ "label": "How", "text": "Planned session RPE 9. 5,000 m row for time; even splits. Log the time; history 19:15 (2023), 20:10. Not fresh (after deadlift). After deadlifts, 4 min easy row with 3 short surges. No rower: 12 min easy AMRAP of 6 push-ups, 6 ab-mat sit-ups, 0.2 mi bike at RPE 4, no test; the day is then easy." },
+					{ "label": "How", "text": "Planned session RPE 9. 5,000 m row for time; even splits. Log the time; history 19:15 (2023), 20:10. Not fresh (after deadlift). After deadlifts, 4 min easy row with 3 short surges." },
 					{ "label": "Purpose", "text": "The missing row number, in the recovery week." },
 					{ "label": "Scaling", "text": "Back tight after deadlifts, use the no-rower version." },
 					{ "label": "Fatigue rule", "text": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them." }
@@ -413,14 +427,17 @@
 				"minutes": 66,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "6 mi easy, no faster than 10:04/mi. Never more than 10% past your longest run of the last 30 days. RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine." },
+					{ "kind": "freeText", "text": "6 mi easy, no faster than 10:04/mi. Never over 10% past your longest run of the last 30 days." },
+					{ "kind": "freeText", "text": "RPE 4 or less, full sentences the whole way. Talk test beats pace, slower is never wrong, walk breaks are fine." },
 					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." },
-					{ "kind": "freeText", "text": "Checkpoint: all easy runs at RPE 4 or less, no pain, no long run missed for pain or illness: Week 9-Week 11 as signed. Otherwise every long run in Weeks 9-11 is the smallest of: the planned miles; your last long run not shortened by a return or ski rule; 10% past your longest run of the last 30 days. Everything else as written." }
+					{ "kind": "freeText", "text": "Checkpoint passes if every easy run was RPE 4 or less, no pain, and no long run was missed for pain or illness. Passed: Weeks 9-11 as signed." },
+					{ "kind": "freeText", "text": "Failed: each long run in Weeks 9-11 is the smallest of these three." },
+					{ "kind": "freeText", "text": "The planned miles. Your last long run not shortened by a return or ski rule. 10% past your longest run of the last 30 days." },
+					{ "kind": "freeText", "text": "Everything else as written." }
 				],
 				"coach": "first",
 				"detail": [
 					{ "label": "Scaling", "text": "Legs heavy: 4.5 mi." },
-					{ "label": "Checkpoint Week 8", "text": "All easy runs at RPE 4 or less, no pain, no long run missed for pain or illness: Week 9-Week 11 as signed. Otherwise every long run in Weeks 9-11 is the smallest of: the planned miles; your last long run not shortened by a return or ski rule; 10% past your longest run of the last 30 days. Everything else as written." },
 					{ "label": "Coming back from pain", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." },
 					{ "label": "If it is not going well", "text": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up." },
 					{ "label": "Log", "text": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY." }
