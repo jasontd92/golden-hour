@@ -1,0 +1,30 @@
+{
+	"judge": "glassman",
+	"rules": {
+		"Start here": ["seiler", "first"],
+		"Runs: every reason": ["seiler", "first"],
+		"Runs: sick": ["seiler", "first"],
+		"Runs: hurt": ["first"],
+		"Runs: travel or other": ["first"],
+		"Wednesday and metcon runs": ["hinshaw", "first"],
+		"Hard days": ["seiler"],
+		"Lifting": ["wendler"],
+		"When the training max holds": ["wendler"],
+		"Metcons and skills": ["glassman", "bare"],
+		"Tests": ["glassman", "hinshaw", "first", "wendler"],
+		"Ski days": ["seiler"],
+		"Fatigue rule": ["seiler", "glassman"],
+		"Accessory loads": ["bare"],
+		"After every session": ["seiler"]
+	},
+	"watches": [
+		{ "coach": "seiler", "interest": "what is hard or easy, and nothing hard adjacent", "source": "shape.md section 2", "kinds": ["conditioning", "metcon"] },
+		{ "coach": "wendler", "interest": "metcons on squat and deadlift days", "source": "shape.md sections 2 and 5", "days": ["mon", "fri"], "kinds": ["metcon"] },
+		{ "coach": "wendler", "interest": "pressing and pull-up skill beside the press, and Bare's work", "source": "shape.md section 5 and agree-lifting.md", "days": ["tue"], "kinds": ["skill", "strength"] },
+		{ "coach": "hinshaw", "interest": "runs inside metcons", "source": "shape.md section 2: Hinshaw sets the gear of any metcon run", "kinds": ["metcon"], "movements": ["run"] },
+		{ "coach": "hinshaw", "interest": "Wednesday run table shared with Seiler and FIRST", "source": "agree-hinshaw-seiler.md and agree-running.md", "days": ["wed"], "kinds": ["conditioning"] },
+		{ "coach": "first", "interest": "weekly run miles in agree-running.md", "source": "shape.md section 4", "movements": ["run"] },
+		{ "coach": "first", "interest": "Friday hinging before Saturday's long run", "source": "shape.md section 3, week 6 and section 5", "days": ["fri"], "kinds": ["metcon", "strength"] },
+		{ "coach": "bare", "interest": "work sharing Tuesday's accessory minutes", "source": "shape.md section 5", "days": ["tue"], "kinds": ["strength", "skill", "conditioning"] }
+	]
+}
