@@ -99,6 +99,10 @@
 						"type": "boolean",
 						"const": true
 					},
+					"alternate": {
+						"type": "boolean",
+						"const": true
+					},
 					"prescriptions": {
 						"minItems": 1,
 						"type": "array",

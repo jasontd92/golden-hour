@@ -1,0 +1,443 @@
+[
+	{
+		"id": "evo5-w10-mon",
+		"date": "2027-02-01",
+		"week": 10,
+		"title": "Squat + Most Improved WOD #3",
+		"why": "Squat heaviest week (5, 3, then 1 or more reps), main sets and PR set only. Most Improved WOD #3 takes the rest of the time. No Joker (one extra heavier single).",
+		"label": "WOD #3",
+		"tests": [
+			"most-improved-wod-3-cardio"
+		],
+		"check": "Pain on a run or lift in the last 7 days: no test; the lifts stand unless they hurt. No rec center, Week 9 fatigue rule, or a painful run in Weeks 8-9: use the fallback.",
+		"signedBy": [
+			"wendler",
+			"glassman"
+		],
+		"location": "rec",
+		"blocks": [
+			{
+				"name": "Warm-up",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down)." }
+				]
+			},
+			{
+				"name": "Back squat",
+				"kind": "strength",
+				"minutes": 14,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "back_squat",
+						"trainingMax": 235,
+						"sets": [
+							{ "pct": 0.75, "reps": 5, "amrap": false },
+							{ "pct": 0.85, "reps": 3, "amrap": false },
+							{ "pct": 0.95, "reps": 1, "amrap": true }
+						]
+					},
+					{ "kind": "freeText", "text": "Last set: at least 1, stop at 4, or sooner with one rep left in the tank. The target is a stopping point, not a requirement. Log load and reps." },
+					{ "kind": "freeText", "text": "Projected: assumes the Week 7 test passes. Test missed or no result entered: do not lift these loads; the training max stays until it is entered." }
+				],
+				"coach": "wendler",
+				"detail": [
+					{ "label": "Rec center", "text": "If it is not available and the fallback metcon is used, lift at home, same sets, still no back-off sets." },
+					{ "label": "Scaling", "text": "Every rep clean, bar speed steady. Stop a set when a rep slows badly or form breaks; never miss. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last." },
+					{ "label": "Rest", "text": "Main sets 2 min, 3 min before the PR set (last set for extra reps up to a target)." }
+				]
+			},
+			{
+				"name": "Most Improved WOD #3",
+				"kind": "metcon",
+				"minutes": 24,
+				"hard": true,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Fallback if no rec center, Week 9 fatigue rule, or pain on a Week 8-9 run." },
+					{ "kind": "freeText", "text": "Fallback, as many rounds as possible in 20 min:" },
+					{ "kind": "freeText", "text": "bike 0.3 mi, ab-mat sit-ups x 15, dumbbell hang power cleans x 8 (35 lb each)." },
+					{
+						"kind": "forTime",
+						"rounds": 4,
+						"movements": [
+							{ "movement": "row", "meters": 500 },
+							{ "movement": "sit_up", "reps": 25 },
+							{ "movement": "run", "meters": 400 },
+							{ "movement": "push_up", "reps": 15 }
+						]
+					},
+					{ "kind": "freeText", "text": "RPE 9 for the day (test)." }
+				],
+				"notes": "Ab-mat sit-ups · hand-release push-ups",
+				"coach": "glassman",
+				"detail": [
+					{ "label": "How", "text": "Planned session RPE 9 (test). 4 rounds for time: 500 m row, 25 ab-mat sit-ups, 400 m run, 15 hand-release push-ups. History 21:43 (2022), 21:45 (Nov 2026, rec center while traveling)." },
+					{ "label": "Purpose", "text": "Mixed work with running. Runs by feel, splits logged; 1.0 mi run total counts in weekly miles. Not fresh (after squat). If the fatigue rule fired in Week 9, this Monday uses the fallback. If it fired by Week 9 Wed, Week 9 Fri is also easy practice; if it fired on Week 9 Fri, Week 10 Fri is easy practice. Log the time." },
+					{ "label": "Scaling", "text": "3 rounds, then 300 m runs, then knee push-ups; log it as scaled." },
+					{ "label": "Fatigue rule", "text": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them." }
+				]
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Easy walk · stretch" }
+				]
+			}
+		]
+	},
+	{
+		"id": "evo5-w10-tue",
+		"date": "2027-02-02",
+		"week": 10,
+		"title": "Press + Pull-ups",
+		"why": "Press heaviest week (5, 3, then 1 or more reps). It follows Most Improved WOD #3's 60 push-ups, so read a short set as fatigue (the fallback has no push-ups).",
+		"signedBy": [
+			"wendler",
+			"glassman",
+			"bare"
+		],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warm-up",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "General warm-up, then 3x5 warm-up sets. No jumps: tomorrow is the hard run." }
+				]
+			},
+			{
+				"name": "Shoulder press",
+				"kind": "strength",
+				"minutes": 20,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "shoulder_press",
+						"trainingMax": 145,
+						"sets": [
+							{ "pct": 0.75, "reps": 5, "amrap": false },
+							{ "pct": 0.85, "reps": 3, "amrap": false },
+							{ "pct": 0.95, "reps": 1, "amrap": true }
+						]
+					},
+					{ "kind": "freeText", "text": "Last set: at least 1, stop at 5, or sooner with one rep left in the tank. The target is a stopping point, not a requirement. Log load and reps." },
+					{ "kind": "freeText", "text": "Projected: assumes the Week 7 test passes. Test missed or no result entered: do not lift these loads; the training max stays until it is entered." },
+					{ "kind": "freeText", "text": "Joker (extra heavier single): 145 × 1, 3 min after the PR set, before back-off sets." },
+					{ "kind": "freeText", "text": "Only if the PR set (last set, for extra reps) was 3+ clean, fast reps and the shoulders are fresh." },
+					{ "kind": "freeText", "text": "Never miss; otherwise skip it. No other Joker this block." },
+					{
+						"kind": "percentSets",
+						"lift": "shoulder_press",
+						"trainingMax": 145,
+						"sets": [
+							{ "pct": 0.75, "reps": 5, "amrap": false },
+							{ "pct": 0.75, "reps": 5, "amrap": false },
+							{ "pct": 0.75, "reps": 5, "amrap": false }
+						]
+					}
+				],
+				"coach": "wendler",
+				"detail": [
+					{ "label": "Scaling", "text": "Every rep clean, bar speed steady. Stop a set when a rep slows badly or form breaks; never miss. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last." },
+					{ "label": "Rest", "text": "Main sets 2 min, 3 min before the PR set. Back-off sets 60-90 s." }
+				]
+			},
+			{
+				"name": "Pull-ups",
+				"kind": "skill",
+				"minutes": 8,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "pull_up", "sets": 4, "reps": 8 },
+					{ "kind": "freeText", "text": "Strict, rest 90 s. RPE 6 or less; stop when a rep slows." },
+					{ "kind": "freeText", "text": "Last hard pulling week." }
+				],
+				"coach": "glassman",
+				"detail": [
+					{ "label": "Purpose", "text": "Largest sets of the block." },
+					{ "label": "Scaling", "text": "One rep fewer per set, then one set fewer, then ring rows at the same reps." }
+				]
+			},
+			{
+				"name": "Accessory",
+				"kind": "strength",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "push_up", "name": "Close-hand push-up", "sets": 2, "reps": 6, "repsTo": 8 },
+					{ "kind": "fixedSets", "movement": "weighted_row", "name": "Barbell row", "sets": 2, "reps": 6, "repsTo": 8 },
+					{ "kind": "freeText", "text": "All push-up sets first (feet on the 20 in box), then rows. Rest 60-90 s." },
+					{ "kind": "freeText", "text": "Load: vest and row weight by the load rule, RPE 8." },
+					{ "kind": "freeText", "text": "Two row sets, also on the fallback." },
+					{ "kind": "freeText", "text": "Press stalls or slows: cut the push-up first, before the row." },
+					{ "kind": "freeText", "text": "Short of time or legs heavy: cut these sets first, then back-off sets; main sets last." }
+				],
+				"coach": "bare",
+				"detail": [
+					{ "label": "Purpose", "text": "Hold strength work while the press gets its PR set and possible Joker, the day after Most Improved WOD #3." },
+					{ "label": "Scaling", "text": "Joker taken or shoulders tired from Monday's 60 push-ups: skip the push-ups." },
+					{ "label": "Load rule", "text": "Start in week 8 at RPE 7. From week 9: every set reached 8 at RPE 8 or less, row adds 5 lb; vest goes from none to 20 lb, then 5 lb at a time to 40 (nearest setting). At 40 add a 3 s lowering, then a 1 s pause at the bottom. Otherwise keep it. Not a one-arm row or a return session. Feet on the floor instead of the box: log it and keep it. Week 8 missed: the first of week 9 or 10 is 2 sets each at RPE 7, 6-8 reps, and those weights stand." },
+					{ "label": "After missed days", "text": "First Tuesday back after 3 or more missed days, or after any sick or hurt day: 2 rounds at RPE 7, last normal weights, stop at 8 reps (6 from week 8), no added weight or tempo. After 14 or more: row 10% lighter, rounded down to 5 lb; same dumbbells, stop at 6; vest 10 lb less, none if under 20. Skip what hurts. Next Tuesday uses the weights from before the gap. If the plan is lighter that day (weeks 4, 7, 11), or sets a baseline in week 8, do the plan. A first week 1 baseline done that day is 2 rounds at RPE 7 and stands." }
+				]
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Easy walk · stretch" }
+				]
+			}
+		]
+	},
+	{
+		"id": "evo5-w10-wed",
+		"date": "2027-02-03",
+		"week": 10,
+		"title": "Bombolini",
+		"why": "Speed that survives fatigue: a 500 between mile and 400 pace, then a 100 at 400 pace with no rest. The last hard running before the 10k taper except the Week 11 4x8.",
+		"signedBy": [
+			"hinshaw"
+		],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Bombolini",
+				"kind": "conditioning",
+				"minutes": 41,
+				"hard": true,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Warmup, 17 min: 1200 m easy jog, 4 min drills, 4 x (100 m stride, 100 m walk)." },
+					{ "kind": "freeText", "text": "Main, about 20 min, 3 sets: 500 in 100.4 s, 200 m easy jog, 100 in 17.5 s, no rest inside the set. 5 min walking or standing between sets." },
+					{ "kind": "freeText", "text": "Cooldown, 4 min: 400 m easy jog." },
+					{ "kind": "freeText", "text": "Total 3.0 mi (1200 + 800 + 2400 + 400 m), about 41 min." },
+					{ "kind": "freeText", "text": "Estimate: your measured mile is not entered" },
+					{ "kind": "freeText", "text": "Uses 70 s: your Week 8 400 is not entered" },
+					{ "kind": "freeText", "text": "RPE 8, whole session; pace governs the reps." },
+					{ "kind": "freeText", "text": "Reps follow the pace. More than 1 s fast: slow down." },
+					{ "kind": "freeText", "text": "Two reps more than 3% slow: stop, go to the cooldown." },
+					{ "kind": "freeText", "text": "Tightness or pain: stop. Missed: dropped." }
+				],
+				"coach": "hinshaw",
+				"detail": [
+					{ "label": "Where", "text": "400 m track or measured flat ground." },
+					{ "label": "Log", "text": "Each 500, each 100, each jog. The 100 is the test of the set: if it slips, the 500 was too fast." },
+					{ "label": "Scaling", "text": "Most Improved WOD #3 and the squat PR set (last set for extra reps up to a target) are 48 h back. Legs heavy: 2 sets. The two-rep rule counts any two reps, 500s or 100s, more than 3% slow. No make-up." }
+				]
+			}
+		]
+	},
+	{
+		"id": "evo5-w10-thu",
+		"date": "2027-02-04",
+		"week": 10,
+		"title": "Easy run + Skill practice",
+		"why": "Easy miles after Bombolini; legs saved for Friday's deadlift PR set (last set for extra reps up to a target).",
+		"signedBy": [
+			"first",
+			"glassman",
+			"bare"
+		],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Easy run",
+				"kind": "conditioning",
+				"minutes": 33,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "3 mi easy, no faster than 10:04/mi. First 10 min slower, as the warm-up." },
+					{ "kind": "freeText", "text": "RPE 4 or less, full sentences from the first step. Talk test beats pace, slower is never wrong, walk breaks are fine." },
+					{ "kind": "freeText", "text": "The run miles stand. Short of time: trunk work goes first, then skill." },
+					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." }
+				],
+				"coach": "first",
+				"detail": [
+					{ "label": "Scaling", "text": "Calves or hamstrings sore: 2 mi or the bike." },
+					{ "label": "Coming back from pain", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." },
+					{ "label": "If it is not going well", "text": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up." },
+					{ "label": "Log", "text": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY." }
+				]
+			},
+			{
+				"name": "Skill practice",
+				"kind": "skill",
+				"minutes": 8,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Ring dips 3 x 60% of your ring dip max, at least 2" },
+					{ "kind": "freeText", "text": "HSPU 3 x 60% of your handstand push-up max, at least 1" },
+					{ "kind": "freeText", "text": "L-sit 3 x 70% of your L-sit max, at least 5 s" },
+					{ "kind": "freeText", "text": "RPE 6 or less; stop when a rep slows." }
+				],
+				"coach": "glassman",
+				"detail": [
+					{ "label": "Purpose", "text": "Hold, after Most Improved WOD #3's push-ups." },
+					{ "label": "Scaling", "text": "If a baseline is blank or 0, use feet-assisted ring dips x 5 for dips, pike push-ups x 5 for HSPU, tuck holds x 10 s for L-sit; same number of sets. Otherwise one rep fewer, then one set fewer. Pain: skip." }
+				]
+			},
+			{
+				"name": "Trunk",
+				"kind": "strength",
+				"minutes": 4,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Dead bug 2 x 8/side." }
+				],
+				"coach": "bare",
+				"detail": [
+					{ "label": "Purpose", "text": "Trunk only, as Week 1." },
+					{ "label": "Scaling", "text": "Skip if the L-sit work left the trunk tired." }
+				]
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Easy walk · stretch" }
+				]
+			}
+		]
+	},
+	{
+		"id": "evo5-w10-fri",
+		"date": "2027-02-05",
+		"week": 10,
+		"title": "Deadlift + Metcon",
+		"why": "Deadlift heaviest week (5, 3, then 1 or more reps) and its only PR set. No Joker (one extra heavier single). Sat is the longest run (8.5 mi): drop back-off sets if the back is tired after the PR set.",
+		"signedBy": [
+			"wendler",
+			"glassman"
+		],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warm-up",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down)." }
+				]
+			},
+			{
+				"name": "Deadlift",
+				"kind": "strength",
+				"minutes": 19,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "deadlift",
+						"trainingMax": 300,
+						"sets": [
+							{ "pct": 0.75, "reps": 5, "amrap": false },
+							{ "pct": 0.85, "reps": 3, "amrap": false },
+							{ "pct": 0.95, "reps": 1, "amrap": true }
+						]
+					},
+					{ "kind": "freeText", "text": "Last set: at least 1, stop at 6, or sooner with one rep left in the tank. The target is a stopping point, not a requirement. Log load and reps." },
+					{ "kind": "freeText", "text": "Projected: assumes the Week 7 test passes. Test missed or no result entered: do not lift these loads; the training max stays until it is entered." },
+					{
+						"kind": "percentSets",
+						"lift": "deadlift",
+						"trainingMax": 300,
+						"sets": [
+							{ "pct": 0.75, "reps": 5, "amrap": false },
+							{ "pct": 0.75, "reps": 5, "amrap": false },
+							{ "pct": 0.75, "reps": 5, "amrap": false }
+						]
+					},
+					{ "kind": "freeText", "text": "Thursday's run went above RPE 4: no back-off sets." },
+					{ "kind": "freeText", "text": "Drop back-off sets if the back is tired after the PR set (last set for extra reps up to a target)." }
+				],
+				"coach": "wendler",
+				"detail": [
+					{ "label": "Scaling", "text": "Every rep clean, bar speed steady. Stop a set when a rep slows badly or form breaks; never miss. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last." },
+					{ "label": "Rest", "text": "Main sets 2 min, 3 min before the PR set. Back-off sets 60-90 s." }
+				]
+			},
+			{
+				"name": "Metcon",
+				"kind": "metcon",
+				"minutes": 8,
+				"hard": true,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Fatigue rule fired on Week 9 Fri: easy practice today, RPE 4 or less, no clock. Easy practice replaces the metcon; the deadlift stands." },
+					{
+						"kind": "forTime",
+						"rounds": 4,
+						"timeCapMinutes": 8,
+						"movements": [
+							{ "movement": "bike", "meters": 321.8688 },
+							{ "movement": "dip", "reps": 6 },
+							{ "movement": "toes_to_bar", "reps": 8 }
+						]
+					},
+					{ "kind": "freeText", "text": "RPE 7 for the day." }
+				],
+				"notes": "Ring dips, or 10 push-ups",
+				"coach": "glassman",
+				"detail": [
+					{ "label": "How", "text": "Planned session RPE 7. For time, cap 8 min: 4 rounds of 0.2 mi bike, 6 ring dips (or 10 push-ups), 8 toes-to-bar. Minutes 5–8." },
+					{ "label": "Purpose", "text": "Upper-body and bike finish with no loaded hinge or squat before the long run." },
+					{ "label": "Scaling", "text": "Push-ups, hanging knee raises, 3 rounds. Score time." },
+					{ "label": "Fatigue rule", "text": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them." }
+				]
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Easy walk · stretch" }
+				]
+			}
+		]
+	},
+	{
+		"id": "evo5-w10-sat",
+		"date": "2027-02-06",
+		"week": 10,
+		"title": "Long run",
+		"why": "The block's longest run, the day after the deadlift PR set (last set for extra reps up to a target).",
+		"signedBy": [
+			"first"
+		],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Long run",
+				"kind": "conditioning",
+				"minutes": 94,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "8.5 mi easy, no faster than 10:04/mi. Never over 10% past your longest run of the last 30 days." },
+					{ "kind": "freeText", "text": "RPE 4 or less, full sentences the whole way. Talk test beats pace, slower is never wrong, walk breaks are fine." },
+					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." }
+				],
+				"coach": "first",
+				"detail": [
+					{ "label": "Scaling", "text": "Back or hamstrings tight from Friday: stop at 6.5 mi or use the bike. Week total 15.5 with Most Improved WOD #3's 1.0 mi, 14.5 without." },
+					{ "label": "Coming back from pain", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." },
+					{ "label": "If it is not going well", "text": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up." },
+					{ "label": "Log", "text": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY." }
+				]
+			}
+		]
+	}
+]

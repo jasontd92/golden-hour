@@ -85,3 +85,12 @@ export function withAppText(session: PlanSession, texts: AppText): PlanSession {
 		})
 	};
 }
+
+const saysAlternate = /\bAlternate\b/;
+
+export function withAlternation(session: PlanSession): PlanSession {
+	const alternates = (block: Block) =>
+		block.prescriptions.filter((p) => p.kind === 'fixedSets').length > 1 && block.prescriptions.some((p) => p.kind === 'freeText' && saysAlternate.test(p.text));
+	if (!session.blocks.some(alternates)) return session;
+	return { ...session, blocks: session.blocks.map((block) => (alternates(block) ? { ...block, alternate: true as const } : block)) };
+}

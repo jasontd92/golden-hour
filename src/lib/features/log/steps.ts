@@ -1,4 +1,4 @@
-import { backOffAt } from '#lib/domain/block-progress.ts';
+import { backOffAt, setOrder } from '#lib/domain/block-progress.ts';
 import type { LogRecord } from '#lib/domain/log.ts';
 import type { MovementId } from '#lib/domain/movements.ts';
 import type { Block, PercentSet, PlanSession, Prescription } from '#lib/domain/plan.ts';
@@ -21,6 +21,7 @@ export interface LogStep {
 	groupSummary: string;
 	backOff?: true;
 	optional?: true;
+	noRest?: true;
 }
 
 type SetPosition = Pick<LogRecord, 'blockIndex' | 'prescriptionIndex' | 'setIndex'>;
@@ -86,11 +87,18 @@ function prescriptionSteps(p: Prescription, blockIndex: number, prescriptionInde
 	}
 }
 
-const blockSteps = (block: Block, blockIndex: number): LogStep[] =>
-	block.prescriptions.flatMap((p, i) => {
+function blockSteps(block: Block, blockIndex: number): LogStep[] {
+	const byPrescription = block.prescriptions.map((p, i) => {
 		const steps = prescriptionSteps(p, blockIndex, i).map((step) => (block.optional ? { ...step, optional: true as const } : step));
 		return backOffAt(block, i) ? steps.map((step) => ({ ...step, backOff: true as const })) : steps;
 	});
+	const order = setOrder(block);
+	return order.flatMap((slot, i) => {
+		const step = byPrescription[slot.prescriptionIndex]?.[slot.setIndex];
+		if (!step) return [];
+		return order[i + 1]?.round === slot.round ? [{ ...step, noRest: true as const }] : [step];
+	});
+}
 
 export const logSteps = (session: PlanSession): LogStep[] => session.blocks.flatMap((block, b) => blockSteps(block, b));
 
@@ -111,6 +119,7 @@ export function nextLabel(steps: readonly LogStep[], index: number): string | un
 	const next = steps[index + 1];
 	if (!next) return undefined;
 	if (next.setIndex === 0 || next.reps === undefined) return next.groupSummary;
+	if (next.prescriptionIndex !== steps[index]?.prescriptionIndex) return stepTitle(next);
 	if (next.load !== undefined) return loadedSet(next.load, next.reps, next.amrap);
 	return repRange(next) ?? `${next.reps} ${next.name === undefined ? repsLabel(next.movement, next.reps) : 'reps'}`;
 }
