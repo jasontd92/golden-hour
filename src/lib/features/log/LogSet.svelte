@@ -2,7 +2,11 @@
 	import { untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import type { PlanSession } from '#lib/domain/plan.ts';
+	import { unlockAudio } from '#lib/ui/beep.ts';
 	import EffortButtons from '#lib/ui/EffortButtons.svelte';
+	import { clock, isTimed } from '#lib/domain/interval-timer.ts';
+	import { ago, type LastScore } from '#lib/domain/last-score.ts';
+	import IntervalTimer from './IntervalTimer.svelte';
 	import { estimatedOneRm } from '#lib/domain/strength.ts';
 	import { deviceId } from './device.ts';
 	import { logSync, requestSync, restCountdown, resumeOnOpen } from './effects.svelte.ts';
@@ -13,7 +17,7 @@
 	import { clockDigits, maxRpe, minRpe, runLines, scoreField, scoreText } from './session-step.ts';
 	import { stepTitle } from './steps.ts';
 
-	let { session }: { session: PlanSession } = $props();
+	let { session, last = [], today }: { session: PlanSession; last?: LastScore[]; today: string } = $props();
 
 	const flow = untrack(
 		() =>
@@ -30,6 +34,14 @@
 	);
 	resumeOnOpen(flow);
 	const runText = $derived(runLines(session));
+	const timed = $derived.by(() => {
+		const all = session.blocks.flatMap((block, b) => block.prescriptions.flatMap((p, i) => (isTimed(p) ? [{ p, key: `${session.date}:${b}:${i}`, b, i }] : [])));
+		const scored = flow.scored;
+		return all.find((t) => scored && t.b === scored.blockIndex && t.i === scored.prescriptionIndex) ?? all[0];
+	});
+	function timerFinished(seconds: number): void {
+		if (timed?.p.kind === 'forTime' && flow.scored?.type === 'time' && !flow.score && (timed.p.timeCapMinutes === undefined || seconds < timed.p.timeCapMinutes * 60)) flow.score = clock(seconds);
+	}
 	const rest = restCountdown(() => flow.restEndsAt);
 
 	let noteOpen = $state(false);
@@ -45,6 +57,7 @@
 	}
 
 	async function done() {
+		unlockAudio();
 		await flow.done();
 		noteOpen = false;
 	}
@@ -75,6 +88,7 @@
 					<div class="estimate">RPE <span class="num">{saved.rpe}</span>{#if saved.score} · <span class="num">{scoreText(saved.score)}</span>{/if}</div>
 				</div>
 			{:else}
+				{#if timed}<IntervalTimer prescription={timed.p} runKey={timed.key} onfinish={timerFinished} />{/if}
 				<div class="swap session-fields">
 					<EffortButtons bind:value={flow.sessionRpe} min={minRpe} max={maxRpe} label="RPE" />
 					<span class="count-label">RPE</span>
@@ -95,6 +109,7 @@
 							/>
 						</label>
 						{#if flow.scoreInvalid}<p class="hint" id="score-hint">{field.hint}</p>{/if}
+						{#if session.tests?.length === 1 && last[0]}<p class="hint last">Last {last[0].score} · {ago(last[0].date, today)}</p>{/if}
 					{/if}
 				</div>
 			{/if}
@@ -152,7 +167,10 @@
 					{#if saved.load !== undefined && step.amrap}
 						<div class="estimate">Estimated max <span class="num">{estimatedOneRm(saved.load, saved.reps)}</span> lb</div>
 					{/if}
-					{#if rest.left !== undefined}
+					{#if rest.over !== undefined}
+						<div class="rest num over" role="timer">+{formatRest(rest.over)}</div>
+						<div class="rest-label">rest</div>
+					{:else if rest.left !== undefined}
 						<div class="rest num" role="timer">{formatRest(rest.left)}</div>
 						<div class="rest-label">rest</div>
 					{/if}
@@ -388,6 +406,10 @@
 		border-color: var(--text-muted);
 	}
 
+	.hint.last {
+		margin-top: -16px;
+	}
+
 	.hint {
 		margin: -20px 0 0;
 		font-size: 13px;
@@ -492,6 +514,10 @@
 
 	.estimate {
 		font-size: 15px;
+		color: var(--text-muted);
+	}
+
+	.rest.over {
 		color: var(--text-muted);
 	}
 

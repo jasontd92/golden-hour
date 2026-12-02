@@ -16,7 +16,7 @@
 </svelte:head>
 
 {#key data.session.date}
-	<SessionView session={data.session} dayLabel="{weekdayName(data.session.date)}, {monthDay(data.session.date)}" log={loggedSessions.on(data.session.date)}>
+	<SessionView session={data.session} dayLabel="{weekdayName(data.session.date)}, {monthDay(data.session.date)}" log={loggedSessions.on(data.session.date)} last={loggedSessions.lastScores(data.session, data.lastScores)} today={clock.today}>
 		{#snippet actions()}<div class="phone-day"><DayActions date={data.session.date} session={data.session} today={clock.today} /></div>{/snippet}
 	</SessionView>
 {/key}

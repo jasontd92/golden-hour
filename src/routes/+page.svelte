@@ -24,7 +24,7 @@
 
 <Viewport only="phone" page>
 	<NotLogged plan={data.plan} today={clock.today} />
-	<Today plan={data.plan} today={clock.today} startable={data.startEnabled} logOn={(date) => loggedSessions.on(date)}>
+	<Today plan={data.plan} today={clock.today} startable={data.startEnabled} logOn={(date) => loggedSessions.on(date)} lastOn={(session) => loggedSessions.lastScores(session, data.lastScores)}>
 		{#snippet day(date, session)}
 			<div class="phone-day"><DayActions {date} {session} today={clock.today} /></div>
 		{/snippet}
@@ -34,7 +34,7 @@
 	{#key found}
 	<Plan picked={found.split('~')[0]} plan={data.plan} today={clock.today} logged={loggedSessions.dates} stateOf={(date, session) => loggedSessions.state(date, session, clock.today)}>
 		{#snippet session(session, dayLabel, status)}
-			<SessionView {session} {dayLabel} {status} nested log={loggedSessions.on(session.date)} />
+			<SessionView {session} {dayLabel} {status} nested log={loggedSessions.on(session.date)} last={loggedSessions.lastScores(session, data.lastScores)} today={clock.today} />
 		{/snippet}
 		{#snippet actions(date, session)}
 			<DayActions {date} {session} today={clock.today} />

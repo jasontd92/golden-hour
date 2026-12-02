@@ -1,0 +1,260 @@
+import type { Page } from '@playwright/test';
+import { expect, test } from './test.ts';
+import { captureEvidence } from './evidence.ts';
+
+const stepTitle = (page: Page) => page.locator('header .title');
+const timerBox = (page: Page) => page.getByRole('region', { name: 'Timer' });
+const shown = (page: Page) => timerBox(page).getByRole('timer');
+const scoreBox = (page: Page) => page.getByRole('textbox', { name: 'Time' });
+const seconds = (n: number) => n * 1000;
+
+function noPageErrors(page: Page): string[] {
+	const errors: string[] = [];
+	page.on('pageerror', (error) => errors.push(error.message));
+	return errors;
+}
+
+// why: pausing the clock makes Start timer begin at an exact time, so each runFor lands on a known phase
+async function sessionStep(page: Page, date: string): Promise<void> {
+	await page.clock.install({ time: new Date(`${date}T09:00:00`) });
+	await page.goto(`/log/${date}`);
+	const next = page.getByRole('button', { name: /^Next: / });
+	await expect(page.getByRole('button', { name: 'Done', exact: true }).or(next)).toBeVisible();
+	if ((await stepTitle(page).textContent()) !== 'Session') {
+		if (await next.isVisible()) await next.click();
+		await page.getByRole('button', { name: 'Add a note' }).click();
+		await page.getByRole('button', { name: 'Finish early' }).click();
+	}
+	await expect(stepTitle(page)).toHaveText('Session');
+	await page.clock.pauseAt(new Date(`${date}T09:30:00`));
+}
+
+// why: Finish early is not saved, so only a day whose sets are all logged reopens on the Session step after a reload
+async function sessionStepAfterSets(page: Page, date: string): Promise<void> {
+	await page.clock.install({ time: new Date(`${date}T09:00:00`) });
+	await page.goto(`/log/${date}`);
+	const next = page.getByRole('button', { name: /^Next: / });
+	await expect(page.getByRole('button', { name: 'Done', exact: true }).or(next)).toBeVisible();
+	for (let set = 0; set < 60 && (await stepTitle(page).textContent()) !== 'Session'; set++) {
+		if (!(await next.isVisible())) await page.getByRole('button', { name: 'Done', exact: true }).click();
+		await next.click();
+	}
+	await expect(stepTitle(page)).toHaveText('Session');
+	await page.clock.pauseAt(new Date(`${date}T09:30:00`));
+}
+
+// why: the display and the Done fill follow a ticker of a few hundred ms; a paused clock never ticks without a nudge
+const tick = (page: Page) => page.clock.runFor(500);
+
+async function startTimer(page: Page): Promise<void> {
+	await timerBox(page).getByRole('button', { name: 'Start timer' }).click();
+	await tick(page);
+}
+
+async function tapDone(page: Page): Promise<void> {
+	await timerBox(page).getByRole('button', { name: 'Done' }).click();
+	await tick(page);
+}
+
+test.describe('the Session step timer runs the timed block hands-free', () => {
+	test('Fight Gone Bad: 10 s get-ready, then thruster 1/3 1:00, SDHP after a minute, rest after five, round 2, and no rest after round 3, with no taps (rules out a tap to advance, no lead, or a rest after the last round)', async ({ page }, testInfo) => {
+		const errors = noPageErrors(page);
+		await sessionStep(page, '2027-02-08');
+		await expect(timerBox(page).getByRole('button', { name: 'Start timer' })).toBeVisible();
+		await startTimer(page);
+		await expect(shown(page)).toHaveText('10');
+		await expect(timerBox(page)).toContainText(/get ready/i);
+		await page.clock.runFor(seconds(9));
+		await expect(shown(page)).toHaveText('1');
+
+		await page.clock.runFor(seconds(1));
+		await expect(shown(page)).toHaveText('1:00');
+		await expect(timerBox(page)).toContainText(/thruster/i);
+		await expect(timerBox(page)).toContainText('1/3');
+		await captureEvidence(page, testInfo, 'timer-fgb-thruster');
+
+		await page.clock.runFor(seconds(60));
+		await expect(timerBox(page)).toContainText(/SDHP/);
+		await expect(timerBox(page)).not.toContainText(/thruster/i);
+		await expect(shown(page)).toHaveText('1:00');
+
+		await page.clock.runFor(seconds(4 * 60));
+		await expect(timerBox(page)).toContainText(/rest/i);
+		await expect(shown(page)).toHaveText('1:00');
+		await page.clock.runFor(seconds(60));
+		await expect(timerBox(page)).toContainText(/thruster/i);
+		await expect(timerBox(page)).toContainText('2/3');
+
+		const roundTwoRestAndRoundThreeButOneSecond = seconds(5 * 60 + 60 + 5 * 60 - 1);
+		await page.clock.runFor(roundTwoRestAndRoundThreeButOneSecond);
+		await expect(timerBox(page)).toContainText(/burpee/i);
+		await expect(timerBox(page)).toContainText('3/3');
+		await expect(shown(page)).toHaveText('0:01');
+		await page.clock.runFor(seconds(2));
+		await expect(timerBox(page)).not.toContainText(/rest|burpee/i);
+		await expect(timerBox(page).getByRole('button', { name: 'Reset' })).toBeVisible();
+		expect(errors).toEqual([]);
+	});
+
+	test('Start timer reads 10 at once after the step has been open half an hour, with no stale count first (rules out a display computed from when the page opened until the first tick)', async ({ page }) => {
+		await sessionStep(page, '2027-02-08');
+		await timerBox(page).getByRole('button', { name: 'Start timer' }).click();
+		await expect(shown(page)).toHaveText('10');
+	});
+
+	test('EMOM 8 (Jan 18): eight one-minute phases numbered 1/8 … 8/8, then done (rules out one 8-minute countdown)', async ({ page }) => {
+		await sessionStep(page, '2027-01-18');
+		await startTimer(page);
+		await page.clock.runFor(seconds(10));
+		await expect(shown(page)).toHaveText('1:00');
+		await expect(timerBox(page)).toContainText('1/8');
+		await page.clock.runFor(seconds(60));
+		await expect(shown(page)).toHaveText('1:00');
+		await expect(timerBox(page)).toContainText('2/8');
+		await page.clock.runFor(seconds(6 * 60 + 30));
+		await expect(timerBox(page)).toContainText('8/8');
+		await expect(shown(page)).toHaveText('0:30');
+		await page.clock.runFor(seconds(31));
+		await expect(timerBox(page)).not.toContainText('8/8');
+		await expect(timerBox(page).getByRole('button', { name: 'Reset' })).toBeVisible();
+	});
+
+	test('AMRAP 10 (Dec 11): one 10:00 countdown with no round counter (rules out per-minute phases)', async ({ page }) => {
+		await sessionStep(page, '2026-12-11');
+		await startTimer(page);
+		await page.clock.runFor(seconds(10));
+		await expect(shown(page)).toHaveText('10:00');
+		await page.clock.runFor(seconds(5 * 60));
+		await expect(shown(page)).toHaveText('5:00');
+		await expect(timerBox(page)).not.toContainText(/\d+\/\d+/);
+		await page.clock.runFor(seconds(4 * 60 + 59));
+		await expect(shown(page)).toHaveText('0:01');
+		await page.clock.runFor(seconds(2));
+		await expect(timerBox(page).getByRole('button', { name: 'Reset' })).toBeVisible();
+	});
+
+	test('Jan 4 (EMOM 8, then 3 rounds for time): the timer is the scored for-time block, not the first EMOM (rules out always the first timed prescription)', async ({ page }) => {
+		await sessionStep(page, '2027-01-04');
+		await startTimer(page);
+		await page.clock.runFor(seconds(10 + 30));
+		await expect(shown(page)).toHaveText('0:30');
+		await expect(timerBox(page)).not.toContainText(/\/8/);
+		await expect(timerBox(page).getByRole('button', { name: 'Done' })).toBeVisible();
+	});
+});
+
+test.describe('for time: Done stops the clock and fills the empty time', () => {
+	test('Fran: counts up, Done at 4:43 stops it and fills Time with 4:43 (rules out a countdown from the cap, a clock that keeps running, or no fill)', async ({ page }, testInfo) => {
+		await sessionStep(page, '2026-12-07');
+		await expect(scoreBox(page)).toHaveValue('');
+		await startTimer(page);
+		await page.clock.runFor(seconds(10 + 30) - 500);
+		await expect(shown(page)).toHaveText('0:30');
+		await page.clock.runFor(seconds(4 * 60 + 13));
+		await expect(shown(page)).toHaveText('4:43');
+		await tapDone(page);
+		await expect(scoreBox(page)).toHaveValue('4:43');
+		await page.clock.runFor(seconds(20));
+		await expect(shown(page)).toHaveText('4:43');
+		await captureEvidence(page, testInfo, 'timer-fran-done');
+	});
+
+	test('Fran: Done while the clock reads 4:43 (half a second in) stops it at 4:43 and fills 4:43 (rules out rounding the stop up past what was on screen)', async ({ page }) => {
+		await sessionStep(page, '2026-12-07');
+		await startTimer(page);
+		await page.clock.runFor(seconds(10 + 4 * 60 + 43));
+		await expect(shown(page)).toHaveText('4:43');
+		await tapDone(page);
+		await expect(shown(page)).toHaveText('4:43');
+		await expect(scoreBox(page)).toHaveValue('4:43');
+	});
+
+	test("Fran: a time already typed is kept when Done is tapped (rules out overwriting the athlete's own time)", async ({ page }) => {
+		await sessionStep(page, '2026-12-07');
+		await scoreBox(page).fill('4:50');
+		await startTimer(page);
+		await page.clock.runFor(seconds(10 + 4 * 60 + 43) - 500);
+		await tapDone(page);
+		await expect(timerBox(page).getByRole('button', { name: 'Done' })).toHaveCount(0);
+		await expect(scoreBox(page)).toHaveValue('4:50');
+	});
+
+	test('Fran: the clock stops at the 10:00 cap by itself and leaves Time empty (rules out filling a capped time as a finish)', async ({ page }) => {
+		await sessionStep(page, '2026-12-07');
+		await startTimer(page);
+		await page.clock.runFor(seconds(10 + 9 * 60 + 59));
+		await expect(shown(page)).toHaveText('9:59');
+		await page.clock.runFor(seconds(30));
+		await expect(shown(page)).toHaveText('10:00');
+		await expect(timerBox(page).getByRole('button', { name: 'Done' })).toHaveCount(0);
+		await expect(scoreBox(page)).toHaveValue('');
+	});
+
+	test('the mile (Dec 23, no cap): Done at 7:05 fills 7:05 (rules out a fill only when a cap exists)', async ({ page }) => {
+		await sessionStep(page, '2026-12-23');
+		await startTimer(page);
+		await page.clock.runFor(seconds(10 + 7 * 60 + 5) - 500);
+		await tapDone(page);
+		await expect(scoreBox(page)).toHaveValue('7:05');
+	});
+});
+
+test.describe('the timer runs from the stored start, so a reload keeps it; Reset clears it', () => {
+	test('Fight Gone Bad reloaded 1:15 in shows SDHP 1/3 with 0:45 left, and goes on without a tap (rules out a timer that restarts or stops on reload)', async ({ page }) => {
+		await sessionStepAfterSets(page, '2027-02-08');
+		await startTimer(page);
+		await page.clock.runFor(seconds(10 + 75));
+		await expect(shown(page)).toHaveText('0:45');
+		await page.reload();
+		await expect(stepTitle(page)).toHaveText('Session');
+		await expect(timerBox(page)).toContainText(/SDHP/);
+		await expect(timerBox(page)).toContainText('1/3');
+		await expect(shown(page)).toHaveText('0:45');
+		await page.clock.runFor(seconds(45));
+		await expect(timerBox(page)).toContainText(/box jump/i);
+	});
+
+	test('Fran stopped with Done and reloaded still reads 4:43, stopped (rules out losing the Done tap on reload)', async ({ page }) => {
+		await sessionStepAfterSets(page, '2026-12-07');
+		await startTimer(page);
+		await page.clock.runFor(seconds(10 + 4 * 60 + 43) - 500);
+		await tapDone(page);
+		await expect(shown(page)).toHaveText('4:43');
+		await page.reload();
+		await expect(stepTitle(page)).toHaveText('Session');
+		await expect(shown(page)).toHaveText('4:43');
+		await page.clock.runFor(seconds(30));
+		await expect(shown(page)).toHaveText('4:43');
+	});
+
+	test('Reset returns to Start timer and stays reset after a reload (rules out a Reset that leaves the stored run)', async ({ page }) => {
+		await sessionStepAfterSets(page, '2027-02-08');
+		await startTimer(page);
+		await page.clock.runFor(seconds(30));
+		await timerBox(page).getByRole('button', { name: 'Reset' }).click();
+		await expect(timerBox(page).getByRole('button', { name: 'Start timer' })).toBeVisible();
+		await page.reload();
+		await expect(stepTitle(page)).toHaveText('Session');
+		await expect(timerBox(page).getByRole('button', { name: 'Start timer' })).toBeVisible();
+		await expect(shown(page)).toHaveCount(0);
+	});
+});
+
+test('rest after a set counts down from 1:30, then up past zero as +m:ss (Jan 25 back squat) (rules out a rest that stops at 0:00)', async ({ page }, testInfo) => {
+	const errors = noPageErrors(page);
+	await page.clock.install({ time: new Date('2027-01-25T09:00:00') });
+	await page.goto('/log/2027-01-25');
+	await expect(stepTitle(page)).toHaveText('Back squat · 1 of 3');
+	await page.clock.pauseAt(new Date('2027-01-25T09:30:00'));
+	await page.getByRole('button', { name: 'Done', exact: true }).click();
+	const rest = page.getByRole('timer');
+	await expect(rest).toHaveText('1:30');
+	await page.clock.runFor(seconds(89.5));
+	await expect(rest).toHaveText('0:01');
+	await page.clock.runFor(seconds(5.5));
+	await expect(rest).toHaveText('+0:05');
+	await page.clock.runFor(seconds(70));
+	await expect(rest).toHaveText('+1:15');
+	await captureEvidence(page, testInfo, 'rest-over');
+	expect(errors).toEqual([]);
+});

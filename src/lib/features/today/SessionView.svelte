@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
+	import { ago, type LastScore } from '#lib/domain/last-score.ts';
 	import type { DayLog } from '#lib/domain/log.ts';
 	import { coachNames, sessionMinutes, type PlanSession } from '#lib/domain/plan.ts';
 	import { blockProgress } from '#lib/domain/block-progress.ts';
@@ -13,6 +14,8 @@
 		nested = false,
 		status,
 		log,
+		last = [],
+		today,
 		actions
 	}: {
 		session: PlanSession;
@@ -21,6 +24,8 @@
 		nested?: boolean;
 		status?: string;
 		log?: DayLog;
+		last?: LastScore[];
+		today?: string;
 		actions?: Snippet;
 	} = $props();
 
@@ -43,6 +48,10 @@
 		<p class="day">{dayLabel}</p>
 		<svelte:element this={nested ? 'h2' : 'h1'} class="title">{session.title}</svelte:element>
 		<p class="minutes"><span class="num">{sessionMinutes(session)}</span> min{status ? ` · ${status}` : ''}{rpe}</p>
+		{#each last as score (score.workout)}
+			{@const text = `${(session.tests?.length ?? 0) > 1 ? `${score.name} ` : 'Last '}${score.score} · ${today ? ago(score.date, today) : score.date}`}
+			{#if score.linked}<a class="last" href={resolve('/progress/benchmarks/[id]', { id: score.workout })}>{text}</a>{:else}<p class="last">{text}</p>{/if}
+		{/each}
 		{#if session.check}<p class="check">{session.check}</p>{/if}
 	</header>
 	<svelte:element this={nested ? 'div' : 'main'} class="blocks">
@@ -83,6 +92,13 @@
 		margin: 0;
 		font-size: 15px;
 		color: var(--text-muted);
+	}
+
+	header .last {
+		margin: 0;
+		font-size: 15px;
+		color: var(--text-muted);
+		text-decoration: none;
 	}
 
 	header .check {
