@@ -8,6 +8,10 @@ import { saveSyncToken, syncToken } from './device.ts';
 import { startSyncLoop, type SyncLoop } from './effects.ts';
 import type { LogFlow } from './flow.svelte.ts';
 import { localLog } from './local.ts';
+import { timerAt, type Phase, type TimerRun } from '#lib/domain/interval-timer.ts';
+import { lastBefore, type LastScore, type PlanLastScores } from '#lib/domain/last-score.ts';
+import { formatScore } from '#lib/domain/score.ts';
+import { beep } from '#lib/ui/beep.ts';
 import { restLeftSeconds } from './rest.ts';
 import { httpPuller, httpTransport, pullRecords } from './sync.ts';
 
@@ -37,6 +41,16 @@ export const loggedSessions = {
 	},
 	activities(date: string): ActivityRecord[] {
 		return activitiesOn(days.activities, date);
+	},
+	lastScores(session: PlanSession, scores: PlanLastScores): LastScore[] {
+		const scoreOn = (date: string) => {
+			const score = dayLog(records, date).session?.score;
+			return score ? formatScore(score.value, score.type) : undefined;
+		};
+		return (session.tests ?? []).flatMap((id) => {
+			const last = lastBefore(id, scores, session.date, scoreOn);
+			return last ? [last] : [];
+		});
 	}
 };
 
@@ -176,22 +190,17 @@ export function keepSyncing(): void {
 	});
 }
 
-const vibrate = () => {
-	if ('vibrate' in navigator) navigator.vibrate([200, 100, 200]);
-};
-
-export function restCountdown(endsAt: () => number | undefined): { readonly left: number | undefined } {
+export function restCountdown(endsAt: () => number | undefined): { readonly left: number | undefined; readonly over: number | undefined } {
 	let now = $state(Date.now());
 	$effect(() => {
 		const end = endsAt();
 		if (end === undefined) return;
-		let running = end > Date.now();
+		let announced = Math.ceil((end - Date.now()) / 1000);
 		const tick = () => {
 			now = Date.now();
-			if (running && now >= end) {
-				running = false;
-				vibrate();
-			}
+			const left = Math.ceil((end - now) / 1000);
+			if (left < announced && left >= 0 && announced - left === 1 && left <= 3) beep(left === 0);
+			announced = Math.min(announced, left);
 		};
 		tick();
 		const timer = setInterval(tick, 250);
@@ -205,6 +214,61 @@ export function restCountdown(endsAt: () => number | undefined): { readonly left
 		get left() {
 			const end = endsAt();
 			return end === undefined ? undefined : restLeftSeconds(end, now);
+		},
+		get over() {
+			const end = endsAt();
+			return end === undefined || now < end ? undefined : Math.floor((now - end) / 1000);
+		}
+	};
+}
+
+export function timerTicker(
+	getRun: () => TimerRun | undefined,
+	getPhases: () => readonly Phase[],
+	onfinish: (seconds: number) => void
+): { readonly now: number } {
+	let now = $state(Date.now());
+	let finishedRun: number | undefined;
+	$effect(() => {
+		const current = getRun();
+		const phases = getPhases();
+		if (!current) return;
+		let lock: WakeLockSentinel | undefined;
+		const keepAwake = async () => {
+			if (document.visibilityState === 'visible' && 'wakeLock' in navigator) lock = await navigator.wakeLock.request('screen').catch(() => undefined);
+		};
+		void keepAwake();
+		let heard = timerAt(phases, current, Date.now());
+		let heardAt = Date.now();
+		const tick = () => {
+			now = Date.now();
+			const seen = timerAt(phases, current, now);
+			const recent = now - heardAt < 1500;
+			const countdown = seen.index === heard.index && seen.left !== undefined && heard.left !== undefined && heard.left - seen.left === 1;
+			if (recent && seen.index !== heard.index) beep(true);
+			else if (recent && countdown && seen.left !== undefined && seen.left <= 3) beep();
+			heard = seen;
+			heardAt = now;
+			if (seen.finished && finishedRun !== current.startedAt) {
+				finishedRun = current.startedAt;
+				onfinish(seen.total);
+			}
+		};
+		const timer = setInterval(tick, 200);
+		const onVisible = () => {
+			tick();
+			void keepAwake();
+		};
+		document.addEventListener('visibilitychange', onVisible);
+		return () => {
+			clearInterval(timer);
+			document.removeEventListener('visibilitychange', onVisible);
+			void lock?.release();
+		};
+	});
+	return {
+		get now() {
+			return now;
 		}
 	};
 }
