@@ -24,7 +24,7 @@
 
 <Viewport only="phone" page>
 	<NotLogged plan={data.plan} today={clock.today} />
-	<Today plan={data.plan} today={clock.today} startable={data.startEnabled}>
+	<Today plan={data.plan} today={clock.today} startable={data.startEnabled} logOn={(date) => loggedSessions.on(date)}>
 		{#snippet day(date, session)}
 			<div class="phone-day"><DayActions {date} {session} today={clock.today} /></div>
 		{/snippet}

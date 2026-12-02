@@ -11,7 +11,7 @@
 	import { localLog } from './local.ts';
 	import { formatRest, rememberedRest, rememberRest } from './rest.ts';
 	import { clockDigits, maxRpe, minRpe, runLines, scoreField, scoreText } from './session-step.ts';
-	import { repsTarget, stepTitle } from './steps.ts';
+	import { stepTitle } from './steps.ts';
 
 	let { session }: { session: PlanSession } = $props();
 
@@ -33,6 +33,8 @@
 	const rest = restCountdown(() => flow.restEndsAt);
 
 	let noteOpen = $state(false);
+	let changingAt = $state<number>();
+	const changingLoad = $derived(changingAt === flow.index);
 	const rpeChoices = Array.from({ length: 19 }, (_, i) => 1 + i / 2);
 	const status = $derived(!logSync.online ? 'Offline' : logSync.notSynced ? 'Not synced' : undefined);
 
@@ -119,24 +121,35 @@
 		</footer>
 	{:else if flow.ready && flow.step}
 		{@const step = flow.step}
+		{@const saved = flow.saved}
+		{@const reps = saved?.reps ?? step.reps}
+		{@const load = saved?.load ?? flow.shownLoad}
 		<main>
 			<div class="target">
-				{#if step.enterLoad}
+				{#if step.backOff}<div class="group">Back-off</div>{/if}
+				{#if step.enterLoad && !saved}
 					<div class="load session-title">{stepTitle(step).split(' · ')[0]}</div>
 					<div class="sub">{step.caption}</div>
-				{:else if step.load === undefined}
-					<div class="load bodyweight">Bodyweight</div>
-					<div class="sub">{repsTarget(step)}</div>
-				{:else}
-					<div class="load num">{step.load}</div>
-					<div class="sub">lb · {repsTarget(step)}</div>
+				{:else if load !== undefined}
+					<div class="load-change">
+						{#if changingLoad && !saved}<button type="button" class="step small" aria-label="Lighter" onclick={() => flow.lighter()}>−</button>{/if}
+						<button type="button" class="load num load-button" aria-label="{load} lb, change weight" disabled={saved !== undefined || step.enterLoad === true} onclick={() => (changingAt = changingLoad ? undefined : flow.index)}>{load}</button>
+						{#if changingLoad && !saved}<button type="button" class="step small" aria-label="Heavier" onclick={() => flow.heavier()}>+</button>{/if}
+					</div>
+					<div class="sub">{#if load !== step.load && step.load !== undefined}<s class="num">{step.load}</s>&nbsp;{/if}lb{#if reps !== undefined && (saved || step.amrap)}&nbsp;·&nbsp;<span class="num">{reps}</span>{#if step.amrap}<span class="plus">+</span>{/if}&nbsp;{reps === 1 ? 'rep' : 'reps'}{#if reps !== step.reps && step.reps !== undefined}&nbsp;<s class="num">{step.reps}</s>{/if}{/if}</div>
+				{:else if saved || reps === undefined}
+					<div class="load num">{reps ?? 'Max'}</div>
+					<div class="sub">{#if reps !== undefined}{reps === 1 ? 'rep' : 'reps'}{#if reps !== step.reps && step.reps !== undefined}&nbsp;<s class="num">{step.reps}</s>{/if}{/if}</div>
 				{/if}
 			</div>
-			{#if flow.saved}
-				{@const saved = flow.saved}
+			{#if step.setCount > 1}
+				<div class="sets" role="img" aria-label="{step.setIndex + (saved ? 1 : 0)} of {step.setCount} sets done">
+					{#each { length: step.setCount }, i (i)}<span class="dot" class:filled={i < step.setIndex || (i === step.setIndex && saved !== undefined)}></span>{/each}
+				</div>
+			{/if}
+			{#if saved}
 				<div class="swap saved" data-testid="saved">
-					<div class="saved-reps">{#if step.enterLoad}{saved.load} lb saved{:else}{saved.reps} {saved.reps === 1 ? 'rep' : 'reps'} saved{/if}</div>
-					{#if saved.load !== undefined && !step.enterLoad}
+					{#if saved.load !== undefined && step.amrap}
 						<div class="estimate">Estimated max <span class="num">{estimatedOneRm(saved.load, saved.reps)}</span> lb</div>
 					{/if}
 					{#if rest.left !== undefined}
@@ -156,7 +169,7 @@
 			{:else}
 				<div class="swap stepper">
 					<button type="button" class="step" aria-label="One fewer rep" onclick={() => flow.less()}>−</button>
-					<div class="count">
+					<div class="count" class:hero={load === undefined}>
 						<span class="num" aria-live="polite">{flow.reps}</span>
 						<span class="count-label">reps</span>
 					</div>
@@ -270,9 +283,74 @@
 		letter-spacing: -0.03em;
 	}
 
-	.bodyweight {
-		font-size: 44px;
-		letter-spacing: -0.02em;
+	.load-button {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--text-primary);
+		font-family: inherit;
+		cursor: pointer;
+		text-decoration: underline dotted var(--border-glass);
+		text-underline-offset: 8px;
+		text-decoration-thickness: 2px;
+	}
+
+	.load-button:disabled {
+		text-decoration: none;
+		opacity: 1;
+		cursor: default;
+	}
+
+	.load-change {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+	}
+
+	.step.small {
+		width: 48px;
+		height: 48px;
+		font-size: 24px;
+	}
+
+	.group {
+		font-size: 13px;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--accent);
+	}
+
+	.count.hero .num {
+		font-size: 80px;
+		line-height: 1;
+		font-weight: 650;
+	}
+
+	.plus {
+		color: var(--accent);
+		font-weight: 650;
+	}
+
+	.sub s {
+		opacity: 0.7;
+	}
+
+	.sets {
+		display: flex;
+		gap: 8px;
+		margin-top: -20px;
+	}
+
+	.dot {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		border: 1.5px solid var(--text-muted);
+	}
+
+	.dot.filled {
+		background: var(--accent);
+		border-color: var(--accent);
 	}
 
 	.session-title {

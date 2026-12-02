@@ -2,19 +2,29 @@
 	import type { DayLog } from '#lib/domain/log.ts';
 	import type { Block } from '#lib/domain/plan.ts';
 	import HardDot from '#lib/ui/HardDot.svelte';
+	import { backOffAt } from '#lib/domain/block-progress.ts';
 	import { blockLines, loggedText } from './prescription-lines.ts';
 
-	let { block, blockIndex, log, group }: { block: Block; blockIndex: number; log?: DayLog; group: string } = $props();
+	let { block, blockIndex, log, mark, group }: { block: Block; blockIndex: number; log?: DayLog; mark?: string | undefined; group: string } = $props();
+	const lines = $derived(blockLines(block));
+	const backOffStart = $derived(lines.findIndex((line) => line.at !== undefined && backOffAt(block, line.at.prescriptionIndex)));
 </script>
 
 <details class="block" name={group}>
 	<summary>
 		<span class="name">{block.name}</span>
 		{#if block.hard}<HardDot />{/if}
-		<span class="minutes num">{block.minutes}</span>
+		{#if mark === 'done'}
+			<svg class="done" role="img" aria-label="Done" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+		{:else if mark}
+			<span class="partial num" aria-label="{mark.replace('/', ' of ')} done">{mark}</span>
+		{:else}
+			<span class="minutes num">{block.minutes}</span>
+		{/if}
 	</summary>
 	<div class="lines">
-		{#each blockLines(block) as line, i (i)}
+		{#each lines as line, i (i)}
+			{#if i === backOffStart}<p class="group-label">Back-off</p>{/if}
 			{@const logged = log ? loggedText(line, blockIndex, log) : undefined}
 			{#if logged}
 				<p class="{line.tone} with-log">
@@ -87,9 +97,20 @@
 		flex: 1;
 	}
 
-	.minutes {
+	.minutes,
+	.partial {
 		color: var(--text-muted);
 		font-size: 14px;
+	}
+
+	.done {
+		color: var(--accent);
+	}
+
+	.group-label {
+		margin-top: 8px;
+		font-size: 13px;
+		color: var(--text-muted);
 	}
 
 	.lines {

@@ -40,7 +40,10 @@
 	const ready = $derived(name.trim().length > 0 && Number.isInteger(minutes) && (minutes ?? 0) > 0 && rpe !== undefined);
 	const span = $derived(!timeOff ? undefined : timeOff.to === undefined ? 'open' : timeOff.to === timeOff.from && !until ? 'day' : 'until');
 
-	const show = (dialog: HTMLDialogElement) => dialog.showModal();
+	const show = (dialog: HTMLDialogElement) => {
+		dialog.showModal();
+		dialog.querySelector<HTMLElement>('.sheet')?.focus();
+	};
 
 	async function pick(reason: TimeOffReason): Promise<void> {
 		if (reason === 'other_activity' && date <= today) {
@@ -72,8 +75,13 @@
 </script>
 
 <dialog {@attach show} aria-labelledby="{uid}-title" {onclose} onclick={(e) => e.target === e.currentTarget && onclose()}>
-	<div class="sheet">
-		<h2 id="{uid}-title">{timeOff ? timeOffLabels[timeOff.reason] : title}</h2>
+	<div class="sheet" tabindex="-1">
+		<div class="head">
+			<h2 id="{uid}-title">{timeOff ? timeOffLabels[timeOff.reason] : title}</h2>
+			<button type="button" class="close" aria-label="Close" onclick={onclose}>
+				<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+			</button>
+		</div>
 		{#if step === 'reason'}
 			<div class="rows">
 				{#each timeOffReasons as reason (reason)}
@@ -142,15 +150,33 @@
 	}
 
 	.sheet {
+		outline: none;
 		padding: 20px 16px calc(20px + var(--safe-bottom));
 		display: flex;
 		flex-direction: column;
 		gap: 16px;
 	}
 
+	.head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
 	h2 {
 		padding: 0 8px;
 		font-size: 20px;
+	}
+
+	.close {
+		width: 44px;
+		height: 44px;
+		min-height: 44px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: 50%;
+		color: var(--text-muted);
 	}
 
 	.rows,

@@ -1,14 +1,17 @@
 <script lang="ts">
-	import type { RulesPage } from '#lib/domain/rules.ts';
+	import { resolve } from '$app/paths';
+	import { returnRules, type RulesPage } from '#lib/domain/rules.ts';
+	import { timeOffLabels, type TimeOffReason } from '#lib/domain/time-off.ts';
 
-	let { sections }: RulesPage = $props();
+	let { sections, reason }: RulesPage & { reason?: TimeOffReason | undefined } = $props();
+	const shown = $derived(reason ? sections.filter((section) => returnRules[reason].includes(section.title)) : sections);
 </script>
 
 <header>
-	<h1>Missed days, sick, hurt or skied</h1>
+	<h1>{reason ? timeOffLabels[reason] : 'Missed days, sick, hurt or skied'}</h1>
 </header>
 <main>
-	{#each sections as section, i (section.title)}
+	{#each shown as section, i (section.title)}
 		<details open={i === 0}>
 			<summary>{section.title}</summary>
 			<div class="lines">
@@ -16,6 +19,7 @@
 			</div>
 		</details>
 	{/each}
+	{#if reason}<a class="all" href={resolve('/rules')}>All rules</a>{/if}
 </main>
 
 <style>
@@ -49,6 +53,17 @@
 
 	summary::-webkit-details-marker {
 		display: none;
+	}
+
+	.all {
+		display: flex;
+		align-items: center;
+		min-height: 44px;
+		padding: 0 8px;
+		border-top: 1px solid var(--border-glass);
+		color: var(--text-muted);
+		font-size: 15px;
+		text-decoration: none;
 	}
 
 	.lines {

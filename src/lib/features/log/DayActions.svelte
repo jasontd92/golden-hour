@@ -14,8 +14,6 @@
 	const activities = $derived(loggedSessions.activities(date));
 	const untold = $derived(day.kind === 'off' && day.timeOff.reason === 'other_activity' && activities.length === 0 && date <= today);
 
-	const backRule =
-		'Back after days off (sick, hurt, travel or other): no hard session until the return rules allow it. Sick: 24 h with no fever and no symptoms first. Hurt: no pain at rest first; 3 or more days off, two separate 30 min walks without pain too. Days off 1-2: the next planned hard day; 3-6: back day 2; 7-13: day 4; 14 or more: day 8. Lifts are not hard sessions here: they follow the Lifting table on the Rules page.';
 
 	async function back(timeOff: TimeOffRecord): Promise<void> {
 		const ending = backOn(timeOff, today);
@@ -41,7 +39,7 @@
 				{/if}
 				<button type="button" class="quiet" onclick={() => (sheet = { step: 'length', timeOff })}>Change</button>
 			</p>
-			{#if !day.timeOff.to || day.timeOff.to >= today}<p class="back-rule">{backRule}</p>{/if}
+			{#if !day.timeOff.to || day.timeOff.to >= today}<a href="{resolve('/rules')}?for={timeOff.reason}">Coming back</a>{/if}
 			{#if untold}<button type="button" class="quiet" onclick={() => (sheet = { step: 'activity' })}>Add what you did</button>{/if}
 		{:else if day.kind === 'notLogged'}
 			<p>
@@ -105,12 +103,6 @@
 		user-select: none;
 		-webkit-user-select: none;
 		touch-action: manipulation;
-	}
-
-	.back-rule {
-		padding: 4px 8px;
-		line-height: 1.5;
-		color: var(--text-muted);
 	}
 
 	.choices {
