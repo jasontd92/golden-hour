@@ -153,6 +153,46 @@ describe('claim 2: each remaining set at its prescribed values', () => {
 	});
 });
 
+describe('ruling 7: a tap records at least one set, or there is nothing to mark', () => {
+	const allWeeks = Object.values(import.meta.glob<unknown>('../../../../plan/week-*.json', { eager: true, import: 'default' })).flatMap((w) => PlanWeek.parse(w));
+	const named = (date: string, name: string) => {
+		const session = allWeeks.find((s) => s.date === date)!;
+		return { session, blockIndex: session.blocks.findIndex((b) => b.name === name) };
+	};
+
+	it.each([
+		['2026-12-04', 'Clean and jerk single'],
+		['2027-02-15', 'Pull-up max'],
+		['2026-12-10', 'Ring dip and L-sit max'],
+		['2027-02-23', 'Skill tests']
+	])('%s %s (max-rep or enter-load sets only) has nothing to record (rules out a record with no reps or no load)', async (date, name) => {
+		const { session, blockIndex } = named(date, name);
+		expect(blockIndex).toBeGreaterThanOrEqual(0);
+		expect(remainingSets(session, blockIndex, [])).toEqual([]);
+		const store = await fresh();
+		expect(await markBlockDone(store, session, blockIndex, 'device-1', t0)).toEqual([]);
+		expect(await store.pendingCount()).toBe(0);
+	});
+
+	it('across the whole plan, every recorded set has reps, and a load exactly when the guided flow prescribes one (rules out a max-rep or enter-load set slipping through in any week)', () => {
+		let total = 0;
+		for (const session of allWeeks) {
+			const steps = logSteps(session);
+			session.blocks.forEach((_, blockIndex) => {
+				for (const set of remainingSets(session, blockIndex, [])) {
+					total++;
+					const step = steps.find((s) => s.blockIndex === blockIndex && s.prescriptionIndex === set.prescriptionIndex && s.setIndex === set.setIndex)!;
+					expect(step.enterLoad, `${session.date} ${blockIndex}`).toBeFalsy();
+					expect(set.reps).toBe(step.reps);
+					expect(set.reps).toBeGreaterThan(0);
+					expect(set.load).toBe(step.load);
+				}
+			});
+		}
+		expect(total).toBeGreaterThan(100);
+	});
+});
+
 describe('claim 2: sets already logged are not duplicated', () => {
 	it('with 2 press sets logged by hand, marking records the other 4, one record per set (rules out recording every prescribed set)', async () => {
 		const store = await fresh();

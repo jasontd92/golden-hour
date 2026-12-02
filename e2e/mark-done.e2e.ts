@@ -264,7 +264,7 @@ test.describe('claim 4: saving the session after marking, with no new UI', () =>
 		for (const name of [/^Warm-up/, /^Shoulder press/, /^Pull-ups/, /^Accessory/, /^Cool-down/]) await expect(doneMark(disclosure(page, name)), String(name)).toBeVisible();
 	});
 
-	test('a past day with nothing logged: after every set block is marked on the day view, a link there still opens the guided flow on its Session step (rules out marking hiding the only way to save that day)', async ({ page }) => {
+	test('a past day with nothing logged: after every set block is marked on the day view, a "Continue" link opens the guided flow on its Session step, the session saves as before, and the link is gone once saved (rules out marking hiding the only way to save that day, or a link that outlives the save)', async ({ page }) => {
 		await openOn(page, dec2, `/day/${dec1}`);
 		await expect(page.getByRole('link', { name: 'Did it' })).toHaveAttribute('href', `/log/${dec1}`);
 		for (const name of [/^Shoulder press/, /^Pull-ups/, /^Accessory/]) {
@@ -272,9 +272,101 @@ test.describe('claim 4: saving the session after marking, with no new UI', () =>
 			await markButton(block).click();
 			await expect(doneMark(summary), String(name)).toBeVisible();
 		}
-		const toLog = page.getByRole('link', { name: /^(Did it|Start|Continue|Review)$/ });
+		const toLog = page.getByRole('link', { name: 'Continue', exact: true });
 		await expect(toLog).toHaveAttribute('href', `/log/${dec1}`);
 		await toLog.click();
 		await expect(stepTitle(page)).toHaveText('Session');
+		await page.getByRole('group', { name: 'RPE' }).getByRole('button', { name: '7', exact: true }).click();
+		await doneButton(page).click();
+		await expect(page.getByTestId('saved')).toContainText('Session saved');
+		const session = (await records(page)).find((s) => s.record.kind === 'session' && s.record.sessionDate === dec1);
+		expect(session).toMatchObject({ pending: 1, record: { sessionId: 'evo5-w01-tue' } });
+
+		await page.goto(`/day/${dec1}`);
+		await expect(doneMark(disclosure(page, /^Accessory/))).toBeVisible();
+		await expect(page.getByRole('link', { name: 'Continue', exact: true })).toHaveCount(0);
+		await expect(page.getByRole('link', { name: 'Did it' })).toHaveCount(0);
+	});
+
+	test('a past day with only one block marked also offers "Continue" to /log/<date> (rules out the link needing every block marked, or needing "Did it" first)', async ({ page }) => {
+		await openOn(page, dec2, `/day/${dec1}`);
+		const { summary, block } = await openBlock(page, /^Pull-ups/);
+		await markButton(block).click();
+		await expect(doneMark(summary)).toBeVisible();
+		await expect(page.getByRole('link', { name: 'Continue', exact: true })).toHaveAttribute('href', `/log/${dec1}`);
+	});
+
+	test('today\'s day view adds no "Continue" link after a mark (Today already has Start/Continue/Review) (rules out the link on date <= today)', async ({ page }) => {
+		await openOn(page, dec1, `/day/${dec1}`);
+		const { summary, block } = await openBlock(page, /^Pull-ups/);
+		await markButton(block).click();
+		await expect(doneMark(summary)).toBeVisible();
+		await expect(undoButton(block)).toBeVisible();
+		await expect(page.getByRole('link', { name: 'Continue', exact: true })).toHaveCount(0);
+	});
+
+	test('a future day with a set on record shows no "Continue" link (rules out a link keyed on sets logged alone)', async ({ page }) => {
+		await openOn(page, dec2, '/day/2026-12-04');
+		await seedLog(page, [{
+			id: '01938a5e-0000-7000-8000-000000000302',
+			sessionId: 'evo5-w01-fri',
+			sessionDate: '2026-12-04',
+			blockIndex: 2,
+			prescriptionIndex: 0,
+			setIndex: 0,
+			movement: 'deadlift',
+			reps: 5,
+			load: 180,
+			loggedAt: '2026-12-02T08:00:00.000-07:00',
+			deviceId: 'e2e'
+		}]);
+		await page.reload();
+		await expect(disclosure(page, /^Deadlift/)).toContainText('1/6');
+		await expect(page.getByRole('link', { name: 'Continue', exact: true })).toHaveCount(0);
+	});
+});
+
+test.describe('ruling 7: Mark done shows only when a tap would record at least one set', () => {
+	test('Feb 15: Pull-up max (one max-rep set) has no Mark done, while CrossFit Total has one (rules out showing it for any unlogged set)', async ({ page }) => {
+		await openOn(page, '2027-02-15');
+		await expect(markButton((await openBlock(page, /^CrossFit Total/)).block)).toBeVisible();
+		const { summary, block } = await openBlock(page, /^Pull-up max/);
+		await expect(block.getByText(/Pull-up/).first()).toBeVisible();
+		await expect(summary).not.toContainText('Done');
+		await expect(markButton(block)).toHaveCount(0);
+	});
+
+	test('Dec 4: the clean and jerk single (enter-load only) has no Mark done, while Deadlift has one (rules out counting enter-load sets as recordable)', async ({ page }) => {
+		await openOn(page, '2026-12-04');
+		await expect(markButton((await openBlock(page, /^Deadlift/)).block)).toBeVisible();
+		const { block } = await openBlock(page, /^Clean and jerk single/);
+		await expect(block.getByText(/./).first()).toBeVisible();
+		await expect(markButton(block)).toHaveCount(0);
+	});
+
+	test('after Mark done leaves only enter-load attempts, CrossFit Total keeps 20/21 with no Mark done, even after a reload (rules out showing it whenever the block is not fully done)', async ({ page }) => {
+		await openOn(page, '2027-02-15');
+		const { summary, block } = await openBlock(page, /^CrossFit Total/);
+		await markButton(block).click();
+		await expect(summary).toContainText('20/21');
+		await expect(undoButton(block)).toBeVisible();
+		await expect(markButton(block)).toHaveCount(0);
+		await page.reload();
+		const again = await openBlock(page, /^CrossFit Total/);
+		await expect(again.summary).toContainText('20/21');
+		await expect(again.block.getByText(/./).first()).toBeVisible();
+		await expect(markButton(again.block)).toHaveCount(0);
+	});
+
+	test('Dec 8: Handstand push-up max shows Mark done (its pull-ups are recordable); after it, 3/4 with no Mark done after a reload (rules out hiding it for any block with a max-rep set, or showing it for the max set left)', async ({ page }) => {
+		await openOn(page, '2026-12-08');
+		const { summary, block } = await openBlock(page, /^Handstand push-up max/);
+		await markButton(block).click();
+		await expect(summary).toContainText('3/4');
+		await page.reload();
+		const again = await openBlock(page, /^Handstand push-up max/);
+		await expect(again.summary).toContainText('3/4');
+		await expect(again.block.getByText(/./).first()).toBeVisible();
+		await expect(markButton(again.block)).toHaveCount(0);
 	});
 });
