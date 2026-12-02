@@ -61,6 +61,7 @@
 				"kind": "skill",
 				"minutes": 8,
 				"hard": false,
+				"restSeconds": 60,
 				"prescriptions": [
 					{ "kind": "fixedSets", "movement": "pull_up", "sets": 5, "reps": 5 },
 					{ "kind": "freeText", "text": "Strict, rest 60–75 s. RPE 6 or less; stop when a rep slows." },
@@ -80,6 +81,7 @@
 				"minutes": 12,
 				"hard": false,
 				"alternate": true,
+				"restSeconds": 60,
 				"prescriptions": [
 					{ "kind": "fixedSets", "movement": "bench_press", "name": "DB floor press", "sets": 3, "reps": 8, "repsTo": 10 },
 					{ "kind": "fixedSets", "movement": "weighted_row", "name": "Barbell row", "sets": 3, "reps": 8, "repsTo": 10 },
@@ -253,6 +255,7 @@
 				"kind": "strength",
 				"minutes": 12,
 				"hard": false,
+				"restSeconds": 60,
 				"prescriptions": [
 					{ "kind": "freeText", "text": "Build by feel from the empty bar: 3, 2, 2, then singles. Rest 60-90 s." },
 					{ "kind": "freeText", "text": "Stop at one sound single, about RPE 8, or at the first slow rep or miss. Log it." },

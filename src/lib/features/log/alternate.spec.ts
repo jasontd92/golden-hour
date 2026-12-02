@@ -218,17 +218,18 @@ describe('claim 4: block progress and Today marks count every set once, in the n
 	});
 });
 
-describe('claim 5: the next-step label names the lift when the next set is a different lift in the same block', () => {
+// why: re-prescribed for PR #56: a switch to another lift, past its first set, reads "<title> · <n> of <N> · <target>"
+describe('claim 5: the next-step label names the lift, and its target, when the next set is a different lift in the same block', () => {
 	const steps = logSteps(week1);
 	const first = steps.findIndex((s) => s.blockIndex === acc1);
 
-	it('press 1 → "Barbell row 3 × 8-10", row 1 → "DB floor press · 2 of 3", press 2 → "Barbell row · 2 of 3" (rules out "8-10 reps", which names no lift)', () => {
+	it('press 1 → "Barbell row 3 × 8-10", row 1 → "DB floor press · 2 of 3 · 8-10 reps", press 2 → "Barbell row · 2 of 3 · 8-10 reps" (rules out "8-10 reps", which names no lift, or the lift with no target)', () => {
 		expect([0, 1, 2, 3, 4].map((k) => nextLabel(steps, first + k))).toEqual([
 			'Barbell row 3 × 8-10',
-			'DB floor press · 2 of 3',
-			'Barbell row · 2 of 3',
-			'DB floor press · 3 of 3',
-			'Barbell row · 3 of 3'
+			'DB floor press · 2 of 3 · 8-10 reps',
+			'Barbell row · 2 of 3 · 8-10 reps',
+			'DB floor press · 3 of 3 · 8-10 reps',
+			'Barbell row · 3 of 3 · 8-10 reps'
 		]);
 	});
 
@@ -238,13 +239,32 @@ describe('claim 5: the next-step label names the lift when the next set is a dif
 		await walkToBlock(flow, acc1);
 		await flow.done();
 		flow.advance();
-		expect(flow.next).toBe('DB floor press · 2 of 3');
+		expect(flow.next).toBe('DB floor press · 2 of 3 · 8-10 reps');
 	});
 
-	it('the unequal tail, 3 press + 2 row: row 2 → "DB floor press · 3 of 3" (rules out the label assuming a strict pair)', () => {
+	it('the unequal tail, 3 press + 2 row: row 2 → "DB floor press · 3 of 3 · 8-10 reps" (rules out the label assuming a strict pair)', () => {
 		const tail = logSteps(withSetCounts(week1, 3, 2));
 		const at = tail.findIndex((s) => s.blockIndex === acc1 && s.prescriptionIndex === 1 && s.setIndex === 1);
-		expect(nextLabel(tail, at)).toBe('DB floor press · 3 of 3');
+		expect(nextLabel(tail, at)).toBe('DB floor press · 3 of 3 · 8-10 reps');
+	});
+
+	it('no rep range: week 7 Floor press 2 × 8 and Barbell row 2 × 8, row 1 → "Floor press · 2 of 2 · 8 reps" (rules out dropping the target without a range, or "8 bench presses" for a named lift)', () => {
+		const steps7 = logSteps(week7);
+		const rowOne = steps7.findIndex((s) => s.blockIndex === acc7 && s.prescriptionIndex === 1 && s.setIndex === 0);
+		expect(nextLabel(steps7, rowOne)).toBe('Floor press · 2 of 2 · 8 reps');
+	});
+
+	it('a loaded set shows load × reps, ahead of the range: press at 50 and row at 95, row 1 → "DB floor press · 2 of 3 · 50 × 8", press 2 → "Barbell row · 2 of 3 · 95 × 8" (rules out the rep range, or no load, on a loaded switch)', () => {
+		const loaded = PlanSession.parse({
+			...week1,
+			blocks: week1.blocks.map((b, i) =>
+				i === acc1 ? { ...b, prescriptions: b.prescriptions.map((p, j): Prescription => (p.kind === 'fixedSets' ? { ...p, load: j === 0 ? 50 : 95 } : p)) } : b
+			)
+		});
+		const loadedSteps = logSteps(loaded);
+		const at = loadedSteps.findIndex((s) => s.blockIndex === acc1);
+		expect(nextLabel(loadedSteps, at + 1)).toBe('DB floor press · 2 of 3 · 50 × 8');
+		expect(nextLabel(loadedSteps, at + 2)).toBe('Barbell row · 2 of 3 · 95 × 8');
 	});
 
 	it('a set followed by the same lift keeps its short label: unmarked week 1 press 1 → "8-10 reps" (rules out naming the lift on every set)', () => {

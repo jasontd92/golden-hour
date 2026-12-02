@@ -22,6 +22,7 @@ export interface LogStep {
 	backOff?: true;
 	optional?: true;
 	noRest?: true;
+	restSeconds?: number;
 }
 
 type SetPosition = Pick<LogRecord, 'blockIndex' | 'prescriptionIndex' | 'setIndex'>;
@@ -89,7 +90,11 @@ function prescriptionSteps(p: Prescription, blockIndex: number, prescriptionInde
 
 function blockSteps(block: Block, blockIndex: number): LogStep[] {
 	const byPrescription = block.prescriptions.map((p, i) => {
-		const steps = prescriptionSteps(p, blockIndex, i).map((step) => (block.optional ? { ...step, optional: true as const } : step));
+		const steps = prescriptionSteps(p, blockIndex, i).map((step) => ({
+			...step,
+			...(block.optional ? { optional: true as const } : {}),
+			...(block.restSeconds === undefined ? {} : { restSeconds: block.restSeconds })
+		}));
 		return backOffAt(block, i) ? steps.map((step) => ({ ...step, backOff: true as const })) : steps;
 	});
 	const order = setOrder(block);
@@ -119,9 +124,8 @@ export function nextLabel(steps: readonly LogStep[], index: number): string | un
 	const next = steps[index + 1];
 	if (!next) return undefined;
 	if (next.setIndex === 0 || next.reps === undefined) return next.groupSummary;
-	if (next.prescriptionIndex !== steps[index]?.prescriptionIndex) return stepTitle(next);
-	if (next.load !== undefined) return loadedSet(next.load, next.reps, next.amrap);
-	return repRange(next) ?? `${next.reps} ${next.name === undefined ? repsLabel(next.movement, next.reps) : 'reps'}`;
+	const target = next.load !== undefined ? loadedSet(next.load, next.reps, next.amrap) : (repRange(next) ?? `${next.reps} ${next.name === undefined ? repsLabel(next.movement, next.reps) : 'reps'}`);
+	return next.prescriptionIndex !== steps[index]?.prescriptionIndex ? `${stepTitle(next)} · ${target}` : target;
 }
 
 export const isAt = (record: SetPosition, step: SetPosition) =>

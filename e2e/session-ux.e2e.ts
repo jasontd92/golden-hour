@@ -15,7 +15,13 @@ const stepTitle = (page: Page) => page.locator('header .title');
 const target = (page: Page) => page.locator('main .target');
 const weightButton = (page: Page, load: number) => page.locator('main').getByRole('button', { name: new RegExp(`^${load}\\b`) });
 const doneMark = (scope: Locator) => scope.getByRole('img', { name: 'Done' });
-const fontSize = async (el: Locator) => parseFloat(await el.evaluate((node) => getComputedStyle(node).fontSize));
+// why: the block names have no digits, so the summary holding the minutes and no "/" means minutes, not a k/N count
+async function expectMinutesOnly(summary: Locator, minutes: string): Promise<void> {
+	await expect(summary).toContainText(minutes);
+	await expect(summary).not.toContainText('/');
+	await expect(doneMark(summary)).toHaveCount(0);
+}
+const fontSize = async(el: Locator) => parseFloat(await el.evaluate((node) => getComputedStyle(node).fontSize));
 
 async function logSets(page: Page, date: string, count: number): Promise<void> {
 	await page.goto(`/log/${date}`);
@@ -40,7 +46,8 @@ async function saveSessionEarly(page: Page, date: string): Promise<void> {
 }
 
 test.describe('Today marks each block and the Start link follows the log (Dec 1 Press + Pull-ups)', () => {
-	test('Start shows minutes; one set reads Continue and 1/6; all press sets read a Done check; saved with pull-ups and the alternating accessory unlogged reads Review, 0/5 and 0/6 with no check, and Done on the free-text blocks (rules out a check on partial or unlogged set blocks, Start after logging, or minutes on a saved day)', async ({ page }, testInfo) => {
+	// why: re-prescribed for PR #56: on a saved day a set block with nothing logged shows its minutes, like an unstarted block, not 0/N
+	test('Start shows minutes; one set reads Continue and 1/6; all press sets read a Done check; saved with pull-ups and the alternating accessory unlogged reads Review, their minutes (8 and 12) with no count and no check, and Done on the free-text blocks (rules out "0/5" and "0/6", a check on unlogged set blocks, Start after logging, or minutes on the free-text blocks of a saved day)', async ({ page }, testInfo) => {
 		await openOn(page, pressDay);
 		const block = (name: RegExp) => disclosure(page, name);
 		await expect(startLink(page)).toHaveText('Start');
@@ -71,17 +78,32 @@ test.describe('Today marks each block and the Start link follows the log (Dec 1 
 		await page.goto('/');
 		await expect(startLink(page)).toHaveText('Review');
 		await expect(startLink(page)).toHaveAttribute('href', `/log/${pressDay}`);
-		await expect(block(/^Pull-ups/)).toContainText('0/5');
-		await expect(doneMark(block(/^Pull-ups/))).toHaveCount(0);
-		await expect(block(/^Accessory/)).toContainText('0/6');
-		await expect(doneMark(block(/^Accessory/))).toHaveCount(0);
+		await expectMinutesOnly(block(/^Pull-ups/), '8');
+		await expectMinutesOnly(block(/^Accessory/), '12');
 		for (const name of [/^Warm-up/, /^Shoulder press/, /^Cool-down/]) await expect(doneMark(block(name)), String(name)).toBeVisible();
 		await captureEvidence(page, testInfo, 'today-review');
 
 		await page.goto(`/day/${pressDay}`);
-		await expect(disclosure(page, /^Pull-ups/)).toContainText('0/5');
-		await expect(doneMark(disclosure(page, /^Shoulder press/))).toBeVisible();
-		await expect(doneMark(disclosure(page, /^Warm-up/))).toBeVisible();
+		await expectMinutesOnly(block(/^Pull-ups/), '8');
+		await expectMinutesOnly(block(/^Accessory/), '12');
+		await expect(doneMark(block(/^Shoulder press/))).toBeVisible();
+		await expect(doneMark(block(/^Warm-up/))).toBeVisible();
+	});
+
+	test('PR #56 claim 4: saved with one pull-up logged, Pull-ups still reads 1/5 while the unlogged Accessory shows its 12 minutes, on Today and the day view (rules out minutes replacing a partial count on a saved day)', async ({ page }) => {
+		await openOn(page, pressDay);
+		const block = (name: RegExp) => disclosure(page, name);
+		await logSets(page, pressDay, 7);
+		await saveSessionEarly(page, pressDay);
+		for (const path of ['/', `/day/${pressDay}`]) {
+			await page.goto(path);
+			await expect(block(/^Pull-ups/), path).toContainText('1/5');
+			await expect(doneMark(block(/^Pull-ups/)), path).toHaveCount(0);
+			await expectMinutesOnly(block(/^Accessory/), '12');
+			await expect(doneMark(block(/^Shoulder press/)), path).toBeVisible();
+		}
+		await page.goto('/');
+		await expect(startLink(page)).toHaveText('Review');
 	});
 
 	test('the optional clean and jerk single reads Done once passed over by a deadlift set, without being logged, and Deadlift reads 1/6 across its 3 main and 3 back-off sets (rules out a skipped single holding the block partial, or the skipped single counted as a deadlift set)', async ({ page }) => {

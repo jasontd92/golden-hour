@@ -117,11 +117,12 @@ describe('claim 2: the log flow walks a named rep-range prescription set by set'
 		expect(nextLabel(steps9, first9 + 3)).toBe('6-8 reps');
 	});
 
-	it('alternating week 1: the next-step label shows each group with its range, then names the lift at each switch (rules out "8 bench presses", "Bench presses 3 × 8", or "8-10 reps" with no lift when the lift changes)', () => {
+	// why: re-prescribed for PR #56: a switch to another lift now carries its target after the title
+	it('alternating week 1: the next-step label shows each group with its range, then names the lift and its range at each switch (rules out "8 bench presses", "Bench presses 3 × 8", "8-10 reps" with no lift, or the lift with no target)', () => {
 		expect(nextLabel(steps, first - 1)).toBe('DB floor press 3 × 8-10');
 		expect(nextLabel(steps, first)).toBe('Barbell row 3 × 8-10');
-		expect(nextLabel(steps, first + 1)).toBe('DB floor press · 2 of 3');
-		expect(nextLabel(steps, first + 2)).toBe('Barbell row · 2 of 3');
+		expect(nextLabel(steps, first + 1)).toBe('DB floor press · 2 of 3 · 8-10 reps');
+		expect(nextLabel(steps, first + 2)).toBe('Barbell row · 2 of 3 · 8-10 reps');
 	});
 
 	it('a count inside 8-10 is on target, one outside is off (rules out comparing with the lower bound only, or ignoring the upper)', () => {
@@ -135,7 +136,9 @@ describe('claim 2: the log flow walks a named rep-range prescription set by set'
 		expect(stepTitle(pullUp)).toBe('Pull-up · 1 of 5');
 	});
 
-	it('sequential week 9: the rep stepper starts at the lower bound, 6, and every set starts a rest timer (rules out starting at 8 or 0, or no rest after a ranged set)', async () => {
+	// why: re-prescribed for PR #56: week 9 Tuesday Accessory says "Rest 60-90 s", so each rest is the low end, 60 s, not the 90 s default
+	it('sequential week 9: the rep stepper starts at the lower bound, 6, and every set starts the block\'s 60 s rest (rules out starting at 8 or 0, no rest after a ranged set, or the 90 s default)', async () => {
+		expect(tue9.blocks[accessory9]!.prescriptions.some((p) => p.kind === 'freeText' && p.text.includes('Rest 60-90 s'))).toBe(true);
 		const h = harness(tue9);
 		const flow = h.flow();
 		await walkToBlock(flow, accessory9);
@@ -145,7 +148,8 @@ describe('claim 2: the log flow walks a named rep-range prescription set by set'
 			expect(flow.reps, `set ${i}`).toBe(6);
 			if (i === 1) flow.more();
 			await flow.done();
-			expect(flow.restEndsAt, `set ${i}`).toBe(t0 + restSeconds * 1000);
+			expect(flow.restEndsAt, `set ${i}`).toBe(t0 + 60_000);
+			expect(h.rest()?.endsAt, `set ${i}`).toBe(t0 + 60_000);
 			expect(h.rest()?.entryId, `set ${i}`).toBe(flow.saved?.id);
 			ids.push(flow.saved!.id);
 			flow.advance();
@@ -160,7 +164,8 @@ describe('claim 2: the log flow walks a named rep-range prescription set by set'
 		);
 	});
 
-	it('alternating week 1: the rep stepper starts at 8 on every set, and a rest timer starts after each row, never after a press (rules out starting at 10 or 0, or no rest after a ranged pair)', async () => {
+	// why: re-prescribed for PR #56: week 1 Tuesday Accessory says "rest 60-75 s after each pair", so each rest is 60 s
+	it('alternating week 1: the rep stepper starts at 8 on every set, and the block\'s 60 s rest starts after each row, never after a press (rules out starting at 10 or 0, no rest after a ranged pair, a rest after a press, or the 90 s default)', async () => {
 		const h = harness(tue1);
 		const flow = h.flow();
 		await walkToBlock(flow, accessory1);
@@ -171,7 +176,8 @@ describe('claim 2: the log flow walks a named rep-range prescription set by set'
 			if (i === 2) flow.more();
 			await flow.done();
 			if (i % 2 === 1) {
-				expect(flow.restEndsAt, `set ${i}`).toBe(t0 + restSeconds * 1000);
+				expect(flow.restEndsAt, `set ${i}`).toBe(t0 + 60_000);
+				expect(h.rest()?.endsAt, `set ${i}`).toBe(t0 + 60_000);
 				expect(h.rest()?.entryId, `set ${i}`).toBe(flow.saved?.id);
 			} else {
 				expect(flow.restEndsAt, `set ${i}`).toBeUndefined();
@@ -188,6 +194,54 @@ describe('claim 2: the log flow walks a named rep-range prescription set by set'
 				[accessory1, 1, 0, 'weighted_row', 8], [accessory1, 1, 1, 'weighted_row', 8], [accessory1, 1, 2, 'weighted_row', 8]
 			].toSorted()
 		);
+	});
+});
+
+describe('PR #56 claim 1: the rest timer after a saved set follows the block\'s stated rest, falling back to 90 s', () => {
+	const tue1Plan = PlanWeek.parse(weekOne).find((s) => s.id === 'evo5-w01-tue')!;
+	const pullUps1 = tue1Plan.blocks.findIndex((b) => b.name === 'Pull-ups');
+	const press1 = tue1Plan.blocks.findIndex((b) => b.name === 'Shoulder press');
+	const pullUps7 = tue7.blocks.findIndex((b) => b.name === 'Pull-ups');
+
+	async function restsAfterEachSet(session: PlanSession, blockIndex: number): Promise<(number | undefined)[]> {
+		const h = harness(session);
+		const flow = h.flow();
+		await walkToBlock(flow, blockIndex);
+		const rests: (number | undefined)[] = [];
+		while (flow.step?.blockIndex === blockIndex) {
+			await flow.done();
+			expect(h.rest()?.endsAt).toBe(flow.restEndsAt);
+			rests.push(flow.restEndsAt === undefined ? undefined : (flow.restEndsAt - t0) / 1000);
+			flow.advance();
+		}
+		return rests;
+	}
+
+	it('Jan 12 Pull-ups ("rest 75 s"): every one of its sets rests 75 s (rules out the 90 s default, or a rest read from another block)', async () => {
+		expect(tue7.date).toBe('2027-01-12');
+		expect(tue7.blocks[pullUps7]!.prescriptions.some((p) => p.kind === 'freeText' && p.text.includes('rest 75 s'))).toBe(true);
+		const rests = await restsAfterEachSet(tue7, pullUps7);
+		expect(rests.length).toBeGreaterThan(1);
+		expect(rests).toEqual(Array(rests.length).fill(75));
+	});
+
+	it('Dec 1 Pull-ups ("rest 60–75 s"): 60 s after each of its 5 sets (rules out the high end of the range)', async () => {
+		expect(await restsAfterEachSet(tue1Plan, pullUps1)).toEqual([60, 60, 60, 60, 60]);
+	});
+
+	it('Dec 1 Shoulder press, with no stated rest, keeps the 90 s default on every set (rules out no timer, or the next block\'s rest leaking back)', async () => {
+		expect(restSeconds).toBe(90);
+		expect(tue1Plan.blocks[press1]!.restSeconds).toBeUndefined();
+		const rests = await restsAfterEachSet(tue1Plan, press1);
+		expect(rests).toHaveLength(6);
+		expect(rests).toEqual(Array(6).fill(90));
+	});
+
+	it('the step carries its block\'s rest, and only its own: Dec 1 press steps none, pull-up and accessory steps 60 (rules out a session-wide rest)', () => {
+		const steps = logSteps(tue1Plan);
+		expect(steps.filter((s) => s.blockIndex === press1).map((s) => s.restSeconds)).toEqual(Array(6).fill(undefined));
+		expect(steps.filter((s) => s.blockIndex === pullUps1).map((s) => s.restSeconds)).toEqual(Array(5).fill(60));
+		expect(steps.filter((s) => s.blockIndex === accessory1).map((s) => s.restSeconds)).toEqual(Array(6).fill(60));
 	});
 });
 

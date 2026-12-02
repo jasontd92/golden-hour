@@ -152,6 +152,7 @@
 				"kind": "skill",
 				"minutes": 8,
 				"hard": false,
+				"restSeconds": 75,
 				"prescriptions": [
 					{ "kind": "fixedSets", "movement": "pull_up", "sets": 3, "reps": 6 },
 					{ "kind": "freeText", "text": "Strict, rest 75 s. RPE 6 or less; stop when a rep slows." },
@@ -168,6 +169,7 @@
 				"kind": "strength",
 				"minutes": 10,
 				"hard": false,
+				"restSeconds": 60,
 				"prescriptions": [
 					{ "kind": "fixedSets", "movement": "push_up", "name": "Close-hand push-up", "sets": 2, "reps": 6, "repsTo": 8 },
 					{ "kind": "fixedSets", "movement": "weighted_row", "name": "Barbell row", "sets": 2, "reps": 6, "repsTo": 8 },

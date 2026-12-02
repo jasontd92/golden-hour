@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 import type { Block, PlanSession, Prescription } from '#lib/domain/plan.ts';
+import { collectProblems, PlanProblems } from './plan-fixes.ts';
 
 export const appTextFile = 'team/evo5/app-text.json';
 
@@ -32,14 +33,14 @@ const spoken = (text: string): Prescription => ({ kind: 'freeText', text });
 
 function editLine(prescriptions: Prescription[], start: string, where: string, edit: (text: string) => string) {
 	const found = prescriptions.filter((p) => p.kind === 'freeText' && p.text.startsWith(start));
-	if (found.length !== 1) throw new Error(`${where}: ${found.length} lines start with "${start}"`);
+	if (found.length !== 1) throw new PlanProblems([`${where}: ${found.length} lines start with "${start}"`]);
 	return prescriptions.map((p) => (p === found[0] && p.kind === 'freeText' ? spoken(edit(p.text)) : p));
 }
 
 function swapped(text: string, pairs: [string, string][], where: string) {
 	let out = text;
 	for (const [from, to] of pairs) {
-		if (!out.includes(from)) throw new Error(`${where}: "${from}" not found`);
+		if (!out.includes(from)) throw new PlanProblems([`${where}: "${from}" not found`]);
 		out = out.replace(from, () => to);
 	}
 	return out.replaceAll(/ {2,}/g, ' ').replaceAll(/\s+([.,;])/g, '$1');
@@ -53,15 +54,15 @@ function editBlock(block: Block, edit: BlockText, where: string): Block {
 	const detail = new Map((block.detail ?? []).map((d) => [d.label, d.text]));
 	for (const [label, pairs] of Object.entries(edit.swap ?? {})) detail.set(label, swapped(detail.get(label) ?? '', pairs, `${where}, ${label}`));
 	for (const [label, text] of Object.entries(edit.rewrite ?? {})) {
-		if (!detail.has(label)) throw new Error(`${where}: no line "${label}" to rewrite`);
+		if (!detail.has(label)) throw new PlanProblems([`${where}: no line "${label}" to rewrite`]);
 		detail.set(label, text);
 	}
 	for (const [label, text] of Object.entries(edit.more ?? {})) {
-		if (detail.has(label)) throw new Error(`${where}: "${label}" is already there`);
+		if (detail.has(label)) throw new PlanProblems([`${where}: "${label}" is already there`]);
 		detail.set(label, text);
 	}
 	const { notes, ...rest } = block;
-	if (edit.dropNote && notes === undefined) throw new Error(`${where}: no note to drop`);
+	if (edit.dropNote && notes === undefined) throw new PlanProblems([`${where}: no note to drop`]);
 	return {
 		...rest,
 		prescriptions: [...(edit.before ?? []).map(spoken), ...prescriptions, ...(edit.after ?? []).map(spoken)],
@@ -75,22 +76,42 @@ export function withAppText(session: PlanSession, texts: AppText): PlanSession {
 	if (!text) return session;
 	const edits = text.blocks ?? {};
 	const missing = Object.keys(edits).filter((name) => !session.blocks.some((b) => b.name === name));
-	if (missing.length > 0) throw new Error(`${session.id}: no block named ${missing.join(', ')}`);
+	if (missing.length > 0) throw new PlanProblems([`${session.id}: no block named ${missing.join(', ')}`]);
 	return {
 		...session,
 		...(text.check ? { check: text.check } : {}),
-		blocks: session.blocks.map((block) => {
+		blocks: collectProblems(session.blocks, (block) => {
 			const edit = edits[block.name];
 			return edit ? editBlock(block, edit, `${session.id}, ${block.name}`) : block;
 		})
 	};
 }
 
-const saysAlternate = /\bAlternate\b/;
+const saysAlternate = /\balternate\b/i;
 
 export function withAlternation(session: PlanSession): PlanSession {
 	const alternates = (block: Block) =>
 		block.prescriptions.filter((p) => p.kind === 'fixedSets').length > 1 && block.prescriptions.some((p) => p.kind === 'freeText' && saysAlternate.test(p.text));
 	if (!session.blocks.some(alternates)) return session;
 	return { ...session, blocks: session.blocks.map((block) => (alternates(block) ? { ...block, alternate: true as const } : block)) };
+}
+
+const statedRest = /\brest (\d+)(?:\s*[-\u2013]\s*\d+)?\s*s\b/i;
+const loggable = (p: Prescription) => p.kind === 'fixedSets' || p.kind === 'percentSets' || p.kind === 'maxReps';
+
+// why: the rest timer starts at the low end of a stated range; the athlete may take the rest of it
+export function withRest(session: PlanSession): PlanSession {
+	const restOf = (block: Block) => {
+		if (!block.prescriptions.some(loggable)) return undefined;
+		const stated = block.prescriptions.flatMap((p) => (p.kind === 'freeText' ? [statedRest.exec(p.text)?.[1]] : [])).find((s) => s !== undefined);
+		return stated === undefined ? undefined : Number(stated);
+	};
+	if (!session.blocks.some((block) => restOf(block) !== undefined)) return session;
+	return {
+		...session,
+		blocks: session.blocks.map((block) => {
+			const restSeconds = restOf(block);
+			return restSeconds === undefined ? block : { ...block, restSeconds };
+		})
+	};
 }

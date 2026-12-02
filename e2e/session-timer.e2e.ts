@@ -258,3 +258,28 @@ test('rest after a set counts down from 1:30, then up past zero as +m:ss (Jan 25
 	await captureEvidence(page, testInfo, 'rest-over');
 	expect(errors).toEqual([]);
 });
+
+test('PR #56 claim 1: on Jan 12 the shoulder press rests 1:30 but a pull-up set, "rest 75 s", rests 1:15 (rules out a fixed 90 s rest, or the press default carried into pull-ups)', async ({ page }, testInfo) => {
+	const errors = noPageErrors(page);
+	await page.clock.install({ time: new Date('2027-01-12T09:00:00') });
+	await page.goto('/log/2027-01-12');
+	await expect(stepTitle(page)).toHaveText('Shoulder press · 1 of 4');
+	await page.clock.pauseAt(new Date('2027-01-12T09:30:00'));
+	const done = page.getByRole('button', { name: 'Done', exact: true });
+	const next = page.getByRole('button', { name: /^Next: / });
+	const rest = page.getByRole('timer');
+	await done.click();
+	await expect(rest).toHaveText('1:30');
+	for (const set of [2, 3, 4]) {
+		await next.click();
+		await expect(stepTitle(page)).toHaveText(`Shoulder press · ${set} of 4`);
+		await done.click();
+		await expect(rest).toHaveText('1:30');
+	}
+	await next.click();
+	await expect(stepTitle(page)).toHaveText('Pull-up · 1 of 4');
+	await done.click();
+	await expect(rest).toHaveText('1:15');
+	await captureEvidence(page, testInfo, 'rest-pull-ups');
+	expect(errors).toEqual([]);
+});

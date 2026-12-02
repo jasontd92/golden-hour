@@ -299,7 +299,8 @@ test('a logged day shows the logged reps, the session RPE and the score in the p
 	await expect(pane(page).getByText(/✓/)).toHaveCount(0);
 });
 
-test('the Plan pane marks each block like Today: n/m while partly logged, a Done check once all sets are in, minutes otherwise; free-text blocks read Done once the session is saved (rules out marks on the phone only)', async ({ page }, testInfo) => {
+// why: re-prescribed for PR #56 claim 4: on a saved day a set block with no sets logged shows its minutes, like Today, not 0/N
+test('the Plan pane marks each block like Today: n/m while partly logged, a Done check once all sets are in, minutes otherwise, including a set block with no sets logged on a saved day; free-text blocks read Done once the session is saved (rules out marks on the phone only, and "0/5" or "0/6" on a saved day)', async ({ page }, testInfo) => {
 	await openOn(page, '2026-12-09');
 	const at = (minute: number) => `2026-12-01T17:${String(minute).padStart(2, '0')}:00.000-07:00`;
 	const press = (n: number, prescriptionIndex: number, setIndex: number) => ({
@@ -334,7 +335,12 @@ test('the Plan pane marks each block like Today: n/m while partly logged, a Done
 	await cell(page, /^Tue Dec 1, /).click();
 	await expect(doneMark(/^Shoulder press/)).toBeVisible();
 	await expect(doneMark(/^Warm-up/)).toBeVisible();
-	await expect(block(/^Pull-ups/)).toContainText('0/5');
-	await expect(doneMark(/^Pull-ups/)).toHaveCount(0);
+	// why: the block names have no digits, so the summary holding the minutes and no "/" means minutes, not a k/N count
+	for (const [name, minutes] of [[/^Pull-ups/, '8'], [/^Accessory/, '12']] as const) {
+		await expect(block(name), String(name)).toContainText(minutes);
+		await expect(block(name), String(name)).not.toContainText('/');
+		await expect(doneMark(name), String(name)).toHaveCount(0);
+	}
+	await expect(doneMark(/^Cool-down/)).toBeVisible();
 	await captureEvidence(page, testInfo, 'plan-pane-marks');
 });
