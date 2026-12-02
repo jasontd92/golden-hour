@@ -4,7 +4,7 @@
 	import { ago, type LastScore } from '#lib/domain/last-score.ts';
 	import type { DayLog } from '#lib/domain/log.ts';
 	import { coachNames, sessionMinutes, type PlanSession } from '#lib/domain/plan.ts';
-	import { blockProgress, setOrder } from '#lib/domain/block-progress.ts';
+	import { blockProgress, unloggedRecordable } from '#lib/domain/block-progress.ts';
 	import BlockRow from './BlockRow.svelte';
 
 	let {
@@ -45,7 +45,7 @@
 	}
 
 	const markable = $derived(log !== undefined && today !== undefined && session.date <= today);
-	const canMark = (i: number) => markable && (setOrder(session.blocks[i]!).length > 0) && (progress?.[i]?.done ?? 0) < (progress?.[i]?.total ?? 0);
+	const canMark = (i: number) => markable && log !== undefined && (progress?.[i]?.done ?? 0) < (progress?.[i]?.total ?? 0) && unloggedRecordable(session.blocks[i]!, i, log) > 0;
 
 	const uid = $props.id();
 </script>
