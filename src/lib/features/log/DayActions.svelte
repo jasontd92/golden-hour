@@ -3,7 +3,7 @@
 	import { monthDay, weekdayShort } from '#lib/domain/calendar.ts';
 	import type { PlanSession } from '#lib/domain/plan.ts';
 	import { backOn, timeOffLabels, timeOffSpan, type TimeOffRecord } from '#lib/domain/time-off.ts';
-	import DaySheet, { type SheetStep } from './DaySheet.svelte';
+	import type { SheetStep } from './DaySheet.svelte';
 	import { dayRecords, loggedSessions } from './effects.svelte.ts';
 
 	let { date, session, today }: { date: string; session?: PlanSession | undefined; today: string } = $props();
@@ -57,6 +57,7 @@
 		{/if}
 	</div>
 	{#if sheet}
+		{#await import('./DaySheet.svelte') then { default: DaySheet }}
 		<DaySheet
 			{date}
 			{today}
@@ -66,6 +67,7 @@
 			skipped={day.kind === 'planned' || day.kind === 'notLogged'}
 			onclose={() => (sheet = undefined)}
 		/>
+		{/await}
 	{/if}
 {/if}
 
