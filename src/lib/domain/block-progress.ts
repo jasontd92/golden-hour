@@ -32,21 +32,36 @@ function setCount(p: Prescription): number {
 
 const skippable = (block: Block, p: Prescription) => block.optional === true || (p.kind === 'fixedSets' && p.enterLoad === true);
 
+export interface SetSlot {
+	prescriptionIndex: number;
+	setIndex: number;
+	round: number;
+}
+
+export function setOrder(block: Block): SetSlot[] {
+	const counts = block.prescriptions.map(setCount);
+	if (!block.alternate)
+		return counts
+			.flatMap((count, prescriptionIndex) => Array.from({ length: count }, (_, setIndex) => ({ prescriptionIndex, setIndex })))
+			.map((slot, round) => ({ ...slot, round }));
+	return Array.from({ length: Math.max(0, ...counts) }, (_, setIndex) =>
+		counts.flatMap((count, prescriptionIndex) => (setIndex < count ? [{ prescriptionIndex, setIndex, round: setIndex }] : []))
+	).flat();
+}
+
+const slotOf = (order: SetSlot[], r: Pick<SetSlot, 'prescriptionIndex' | 'setIndex'>) =>
+	order.findIndex((s) => s.prescriptionIndex === r.prescriptionIndex && s.setIndex === r.setIndex);
+
 export function blockProgress(session: PlanSession, log: DayLog): BlockProgress[] {
 	return session.blocks.map((block, blockIndex) => {
-		let done = 0;
-		let total = 0;
-		block.prescriptions.forEach((p, prescriptionIndex) => {
-			const here = log.sets.filter((r) => r.blockIndex === blockIndex && r.prescriptionIndex === prescriptionIndex);
-			const passed =
-				log.session !== undefined ||
-				log.sets.some((r) => r.blockIndex > blockIndex || (r.blockIndex === blockIndex && r.prescriptionIndex > prescriptionIndex));
-			for (let setIndex = 0; setIndex < setCount(p); setIndex++) {
-				total += 1;
-				const later = passed || here.some((r) => r.setIndex > setIndex);
-				if (here.some((r) => r.setIndex === setIndex) || (skippable(block, p) && later)) done += 1;
-			}
-		});
-		return total === 0 ? { done: log.session ? 1 : 0, total: 1 } : { done, total };
+		const order = setOrder(block);
+		const here = log.sets.filter((r) => r.blockIndex === blockIndex);
+		const passed = log.session !== undefined || log.sets.some((r) => r.blockIndex > blockIndex);
+		const last = Math.max(-1, ...here.map((r) => slotOf(order, r)));
+		const done = order.filter((slot, i) => {
+			const p = block.prescriptions[slot.prescriptionIndex];
+			return here.some((r) => slotOf(order, r) === i) || (p !== undefined && skippable(block, p) && (passed || last > i));
+		}).length;
+		return order.length === 0 ? { done: log.session ? 1 : 0, total: 1 } : { done, total: order.length };
 	});
 }

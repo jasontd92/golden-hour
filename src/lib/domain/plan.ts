@@ -91,6 +91,7 @@ export const Block = z.strictObject({
 	minutes: positiveInt,
 	hard: z.boolean(),
 	optional: z.literal(true).optional(),
+	alternate: z.literal(true).optional(),
 	prescriptions: z.array(Prescription).min(1),
 	notes: z.string().min(1).max(140).optional(),
 	coach: Coach.optional(),
