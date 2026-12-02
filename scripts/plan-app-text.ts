@@ -18,7 +18,8 @@ const BlockText = z.strictObject({
 	more: byName.optional(),
 	rewrite: byName.optional(),
 	swap: swaps.optional(),
-	reword: swaps.optional()
+	reword: swaps.optional(),
+	fix: z.array(z.tuple([z.string().min(1), z.string()])).optional()
 });
 type BlockText = z.infer<typeof BlockText>;
 

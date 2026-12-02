@@ -90,8 +90,9 @@ function prescriptionLines(p: Prescription, blockName: string, prescriptionIndex
 			return percentSetLines(p.trainingMax, p.sets, prescriptionIndex);
 		case 'fixedSets': {
 			const load = p.load === undefined ? '' : ` at ${p.load}`;
-			const name = capitalize(label(p.movement, p.reps));
-			const text = p.enterLoad ? `${name} · log the weight` : `${name} ${p.sets} × ${p.reps}${load}`;
+			const name = p.name ?? capitalize(label(p.movement, p.reps));
+			const reps = p.repsTo === undefined ? p.reps : `${p.reps}-${p.repsTo}`;
+			const text = p.enterLoad ? `${name} · log the weight` : `${name} ${p.sets} × ${reps}${load}`;
 			const enterLoad = p.enterLoad ? { enterLoad: p.enterLoad } : {};
 			return [{ ...plain(text), at: { prescriptionIndex, setIndexes: indexes(p.sets), ...enterLoad } }];
 		}

@@ -30,7 +30,7 @@ function setCount(p: Prescription): number {
 	}
 }
 
-const optional = (p: Prescription) => p.kind === 'fixedSets' && p.enterLoad === true;
+const skippable = (block: Block, p: Prescription) => block.optional === true || (p.kind === 'fixedSets' && p.enterLoad === true);
 
 export function blockProgress(session: PlanSession, log: DayLog): BlockProgress[] {
 	return session.blocks.map((block, blockIndex) => {
@@ -43,7 +43,7 @@ export function blockProgress(session: PlanSession, log: DayLog): BlockProgress[
 				log.sets.some((r) => r.blockIndex > blockIndex || (r.blockIndex === blockIndex && r.prescriptionIndex > prescriptionIndex));
 			for (let setIndex = 0; setIndex < setCount(p); setIndex++) {
 				total += 1;
-				if (here.some((r) => r.setIndex === setIndex) || (optional(p) && passed)) done += 1;
+				if (here.some((r) => r.setIndex === setIndex) || (skippable(block, p) && passed)) done += 1;
 			}
 		});
 		return total === 0 ? { done: log.session ? 1 : 0, total: 1 } : { done, total };
