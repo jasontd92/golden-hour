@@ -4,7 +4,7 @@ import { loggedDates } from '#lib/domain/plan-grid.ts';
 import { activitiesOn, dayState, type Activity, type ActivityRecord, type DayRecords, type DayState, type TimeOff, type TimeOffRecord } from '#lib/domain/time-off.ts';
 import type { PlanSession } from '#lib/domain/plan.ts';
 import type { TimeOffChange } from './store.ts';
-import { saveSyncToken, syncToken } from './device.ts';
+import { deviceId, saveSyncToken, syncToken } from './device.ts';
 import { startSyncLoop, type SyncLoop } from './effects.ts';
 import type { LogFlow } from './flow.svelte.ts';
 import { localLog } from './local.ts';
@@ -60,6 +60,17 @@ function changed(): void {
 }
 
 export const dayRecords = {
+	async markDone(session: PlanSession, blockIndex: number): Promise<string[]> {
+		const { markBlockDone } = await import('./mark-done.ts');
+		const ids = await markBlockDone(await localLog(), session, blockIndex, deviceId());
+		changed();
+		return ids;
+	},
+	async unmark(ids: readonly string[]): Promise<void> {
+		const store = await localLog();
+		for (const id of ids) await store.undo(id).catch(() => undefined);
+		changed();
+	},
 	async addTimeOff(timeOff: TimeOff): Promise<TimeOffRecord> {
 		const saved = await (await localLog()).saveTimeOff(timeOff);
 		changed();

@@ -13,7 +13,9 @@
 		startable,
 		day,
 		logOn,
-		lastOn
+		lastOn,
+		markDone,
+		undoMark
 	}: {
 		plan: PlanSession[];
 		today: string;
@@ -21,6 +23,8 @@
 		day?: Snippet<[date: string, session: PlanSession | undefined]>;
 		logOn?: (date: string) => DayLog;
 		lastOn?: (session: PlanSession) => LastScore[];
+		markDone?: (session: PlanSession, blockIndex: number) => Promise<string[]>;
+		undoMark?: (ids: string[]) => Promise<void>;
 	} = $props();
 
 	const pick = $derived(pickToday(plan, today));
@@ -36,6 +40,8 @@
 			log={logOn?.(date)}
 			last={lastOn?.(pick.session)}
 			{today}
+			markDone={markDone && ((i: number) => markDone(pick.session, i))}
+			{undoMark}
 		>
 			{#snippet actions()}{@render day?.(date, pick.session)}{/snippet}
 		</SessionView>

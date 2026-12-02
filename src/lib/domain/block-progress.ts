@@ -65,3 +65,11 @@ export function blockProgress(session: PlanSession, log: DayLog): BlockProgress[
 		return order.length === 0 ? { done: log.session ? 1 : 0, total: 1 } : { done, total: order.length };
 	});
 }
+
+const recordable = (p: Prescription | undefined) => p?.kind === 'percentSets' || (p?.kind === 'fixedSets' && p.enterLoad !== true);
+
+// why: "Mark done" records prescribed values, so it only counts sets whose reps and load the plan states
+export function unloggedRecordable(block: Block, blockIndex: number, log: DayLog): number {
+	const here = log.sets.filter((r) => r.blockIndex === blockIndex);
+	return setOrder(block).filter((slot) => recordable(block.prescriptions[slot.prescriptionIndex]) && !here.some((r) => r.prescriptionIndex === slot.prescriptionIndex && r.setIndex === slot.setIndex)).length;
+}

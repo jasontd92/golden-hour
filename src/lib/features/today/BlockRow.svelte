@@ -5,7 +5,43 @@
 	import { backOffAt } from '#lib/domain/block-progress.ts';
 	import { blockLines, loggedText } from './prescription-lines.ts';
 
-	let { block, blockIndex, log, mark, group }: { block: Block; blockIndex: number; log?: DayLog; mark?: string | undefined; group: string } = $props();
+	let {
+		block,
+		blockIndex,
+		log,
+		mark,
+		group,
+		canMark = false,
+		markDone,
+		undoMark
+	}: {
+		block: Block;
+		blockIndex: number;
+		log?: DayLog;
+		mark?: string | undefined;
+		group: string;
+		canMark?: boolean;
+		markDone?: (blockIndex: number) => Promise<string[]>;
+		undoMark?: (ids: string[]) => Promise<void>;
+	} = $props();
+	let marked = $state<string[]>();
+	let busy = false;
+	async function act(work: () => Promise<void>): Promise<void> {
+		if (busy) return;
+		busy = true;
+		try {
+			await work();
+		} finally {
+			busy = false;
+		}
+	}
+	const markIt = () => act(async () => {
+		if (markDone) marked = await markDone(blockIndex);
+	});
+	const undoIt = () => act(async () => {
+		if (marked && undoMark) await undoMark(marked);
+		marked = undefined;
+	});
 	const lines = $derived(blockLines(block));
 	const backOffStart = $derived(lines.findIndex((line) => line.at !== undefined && backOffAt(block, line.at.prescriptionIndex)));
 </script>
@@ -43,6 +79,11 @@
 				</div>
 			</details>
 		{/if}
+		{#if marked?.length && undoMark}
+			<button type="button" class="action" onclick={undoIt}>Undo</button>
+		{:else if canMark && markDone}
+			<button type="button" class="action" onclick={markIt}>Mark done</button>
+		{/if}
 	</div>
 </details>
 
@@ -55,6 +96,19 @@
 		border: 0;
 		color: var(--text-muted);
 		font-size: 15px;
+	}
+
+	.action {
+		align-self: flex-start;
+		min-height: 44px;
+		padding: 0;
+		border: 0;
+		background: none;
+		font: inherit;
+		font-size: 15px;
+		color: var(--text-muted);
+		cursor: pointer;
+		touch-action: manipulation;
 	}
 
 	.parts {

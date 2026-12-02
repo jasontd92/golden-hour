@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { loggedSessions, trackLoggedSessions } from '#lib/features/log/effects.svelte.ts';
+	import { dayRecords, loggedSessions, trackLoggedSessions } from '#lib/features/log/effects.svelte.ts';
 	import { page } from '$app/state';
 	import DayActions from '#lib/features/log/DayActions.svelte';
 	import NotLogged from '#lib/features/log/NotLogged.svelte';
@@ -24,7 +24,7 @@
 
 <Viewport only="phone" page>
 	<NotLogged plan={data.plan} today={clock.today} />
-	<Today plan={data.plan} today={clock.today} startable={data.startEnabled} logOn={(date) => loggedSessions.on(date)} lastOn={(session) => loggedSessions.lastScores(session, data.lastScores)}>
+	<Today plan={data.plan} today={clock.today} startable={data.startEnabled} logOn={(date) => loggedSessions.on(date)} lastOn={(session) => loggedSessions.lastScores(session, data.lastScores)} markDone={(session, i) => dayRecords.markDone(session, i)} undoMark={(ids) => dayRecords.unmark(ids)}>
 		{#snippet day(date, session)}
 			<div class="phone-day"><DayActions {date} {session} today={clock.today} /></div>
 		{/snippet}
@@ -34,7 +34,7 @@
 	{#key found}
 	<Plan picked={found.split('~')[0]} plan={data.plan} today={clock.today} logged={loggedSessions.dates} stateOf={(date, session) => loggedSessions.state(date, session, clock.today)}>
 		{#snippet session(session, dayLabel, status)}
-			<SessionView {session} {dayLabel} {status} nested log={loggedSessions.on(session.date)} last={loggedSessions.lastScores(session, data.lastScores)} today={clock.today} />
+			<SessionView {session} {dayLabel} {status} nested log={loggedSessions.on(session.date)} last={loggedSessions.lastScores(session, data.lastScores)} today={clock.today} markDone={(i) => dayRecords.markDone(session, i)} undoMark={(ids) => dayRecords.unmark(ids)} />
 		{/snippet}
 		{#snippet actions(date, session)}
 			<DayActions {date} {session} today={clock.today} />
