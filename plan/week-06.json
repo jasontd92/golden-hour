@@ -397,9 +397,8 @@
 					},
 					{ "kind": "freeText", "text": "RPE 9 for the day (test)." },
 					{ "kind": "freeText", "text": "Flat back on every deadlift; stop deadlifts if it goes." },
-					{ "kind": "freeText", "text": "Scale in order: 1. deadlift 200 lb." },
-					{ "kind": "freeText", "text": "2. Handstand push-up max under 8: ab-mat or pike push-ups." },
-					{ "kind": "freeText", "text": "3. 15-12-9." }
+					{ "kind": "freeText", "text": "Scale in order: deadlift 200 lb, then handstand push-ups, then 15-12-9." },
+					{ "kind": "freeText", "text": "Handstand push-ups scaled: ab-mat or pike push-ups if your max is under 8." }
 				],
 				"notes": "Log the handstand push-up style",
 				"coach": "glassman",

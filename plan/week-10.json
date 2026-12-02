@@ -58,8 +58,8 @@
 				"hard": true,
 				"prescriptions": [
 					{ "kind": "freeText", "text": "Fallback if no rec center, Week 9 fatigue rule, or pain on a Week 8-9 run." },
-					{ "kind": "freeText", "text": "Fallback, 20 min AMRAP: 0.3 mi bike, 15 ab-mat sit-ups," },
-					{ "kind": "freeText", "text": "8 dumbbell hang power cleans (35 lb each)." },
+					{ "kind": "freeText", "text": "Fallback, as many rounds as possible in 20 min:" },
+					{ "kind": "freeText", "text": "bike 0.3 mi, ab-mat sit-ups x 15, dumbbell hang power cleans x 8 (35 lb each)." },
 					{
 						"kind": "forTime",
 						"rounds": 4,

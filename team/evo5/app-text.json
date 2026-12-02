@@ -391,7 +391,7 @@
 				"fix": [
 					[
 						"FACE Flat back on every deadlift; stop deadlifts if position goes. Scale in order: 200 lb, then handstand push-ups to ab-mats or pike push-ups if your max is under 8, then 15-12-9.",
-						"FACE Flat back on every deadlift; stop deadlifts if it goes.\nFACE Scale in order: 1. deadlift 200 lb.\nFACE 2. Handstand push-up max under 8: ab-mat or pike push-ups.\nFACE 3. 15-12-9."
+						"FACE Flat back on every deadlift; stop deadlifts if it goes.\nFACE Scale in order: deadlift 200 lb, then handstand push-ups, then 15-12-9.\nFACE Handstand push-ups scaled: ab-mat or pike push-ups if your max is under 8."
 					]
 				]
 			},
@@ -484,7 +484,7 @@
 				"fix": [
 					[
 						"FACE No rower, or back tight after deadlifts: 12 min easy AMRAP (as many rounds as possible) of 6 push-ups, 6 ab-mat sit-ups, 0.2 mi bike at RPE 4; no test, the day is easy.",
-						"FACE No rower, or back tight after deadlifts: no test, easy day.\nFACE Instead, 12 min AMRAP (as many rounds as possible) at RPE 4:\nFACE 6 push-ups, 6 ab-mat sit-ups, 0.2 mi bike."
+						"FACE No rower, or back tight after deadlifts: no test, easy day.\nFACE Instead, as many rounds as possible in 12 min at RPE 4:\nFACE push-ups x 6, ab-mat sit-ups x 6, bike 0.2 mi."
 					],
 					[
 						"MORE How: Planned session RPE 9. 5,000 m row for time; even splits. Log the time; history 19:15 (2023), 20:10. Not fresh (after deadlift). After deadlifts, 4 min easy row with 3 short surges. No rower: 12 min easy AMRAP of 6 push-ups, 6 ab-mat sit-ups, 0.2 mi bike at RPE 4, no test; the day is then easy.",
@@ -564,7 +564,7 @@
 				"fix": [
 					[
 						"FACE Use the fallback if: no rec center; the fatigue rule fired in Week 9; or any run of Weeks 8-9 was not completed pain-free. Fallback: 20 min AMRAP of 0.3 mi bike, 15 ab-mat sit-ups, 8 dumbbell hang power cleans (35 lb each).",
-						"FACE Fallback if no rec center, Week 9 fatigue rule, or pain on a Week 8-9 run.\nFACE Fallback, 20 min AMRAP: 0.3 mi bike, 15 ab-mat sit-ups,\nFACE 8 dumbbell hang power cleans (35 lb each)."
+						"FACE Fallback if no rec center, Week 9 fatigue rule, or pain on a Week 8-9 run.\nFACE Fallback, as many rounds as possible in 20 min:\nFACE bike 0.3 mi, ab-mat sit-ups x 15, dumbbell hang power cleans x 8 (35 lb each)."
 					],
 					[
 						"MORE How: Planned session RPE 9 (test). 4 rounds for time: 500 m row, 25 ab-mat sit-ups, 400 m run, 15 hand-release push-ups. History 21:43 (2022), 21:45 (Nov 2026, rec center while traveling). Fallback (no rec center, or trigger): 20 min AMRAP: 0.3 mi bike, 15 ab-mat sit-ups, 8 DB hang power cleans (35s). Run condition: only if every run of Week 8-Week 9 was completed pain-free; otherwise use the fallback.",

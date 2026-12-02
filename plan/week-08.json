@@ -387,8 +387,8 @@
 					},
 					{ "kind": "freeText", "text": "RPE 9 for the day." },
 					{ "kind": "freeText", "text": "No rower, or back tight after deadlifts: no test, easy day." },
-					{ "kind": "freeText", "text": "Instead, 12 min AMRAP (as many rounds as possible) at RPE 4:" },
-					{ "kind": "freeText", "text": "6 push-ups, 6 ab-mat sit-ups, 0.2 mi bike." }
+					{ "kind": "freeText", "text": "Instead, as many rounds as possible in 12 min at RPE 4:" },
+					{ "kind": "freeText", "text": "push-ups x 6, ab-mat sit-ups x 6, bike 0.2 mi." }
 				],
 				"notes": "Even splits",
 				"coach": "glassman",
