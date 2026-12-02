@@ -27,6 +27,12 @@ type Texts = Record<string, { check?: string; blocks?: Record<string, BlockText>
 
 const source = readFileSync('team/evo5/app-text.json', 'utf8');
 const texts = () => JSON.parse(source) as Texts;
+// why: since r1 coaches' exact fixes apply after these edits and may split or reword the lines placed here, so the verbatim claims below run on the plan generated with every fix entry removed; scripts/plan-fixes.spec.ts proves each fix then lands word for word
+const unfixed = () => {
+	const all = texts();
+	for (const entry of Object.values(all)) for (const block of Object.values(entry.blocks ?? {})) delete (block as { fix?: unknown }).fix;
+	return all;
+};
 
 function generateWith(changed: Texts) {
 	approved.override = JSON.stringify(changed);
@@ -71,8 +77,14 @@ describe('the approved wording reaches the plan verbatim', () => {
 		expect([...weeks].toSorted((a, b) => a - b)).toEqual(Array.from({ length: 13 }, (_, i) => i + 1));
 	});
 
+	it('the fix-free plan used below still generates, and differs from the real one (positive control: the fixes are what was removed)', () => {
+		expect(source).toContain('"fix"');
+		expect(JSON.stringify(unfixed())).not.toContain('"fix"');
+		expect(generateWith(unfixed())).not.toEqual(generateWith(texts()));
+	});
+
 	it('puts before lines first and after lines last, in order (rules out the go/no-go conditions landing under the work)', () => {
-		const plan = generateWith(texts());
+		const plan = generateWith(unfixed());
 		for (const [id, { blocks = {} }] of Object.entries(texts())) {
 			for (const [name, { before = [], after = [] }] of Object.entries(blocks)) {
 				const all = plan.find((s) => s.id === id)!.blocks.find((b) => b.name === name)!.prescriptions.map((p) => (p.kind === 'freeText' ? unexplained(p.text) : p.kind));
@@ -83,7 +95,7 @@ describe('the approved wording reaches the plan verbatim', () => {
 	});
 
 	it('puts every more and rewrite text behind More under its label, and drops the note it says to drop (rules out appending to the old text)', () => {
-		const plan = generateWith(texts());
+		const plan = generateWith(unfixed());
 		for (const [id, { blocks = {} }] of Object.entries(texts())) {
 			for (const [name, edit] of Object.entries(blocks)) {
 				const found = plan.find((s) => s.id === id)!.blocks.find((b) => b.name === name)!;
@@ -98,18 +110,18 @@ describe('the approved wording reaches the plan verbatim', () => {
 		const reworded = blocksOf(texts()).filter(([id, name]) => texts()[id]!.blocks![name]!.reword);
 		expect(reworded.length).toBeGreaterThanOrEqual(5);
 		for (const [id, name] of reworded) {
-			const without = texts();
+			const without = unfixed();
 			delete without[id]!.blocks![name]!.reword;
 			const before = faceOf(without, id, name);
 			const pairsFor = (line: string) => Object.entries(texts()[id]!.blocks![name]!.reword!).flatMap(([start, pairs]) => (line.startsWith(start) ? pairs : []));
 			const expected = before.map((line) => pairsFor(line).reduce((out, [from, to]) => out.replace(from, () => to), line));
 			expect(expected, `${id}, ${name}`).not.toEqual(before);
-			expect(faceOf(texts(), id, name), `${id}, ${name}`).toEqual(expected);
+			expect(faceOf(unfixed(), id, name), `${id}, ${name}`).toEqual(expected);
 		}
 	});
 
 	it('puts every before, after, replace and extend text in its block, and check on its session, first-use meanings aside (rules out trimmed or reworded text)', () => {
-		const plan = generateWith(texts());
+		const plan = generateWith(unfixed());
 		for (const [id, text] of Object.entries(texts())) {
 			const found = plan.find((s) => s.id === id);
 			expect(found?.check, id).toBe(text.check);
@@ -124,10 +136,17 @@ describe('the approved wording reaches the plan verbatim', () => {
 	it('opens the Wed Dec 2 4 x 4 block with the symptom check, warm-up next (rules out a check appended after the work)', () => {
 		const lines = session('evo5-w01-wed').blocks[0];
 		expect(lines?.name).toBe('4 x 4 min');
-		const [first, second] = spoken('evo5-w01-wed', '4 x 4 min');
-		expect(lines?.prescriptions[0]).toEqual({ kind: 'freeText', text: first });
-		expect(first).toMatch(/^First, the first yes decides\. Fever in the last 24 h, chest symptoms, or worse than Tuesday: rest, no run\./);
-		expect(second).toMatch(/^Warmup, 10 min/);
+		// why: Seiler's r1 fix splits the check into four face lines; the warm-up follows the last of them, and the work follows the warm-up
+		const said = spoken('evo5-w01-wed', '4 x 4 min');
+		expect(lines?.prescriptions[0]).toEqual({ kind: 'freeText', text: said[0] });
+		expect(said[0]).toBe('First yes decides. Fever in the last 24 h, chest symptoms, or worse than Tuesday: rest, no run.');
+		expect(said.slice(1, 4)).toEqual([
+			expect.stringMatching(/^Other symptom today/),
+			expect.stringMatching(/^Heavy legs, no symptoms/),
+			expect.stringMatching(/^Symptoms come back during the reps/)
+		]);
+		expect(said[4]).toMatch(/^Warmup, 10 min/);
+		expect(said.findIndex((l) => l.startsWith('4 x 4 min at RPE 7'))).toBe(5);
 	});
 });
 
@@ -195,7 +214,11 @@ describe('the go/no-go line in week 1', () => {
 				'Fever in the last 24 h, chest symptoms or worse than Tuesday: rest. Any other symptom, or Tuesday skipped or cut short because of how you felt: easy run only. In doubt: easy.'
 			],
 			['2026-12-03', undefined],
-			['2026-12-04', 'Still unwell: rest, the whole session.'],
+			// why: r1 added Glassman's second line under the Friday title
+			[
+				'2026-12-04',
+				'Still unwell: rest, the whole session.\nFelt light? Planned: after time off, CrossFit starts at about half for two weeks. Week 2 has Fran Mon and full deadlift volume Fri. – Glassman'
+			],
 			['2026-12-05', undefined]
 		]);
 	});

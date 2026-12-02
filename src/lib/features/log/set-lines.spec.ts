@@ -13,20 +13,26 @@ import { openLogStore } from './store.ts';
 const floorPress = { kind: 'fixedSets', movement: 'bench_press', name: 'DB floor press', sets: 3, reps: 8, repsTo: 10 } as const;
 const barbellRow = { kind: 'fixedSets', movement: 'weighted_row', name: 'Barbell row', sets: 3, reps: 8, repsTo: 10 } as const;
 
-function withSets(session: PlanSession, blockName: string, sets: readonly Prescription[]): PlanSession {
-	return PlanSession.parse({
-		...session,
-		blocks: session.blocks.map((b) => (b.name === blockName ? { ...b, prescriptions: [...sets, ...b.prescriptions] } : b))
-	});
-}
-
-const tue1 = withSets(PlanWeek.parse(weekOne).find((s) => s.id === 'evo5-w01-tue')!, 'Accessory', [floorPress, barbellRow]);
-const tue7 = withSets(PlanWeek.parse(weekSeven).find((s) => s.id === 'evo5-w07-tue')!, 'Accessory', [
-	{ kind: 'fixedSets', movement: 'bench_press', name: 'Floor press', sets: 2, reps: 8 },
-	{ kind: 'fixedSets', movement: 'weighted_row', name: 'Barbell row', sets: 2, reps: 8 }
-]);
+// why: since r1 the committed plan carries these set lines itself (signed coach fixes); adding them again, as these tests once did, would log every set twice
+const tue1 = PlanWeek.parse(weekOne).find((s) => s.id === 'evo5-w01-tue')!;
+const tue7 = PlanWeek.parse(weekSeven).find((s) => s.id === 'evo5-w07-tue')!;
 const accessory1 = tue1.blocks.findIndex((b) => b.name === 'Accessory');
 const accessory7 = tue7.blocks.findIndex((b) => b.name === 'Accessory');
+
+describe('the real plan carries the set lines these claims run on (positive control)', () => {
+	it('week 1 Tuesday Accessory opens with DB floor press 3 × 8-10 and Barbell row 3 × 8-10, and is required', () => {
+		expect(tue1.blocks[accessory1]?.prescriptions.slice(0, 2)).toEqual([floorPress, barbellRow]);
+		expect(tue1.blocks[accessory1]?.optional).toBeUndefined();
+	});
+
+	it('week 7 Tuesday Accessory is optional and opens with Floor press 2 × 8 and Barbell row 2 × 8', () => {
+		expect(tue7.blocks[accessory7]?.optional).toBe(true);
+		expect(tue7.blocks[accessory7]?.prescriptions.slice(0, 2)).toEqual([
+			{ kind: 'fixedSets', movement: 'bench_press', name: 'Floor press', sets: 2, reps: 8 },
+			{ kind: 'fixedSets', movement: 'weighted_row', name: 'Barbell row', sets: 2, reps: 8 }
+		]);
+	});
+});
 const t0 = Date.parse('2026-12-01T17:00:00Z');
 let dbCount = 0;
 

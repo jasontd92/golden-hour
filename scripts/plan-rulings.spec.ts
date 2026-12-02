@@ -26,7 +26,12 @@ const blockOf = (plan: PlanWeek[], id: string, name: string): Block => {
 const work = (plan: PlanWeek[], id: string) => find(plan, id).blocks.flatMap(face).join('\n');
 
 describe('names the athlete has to know', () => {
-	const explained = { 'PR set': '(last set for extra reps up to a target)', Joker: '(one extra heavier single)' } as const;
+	// why: the generator writes the first form and signed r1 fixes reword it in some sessions (w07 Joker, w10 Tue); the claim is where and how often a name is explained, so either signed form counts, nothing else in brackets does
+	const explanations = {
+		'PR set': ['(last set for extra reps up to a target)', '(last set, for extra reps)'],
+		Joker: ['(one extra heavier single)', '(extra heavier single)']
+	} as const;
+	const explainedBy = (name: keyof typeof explanations, mark: string | undefined) => (explanations[name] as readonly string[]).includes(mark ?? '');
 	const blockText = (s: PlanSession) => s.blocks.flatMap((b) => [...face(b), ...(b.detail ?? []).map((d) => d.text)]);
 	const uses = (name: string) => sessions.filter((s) => blockText(s).some((t) => new RegExp(String.raw`\b${name}\b`).test(t)));
 
@@ -35,7 +40,7 @@ describe('names the athlete has to know', () => {
 		for (const session of uses(name)) {
 			const all = blockText(session).join('\n');
 			const marks = [...all.matchAll(new RegExp(String.raw`\b${name}\b( \([^)]*\))?`, 'g'))];
-			expect(marks[0]?.[1]?.trim(), session.id).toBe(explained[name]);
+			expect(explainedBy(name, marks[0]?.[1]?.trim()), `${session.id}: first use "${marks[0]?.[0]}"`).toBe(true);
 			expect(marks.slice(1).filter((m) => m[1] !== undefined), session.id).toEqual([]);
 		}
 	});
@@ -46,14 +51,15 @@ describe('names the athlete has to know', () => {
 		const whys = sessions.map((s) => ({ id: s.id, marks: [...s.why.matchAll(named)].map((m) => m[1]?.trim()) })).filter((w) => w.marks.length > 0);
 		const whyOnly = whys.filter((w) => !inBlocks.has(w.id));
 		expect(whyOnly.map((w) => w.id)).toEqual(name === 'Joker' ? ['evo5-w10-mon', 'evo5-w10-fri'] : ['evo5-w10-thu', 'evo5-w10-sat']);
-		for (const { id, marks } of whyOnly) expect(marks, id).toEqual([explained[name], ...marks.slice(1).map(() => undefined)]);
+		for (const { id, marks } of whyOnly) expect(marks, id).toEqual([explanations[name][0], ...marks.slice(1).map(() => undefined)]);
 		for (const { id, marks } of whys.filter((w) => inBlocks.has(w.id))) expect(marks, id).toEqual(marks.map(() => undefined));
 	});
 
 	it.each(['PR set', 'Joker'] as const)('every session naming %s explains it exactly once, wherever the text is (rules out once in blocks and again in Why or a note)', (name) => {
 		const naming = sessions.map((s) => [s.id, JSON.stringify(s)] as const).filter(([, all]) => new RegExp(String.raw`\b${name}\b`).test(all));
 		expect(naming.length).toBeGreaterThan(5);
-		expect(naming.filter(([, all]) => all.split(`${name} ${explained[name]}`).length !== 2).map(([id]) => id)).toEqual([]);
+		const count = (all: string) => explanations[name].reduce((sum, meaning) => sum + all.split(`${name} ${meaning}`).length - 1, 0);
+		expect(naming.filter(([, all]) => count(all) !== 1).map(([id]) => id)).toEqual([]);
 	});
 
 	it('Leader, Anchor and 5/3/1 week reach no plan text, while the signed weeks do say them (rules out dropping the check with the words)', () => {
@@ -214,7 +220,8 @@ describe('measured runs change paces on their day and after', () => {
 		expect(mile.slice(0, 4)).toEqual(base.slice(0, 4));
 		expect(work(mile, 'evo5-w06-wed')).toContain(`600 in ${meters(600, 360)}`);
 		expect(work(mile, 'evo5-w12-wed')).toContain(`4 x 200 m in ${meters(200, 360)}`);
-		expect(work(mile, 'evo5-w13-thu')).toContain(`Opening 400 in ${meters(400, 360)}`);
+		// why: r1 reworded the retest's opening lap as "First 400 in"
+		expect(work(mile, 'evo5-w13-thu')).toContain(`First 400 in ${meters(400, 360)}`);
 		expect(work(base, 'evo5-w06-wed')).toContain(`600 in ${meters(600, estimate)}`);
 		expect(work(mile, 'evo5-w10-wed')).toContain('500 in 99.7 s');
 		expect(work(mile, 'evo5-w10-wed')).toContain('100 in 17.5 s');

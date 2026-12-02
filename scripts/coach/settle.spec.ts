@@ -9,9 +9,11 @@ beforeAll(() => {
 }, 60_000);
 const slow = { timeout: 60_000 };
 
-// why: "Do not race it." is in the Wednesday tempo once; "RPE 6-7" is in it twice
+// why: "Cooldown: 0.5 mi easy." is in the Wednesday tempo once, in the source and as shown; "RPE 6-7" is in it twice. Not "Do not race it.": a signed coach fix in team/evo5/app-text.json covers that sentence, so editing its source breaks generation by design
 const fix = (wrong: string, right: string, grade: 'MEANING' | 'WORDING' = 'MEANING') => ({ grade, wrong, right });
-const atAll = fix('Do not race it.', 'Do not race it at all.');
+const shown = 'Cooldown: 0.5 mi easy.';
+const fixed = 'Cooldown: 0.5 mi easy, or walk.';
+const atAll = fix(shown, fixed);
 
 function roundAskingFirstAloneAfterWordingEdit(): Sandbox {
 	const sb = base.clone();
@@ -49,7 +51,7 @@ describe('claim 4: what settle signs', () => {
 		firstAnswers(sb, fixing(atAll));
 		sb.coach('settle');
 		stillUnsigned(sb);
-		sb.edit(week3, 'Do not race it.', 'Do not race it at all.');
+		sb.edit(week3, shown, fixed);
 		sb.coach('settle');
 		signedNow(sb);
 	});
@@ -57,7 +59,7 @@ describe('claim 4: what settle signs', () => {
 	it('a fix applied with a one-character difference never signs (rules out fuzzy matching)', slow, () => {
 		const sb = roundAskingFirstAloneAfterWordingEdit();
 		firstAnswers(sb, fixing(atAll));
-		sb.edit(week3, 'Do not race it.', 'Do not race it at all!');
+		sb.edit(week3, shown, 'Cooldown: 0.5 mi easy, or walk!');
 		sb.coach('settle');
 		stillUnsigned(sb);
 	});
@@ -65,7 +67,7 @@ describe('claim 4: what settle signs', () => {
 	it('the fix plus any other edit never signs (rules out checking only that the fix is present)', slow, () => {
 		const sb = roundAskingFirstAloneAfterWordingEdit();
 		firstAnswers(sb, fixing(atAll));
-		sb.edit(week3, 'Do not race it.', 'Do not race it at all.');
+		sb.edit(week3, shown, fixed);
 		sb.edit(week3, 'loose pick-ups', 'light pick-ups');
 		sb.coach('settle');
 		stillUnsigned(sb);
@@ -81,7 +83,7 @@ describe('claim 4: what settle signs', () => {
 	it('of two MEANING fixes, applying one never signs (rules out any-fix-applied)', slow, () => {
 		const sb = roundAskingFirstAloneAfterWordingEdit();
 		firstAnswers(sb, fixing(atAll, fix('loose pick-ups', 'loose strides')));
-		sb.edit(week3, 'Do not race it.', 'Do not race it at all.');
+		sb.edit(week3, shown, fixed);
 		sb.coach('settle');
 		stillUnsigned(sb);
 		sb.edit(week3, 'loose pick-ups', 'loose strides');
@@ -91,20 +93,20 @@ describe('claim 4: what settle signs', () => {
 
 	it('a WORDING fix signs whether or not it was applied, as the packet promises', slow, () => {
 		const unapplied = roundAskingFirstAloneAfterWordingEdit();
-		firstAnswers(unapplied, fixing(fix('Do not race it.', 'Do not race it at all.', 'WORDING')));
+		firstAnswers(unapplied, fixing(fix(shown, fixed, 'WORDING')));
 		unapplied.coach('settle');
 		signedNow(unapplied);
 		const applied = roundAskingFirstAloneAfterWordingEdit();
-		firstAnswers(applied, fixing(fix('Do not race it.', 'Do not race it at all.', 'WORDING')));
-		applied.edit(week3, 'Do not race it.', 'Do not race it at all.');
+		firstAnswers(applied, fixing(fix(shown, fixed, 'WORDING')));
+		applied.edit(week3, shown, fixed);
 		applied.coach('settle');
 		signedNow(applied);
 	});
 
 	it('a WORDING fix applied with a typo never signs', slow, () => {
 		const sb = roundAskingFirstAloneAfterWordingEdit();
-		firstAnswers(sb, fixing(fix('Do not race it.', 'Do not race it at all.', 'WORDING')));
-		sb.edit(week3, 'Do not race it.', 'Do not race it at al.');
+		firstAnswers(sb, fixing(fix(shown, fixed, 'WORDING')));
+		sb.edit(week3, shown, 'Cooldown: 0.5 mi easy, or wlk.');
 		sb.coach('settle');
 		stillUnsigned(sb);
 	});
@@ -119,8 +121,8 @@ describe('claim 4: answer files that are never read as a signature', () => {
 
 	it('a "wrong" string not in the text shown', slow, () => {
 		const sb = roundAskingFirstAloneAfterWordingEdit();
-		firstAnswers(sb, fixing(fix('Do not race it ever.', 'Hold back.')));
-		sb.edit(week3, 'Do not race it.', 'Hold back.');
+		firstAnswers(sb, fixing(fix('Cooldown: 0.5 mi easy, always.', 'Cooldown: 0.5 mi walk.')));
+		sb.edit(week3, shown, 'Cooldown: 0.5 mi walk.');
 		expect(notRead(sb)).toMatch(/not read/);
 	});
 
@@ -132,7 +134,7 @@ describe('claim 4: answer files that are never read as a signature', () => {
 
 	it('the same "wrong" fixed twice in one answer', slow, () => {
 		const sb = roundAskingFirstAloneAfterWordingEdit();
-		firstAnswers(sb, fixing(atAll, fix('Do not race it.', 'Hold back.')));
+		firstAnswers(sb, fixing(atAll, fix(shown, 'Cooldown: 0.5 mi walk.')));
 		expect(notRead(sb)).toMatch(/not read/);
 	});
 

@@ -26,7 +26,8 @@ describe('logSteps', () => {
 			[190, 3, false],
 			[210, 3, true]
 		]);
-		expect(pressDay.map((s) => s.blockIndex)).toEqual([1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2]);
+		// why: since r1 the Dec 1 Accessory (block 3) has 6 guided sets after the press and pull-ups
+		expect(pressDay.map((s) => s.blockIndex)).toEqual([1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3]);
 		expect(pressDay[6]).toMatchObject({ movement: 'pull_up', reps: 5, amrap: false });
 		expect(pressDay[6]).not.toHaveProperty('load');
 	});
@@ -58,12 +59,16 @@ describe('the Friday clean and jerk single', () => {
 	const friday = PlanWeek.parse(weekOne).find((s) => s.id === 'evo5-w01-fri')!;
 	const steps = logSteps(friday);
 
-	it('is one step of one rep with no load, then the three deadlift sets (rules out logging the build-up, or a prescribed load)', () => {
-		expect(steps.map((s) => [s.movement, s.load, s.reps, s.setCount, s.enterLoad])).toEqual([
-			['clean_and_jerk', undefined, 1, 1, true],
-			['deadlift', 180, 5, 3, undefined],
-			['deadlift', 210, 5, 3, undefined],
-			['deadlift', 240, 5, 3, undefined]
+	// why: r1 added the 3 × 5 at 180 back-off sets after the three main deadlift sets
+	it('is one step of one rep with no load, then the three main and three back-off deadlift sets (rules out logging the build-up, or a prescribed load)', () => {
+		expect(steps.map((s) => [s.movement, s.load, s.reps, s.setCount, s.enterLoad, s.backOff === true])).toEqual([
+			['clean_and_jerk', undefined, 1, 1, true, false],
+			['deadlift', 180, 5, 3, undefined, false],
+			['deadlift', 210, 5, 3, undefined, false],
+			['deadlift', 240, 5, 3, undefined, false],
+			['deadlift', 180, 5, 3, undefined, true],
+			['deadlift', 180, 5, 3, undefined, true],
+			['deadlift', 180, 5, 3, undefined, true]
 		]);
 	});
 

@@ -15,7 +15,8 @@ const fightGoneBad = timed('2027-02-08', 2, 0);
 const emom8 = timed('2027-01-18', 2, 0);
 const amrap10 = timed('2026-12-11', 2, 0);
 const fran = timed('2026-12-07', 2, 0);
-const mile = timed('2026-12-23', 0, 5);
+// why: r1 split the mile test's long face lines, so its forTime prescription moved from index 5 to 9
+const mile = timed('2026-12-23', 0, 9);
 
 const s = 1000;
 const lead = 10 * s;

@@ -16,7 +16,7 @@ const swap = (text: string, from: string, to: string) => {
 describe('claim 2: work or wording', () => {
 	it.each([
 		['a number', tempo, 'Cooldown: 0.5 mi easy.', 'Cooldown: 0.75 mi easy.'],
-		['a pace', tempo, 'Allowed band 8:32/mi to 8:53/mi', 'Allowed band 8:32/mi to 8:59/mi'],
+		['a pace', tempo, 'continuous at 8:32/mi to 8:53/mi', 'continuous at 8:32/mi to 8:59/mi'],
 		['"stop" removed', tempo, 'Pain: stop.', 'Pain: walk.'],
 		['"skip" added', tempo, '3 x 20 s relaxed pick-ups.', '3 x 20 s relaxed pick-ups; skip them if tight.'],
 		['"only" added', tempo, 'Do not race it.', 'Race it only in your head.'],

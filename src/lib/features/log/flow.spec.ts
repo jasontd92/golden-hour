@@ -442,17 +442,21 @@ describe('the Friday clean and jerk single', () => {
 	it('the typed weight stays on the single: every deadlift set keeps its own lift, load and reps (rules out the weight carrying into later sets)', async () => {
 		const { flow, store } = await atTheSingle();
 		flow.load = 155;
-		for (let i = 0; i < 4; i++) {
+		// why: r1 added 3 × 5 at 180 back-off sets after the three main deadlift sets: 1 + 3 + 3 steps
+		for (let i = 0; i < 7; i++) {
 			await flow.done();
 			flow.advance();
 		}
 		expect(flow.onSession).toBe(true);
-		const entries = (await store.entries()).toSorted((a, b) => a.blockIndex - b.blockIndex || a.setIndex - b.setIndex);
+		const entries = (await store.entries()).toSorted((a, b) => a.blockIndex - b.blockIndex || a.prescriptionIndex - b.prescriptionIndex || a.setIndex - b.setIndex);
 		expect(entries.map((r) => [r.movement, r.load, r.reps])).toEqual([
 			['clean_and_jerk', 155, 1],
 			['deadlift', 180, 5],
 			['deadlift', 210, 5],
-			['deadlift', 240, 5]
+			['deadlift', 240, 5],
+			['deadlift', 180, 5],
+			['deadlift', 180, 5],
+			['deadlift', 180, 5]
 		]);
 	});
 
@@ -470,7 +474,8 @@ describe('the Friday clean and jerk single', () => {
 	it('a skipped single does not block finishing, and a reload returns to the Session step (rules out counting it as an open set)', async () => {
 		const { h, flow, store } = await atTheSingle();
 		flow.skip();
-		for (let i = 0; i < 3; i++) {
+		// why: six deadlift sets since r1, three main and three back-off
+		for (let i = 0; i < 6; i++) {
 			await flow.done();
 			flow.advance();
 		}
@@ -480,7 +485,7 @@ describe('the Friday clean and jerk single', () => {
 		reloaded.sessionRpe = 6;
 		await reloaded.done();
 		expect([...(await store.sessions()).values()]).toMatchObject([{ sessionId: 'evo5-w01-fri', rpe: 6 }]);
-		expect((await store.entries()).map((r) => r.movement)).toEqual(['deadlift', 'deadlift', 'deadlift']);
+		expect((await store.entries()).map((r) => r.movement)).toEqual(Array(6).fill('deadlift'));
 		expect((await reopen(h)).savedSession?.rpe).toBe(6);
 	});
 
