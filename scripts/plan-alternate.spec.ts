@@ -3,6 +3,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PlanWeek, type Block, type PlanSession } from '#lib/domain/plan.ts';
 import { blockLines } from '#lib/features/today/prescription-lines.ts';
+import { withAlternation } from './plan-app-text.ts';
 import { blockText } from './plan-fixes.ts';
 import { planDir, readInputs, renderPlan } from './plan-generate.ts';
 
@@ -38,8 +39,15 @@ function generateWithPr54(appText = pr54AppText): Record<string, string> {
 }
 const sessionsOf = (rendered: Record<string, string>): PlanSession[] => weekNames.flatMap((name) => PlanWeek.parse(JSON.parse(rendered[name]!)));
 const marked = (sessions: PlanSession[]) => sessions.flatMap((s) => s.blocks.flatMap((b) => (b.alternate === true ? [`${s.id} ${b.name}`] : [])));
-const withoutAlternate = (value: unknown): unknown =>
-	JSON.parse(JSON.stringify(value, (key, v: unknown) => (key === 'alternate' ? undefined : v)));
+// why: intervals prescriptions already had their own restSeconds; only the block-level field is new
+const withoutAddedFields = (value: unknown): unknown =>
+	JSON.parse(
+		JSON.stringify(value, function (this: Record<string, unknown>, key, v: unknown) {
+			if (key === 'alternate') return undefined;
+			if (key === 'restSeconds' && 'prescriptions' in this) return undefined;
+			return v;
+		})
+	);
 
 const tuesdayAccessory = (week: number) => `evo5-w${String(week).padStart(2, '0')}-tue Accessory`;
 const weeksOneToSeven = [1, 2, 3, 4, 5, 6, 7].map(tuesdayAccessory);
@@ -91,6 +99,52 @@ describe('claim 1: the generator marks a block that tells the athlete to alterna
 	});
 });
 
+describe('PR #56 claim 6: the trigger is "alternate" as a whole word, in any case', () => {
+	// why: real week 1 Tuesday, its flag removed and its "Alternate press and row; ..." line reworded, so only the trigger decides
+	const committedTuesday = PlanWeek.parse(JSON.parse(readFileSync(path.join(planDir, weekNames[0]!), 'utf8'))).find((s) => s.id === 'evo5-w01-tue')!;
+	const sayingOnAccessory = (text: string): PlanSession => ({
+		...committedTuesday,
+		blocks: committedTuesday.blocks.map((b) => {
+			if (b.name !== 'Accessory') return b;
+			const { alternate: _alternate, ...plain } = b;
+			return { ...plain, prescriptions: plain.prescriptions.map((p) => (p.kind === 'freeText' && p.text.startsWith('Alternate press and row') ? { kind: 'freeText' as const, text } : p)) };
+		})
+	});
+	const accessoryMarked = (text: string) => {
+		const session = sayingOnAccessory(text);
+		expect(session.blocks.find((b) => b.name === 'Accessory')!.prescriptions.some((p) => p.kind === 'freeText' && p.text === text)).toBe(true);
+		return withAlternation(session).blocks.find((b) => b.name === 'Accessory')!.alternate === true;
+	};
+
+	it('"Alternate", "alternate" and "ALTERNATE" each mark the block (rules out the old capitalised-only match)', () => {
+		expect(accessoryMarked('Alternate press and row; rest 60-75 s after each pair.')).toBe(true);
+		expect(accessoryMarked('Press and row, alternate them; rest 60-75 s after each pair.')).toBe(true);
+		expect(accessoryMarked('ALTERNATE press and row; rest 60-75 s after each pair.')).toBe(true);
+	});
+
+	it('"alternative" and "alternates" do not (rules out a prefix or substring match)', () => {
+		expect(accessoryMarked('An alternative: press, then row; rest 60-75 s.')).toBe(false);
+		expect(accessoryMarked('Press alternates with row; rest 60-75 s.')).toBe(false);
+		expect(accessoryMarked('Alternative press and row; rest 60-75 s.')).toBe(false);
+	});
+
+	it('the word on a block with one set line still marks nothing (rules out case-insensitivity loosening the two-set-line rule)', () => {
+		const onePress: PlanSession = {
+			...committedTuesday,
+			blocks: committedTuesday.blocks.map((b) => {
+				if (b.name !== 'Accessory') return b;
+				const { alternate: _alternate, ...plain } = b;
+				return { ...plain, prescriptions: [plain.prescriptions[0]!, { kind: 'freeText' as const, text: 'alternate press and row.' }] };
+			})
+		};
+		expect(marked([withAlternation(onePress)])).toEqual([]);
+	});
+
+	it('the committed plan is the generator\'s output, so its marked blocks are unchanged by the any-case trigger: exactly weeks 1-7 Tuesday Accessory (rules out a new lowercase "alternate" marking another block)', () => {
+		expect(marked(sessionsOf(renderPlan(readInputs())))).toEqual(weeksOneToSeven);
+	});
+});
+
 describe('claim 6: no rendered text changes and the only plan change is the new field', () => {
 	// why: since PR #54 rebased on #55, the committed plan carries the signed "Alternate press and row" text, so weeks 1-7 Tuesday are marked
 	const committed = () => weekNames.flatMap((name) => PlanWeek.parse(JSON.parse(readFileSync(path.join(planDir, name), 'utf8'))));
@@ -122,14 +176,23 @@ describe('claim 6: no rendered text changes and the only plan change is the new 
 		}
 	});
 
-	it("with PR #54's app text, the generated plan minus the alternate field equals PR #54's committed plan exactly (rules out any other text or field changing)", () => {
+	// why: re-prescribed for PR #56, which adds restSeconds; alternate and restSeconds are the only fields allowed to differ from PR #54's plan
+	it("with PR #54's app text, the generated plan minus the alternate and restSeconds fields equals PR #54's committed plan exactly (rules out any other text or field changing)", () => {
 		const rendered = generateWithPr54();
-		for (const [i, name] of weekNames.entries()) expect(withoutAlternate(JSON.parse(rendered[name]!)), name).toEqual(pr54Committed[i]);
+		for (const [i, name] of weekNames.entries()) expect(withoutAddedFields(JSON.parse(rendered[name]!)), name).toEqual(pr54Committed[i]);
 	});
 
-	it('every week with no marked block renders byte for byte as PR #54 committed it (rules out reordering keys or reformatting the JSON)', () => {
+	it('the added fields are really there: weeks 1-7 Tuesday Accessory carry alternate, and Dec 1 Pull-ups carries restSeconds (positive control for the comparison above)', () => {
+		const sessions = sessionsOf(generateWithPr54());
+		expect(marked(sessions)).toEqual(weeksOneToSeven);
+		expect(sessions.find((s) => s.id === 'evo5-w01-tue')!.blocks.find((b) => b.name === 'Pull-ups')!.restSeconds).toBe(60);
+	});
+
+	it('every week with no marked block renders byte for byte as PR #54 committed it once its restSeconds lines are removed (rules out reordering keys or reformatting the JSON)', () => {
 		const rendered = generateWithPr54();
-		for (const name of weekNames.slice(7)) expect(rendered[name], name).toBe(readFileSync(path.join(fixtureDir, 'plan', name), 'utf8'));
+		const blockRest = /^\t{4}"restSeconds": \d+,\n/gm;
+		for (const name of weekNames.slice(7)) expect(rendered[name]!.replaceAll(blockRest, ''), name).toBe(readFileSync(path.join(fixtureDir, 'plan', name), 'utf8'));
+		expect(weekNames.slice(7).filter((name) => /^\t{4}"restSeconds": \d+,$/m.test(rendered[name]!))).toEqual(['week-08.json', 'week-09.json', 'week-10.json', 'week-11.json']);
 	});
 
 	it('a marked block reads the same, on Today and as coach-signed text, with and without the field (rules out the flag adding or rewording a line)', () => {
