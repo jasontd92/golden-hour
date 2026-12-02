@@ -26,6 +26,7 @@ export function setLine(text: string, where: string): Prescription {
 	const match = setShape.exec(text);
 	const [, name = '', sets = '', reps = '', repsTo, load] = match ?? [];
 	if (!match) throw new Error(`${where}: "${text}" is not a set line (<movement> <sets> × <reps>)`);
+	if (repsTo !== undefined && Number(repsTo) <= Number(reps)) throw new Error(`${where}: "${text}" needs repsTo above reps`);
 	const found = [...new Set(tagMovements(name, vocabulary()))];
 	const [movement] = found;
 	if (found.length !== 1 || movement === undefined) throw new Error(`${where}: "${name}" names ${found.length} movements in data/curated/movements.json`);
