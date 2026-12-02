@@ -2,6 +2,7 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import path from 'node:path';
 import { PlanInputs } from '#lib/domain/evolution.ts';
 import { PlanWeek } from '#lib/domain/plan.ts';
+import { PlanProblems } from './plan-fixes.ts';
 import { generatePlan } from './plan-sessions.ts';
 
 export const planDir = 'plan';
@@ -31,8 +32,18 @@ export function renderPlan(inputs: PlanInputs): Record<string, string> {
 	);
 }
 
+function renderOrExit(): Record<string, string> {
+	try {
+		return renderPlan(readInputs());
+	} catch (error) {
+		if (!(error instanceof PlanProblems)) throw error;
+		for (const problem of error.problems) console.error(`plan:generate: ${problem}`);
+		process.exit(1);
+	}
+}
+
 if (import.meta.main) {
-	const files = renderPlan(readInputs());
+	const files = renderOrExit();
 	mkdirSync(planDir, { recursive: true });
 	for (const name of readdirSync(planDir).filter((n) => n.startsWith('week-'))) rmSync(path.join(planDir, name));
 	for (const [name, content] of Object.entries(files)) writeFileSync(path.join(planDir, name), content);
