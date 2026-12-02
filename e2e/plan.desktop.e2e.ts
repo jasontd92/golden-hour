@@ -298,3 +298,43 @@ test('a logged day shows the logged reps, the session RPE and the score in the p
 	await expect(pane(page).getByText(/^\d+ min$/)).toBeVisible();
 	await expect(pane(page).getByText(/✓/)).toHaveCount(0);
 });
+
+test('the Plan pane marks each block like Today: n/m while partly logged, a Done check once all sets are in, minutes otherwise; free-text blocks read Done once the session is saved (rules out marks on the phone only)', async ({ page }, testInfo) => {
+	await openOn(page, '2026-12-09');
+	const at = (minute: number) => `2026-12-01T17:${String(minute).padStart(2, '0')}:00.000-07:00`;
+	const press = (n: number, prescriptionIndex: number, setIndex: number) => ({
+		id: `01938a5e-0000-7000-8000-0000000002${String(n).padStart(2, '0')}`,
+		sessionId: 'evo5-w01-tue',
+		sessionDate: '2026-12-01',
+		blockIndex: 1,
+		prescriptionIndex,
+		setIndex,
+		movement: 'shoulder_press',
+		reps: 5,
+		loggedAt: at(n),
+		deviceId: 'e2e'
+	});
+	const block = (name: RegExp) => disclosure(pane(page), name);
+	const doneMark = (name: RegExp) => block(name).getByRole('img', { name: 'Done' });
+
+	await seedLog(page, [press(1, 0, 0), press(2, 0, 1)]);
+	await page.reload();
+	await cell(page, /^Tue Dec 1, /).click();
+	await expect(block(/^Shoulder press/)).toContainText('2/6');
+	await expect(block(/^Warm-up/)).toContainText('10');
+	await expect(block(/^Pull-ups/)).toContainText('8');
+	await expect(pane(page).getByRole('img', { name: 'Done' })).toHaveCount(0);
+
+	await seedLog(page, [
+		press(3, 0, 2),
+		...[0, 1, 2].map((i) => press(4 + i, 1, i)),
+		{ id: '01938a5e-0000-7000-8000-000000000299', kind: 'session', sessionId: 'evo5-w01-tue', sessionDate: '2026-12-01', rpe: 7, loggedAt: at(40), deviceId: 'e2e' }
+	]);
+	await page.reload();
+	await cell(page, /^Tue Dec 1, /).click();
+	await expect(doneMark(/^Shoulder press/)).toBeVisible();
+	await expect(doneMark(/^Warm-up/)).toBeVisible();
+	await expect(block(/^Pull-ups/)).toContainText('0/5');
+	await expect(doneMark(/^Pull-ups/)).toHaveCount(0);
+	await captureEvidence(page, testInfo, 'plan-pane-marks');
+});
