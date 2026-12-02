@@ -178,6 +178,7 @@
 				"kind": "strength",
 				"minutes": 12,
 				"hard": false,
+				"alternate": true,
 				"prescriptions": [
 					{ "kind": "fixedSets", "movement": "bench_press", "name": "Floor press", "sets": 3, "reps": 8, "repsTo": 10 },
 					{ "kind": "fixedSets", "movement": "weighted_row", "name": "Barbell row", "sets": 3, "reps": 8, "repsTo": 10 },
