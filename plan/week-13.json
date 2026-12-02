@@ -110,7 +110,8 @@
 				"minutes": 17,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "1.5 mi easy, no faster than 10:04/mi, after the skill retests; it is the session's cooldown, last 2-3 min walking pace. RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine." },
+					{ "kind": "freeText", "text": "1.5 mi easy, no faster than 10:04/mi, after the skill retests. It is the session's cooldown; last 2-3 min at walking pace." },
+					{ "kind": "freeText", "text": "RPE 4 or less, full sentences the whole way. Talk test beats pace, slower is never wrong, walk breaks are fine." },
 					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." },
 					{ "kind": "freeText", "text": "Tomorrow, Wednesday: off, or an easy 20 min walk. No run, no hard work. Off if anything is sore." }
 				],
@@ -147,9 +148,12 @@
 				"minutes": 28,
 				"hard": true,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "Any symptom this morning counts as ill: no session. Pain on a run or lift in the last 7 days: no test. Back from missed days: day 4 at the earliest after 1-6 days off, day 11 after 7-13, day 15 after 14 or more, and not while runs are easy or shortened by the return rules. Travel or other, 1-2 days: as written." },
+					{ "kind": "freeText", "text": "Any symptom this morning: no session. Pain on a run or lift in the last 7 days: no test." },
+					{ "kind": "freeText", "text": "After missed days, test no earlier than day 4 (1-6 days off), day 11 (7-13) or day 15 (14 or more)." },
+					{ "kind": "freeText", "text": "Not while return rules keep runs easy or short. Missed 1-2 days for travel or other: as written." },
 					{ "kind": "freeText", "text": "Warmup, 18 min: as Week 4: 1200 m easy jog, 4 min drills, 4 x (100 m stride, 100 m walk), last two near opening-lap pace, 3 min walk." },
-					{ "kind": "freeText", "text": "Main: 1 mile all-out. Opening 400 in 90.7 s from the Week 4 mile, at most 1 s faster; hold to 800, then race. Log each 400 and the finish time as your retest; paces keep using the Week 4 mile." },
+					{ "kind": "freeText", "text": "Main: 1 mile all-out. First 400 in 90.7 s (Week 4 mile pace), at most 1 s faster. Hold to 800, then race." },
+					{ "kind": "freeText", "text": "Log each 400 and the finish time as your retest. Paces keep using the Week 4 mile." },
 					{ "kind": "freeText", "text": "Cooldown, 4 min: 200 m easy jog and walking." },
 					{ "kind": "freeText", "text": "Total 2.4 mi (1200 + 800 + 1609 + 200 m), about 28 min." },
 					{
@@ -166,7 +170,7 @@
 				],
 				"coach": "hinshaw",
 				"detail": [
-					{ "label": "How", "text": "Wed 2/24: off or easy. Planned RPE 9-10." },
+					{ "label": "How", "text": "Wed 2/24: off or easy." },
 					{ "label": "Where", "text": "The Week 4 track, surface and shoes; note any difference in temperature or wind." },
 					{ "label": "Scaling", "text": "None. Hamstring or calf tight, or the 10k still in the legs: skip it; no make-up. Easy 20 min instead." },
 					{ "label": "Coming back from pain", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." }
@@ -198,9 +202,12 @@
 				"minutes": 35,
 				"hard": true,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "Any symptom this morning counts as ill: no session. Pain on a run or lift in the last 7 days: no test. Back from missed days: day 4 at the earliest after 1-6 days off, day 11 after 7-13, day 15 after 14 or more, and not while runs are easy or shortened by the return rules. Travel or other, 1-2 days: as written." },
+					{ "kind": "freeText", "text": "Any symptom this morning: no session. Pain on a run or lift in the last 7 days: no test." },
+					{ "kind": "freeText", "text": "After missed days, test no earlier than day 4 (1-6 days off), day 11 (7-13) or day 15 (14 or more)." },
+					{ "kind": "freeText", "text": "Not while return rules keep runs easy or short. Missed 1-2 days for travel or other: as written." },
 					{ "kind": "freeText", "text": "Warmup, 20 min: as Week 8: 1200 m easy jog, 4 min drills, 4 x (100 m stride, 100 m walk), last two near 400 speed, 3 min walk." },
-					{ "kind": "freeText", "text": "Main: one 400 all-out. First 200 in 35 s or up to 1 s faster, then hold. Record the 200 split and the finish time as your retest; today's target keeps the Week 8 time." },
+					{ "kind": "freeText", "text": "Main: one 400 all-out. First 200 in 35 s or up to 1 s faster, then hold." },
+					{ "kind": "freeText", "text": "Log the 200 split and the finish time as your retest. Today's target uses the Week 8 400." },
 					{ "kind": "freeText", "text": "Between, 10-15 min: 400 m walking and easy jogging. Then Glassman's Grace." },
 					{ "kind": "freeText", "text": "After Grace, 5 min: 400 m easy jog or walk." },
 					{ "kind": "freeText", "text": "Total 2.0 mi (1200 + 800 + 400 + 400 + 400 m), about 35 min before Grace." },
@@ -217,7 +224,7 @@
 				],
 				"coach": "hinshaw",
 				"detail": [
-					{ "label": "Where", "text": "Week 8's track if possible; choose a venue with a barbell near enough for Grace 10-15 min later. If there is none, log the gap. Planned RPE 9 for the day." },
+					{ "label": "Where", "text": "Week 8's track if possible; choose a venue with a barbell near enough for Grace 10-15 min later. If there is none, log the gap." },
 					{ "label": "Scaling", "text": "None. If tight: skip the 400 and do Grace fresh; say so." },
 					{ "label": "Report", "text": "400 against 70 (November), the Week 8 time and 64.95 (best). Mile against Week 4's. The fatigue factor at the retest, worked out from both times, against Week 4's, which paired the Week 4 mile with November's 400. The fatigue factor is not a score: a lower number with a slower 400 is a loss of speed. Read both times first. If the mile or the 400 was skipped there is no retest fatigue factor: leave it blank, and report the one that was run. Do not substitute the Week 8 400. Grace followed the 400 as in November, so compare those two; Week 9's Grace was not fresh." },
 					{ "label": "Coming back from pain", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." },

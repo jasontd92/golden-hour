@@ -63,14 +63,15 @@
 				"hard": false,
 				"prescriptions": [
 					{ "kind": "fixedSets", "movement": "pull_up", "sets": 5, "reps": 5 },
-					{ "kind": "freeText", "text": "Rest 60–75 s. RPE 6 or less; stop when a rep slows. Record total." },
+					{ "kind": "freeText", "text": "Strict, rest 60–75 s. RPE 6 or less; stop when a rep slows." },
+					{ "kind": "freeText", "text": "Record the total." },
 					{ "kind": "freeText", "text": "Pain: stop." }
 				],
 				"notes": "Not back to normal: 3 sets",
 				"coach": "glassman",
 				"detail": [
 					{ "label": "Purpose", "text": "Build the strict pull-up base on a max of 13, every rep unbroken in form." },
-					{ "label": "Scaling", "text": "One rep fewer per set, then one set fewer, then ring rows at the same reps. Not back to normal: 3 sets." }
+					{ "label": "Scaling", "text": "One rep fewer per set, then one set fewer, then ring rows at the same reps." }
 				]
 			},
 			{
@@ -78,16 +79,23 @@
 				"kind": "strength",
 				"minutes": 12,
 				"hard": false,
+				"alternate": true,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "3 rounds: A. DB floor press x 8-10; B. barbell row x 8-10. Rest 60-75 s after each pair. Round 1 is moderate, RPE 6; rounds 2-3 go to RPE 8 without passing it." },
-					{ "kind": "freeText", "text": "Per hand: choose the pair that gives 8-10 clean reps; round 1 is RPE 6, so it can be the lighter pair. If the 80s give under 8 clean reps and the 45s give 10 below RPE 6, do push-ups in the vest instead, same sets and reps; log the vest lb, 0 if none, and say so. Log dumbbells per hand. Pain: stop." }
+					{ "kind": "fixedSets", "movement": "bench_press", "name": "DB floor press", "sets": 3, "reps": 8, "repsTo": 10 },
+					{ "kind": "fixedSets", "movement": "weighted_row", "name": "Barbell row", "sets": 3, "reps": 8, "repsTo": 10 },
+					{ "kind": "freeText", "text": "Alternate press and row; rest 60-75 s after each pair." },
+					{ "kind": "freeText", "text": "Load: set 1 RPE 6 (lighter pair is fine), sets 2-3 RPE 8, not past it." },
+					{ "kind": "freeText", "text": "Pick the pair that gives 8-10 clean reps. Log dumbbells per hand." },
+					{ "kind": "freeText", "text": "80s under 8 reps and 45s 10 reps below RPE 6: vest push-ups instead, same sets." },
+					{ "kind": "freeText", "text": "Log the vest lb (0 if none) and say so." },
+					{ "kind": "freeText", "text": "Not fully recovered from Monday: 2 sets each, RPE 7; those loads still set the baselines." },
+					{ "kind": "freeText", "text": "Pain: stop." }
 				],
-				"notes": "Not fully recovered from Monday: 2 rounds, RPE 7; those loads still set the baselines",
 				"coach": "bare",
 				"detail": [
 					{ "label": "Purpose", "text": "Set row and floor press weights; push and pull volume behind the press and pull-ups." },
 					{ "label": "Log", "text": "Load, reps and RPE of each set. Your row and floor press weights are the heaviest used at RPE 8 or less for at least 8 reps. Bodyweight this week, record only." },
-					{ "label": "Scaling", "text": "Floor press to push-up; barbell row to one-arm DB row, free hand on the box, if the back is tired. Not fully recovered from Monday: 2 rounds, RPE 7; those loads still set the baselines." },
+					{ "label": "Scaling", "text": "Floor press to push-up; barbell row to one-arm DB row, free hand on the box, if the back is tired." },
 					{ "label": "Load rule", "text": "Row: if every work set reached 10 at RPE 8 or less, add 5 lb next time; otherwise keep the weight. Work sets in week 1 are rounds 2 and 3. Floor press: keep the pair; add reps to 10, then a 3 s lowering, then a 1 s pause with the upper arms on the floor. Vest push-ups: if every work set reached 10 at RPE 8 or less, go from no vest to 20 lb, then 5 lb at a time to 40 (nearest setting); at 40 use the lowering and pause. Compare with your last normal week: not week 4, not a one-arm row, not a return session. Skipped week: keep the last weight. No baseline yet: do the week 1 prescription (weeks 4 and 7: 2 rounds, RPE 7) and its weights are your baseline; row and press separately; if that is week 4, week 5 uses the week 4 weight." }
 				]
 			},
@@ -120,17 +128,21 @@
 				"minutes": 37,
 				"hard": true,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "First, the first yes decides. Fever in the last 24 h, chest symptoms, or worse than Tuesday: rest, no run. Any other symptom this morning, or Tuesday was skipped or cut short because of how you felt: 20-25 min easy, full sentences, RPE 4 or less, label EASY; the 4 x 4 is dropped, not moved. In doubt: easy. Heavy legs, no symptoms: 3 x 4 min. Symptoms come back during the reps: stop, walk home. Pain: stop." },
+					{ "kind": "freeText", "text": "First yes decides. Fever in the last 24 h, chest symptoms, or worse than Tuesday: rest, no run." },
+					{ "kind": "freeText", "text": "Other symptom today, or Tuesday skipped or cut short by how you felt: 20-25 min easy, full sentences, RPE 4 or less, label EASY; 4 x 4 dropped." },
+					{ "kind": "freeText", "text": "Heavy legs, no symptoms: 3 x 4 min. In doubt: easy." },
+					{ "kind": "freeText", "text": "Symptoms come back during the reps, or pain: stop, walk home, label what you did." },
 					{ "kind": "freeText", "text": "Warmup, 10 min: 8 min easy at talk test, then 3 x 15 s relaxed pick-ups, walking between." },
-					{ "kind": "freeText", "text": "4 x 4 min, 2 min walk between (22 min). RPE 7. Pace check 8:02/mi–8:22/mi, about 0.49 mi per rep. If the pace needs more than RPE 7, run slower. A rep more than 5% slower than rep 1: stop the reps." },
+					{ "kind": "freeText", "text": "4 x 4 min at RPE 7, 2 min walk between (22 min)." },
+					{ "kind": "freeText", "text": "Pace check 8:02/mi–8:22/mi, about 0.49 mi per rep. Needs more than RPE 7: run slower." },
+					{ "kind": "freeText", "text": "A rep over 5% slower than rep 1: stop the reps." },
 					{ "kind": "freeText", "text": "Cooldown, 5 min walk." },
 					{ "kind": "freeText", "text": "Write pace per rep, minutes and label in the note." }
 				],
 				"coach": "seiler",
 				"detail": [
-					{ "label": "How", "text": "About 37 min, about 3.5 mi. Road, track or treadmill (1% or flat). Effort governs. Run rep 1 at a pace you could repeat for all four. If the check pace needs more than RPE 7, run slower. If it feels under RPE 6, don't chase it until rep 4." },
-					{ "label": "5% fade rule", "text": "Log each rep's pace. If a rep is more than 5% slower than rep 1, stop the reps, take the cooldown and log \"fade\". It counts toward the fatigue rule." },
-					{ "label": "Scaling, first yes decides", "text": "(1) fever in the last 24 h, chest symptoms, or worse than Tuesday: rest, no run. (2) Any other symptom left on Wed morning, or Tuesday was skipped or cut short because of how you felt: 20-25 min easy at talk test, RPE 4 or less, label EASY; the 4 x 4 is dropped, not moved. (3) Heavy legs, no symptoms: 3 x 4 min, same effort. During the reps, symptoms come back: stop, walk home, label what you did. Pain: stop." },
+					{ "label": "How", "text": "About 37 min, about 3.5 mi. Road, track or treadmill (1% or flat). Effort governs. Run rep 1 at a pace you could repeat for all four. If it feels under RPE 6, don't chase it until rep 4." },
+					{ "label": "5% fade rule", "text": "Log each rep's pace. After a fade, take the cooldown and log \"fade\". It counts toward the fatigue rule." },
 					{ "label": "Log", "text": "Pace per rep, session RPE, minutes, label HARD." },
 					{ "label": "Fatigue rule", "text": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on." }
 				]
@@ -153,17 +165,22 @@
 			{
 				"name": "Easy run",
 				"kind": "conditioning",
-				"minutes": 17,
+				"minutes": 28,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "1.5 mi easy, no faster than 10:04/mi. The first 10 min is the warm-up, slower than the rest. RPE 4 or less, full sentences from the first step; the talk test overrides the pace, and there is no too slow. Walk breaks are fine." },
-					{ "kind": "freeText", "text": "Fever, chest symptoms or illness aches (not muscle soreness): no session, skill and trunk included. Not fully recovered from Monday's illness: 1 mi or the bike, 10 min, all at warm-up pace. Pain or calf tightness: stop and walk home." },
+					{ "kind": "freeText", "text": "2.5 mi easy, no faster than 10:04/mi. First 10 min slower, as the warm-up." },
+					{ "kind": "freeText", "text": "RPE 4 or less, full sentences from the first step. Talk test beats pace, slower is never wrong, walk breaks are fine." },
+					{ "kind": "freeText", "text": "Fever, chest symptoms or illness aches (not muscle soreness): no session, skill and trunk included." },
+					{ "kind": "freeText", "text": "Not fully recovered from Monday's illness: 1 mi or the bike, 10 min, all at warm-up pace." },
+					{ "kind": "freeText", "text": "Wed's 4 x 4 above RPE 7, or legs heavy: 1.5 mi." },
+					{ "kind": "freeText", "text": "Pain or calf tightness: stop and walk home." },
 					{ "kind": "freeText", "text": "The run miles stand. Short of time: trunk work goes first, then skill." },
-					{ "kind": "freeText", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." }
+					{ "kind": "freeText", "text": "No running while it hurts at rest. First run back: easy, half the miles." },
+					{ "kind": "freeText", "text": "3 or more missed days: two separate pain-free 30 min walks first." }
 				],
 				"coach": "first",
 				"detail": [
-					{ "label": "Scaling", "text": "Legs stiff from Wed: slower, walk breaks. Heavy: the bike at the same minutes. Not fully recovered from Monday's illness: 1 mi or the bike, 10 min. Fever, chest symptoms or illness aches (not muscle soreness): no session, skill and trunk included." },
+					{ "label": "Scaling", "text": "Legs stiff from Wed: slower, walk breaks. Heavy: the bike at the same minutes." },
 					{ "label": "If it is not going well", "text": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up." },
 					{ "label": "Log", "text": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY." }
 				]
@@ -214,8 +231,8 @@
 		"date": "2026-12-04",
 		"week": 1,
 		"title": "Deadlift + Metcon",
-		"why": "Learn the metcon load on a light single, then the first deadlifts of the block. Sat is the long run, so finish fresh.",
-		"check": "Still unwell: rest, the whole session.",
+		"why": "Learn the metcon load on a light single, then the first deadlifts of the block with 3 back-off sets. Sat is the long run, so finish fresh.",
+		"check": "Still unwell: rest, the whole session.\nFelt light? Planned: after time off, CrossFit starts at about half for two weeks. Week 2 has Fran Mon and full deadlift volume Fri. – Glassman",
 		"signedBy": [
 			"wendler",
 			"glassman"
@@ -237,7 +254,10 @@
 				"minutes": 12,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "Build by feel from the empty bar in small jumps (3, 2, 2, then singles, rest 60-90 s) to one sound single at about RPE 8. Stop at the first slow rep or any miss. Log it. Not back to normal, or Thursday's run went above RPE 4: skip it, log nothing for it, do the main sets. Still unwell: rest, the whole session; dropped, not made up." },
+					{ "kind": "freeText", "text": "Build by feel from the empty bar: 3, 2, 2, then singles. Rest 60-90 s." },
+					{ "kind": "freeText", "text": "Stop at one sound single, about RPE 8, or at the first slow rep or miss. Log it." },
+					{ "kind": "freeText", "text": "Not back to normal, or Thursday's run above RPE 4: skip it, log nothing, do the main sets." },
+					{ "kind": "freeText", "text": "Still unwell: rest the whole session; dropped, not made up." },
 					{ "kind": "fixedSets", "movement": "clean_and_jerk", "sets": 1, "reps": 1, "enterLoad": true, "caption": "Last sound single" }
 				],
 				"coach": "wendler",
@@ -248,7 +268,7 @@
 			{
 				"name": "Deadlift",
 				"kind": "strength",
-				"minutes": 9,
+				"minutes": 14,
 				"hard": false,
 				"prescriptions": [
 					{
@@ -261,12 +281,23 @@
 							{ "pct": 0.85, "reps": 5, "amrap": false }
 						]
 					},
-					{ "kind": "freeText", "text": "Log every set as clean or not. One missed or ugly rep: the next training max does not rise." }
+					{
+						"kind": "percentSets",
+						"lift": "deadlift",
+						"trainingMax": 280,
+						"sets": [
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false }
+						]
+					},
+					{ "kind": "freeText", "text": "Log every set as clean or not. One missed or ugly rep: the next training max does not rise." },
+					{ "kind": "freeText", "text": "Thursday's run went above RPE 4, or not back to normal: no back-off sets." }
 				],
 				"coach": "wendler",
 				"detail": [
 					{ "label": "Scaling", "text": "Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set, log it, and do not chase it; the training max then holds. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last. Still unwell: rest, the whole session; dropped, not made up." },
-					{ "label": "Rest", "text": "Main sets 2 min." }
+					{ "label": "Rest", "text": "Main sets 2 min. Back-off sets 60-90 s." }
 				]
 			},
 			{
@@ -284,14 +315,15 @@
 							{ "movement": "pull_up", "reps": 5 }
 						]
 					},
-					{ "kind": "freeText", "text": "RPE 6 for the whole day. Pull-ups unbroken; if not, one rep fewer per set. Pain: stop." }
+					{ "kind": "freeText", "text": "RPE 6 for the whole day. Pain: stop." },
+					{ "kind": "freeText", "text": "Pull-ups unbroken; if not, one rep fewer per set." }
 				],
 				"notes": "Strict pull-ups · 3 min cap per round · 35s: 35 lb each · Not back to normal, or the clean and jerk single was skipped: 2 rounds",
 				"coach": "glassman",
 				"detail": [
 					{ "label": "How", "text": "Planned session RPE (whole day): 6. For time, 3 rounds, 3 min cap per round: 0.25 mi bike, 8 DB push press (35s), 5 strict pull-ups." },
 					{ "label": "Purpose", "text": "Mixed weights, gymnastics and bike with no hinge or squat, pull-up volume at moderate breathing." },
-					{ "label": "Scaling", "text": "DB 25s, then 2 rounds, then ring rows. Not back to normal, or the clean and jerk single was skipped: 2 rounds. Score time." },
+					{ "label": "Scaling", "text": "DB 25s, then 2 rounds, then ring rows. Score time." },
 					{ "label": "Fatigue rule", "text": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on." }
 				]
 			},
@@ -323,13 +355,16 @@
 				"minutes": 55,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "5 mi easy, no faster than 10:04/mi, flat or rolling. Never more than 10% past your longest run of the last 30 days. RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine." },
-					{ "kind": "freeText", "text": "Fever, chest symptoms or illness aches (not muscle soreness): no session. If Fri's deadlift left the back tight, or you are not fully recovered: stop at 4 mi or use the bike. Pain or calf tightness: stop, walk home, log it." },
-					{ "kind": "freeText", "text": "No running while it hurts at rest. First run back is easy at half the miles; after 3 or more missed days, two separate 30 min walks without pain come first." }
+					{ "kind": "freeText", "text": "5 mi easy, no faster than 10:04/mi, flat or rolling. Never over 10% past your longest run of the last 30 days." },
+					{ "kind": "freeText", "text": "RPE 4 or less, full sentences the whole way. Talk test beats pace, slower is never wrong, walk breaks are fine." },
+					{ "kind": "freeText", "text": "Fever, chest symptoms or illness aches (not muscle soreness): no session." },
+					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." },
+					{ "kind": "freeText", "text": "No running while it hurts at rest. First run back: easy, half the miles." },
+					{ "kind": "freeText", "text": "3 or more missed days: two separate pain-free 30 min walks first." }
 				],
 				"coach": "first",
 				"detail": [
-					{ "label": "Scaling", "text": "Fever, chest symptoms or illness aches (not muscle soreness): no session. If Fri's deadlift left the back tight, or you are not fully recovered: stop at 4 mi or use the bike. Pain or calf tightness: stop, walk home, log it." },
+					{ "label": "Scaling", "text": "If Fri's deadlift left the back tight, or you are not fully recovered: stop at 4 mi or use the bike." },
 					{ "label": "If it is not going well", "text": "Poor sleep or heavy legs: cut accessories first, then swap the easy Tue or Thu run for the bike at the same minutes. The long run is shortened to the stop in its Scaling, or the bike where it says so; dropped only for pain. Scaling for the day comes first. Missed: dropped, never doubled. If a long run was missed or cut, the cap uses what you did run; do not catch up." },
 					{ "label": "Log", "text": "Miles, minutes, average pace, session RPE, full sentences yes or no, label EASY." }
 				]

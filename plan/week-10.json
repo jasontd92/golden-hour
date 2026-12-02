@@ -57,7 +57,9 @@
 				"minutes": 24,
 				"hard": true,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "Use the fallback if: no rec center; the fatigue rule fired in Week 9; or any run of Weeks 8-9 was not completed pain-free. Fallback: 20 min AMRAP of 0.3 mi bike, 15 ab-mat sit-ups, 8 dumbbell hang power cleans (35 lb each)." },
+					{ "kind": "freeText", "text": "Fallback if no rec center, Week 9 fatigue rule, or pain on a Week 8-9 run." },
+					{ "kind": "freeText", "text": "Fallback, as many rounds as possible in 20 min:" },
+					{ "kind": "freeText", "text": "bike 0.3 mi, ab-mat sit-ups x 15, dumbbell hang power cleans x 8 (35 lb each)." },
 					{
 						"kind": "forTime",
 						"rounds": 4,
@@ -73,7 +75,7 @@
 				"notes": "Ab-mat sit-ups · hand-release push-ups",
 				"coach": "glassman",
 				"detail": [
-					{ "label": "How", "text": "Planned session RPE 9 (test). 4 rounds for time: 500 m row, 25 ab-mat sit-ups, 400 m run, 15 hand-release push-ups. History 21:43 (2022), 21:45 (Nov 2026, rec center while traveling). Fallback (no rec center, or trigger): 20 min AMRAP: 0.3 mi bike, 15 ab-mat sit-ups, 8 DB hang power cleans (35s). Run condition: only if every run of Week 8-Week 9 was completed pain-free; otherwise use the fallback." },
+					{ "label": "How", "text": "Planned session RPE 9 (test). 4 rounds for time: 500 m row, 25 ab-mat sit-ups, 400 m run, 15 hand-release push-ups. History 21:43 (2022), 21:45 (Nov 2026, rec center while traveling)." },
 					{ "label": "Purpose", "text": "Mixed work with running. Runs by feel, splits logged; 1.0 mi run total counts in weekly miles. Not fresh (after squat). If the fatigue rule fired in Week 9, this Monday uses the fallback. If it fired by Week 9 Wed, Week 9 Fri is also easy practice; if it fired on Week 9 Fri, Week 10 Fri is easy practice. Log the time." },
 					{ "label": "Scaling", "text": "3 rounds, then 300 m runs, then knee push-ups; log it as scaled." },
 					{ "label": "Fatigue rule", "text": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them." }
@@ -130,7 +132,9 @@
 					},
 					{ "kind": "freeText", "text": "Last set: at least 1, stop at 5, or sooner with one rep left in the tank. The target is a stopping point, not a requirement. Log load and reps." },
 					{ "kind": "freeText", "text": "Projected: assumes the Week 7 test passes. Test missed or no result entered: do not lift these loads; the training max stays until it is entered." },
-					{ "kind": "freeText", "text": "Joker (one extra heavier single), only if the PR set (last set for extra reps up to a target) was 3 or more clean reps and the bar moved fast, and the shoulders are not tired: one single @ 145 after 3 min rest, before back-off sets. Never miss; otherwise skip it. No other Joker in the block." },
+					{ "kind": "freeText", "text": "Joker (extra heavier single): 145 × 1, before back-off sets. Rest 3 min first." },
+					{ "kind": "freeText", "text": "Only if the PR set (last set, for extra reps) was 3+ clean, fast reps and the shoulders are fresh." },
+					{ "kind": "freeText", "text": "Never miss; otherwise skip it. No other Joker this block." },
 					{
 						"kind": "percentSets",
 						"lift": "shoulder_press",
@@ -155,7 +159,8 @@
 				"hard": false,
 				"prescriptions": [
 					{ "kind": "fixedSets", "movement": "pull_up", "sets": 4, "reps": 8 },
-					{ "kind": "freeText", "text": "Rest 90 s. Last hard pulling week. RPE 6 or less; stop when a rep slows." }
+					{ "kind": "freeText", "text": "Strict, rest 90 s. RPE 6 or less; stop when a rep slows." },
+					{ "kind": "freeText", "text": "Last hard pulling week." }
 				],
 				"coach": "glassman",
 				"detail": [
@@ -169,7 +174,12 @@
 				"minutes": 10,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "Close-hand push-up, feet on the 20 in box, 2 x 6-8, RPE 8; then barbell row 2 x 6-8, RPE 8; vest and row weight by the load rule. Two row sets, also on the fallback. Press stalls or slows: cut the push-up first, before the row." },
+					{ "kind": "fixedSets", "movement": "push_up", "name": "Close-hand push-up", "sets": 2, "reps": 6, "repsTo": 8 },
+					{ "kind": "fixedSets", "movement": "weighted_row", "name": "Barbell row", "sets": 2, "reps": 6, "repsTo": 8 },
+					{ "kind": "freeText", "text": "All push-up sets first (feet on the 20 in box), then rows. Rest 60-90 s." },
+					{ "kind": "freeText", "text": "Load: vest and row weight by the load rule, RPE 8." },
+					{ "kind": "freeText", "text": "Two row sets, also on the fallback." },
+					{ "kind": "freeText", "text": "Press stalls or slows: cut the push-up first, before the row." },
 					{ "kind": "freeText", "text": "Short of time or legs heavy: cut these sets first, then back-off sets; main sets last." }
 				],
 				"coach": "bare",
@@ -215,11 +225,13 @@
 					{ "kind": "freeText", "text": "Estimate: your measured mile is not entered" },
 					{ "kind": "freeText", "text": "Uses 70 s: your Week 8 400 is not entered" },
 					{ "kind": "freeText", "text": "RPE 8, whole session; pace governs the reps." },
-					{ "kind": "freeText", "text": "Reps follow the pace. More than 1 s fast: slow down. More than 3% slow on two reps: stop and go to the cooldown. Tightness or pain: stop. Missed: dropped." }
+					{ "kind": "freeText", "text": "Reps follow the pace. More than 1 s fast: slow down." },
+					{ "kind": "freeText", "text": "Two reps more than 3% slow: stop, go to the cooldown." },
+					{ "kind": "freeText", "text": "Tightness or pain: stop. Missed: dropped." }
 				],
 				"coach": "hinshaw",
 				"detail": [
-					{ "label": "Where", "text": "400 m track or measured flat ground. Planned RPE 8." },
+					{ "label": "Where", "text": "400 m track or measured flat ground." },
 					{ "label": "Log", "text": "Each 500, each 100, each jog. The 100 is the test of the set: if it slips, the 500 was too fast." },
 					{ "label": "Scaling", "text": "Most Improved WOD #3 and the squat PR set (last set for extra reps up to a target) are 48 h back. Legs heavy: 2 sets. The two-rep rule counts any two reps, 500s or 100s, more than 3% slow. No make-up." }
 				]
@@ -245,7 +257,8 @@
 				"minutes": 33,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "3 mi easy, no faster than 10:04/mi. RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine. The first 10 min is the warm-up, slower than the rest, talk test from the first step." },
+					{ "kind": "freeText", "text": "3 mi easy, no faster than 10:04/mi. First 10 min slower, as the warm-up." },
+					{ "kind": "freeText", "text": "RPE 4 or less, full sentences from the first step. Talk test beats pace, slower is never wrong, walk breaks are fine." },
 					{ "kind": "freeText", "text": "The run miles stand. Short of time: trunk work goes first, then skill." },
 					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." }
 				],
@@ -263,7 +276,10 @@
 				"minutes": 8,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "Ring dips 3 x 60% of your ring dip max, at least 2; HSPU 3 x 60% of your handstand push-up max, at least 1; L-sit 3 x 70% of your L-sit max, at least 5 s. RPE 6 or less; stop when a rep slows." }
+					{ "kind": "freeText", "text": "Ring dips 3 x 60% of your ring dip max, at least 2" },
+					{ "kind": "freeText", "text": "HSPU 3 x 60% of your handstand push-up max, at least 1" },
+					{ "kind": "freeText", "text": "L-sit 3 x 70% of your L-sit max, at least 5 s" },
+					{ "kind": "freeText", "text": "RPE 6 or less; stop when a rep slows." }
 				],
 				"coach": "glassman",
 				"detail": [
@@ -410,7 +426,8 @@
 				"minutes": 94,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "8.5 mi easy, no faster than 10:04/mi. Never more than 10% past your longest run of the last 30 days. RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine." },
+					{ "kind": "freeText", "text": "8.5 mi easy, no faster than 10:04/mi. Never over 10% past your longest run of the last 30 days." },
+					{ "kind": "freeText", "text": "RPE 4 or less, full sentences the whole way. Talk test beats pace, slower is never wrong, walk breaks are fine." },
 					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." }
 				],
 				"coach": "first",

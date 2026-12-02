@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import weekOne from '../../../../plan/week-01.json' with { type: 'json' };
 import weekSeven from '../../../../plan/week-07.json' with { type: 'json' };
+import weekNine from '../../../../plan/week-09.json' with { type: 'json' };
 import { blockProgress } from '#lib/domain/block-progress.ts';
 import type { DayLog, LogRecord } from '#lib/domain/log.ts';
 import { PlanSession, PlanWeek, Prescription } from '#lib/domain/plan.ts';
@@ -13,20 +14,38 @@ import { openLogStore } from './store.ts';
 const floorPress = { kind: 'fixedSets', movement: 'bench_press', name: 'DB floor press', sets: 3, reps: 8, repsTo: 10 } as const;
 const barbellRow = { kind: 'fixedSets', movement: 'weighted_row', name: 'Barbell row', sets: 3, reps: 8, repsTo: 10 } as const;
 
-function withSets(session: PlanSession, blockName: string, sets: readonly Prescription[]): PlanSession {
-	return PlanSession.parse({
-		...session,
-		blocks: session.blocks.map((b) => (b.name === blockName ? { ...b, prescriptions: [...sets, ...b.prescriptions] } : b))
-	});
-}
-
-const tue1 = withSets(PlanWeek.parse(weekOne).find((s) => s.id === 'evo5-w01-tue')!, 'Accessory', [floorPress, barbellRow]);
-const tue7 = withSets(PlanWeek.parse(weekSeven).find((s) => s.id === 'evo5-w07-tue')!, 'Accessory', [
-	{ kind: 'fixedSets', movement: 'bench_press', name: 'Floor press', sets: 2, reps: 8 },
-	{ kind: 'fixedSets', movement: 'weighted_row', name: 'Barbell row', sets: 2, reps: 8 }
-]);
+// why: since r1 the committed plan carries these set lines itself (signed coach fixes); adding them again, as these tests once did, would log every set twice
+const tue1 = PlanWeek.parse(weekOne).find((s) => s.id === 'evo5-w01-tue')!;
+const tue7 = PlanWeek.parse(weekSeven).find((s) => s.id === 'evo5-w07-tue')!;
 const accessory1 = tue1.blocks.findIndex((b) => b.name === 'Accessory');
 const accessory7 = tue7.blocks.findIndex((b) => b.name === 'Accessory');
+// why: since #55, weeks 1-7 Tuesday say "Alternate" and walk press, row, press, row; week 9 says "All push-up sets first, then rows" and stays sequential
+const tue9 = PlanWeek.parse(weekNine).find((s) => s.id === 'evo5-w09-tue')!;
+const accessory9 = tue9.blocks.findIndex((b) => b.name === 'Accessory');
+
+describe('the real plan carries the set lines these claims run on (positive control)', () => {
+	it('week 1 Tuesday Accessory opens with DB floor press 3 × 8-10 and Barbell row 3 × 8-10, and is required', () => {
+		expect(tue1.blocks[accessory1]?.prescriptions.slice(0, 2)).toEqual([floorPress, barbellRow]);
+		expect(tue1.blocks[accessory1]?.optional).toBeUndefined();
+	});
+
+	it('week 7 Tuesday Accessory is optional and opens with Floor press 2 × 8 and Barbell row 2 × 8', () => {
+		expect(tue7.blocks[accessory7]?.optional).toBe(true);
+		expect(tue7.blocks[accessory7]?.prescriptions.slice(0, 2)).toEqual([
+			{ kind: 'fixedSets', movement: 'bench_press', name: 'Floor press', sets: 2, reps: 8 },
+			{ kind: 'fixedSets', movement: 'weighted_row', name: 'Barbell row', sets: 2, reps: 8 }
+		]);
+	});
+
+	it('weeks 1 and 7 Tuesday Accessory are marked alternate; week 9, Close-hand push-up 3 × 6-8 then Barbell row 3 × 6-8, is not', () => {
+		expect([tue1.blocks[accessory1]?.alternate, tue7.blocks[accessory7]?.alternate]).toEqual([true, true]);
+		expect(tue9.blocks[accessory9]?.alternate).toBeUndefined();
+		expect(tue9.blocks[accessory9]?.prescriptions.slice(0, 2)).toEqual([
+			{ kind: 'fixedSets', movement: 'push_up', name: 'Close-hand push-up', sets: 3, reps: 6, repsTo: 8 },
+			{ kind: 'fixedSets', movement: 'weighted_row', name: 'Barbell row', sets: 3, reps: 6, repsTo: 8 }
+		]);
+	});
+});
 const t0 = Date.parse('2026-12-01T17:00:00Z');
 let dbCount = 0;
 
@@ -67,14 +86,21 @@ describe('claim 2: the log flow walks a named rep-range prescription set by set'
 	const steps = logSteps(tue1);
 	const range = steps.filter((s) => s.blockIndex === accessory1);
 	const first = steps.indexOf(range[0]!);
+	const steps9 = logSteps(tue9);
+	const sequential = steps9.filter((s) => s.blockIndex === accessory9);
+	const first9 = steps9.indexOf(sequential[0]!);
 
-	it('one step per set, three floor press then three rows, titled by name (rules out one step for the prescription, or "Bench press · 1 of 3")', () => {
+	it('one step per set, titled by name: week 1 alternates floor press and row, week 9 walks three push-ups then three rows (rules out one step for the prescription, or "Bench press · 1 of 3")', () => {
 		expect(range.map((s) => [s.movement, s.setIndex, s.setCount])).toEqual([
-			['bench_press', 0, 3], ['bench_press', 1, 3], ['bench_press', 2, 3],
-			['weighted_row', 0, 3], ['weighted_row', 1, 3], ['weighted_row', 2, 3]
+			['bench_press', 0, 3], ['weighted_row', 0, 3], ['bench_press', 1, 3],
+			['weighted_row', 1, 3], ['bench_press', 2, 3], ['weighted_row', 2, 3]
 		]);
 		expect(range.map(stepTitle)).toEqual([
-			'DB floor press · 1 of 3', 'DB floor press · 2 of 3', 'DB floor press · 3 of 3',
+			'DB floor press · 1 of 3', 'Barbell row · 1 of 3', 'DB floor press · 2 of 3',
+			'Barbell row · 2 of 3', 'DB floor press · 3 of 3', 'Barbell row · 3 of 3'
+		]);
+		expect(sequential.map(stepTitle)).toEqual([
+			'Close-hand push-up · 1 of 3', 'Close-hand push-up · 2 of 3', 'Close-hand push-up · 3 of 3',
 			'Barbell row · 1 of 3', 'Barbell row · 2 of 3', 'Barbell row · 3 of 3'
 		]);
 	});
@@ -84,11 +110,18 @@ describe('claim 2: the log flow walks a named rep-range prescription set by set'
 		expect(repsTarget(range[0]!)).toBe('8-10 reps');
 	});
 
-	it('the next-step label shows the range, for the next set and for the next group (rules out "8 bench presses" or "Bench presses 3 × 8")', () => {
+	it('sequential week 9: the next-step label shows the range, for the next set and for the next group (rules out "6 push-ups" or "Push-ups 3 × 6")', () => {
+		expect(nextLabel(steps9, first9 - 1)).toBe('Close-hand push-up 3 × 6-8');
+		expect(nextLabel(steps9, first9)).toBe('6-8 reps');
+		expect(nextLabel(steps9, first9 + 2)).toBe('Barbell row 3 × 6-8');
+		expect(nextLabel(steps9, first9 + 3)).toBe('6-8 reps');
+	});
+
+	it('alternating week 1: the next-step label shows each group with its range, then names the lift at each switch (rules out "8 bench presses", "Bench presses 3 × 8", or "8-10 reps" with no lift when the lift changes)', () => {
 		expect(nextLabel(steps, first - 1)).toBe('DB floor press 3 × 8-10');
-		expect(nextLabel(steps, first)).toBe('8-10 reps');
-		expect(nextLabel(steps, first + 2)).toBe('Barbell row 3 × 8-10');
-		expect(nextLabel(steps, first + 3)).toBe('8-10 reps');
+		expect(nextLabel(steps, first)).toBe('Barbell row 3 × 8-10');
+		expect(nextLabel(steps, first + 1)).toBe('DB floor press · 2 of 3');
+		expect(nextLabel(steps, first + 2)).toBe('Barbell row · 2 of 3');
 	});
 
 	it('a count inside 8-10 is on target, one outside is off (rules out comparing with the lower bound only, or ignoring the upper)', () => {
@@ -102,7 +135,32 @@ describe('claim 2: the log flow walks a named rep-range prescription set by set'
 		expect(stepTitle(pullUp)).toBe('Pull-up · 1 of 5');
 	});
 
-	it('the rep stepper starts at the lower bound, 8, and every set starts a rest timer (rules out starting at 10 or 0, or no rest after a ranged set)', async () => {
+	it('sequential week 9: the rep stepper starts at the lower bound, 6, and every set starts a rest timer (rules out starting at 8 or 0, or no rest after a ranged set)', async () => {
+		const h = harness(tue9);
+		const flow = h.flow();
+		await walkToBlock(flow, accessory9);
+		const ids: string[] = [];
+		for (let i = 0; i < 6; i++) {
+			expect(flow.step?.blockIndex, `set ${i}`).toBe(accessory9);
+			expect(flow.reps, `set ${i}`).toBe(6);
+			if (i === 1) flow.more();
+			await flow.done();
+			expect(flow.restEndsAt, `set ${i}`).toBe(t0 + restSeconds * 1000);
+			expect(h.rest()?.entryId, `set ${i}`).toBe(flow.saved?.id);
+			ids.push(flow.saved!.id);
+			flow.advance();
+		}
+		expect(flow.step?.blockIndex).not.toBe(accessory9);
+		const logged = (await (await h.store).entries()).filter((r) => ids.includes(r.id));
+		expect(logged.map((r) => [r.blockIndex, r.prescriptionIndex, r.setIndex, r.movement, r.reps]).toSorted()).toEqual(
+			[
+				[accessory9, 0, 0, 'push_up', 6], [accessory9, 0, 1, 'push_up', 7], [accessory9, 0, 2, 'push_up', 6],
+				[accessory9, 1, 0, 'weighted_row', 6], [accessory9, 1, 1, 'weighted_row', 6], [accessory9, 1, 2, 'weighted_row', 6]
+			].toSorted()
+		);
+	});
+
+	it('alternating week 1: the rep stepper starts at 8 on every set, and a rest timer starts after each row, never after a press (rules out starting at 10 or 0, or no rest after a ranged pair)', async () => {
 		const h = harness(tue1);
 		const flow = h.flow();
 		await walkToBlock(flow, accessory1);
@@ -110,10 +168,15 @@ describe('claim 2: the log flow walks a named rep-range prescription set by set'
 		for (let i = 0; i < 6; i++) {
 			expect(flow.step?.blockIndex, `set ${i}`).toBe(accessory1);
 			expect(flow.reps, `set ${i}`).toBe(8);
-			if (i === 1) flow.more();
+			if (i === 2) flow.more();
 			await flow.done();
-			expect(flow.restEndsAt, `set ${i}`).toBe(t0 + restSeconds * 1000);
-			expect(h.rest()?.entryId, `set ${i}`).toBe(flow.saved?.id);
+			if (i % 2 === 1) {
+				expect(flow.restEndsAt, `set ${i}`).toBe(t0 + restSeconds * 1000);
+				expect(h.rest()?.entryId, `set ${i}`).toBe(flow.saved?.id);
+			} else {
+				expect(flow.restEndsAt, `set ${i}`).toBeUndefined();
+				expect(h.rest(), `set ${i}`).toBeUndefined();
+			}
 			ids.push(flow.saved!.id);
 			flow.advance();
 		}
@@ -137,14 +200,14 @@ describe('claim 3: sets in an optional block can be skipped like enter-load sets
 		expect(logSteps(tue1).map(canSkip)).toEqual(Array(17).fill(false));
 	});
 
-	it('Skip on an optional set logs nothing, keeps no rest and moves to the next set (rules out saving a zero record)', async () => {
+	it('Skip on an optional set logs nothing, keeps no rest and moves to the next set, the row it alternates with (rules out saving a zero record)', async () => {
 		const h = harness(tue7);
 		const flow = h.flow();
 		await walkToBlock(flow, accessory7);
 		const before = await (await h.store).entries();
 		const syncs = h.syncRequests();
 		flow.skip();
-		expect(flow.step).toMatchObject({ blockIndex: accessory7, movement: 'bench_press', setIndex: 1 });
+		expect(flow.step).toMatchObject({ blockIndex: accessory7, prescriptionIndex: 1, movement: 'weighted_row', setIndex: 0 });
 		expect(flow.saved).toBeUndefined();
 		expect(h.rest()).toBeUndefined();
 		expect(await (await h.store).entries()).toEqual(before);
@@ -199,10 +262,14 @@ describe('claim 3: sets in an optional block can be skipped like enter-load sets
 			expect(progress(tue1, [0, 1, 2].map((s) => record(tue1, accessory1, 1, s)), accessory1)).toEqual([3, 6]);
 		});
 
-		it('a skipped first set counts once the next set of the same lift is logged, as it does on resume (rules out progress that only counts skips across lifts)', () => {
-			const skipped = (steps: readonly LogStep[]) => steps.filter((s) => s.blockIndex === accessory7 && s.prescriptionIndex === 0 && s.setIndex === 0);
-			expect(skipped(optional).map(canSkip)).toEqual([true]);
-			expect(progress(tue7, [record(tue7, accessory7, 0, 1)], accessory7)).toEqual([2, 4]);
+		it('a skipped first press and row count once the next press is logged, as they do on resume (rules out progress that only counts skips across lifts, or in the old press-then-row order)', () => {
+			const skipped = (steps: readonly LogStep[]) => steps.filter((s) => s.blockIndex === accessory7 && s.setIndex === 0);
+			expect(skipped(optional).map(canSkip)).toEqual([true, true]);
+			expect(progress(tue7, [record(tue7, accessory7, 0, 1)], accessory7)).toEqual([3, 4]);
+		});
+
+		it('a skipped first press counts once the row after it is logged (rules out counting a skip only when the same lift is logged)', () => {
+			expect(progress(tue7, [record(tue7, accessory7, 1, 0)], accessory7)).toEqual([2, 4]);
 		});
 	});
 });

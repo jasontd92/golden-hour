@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { longMetcon, signedSandbox, signEverything, tempo, week3, type Sandbox } from '../fixtures/coach/sandbox.ts';
+import { lengthenTempo, longMetcon, signedSandbox, signEverything, tempo, week3, type Sandbox } from '../fixtures/coach/sandbox.ts';
 
 let base: Sandbox;
 beforeAll(() => {
@@ -31,7 +31,7 @@ describe('claim 1: only a change to the rendered text needs a re-sign', () => {
 
 	it('a rendered change un-signs exactly the units showing it, for their owners (rules out ignoring it, or flagging everything)', slow, () => {
 		const sb = fresh();
-		sb.edit(week3, '**2 mi continuous at', '**2.5 mi continuous at');
+		lengthenTempo(sb);
 		const check = sb.coach('check');
 		expect(check.status).not.toBe(0);
 		expect(sb.unsigned()).toStrictEqual([`${tempo}|first`, 'week:03|glassman']);
@@ -73,7 +73,7 @@ describe('claim 2: who is asked', () => {
 
 	it('a number change goes to the owner and the coaches whose declared watch matches: Wednesday conditioning -> Hinshaw, Seiler (rules out owner-only routing)', slow, () => {
 		const sb = fresh();
-		sb.edit(week3, '**2 mi continuous at', '**2.5 mi continuous at');
+		lengthenTempo(sb);
 		expect(sb.coach('open', 'r1').status).toBe(0);
 		expect(sb.askedOn('r1', tempo)).toStrictEqual(['first', 'hinshaw', 'seiler']);
 	});
@@ -101,7 +101,7 @@ describe('claim 2: who is asked', () => {
 
 	it('the week view goes to the judge only, and an ordinary block edit does not wake the judge (rules out the judge as switchboard)', slow, () => {
 		const sb = fresh();
-		sb.edit(week3, '**2 mi continuous at', '**2.5 mi continuous at');
+		lengthenTempo(sb);
 		expect(sb.coach('open', 'r1').status).toBe(0);
 		expect(sb.askedOn('r1', 'week:03')).toStrictEqual(['glassman']);
 		expect(sb.askedOn('r1', tempo)).not.toContain('glassman');
@@ -120,7 +120,7 @@ describe('claim 2: who is asked', () => {
 
 	it('the wake order puts the judge last', slow, () => {
 		const sb = fresh();
-		sb.edit(week3, '**2 mi continuous at', '**2.5 mi continuous at');
+		lengthenTempo(sb);
 		const out = sb.coach('open', 'r1').stdout;
 		const order = /Glassman last: (.+)$/m.exec(out)?.[1]?.split(', ');
 		expect(order?.at(-1)).toBe('Glassman');
@@ -174,7 +174,7 @@ describe('claim 6: rounds', () => {
 
 	it('close succeeds without --carry once everything in the round is signed, and signed coaches are not asked again', slow, () => {
 		const sb = fresh();
-		sb.edit(week3, '**2 mi continuous at', '**2.5 mi continuous at');
+		lengthenTempo(sb);
 		expect(sb.coach('open', 'r1').status).toBe(0);
 		signEverything(sb, 'r1');
 		expect(sb.unsigned()).toStrictEqual([]);
@@ -193,11 +193,12 @@ const fileHashes = (root: string, dirs: string[]) =>
 describe('plan files stay byte-identical', () => {
 	it('a whole round (status, show, lint, open, settle, close, defer, inputs, check) writes nothing in plan/ or the week sources (rules out the tool regenerating the plan)', slow, () => {
 		const sb = fresh();
-		sb.edit(week3, '**2 mi continuous at', '**2.5 mi continuous at');
+		lengthenTempo(sb);
 		const before = fileHashes(sb.dir, ['plan', 'team/evo5/weeks']);
-		for (const args of [['status'], ['show', 'first'], ['lint'], ['open', 'r1']]) sb.coach(...args);
+		// why: every command must actually run; a generator that throws writes nothing and would pass this test vacuously
+		for (const args of [['status'], ['show', 'first'], ['lint'], ['open', 'r1']]) expect(sb.coach(...args).status, args.join(' ')).toBe(0);
 		signEverything(sb, 'r1');
-		for (const args of [['close'], ['inputs'], ['check']]) sb.coach(...args);
+		for (const args of [['close'], ['inputs'], ['check']]) expect(sb.coach(...args).status, args.join(' ')).toBe(0);
 		sb.edit(week3, 'relaxed pick-ups', 'loose pick-ups');
 		const edited = fileHashes(sb.dir, ['plan', 'team/evo5/weeks']);
 		sb.coach('defer', tempo, 'first', 'later');
@@ -222,7 +223,7 @@ for (const [mod, name] of [[net, 'connect'], [net, 'createConnection'], [http, '
 `
 		);
 		const env = { NODE_OPTIONS: `--import=${guard}` };
-		sb.edit(week3, '**2 mi continuous at', '**2.5 mi continuous at');
+		lengthenTempo(sb);
 		const runs = [['status'], ['show', 'hinshaw'], ['lint'], ['inputs'], ['open', 'r1']].map((args) => sb.coachEnv(env, ...args));
 		for (const coach of Object.keys(sb.asked('r1')) as Parameters<Sandbox['packetCode']>[1][])
 			sb.answer('r1', coach, { coach, packet: sb.packetCode('r1', coach), answers: [], signRest: true });

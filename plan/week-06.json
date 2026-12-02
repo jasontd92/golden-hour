@@ -166,7 +166,9 @@
 				"hard": false,
 				"prescriptions": [
 					{ "kind": "fixedSets", "movement": "pull_up", "sets": 6, "reps": 7 },
-					{ "kind": "freeText", "text": "Rest 60–75 s. Last two sets may be 1 rep fewer. Stop at 8 min; unfinished sets are dropped. RPE 6 or less; stop when a rep slows." }
+					{ "kind": "freeText", "text": "Strict, rest 60–75 s. RPE 6 or less; stop when a rep slows." },
+					{ "kind": "freeText", "text": "Last two sets may be 1 rep fewer." },
+					{ "kind": "freeText", "text": "Stop at 8 min; drop unfinished sets." }
 				],
 				"coach": "glassman",
 				"detail": [
@@ -179,8 +181,13 @@
 				"kind": "strength",
 				"minutes": 12,
 				"hard": false,
+				"alternate": true,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "3 rounds: floor press x 8-10, barbell row x 8-10, weights by the load rule. Dumbbells add a 1 s pause with the upper arms on the floor if week 5 reached 10 on every set with the 3 s lowering. Rest 60-75 s. RPE 8. 2 rounds if press runs past 20 min." },
+					{ "kind": "fixedSets", "movement": "bench_press", "name": "Floor press", "sets": 3, "reps": 8, "repsTo": 10 },
+					{ "kind": "fixedSets", "movement": "weighted_row", "name": "Barbell row", "sets": 3, "reps": 8, "repsTo": 10 },
+					{ "kind": "freeText", "text": "Load: by the load rule, RPE 8. Alternate; rest 60-75 s." },
+					{ "kind": "freeText", "text": "Dumbbells: week 5 hit 10 every set with the 3 s lowering? Add a 1 s pause, upper arms on the floor." },
+					{ "kind": "freeText", "text": "Press ran past 20 min: 2 sets each." },
 					{ "kind": "freeText", "text": "Short of time or legs heavy: cut these sets first, then back-off sets; main sets last." }
 				],
 				"coach": "bare",
@@ -220,16 +227,24 @@
 				"hard": true,
 				"prescriptions": [
 					{ "kind": "freeText", "text": "Warmup, 17 min: 1200 m easy jog, 4 min drills, 4 x (100 m stride, 100 m walk)." },
-					{ "kind": "freeText", "text": "Main, about 32 min, 2 rounds: 600 in 136 s, rest 2:00; 400 in 90.7 s, rest 1:30; 300 in 68 s, rest 1:00; 200 in 45.3 s, rest 0:30; then 800 m easy jog. Rests standing or walking in place." },
+					{ "kind": "freeText", "text": "Main, about 32 min, 2 rounds of:" },
+					{ "kind": "freeText", "text": "600 in 136 s, rest 2:00" },
+					{ "kind": "freeText", "text": "400 in 90.7 s, rest 1:30" },
+					{ "kind": "freeText", "text": "300 in 68 s, rest 1:00" },
+					{ "kind": "freeText", "text": "200 in 45.3 s, rest 0:30" },
+					{ "kind": "freeText", "text": "800 m easy jog" },
+					{ "kind": "freeText", "text": "Rest standing or walking in place." },
 					{ "kind": "freeText", "text": "Cooldown, 5 min: 640 m easy jog." },
 					{ "kind": "freeText", "text": "Total 4.5 mi (1200 + 800 + 3000 + 1600 + 640 m), about 54 min." },
 					{ "kind": "freeText", "text": "Estimate: your measured mile is not entered" },
 					{ "kind": "freeText", "text": "RPE 8, whole session; pace governs the reps." },
-					{ "kind": "freeText", "text": "Reps follow the pace. More than 1 s fast: slow down. More than 3% slow on two reps: stop and go to the cooldown. Tightness or pain: stop. Missed: dropped." }
+					{ "kind": "freeText", "text": "Reps follow the pace. More than 1 s fast: slow down." },
+					{ "kind": "freeText", "text": "Two reps more than 3% slow: stop, go to the cooldown." },
+					{ "kind": "freeText", "text": "Tightness or pain: stop. Missed: dropped." }
 				],
 				"coach": "hinshaw",
 				"detail": [
-					{ "label": "Where", "text": "400 m track or measured flat ground; another lap length is fine at the same pace. Planned RPE 8." },
+					{ "label": "Where", "text": "400 m track or measured flat ground; another lap length is fine at the same pace." },
 					{ "label": "Rule of the day", "text": "The first 600 is the control. If it feels like racing, you are too fast." },
 					{ "label": "Log", "text": "Every split, and the time of each 800 jog. A slower second jog means the first round cost too much." },
 					{ "label": "Scaling", "text": "Legs heavy from Monday's squats and back-off sets: 1 round, then the 800 jog, then easy to 4.5 mi. Pace out of reach: the two-rep rule applies; after two reps more than 3% slow, cool down and log it. If time is short, drop cooldown distance first." },
@@ -257,7 +272,8 @@
 				"minutes": 28,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "2.5 mi easy, no faster than 10:04/mi. RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine. The first 10 min is the warm-up, slower than the rest, talk test from the first step." },
+					{ "kind": "freeText", "text": "2.5 mi easy, no faster than 10:04/mi. First 10 min slower, as the warm-up." },
+					{ "kind": "freeText", "text": "RPE 4 or less, full sentences from the first step. Talk test beats pace, slower is never wrong, walk breaks are fine." },
 					{ "kind": "freeText", "text": "The run miles stand. Short of time: trunk work goes first, then skill." },
 					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." }
 				],
@@ -275,7 +291,10 @@
 				"minutes": 8,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "Ring dips 2 x 55% of your ring dip max, at least 2; L-sit 3 x 60% of your L-sit max, at least 5 s. No HSPU: Diane is Fri. RPE 6 or less; stop when a rep slows." }
+					{ "kind": "freeText", "text": "Ring dips 2 x 55% of your ring dip max, at least 2" },
+					{ "kind": "freeText", "text": "L-sit 3 x 60% of your L-sit max, at least 5 s" },
+					{ "kind": "freeText", "text": "No handstand push-ups: Diane is Fri." },
+					{ "kind": "freeText", "text": "RPE 6 or less; stop when a rep slows." }
 				],
 				"coach": "glassman",
 				"detail": [
@@ -378,7 +397,9 @@
 						]
 					},
 					{ "kind": "freeText", "text": "RPE 9 for the day (test)." },
-					{ "kind": "freeText", "text": "Flat back on every deadlift; stop deadlifts if position goes. Scale in order: 200 lb, then handstand push-ups to ab-mats or pike push-ups if your max is under 8, then 15-12-9." }
+					{ "kind": "freeText", "text": "Flat back on every deadlift; stop deadlifts if it goes." },
+					{ "kind": "freeText", "text": "Scale in order: deadlift 200 lb, then handstand push-ups, then 15-12-9." },
+					{ "kind": "freeText", "text": "Handstand push-ups scaled: ab-mat or pike push-ups if your max is under 8." }
 				],
 				"notes": "Log the handstand push-up style",
 				"coach": "glassman",
@@ -416,7 +437,8 @@
 				"minutes": 77,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "7 mi easy, no faster than 10:04/mi. Never more than 10% past your longest run of the last 30 days. RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine." },
+					{ "kind": "freeText", "text": "7 mi easy, no faster than 10:04/mi. Never over 10% past your longest run of the last 30 days." },
+					{ "kind": "freeText", "text": "RPE 4 or less, full sentences the whole way. Talk test beats pace, slower is never wrong, walk breaks are fine." },
 					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." }
 				],
 				"coach": "first",

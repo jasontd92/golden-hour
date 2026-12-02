@@ -100,8 +100,8 @@ export function signEverything(sb: Sandbox, round: string): Run {
 
 export function signedSandbox(): Sandbox {
 	const sb = sandboxOfCommittedData();
-	const steps = [sb.coach('open', 'baseline')];
-	steps.push(signEverything(sb, 'baseline'), sb.coach('close'));
+	// why: the committed plan may already be signed in full (as after r1-r3); a baseline round is only needed, and only allowed, while something is unsigned
+	const steps = sb.unsigned().length === 0 ? [sb.coach('check')] : [sb.coach('open', 'baseline'), signEverything(sb, 'baseline'), sb.coach('close')];
 	const left = sb.unsigned();
 	if (left.length > 0 || steps.some((s) => s.status !== 0)) throw new Error(`baseline did not sign everything:\n${steps.map((s) => s.out).join('\n')}\n${left.join('\n')}`);
 	return sb;
@@ -110,3 +110,9 @@ export function signedSandbox(): Sandbox {
 export const week3 = 'team/evo5/weeks/week-03.md';
 export const tempo = 'block:evo5-w03-wed:2 mi tempo';
 export const longMetcon = 'block:evo5-w03-mon:Long metcon';
+
+// why: a lint-clean work change to the Wed tempo that shows in its block and in the week view (Total), on lines no signed coach fix covers; a fix in team/evo5/app-text.json rewrites the Main line, so editing its source breaks generation by design
+export function lengthenTempo(sb: Sandbox): void {
+	sb.edit(week3, 'total 3.25 mi.', 'total 3.5 mi.');
+	sb.edit(week3, 'Warmup: 0.75 mi easy', 'Warmup: 1 mi easy');
+}

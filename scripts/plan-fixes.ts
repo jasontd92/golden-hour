@@ -18,7 +18,7 @@ export const blockText = (block: Block) => [blockHeader(block), ...blockBody(blo
 
 let taggers: MovementTagger[] | undefined;
 const vocabulary = () =>
-	(taggers ??= movementTaggers(MovementVocabulary.parse(JSON.parse(readFileSync('data/curated/movements.json', 'utf8'))).movements));
+	(taggers ??= movementTaggers(MovementVocabulary.parse(JSON.parse(readFileSync(new URL('../data/curated/movements.json', import.meta.url), 'utf8'))).movements));
 
 const setShape = /^(.+?) (\d+) × (\d+)(?:-(\d+))?(?: at (\d+(?:\.\d+)?))?$/;
 

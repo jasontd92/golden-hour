@@ -196,8 +196,13 @@
 				"kind": "strength",
 				"minutes": 12,
 				"hard": false,
+				"alternate": true,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "Row and floor press by the load rule, 8-10 reps, RPE 8. 12 min left: 3 rounds. 8 min: 2. Under 8: skip and log it." },
+					{ "kind": "fixedSets", "movement": "bench_press", "name": "Floor press", "sets": 3, "reps": 8, "repsTo": 10 },
+					{ "kind": "fixedSets", "movement": "weighted_row", "name": "Barbell row", "sets": 3, "reps": 8, "repsTo": 10 },
+					{ "kind": "freeText", "text": "Load: by the load rule, RPE 8. Alternate; rest 60-75 s after each pair." },
+					{ "kind": "freeText", "text": "Week 1 work sets all RPE 6 or less? Build to RPE 8 today; those weights become the baseline." },
+					{ "kind": "freeText", "text": "Time left: 12 min, 3 sets each; 8 min, 2; under 8, skip and log it." },
 					{ "kind": "freeText", "text": "Short of time or legs heavy: cut these sets first, then back-off sets; main sets last." }
 				],
 				"coach": "bare",
@@ -239,17 +244,21 @@
 				"hard": true,
 				"prescriptions": [
 					{ "kind": "freeText", "text": "Any symptom this morning: no session. Week 1 Wed dropped or run easy for illness: 6 reps." },
-					{ "kind": "freeText", "text": "Warmup, 12 min: 800 m easy jog, 3 min leg swings, skips and ankle hops, then 3 x (100 m relaxed stride, 100 m walk). Strides no faster than the reps." },
-					{ "kind": "freeText", "text": "Main, about 18 min: 8 x 200 m, each 45.3 s (from an estimated mile time, until the Week 4 test). Recovery 200 m easy walk or jog between reps, 7 in all; breathing should settle before the next one starts." },
+					{ "kind": "freeText", "text": "Warmup, 12 min: 800 m easy jog, 3 min leg swings, skips and ankle hops." },
+					{ "kind": "freeText", "text": "Then 3 x (100 m relaxed stride, 100 m walk). Strides no faster than the reps." },
+					{ "kind": "freeText", "text": "Main, about 18 min: 8 x 200 m, each 45.3 s (estimated mile pace until the Week 4 test)." },
+					{ "kind": "freeText", "text": "Between reps, 7 in all: 200 m easy walk or jog. Breathing should settle before the next rep." },
 					{ "kind": "freeText", "text": "Cooldown, 6 min: 400 m easy jog, then walk." },
 					{ "kind": "freeText", "text": "Total 3.0 mi (800 + 600 + 1600 + 1400 + 400 m), about 36 min." },
 					{ "kind": "freeText", "text": "RPE 6-7, whole session; pace governs the reps." },
-					{ "kind": "freeText", "text": "Reps follow the pace. More than 1 s fast: slow down. More than 3% slow on two reps: stop and go to the cooldown. Tightness or pain: stop. Missed: dropped." },
+					{ "kind": "freeText", "text": "Reps follow the pace. More than 1 s fast: slow down." },
+					{ "kind": "freeText", "text": "Two reps more than 3% slow: stop, go to the cooldown." },
+					{ "kind": "freeText", "text": "Tightness or pain: stop. Missed: dropped." },
 					{ "kind": "freeText", "text": "Another lap length: run the nearest measured distance at 0.227 s per metre (160 m: 36.3 s)." }
 				],
 				"coach": "hinshaw",
 				"detail": [
-					{ "label": "How", "text": "Plan RPE 6-7, whole session, for the log; pace governs the reps. Where: track or measured flat ground. An indoor track with another lap length is fine: keep the same pace. Treadmill: 9.9 mph, same distances. Log every rep and whether you could jog the recovery. Success is rep 8 on target and no slower than rep 1. Finishing with more to give is correct this week. If Week 1 Wed was dropped or run easy for illness: 6 reps. Any symptom this morning: no session; the reps are dropped." },
+					{ "label": "Where", "text": "track or measured flat ground. Treadmill: 9.9 mph, same distances. Log every rep and whether you could jog the recovery. Success is rep 8 on target and no slower than rep 1. Finishing with more to give is correct this week." },
 					{ "label": "Scaling", "text": "6 reps, then 4; start at 6 if legs are sore from Monday's squat and Fran. If the target pace is out of reach, the two-rep rule applies: after two reps more than 3% slow, cool down and log it. Do not change the pace." }
 				]
 			}
@@ -280,7 +289,8 @@
 				"minutes": 28,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "2.5 mi easy, no faster than 10:04/mi. RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine. The first 10 min is the warm-up, slower than the rest, talk test from the first step." },
+					{ "kind": "freeText", "text": "2.5 mi easy, no faster than 10:04/mi. First 10 min slower, as the warm-up." },
+					{ "kind": "freeText", "text": "RPE 4 or less, full sentences from the first step. Talk test beats pace, slower is never wrong, walk breaks are fine." },
 					{ "kind": "freeText", "text": "The run miles stand. Short of time: trunk work goes first, then skill." },
 					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." }
 				],
@@ -447,7 +457,8 @@
 				"minutes": 61,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "5.5 mi easy, no faster than 10:04/mi. Never more than 10% past your longest run of the last 30 days. RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine." },
+					{ "kind": "freeText", "text": "5.5 mi easy, no faster than 10:04/mi. Never over 10% past your longest run of the last 30 days." },
+					{ "kind": "freeText", "text": "RPE 4 or less, full sentences the whole way. Talk test beats pace, slower is never wrong, walk breaks are fine." },
 					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." }
 				],
 				"coach": "first",

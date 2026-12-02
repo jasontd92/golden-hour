@@ -164,7 +164,8 @@
 				"hard": false,
 				"prescriptions": [
 					{ "kind": "fixedSets", "movement": "pull_up", "sets": 5, "reps": 7 },
-					{ "kind": "freeText", "text": "Rest 60–75 s. Skip the last set if reps slow. RPE 6 or less; stop when a rep slows." }
+					{ "kind": "freeText", "text": "Strict, rest 60–75 s. RPE 6 or less; stop when a rep slows." },
+					{ "kind": "freeText", "text": "Reps slowing: skip the last set." }
 				],
 				"coach": "glassman",
 				"detail": [
@@ -177,8 +178,13 @@
 				"kind": "strength",
 				"minutes": 12,
 				"hard": false,
+				"alternate": true,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "3 rounds: floor press x 8-10 (dumbbells: 3 s lowering once every set has reached 10); barbell row x 8-10; weights by the load rule from week 3 (week 4 does not count). Rest 60-75 s. RPE 8. 2 rounds if press runs past 20 min." },
+					{ "kind": "fixedSets", "movement": "bench_press", "name": "Floor press", "sets": 3, "reps": 8, "repsTo": 10 },
+					{ "kind": "fixedSets", "movement": "weighted_row", "name": "Barbell row", "sets": 3, "reps": 8, "repsTo": 10 },
+					{ "kind": "freeText", "text": "Load: by the load rule from week 3 (not week 4), RPE 8. Alternate; rest 60-75 s." },
+					{ "kind": "freeText", "text": "Dumbbells: 3 s lowering once every set has reached 10." },
+					{ "kind": "freeText", "text": "Press ran past 20 min: 2 sets each." },
 					{ "kind": "freeText", "text": "Short of time or legs heavy: cut these sets first, then back-off sets; main sets last." }
 				],
 				"coach": "bare",
@@ -219,21 +225,23 @@
 				"minutes": 48,
 				"hard": true,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "Week 1 reps dropped, or the Week 4 checkpoint failed: run 4 x 5 min. Skied yesterday or today at RPE 5 or more, or RPE not logged, or three hard days already used this week: read Ski week under More first." },
+					{ "kind": "freeText", "text": "Week 1 reps dropped, or Week 4 checkpoint failed: 4 x 5 min." },
+					{ "kind": "freeText", "text": "Skied yesterday or today at RPE 5 or more (or not logged), or three hard days used this week: read Ski week under More first." },
 					{ "kind": "freeText", "text": "Warmup, 10 min: 8 min easy at talk test, then 3 x 15 s relaxed pick-ups, walking between." },
-					{ "kind": "freeText", "text": "5 x 5 min, 2 min walk between (33 min). Maximal sustainable effort, RPE 8: the hardest pace you could hold for all five. Pace check 8:02/mi–8:22/mi, about 0.61 mi per rep. If the pace needs more than RPE 8, run slower. A rep more than 5% slower than rep 1: stop the reps." },
+					{ "kind": "freeText", "text": "5 x 5 min, 2 min walk between (33 min). RPE 8: the hardest pace you could hold for all five." },
+					{ "kind": "freeText", "text": "Pace check 8:02/mi–8:22/mi, about 0.61 mi per rep. Needs more than RPE 8: run slower." },
+					{ "kind": "freeText", "text": "A rep over 5% slower than rep 1: stop the reps." },
 					{ "kind": "freeText", "text": "Cooldown, 5 min walk." },
-					{ "kind": "freeText", "text": "Plan RPE 8, whole session." },
 					{ "kind": "freeText", "text": "Pain, or calf or hamstring tightness that starts or worsens during the run: stop, walk home, log it." },
 					{ "kind": "freeText", "text": "Write pace per rep, minutes and label in the note." }
 				],
 				"coach": "seiler",
 				"detail": [
-					{ "label": "How", "text": "Plan RPE 8, whole session. About 48 min, about 4.7 mi. Road, track or treadmill (1% or flat). Effort governs. Rep 1 should feel like rep 3 of Week 1, if you ran it. If the check pace needs more than RPE 8, run slower. If it feels under RPE 7, hold it until rep 4, then you may lift slightly. Pace numbers change only at tests." },
-					{ "label": "5% fade rule", "text": "Log each rep's pace. If a rep is more than 5% slower than rep 1, stop the reps, walk the cooldown and log \"fade\". It counts toward the fatigue rule." },
+					{ "label": "How", "text": "Plan RPE 8, whole session. About 48 min, about 4.7 mi. Road, track or treadmill (1% or flat). Effort governs. Rep 1 should feel like rep 3 of Week 1, if you ran it. If it feels under RPE 7, hold it until rep 4, then you may lift slightly. Pace numbers change only at tests." },
+					{ "label": "5% fade rule", "text": "Log each rep's pace. After a fade, walk the cooldown and log \"fade\". It counts toward the fatigue rule." },
 					{ "label": "Scaling", "text": "Heavy legs from Monday's squats (5x5 back-off sets): 4 x 5 min, same effort, about 41 min and 3.9 mi. Week 4 mile left the calves or hamstrings tight: 3 x 5 min, or drop it. Pain: stop. Missed: dropped, not doubled." },
 					{ "label": "Ski week (12/30)", "text": "Skied yesterday or today at session RPE 5 or more, or RPE not logged: dropped, or 20-25 min easy if you skied only yesterday. Three hard days already used this week: same." },
-					{ "label": "The step up", "text": "The week totals 12.75 mi against 12 in Week 3 (about 6%), and about a quarter more than the Week 4 cutback. If Week 4's checkpoint failed: long runs are the smaller of 6 mi and 10% past your longest run of the last 30 days until the Week 8 checkpoint, no Week 7 Tue run; run 4 x 5 min." },
+					{ "label": "The step up", "text": "The week totals 12.75 mi against 12 in Week 3 (about 6%), and about a quarter more than the Week 4 cutback. If Week 4's checkpoint failed: long runs are the smaller of 6 mi and 10% past your longest run of the last 30 days until the Week 8 checkpoint, no Week 7 Tue run." },
 					{ "label": "Log", "text": "Pace per rep, session RPE, minutes, label HARD." },
 					{ "label": "Fatigue rule", "text": "Reps fade more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row: the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A benchmark that day is skipped, not moved. Week 11-13 retests go ahead unless there is pain or the return rules drop them." }
 				]
@@ -259,7 +267,8 @@
 				"minutes": 17,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "1.5 mi easy, no faster than 10:04/mi. RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine. The first 10 min is the warm-up, slower than the rest, talk test from the first step." },
+					{ "kind": "freeText", "text": "1.5 mi easy, no faster than 10:04/mi. First 10 min slower, as the warm-up." },
+					{ "kind": "freeText", "text": "RPE 4 or less, full sentences from the first step. Talk test beats pace, slower is never wrong, walk breaks are fine." },
 					{ "kind": "freeText", "text": "The run miles stand. Short of time: trunk work goes first, then skill." },
 					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." }
 				],
@@ -277,7 +286,10 @@
 				"minutes": 8,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "Ring dips 3 x 55% of your ring dip max, at least 2; HSPU 3 x 55% of your handstand push-up max, at least 1; L-sit 3 x 60% of your L-sit max, at least 5 s. RPE 6 or less; stop when a rep slows." }
+					{ "kind": "freeText", "text": "Ring dips 3 x 55% of your ring dip max, at least 2" },
+					{ "kind": "freeText", "text": "HSPU 3 x 55% of your handstand push-up max, at least 1" },
+					{ "kind": "freeText", "text": "L-sit 3 x 60% of your L-sit max, at least 5 s" },
+					{ "kind": "freeText", "text": "RPE 6 or less; stop when a rep slows." }
 				],
 				"coach": "glassman",
 				"detail": [
@@ -393,7 +405,8 @@
 				"minutes": 72,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "freeText", "text": "6.5 mi easy, no faster than 10:04/mi. Never more than 10% past your longest run of the last 30 days. RPE 4 or less, full sentences the whole way. The talk test overrides the pace; there is no too slow. Walk breaks are fine." },
+					{ "kind": "freeText", "text": "6.5 mi easy, no faster than 10:04/mi. Never over 10% past your longest run of the last 30 days." },
+					{ "kind": "freeText", "text": "RPE 4 or less, full sentences the whole way. Talk test beats pace, slower is never wrong, walk breaks are fine." },
 					{ "kind": "freeText", "text": "Pain or calf tightness: stop, walk home, log it." }
 				],
 				"coach": "first",

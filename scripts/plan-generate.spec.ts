@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { PlanInputs } from '#lib/domain/evolution.ts';
 import { isHardSession, PlanWeek, type PlanSession } from '#lib/domain/plan.ts';
 import { wendlerSet } from '#lib/domain/strength.ts';
+import { blockText } from './plan-fixes.ts';
 import { planDir, readInputs, renderPlan } from './plan-generate.ts';
 import { generatePlan } from './plan-sessions.ts';
 
@@ -141,11 +142,13 @@ describe('the plan follows the signed weeks', () => {
 			return miles ? [{ ...d, miles: miles[1] ?? miles[2], capped: miles[1] !== undefined }] : [];
 		});
 		expect(runs.length).toBeGreaterThan(20);
+		// why: r1 fixes split long face lines, so the 30-day cap may be its own face line in the run's block rather than in the miles line
 		for (const run of runs) {
-			const lines = on(run.date)?.blocks.flatMap((b) => b.prescriptions.flatMap((p) => (p.kind === 'freeText' ? [p.text] : []))) ?? [];
-			const line = lines.find((l) => l.startsWith(`${run.miles} mi easy, no faster than 10:04/mi`) || l.includes(`: ${run.miles} mi easy, no faster than 10:04/mi`));
-			expect(line, run.id).toBeDefined();
-			expect(line?.includes('10% past your longest run of the last 30 days'), run.id).toBe(run.capped);
+			const faces = on(run.date)?.blocks.map((b) => b.prescriptions.flatMap((p) => (p.kind === 'freeText' ? [p.text] : []))) ?? [];
+			const isMiles = (l: string) => l.startsWith(`${run.miles} mi easy, no faster than 10:04/mi`) || l.includes(`: ${run.miles} mi easy, no faster than 10:04/mi`);
+			const face = faces.find((lines) => lines.some(isMiles));
+			expect(face, run.id).toBeDefined();
+			expect(face?.some((l) => l.includes('10% past your longest run of the last 30 days')), run.id).toBe(run.capped);
 		}
 	});
 
@@ -161,30 +164,45 @@ describe('the plan follows the signed weeks', () => {
 		}
 	});
 
+	it('runs the 12-03 easy run as 2.5 mi in a 28 min block, in a 45 min session (rules out the old 1.5 mi, a block that keeps its old 17 min, or a session total that ignores them)', () => {
+		const thursday = on('2026-12-03');
+		const run = thursday?.blocks.find((b) => b.name === 'Easy run');
+		expect(run?.minutes).toBe(28);
+		expect(run?.prescriptions[0]).toEqual({ kind: 'freeText', text: '2.5 mi easy, no faster than 10:04/mi. First 10 min slower, as the warm-up.' });
+		expect(thursday?.blocks.reduce((sum, b) => sum + b.minutes, 0)).toBe(45);
+	});
+
 	describe('the 12-04 clean and jerk single', () => {
 		const friday = on('2026-12-04');
 		const block = (name: string) => friday?.blocks.find((b) => b.name === name);
 		const face = (name: string) => block(name)?.prescriptions.flatMap((p) => (p.kind === 'freeText' ? [p.text] : [])) ?? [];
 
-		it('is its own 12 min block straight before a 9 min Deadlift, under the same title (rules out appending it after the main sets, double-counting its minutes or retitling the day)', () => {
+		// why: r1 added deadlift back-off sets, 3 × 5 at 180, so Deadlift is 14 min and the session 50
+		it('is its own 12 min block straight before a 14 min Deadlift, under the same title, in a 50 min session (rules out appending it after the main sets, double-counting its minutes or retitling the day)', () => {
 			expect(friday).toMatchObject({ id: 'evo5-w01-fri', title: 'Deadlift + Metcon' });
 			expect(friday?.blocks.map((b) => [b.name, b.minutes])).toEqual([
 				['Warm-up', 10],
 				['Clean and jerk single', 12],
-				['Deadlift', 9],
+				['Deadlift', 14],
 				['Metcon', 9],
 				['Cool-down', 5]
 			]);
+			expect(friday?.blocks.reduce((sum, b) => sum + b.minutes, 0)).toBe(50);
 		});
 
-		it('is no longer inside Deadlift, on its face or behind More (rules out copying the paragraph instead of moving it)', () => {
+		it('is no longer inside Deadlift, on its face or behind More; Deadlift holds only its main sets and the 3 × 5 at 180 back-off sets (rules out copying the paragraph instead of moving it)', () => {
 			expect(block('Deadlift')).toBeDefined();
 			expect(JSON.stringify(block('Deadlift'))).not.toMatch(/clean.and.jerk|empty bar/i);
-			expect(block('Deadlift')?.prescriptions.filter((p) => p.kind === 'percentSets')).toHaveLength(1);
+			const sets = block('Deadlift')?.prescriptions.flatMap((p) => (p.kind === 'percentSets' ? [[p.lift, p.sets.map((s) => [s.pct, s.reps])]] : []));
+			expect(sets).toEqual([
+				['deadlift', [[0.65, 5], [0.75, 5], [0.85, 5]]],
+				['deadlift', [[0.65, 5], [0.65, 5], [0.65, 5]]]
+			]);
+			expect(blockText(block('Deadlift')!)).toContain('WORK 3 × 5 at 180');
 		});
 
 		it('says on its face that a day still unwell is dropped, not made up (rules out the line only behind More, or only the session check)', () => {
-			expect(face('Clean and jerk single').join('\n')).toContain('Still unwell: rest, the whole session; dropped, not made up.');
+			expect(face('Clean and jerk single')).toContain('Still unwell: rest the whole session; dropped, not made up.');
 		});
 
 		it('has the clean-or-not line on the face of Deadlift (rules out the line only on the press day, or behind More)', () => {
@@ -213,7 +231,8 @@ describe('the plan follows the signed weeks', () => {
 		const press = on('2027-02-02')?.blocks.find((b) => b.name === 'Shoulder press');
 		const joker = JSON.stringify(press);
 		expect(joker).toContain('Joker');
-		expect(joker).toMatch(/3 or more/);
+		// why: Wendler's r1 fix shortened "3 or more" to "3+" on its own face line
+		expect(press?.prescriptions).toContainEqual({ kind: 'freeText', text: 'Only if the PR set (last set, for extra reps) was 3+ clean, fast reps and the shoulders are fresh.' });
 	});
 
 	it.each([

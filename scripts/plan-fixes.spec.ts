@@ -7,6 +7,7 @@ import { blockLines } from '#lib/features/today/prescription-lines.ts';
 import { measured, planUnits } from './coach/units.ts';
 import { readSettings } from './coach/settings.ts';
 import { blockText } from './plan-fixes.ts';
+import { planVariables, resolveText } from './plan-formula.ts';
 import { planDir, readInputs, renderPlan } from './plan-generate.ts';
 import { generatePlan } from './plan-sessions.ts';
 
@@ -32,7 +33,6 @@ const committed = Object.values(committedFiles).flatMap((text) => PlanWeek.parse
 const sessionOf = (plan: readonly PlanSession[], id: string) => plan.find((s) => s.id === id) ?? expect.fail(`no session ${id}`);
 const blockOf = (plan: readonly PlanSession[], id: string, name: string): Block =>
 	sessionOf(plan, id).blocks.find((b) => b.name === name) ?? expect.fail(`no block ${id} ${name}`);
-const shown = (id: string, name: string) => blockText(blockOf(committed, id, name));
 
 function textsWith(edit: (texts: Texts) => void): string {
 	const texts = JSON.parse(source) as Texts;
@@ -58,8 +58,17 @@ function rendered(texts: string): Record<string, string> {
 	return renderPlan(readInputs());
 }
 
+// why: since r1 app-text.json holds the coaches' real fixes and the committed block already shows them; a fix is written against the text before it, the block generated with its own fix entry removed
+function withoutFix(id: string, block: string): string {
+	return textsWith((texts) => {
+		const entry = texts[id]?.blocks?.[block];
+		if (entry) delete entry.fix;
+	});
+}
+const shownBefore = (id: string, name: string) => blockText(blockOf(generated(withoutFix(id, name)), id, name));
+
 function fixedText(id: string, block: string, fix: Pair[]): string {
-	let text = shown(id, block);
+	let text = shownBefore(id, block);
 	for (const [wrong, right] of fix) {
 		expect(text.split(wrong), `"${wrong}" appears once in ${id} ${block}`).toHaveLength(2);
 		text = text.replace(wrong, () => right);
@@ -85,8 +94,10 @@ describe('claim 5: a coach fix is applied to the block text as coaches see it, a
 			{ kind: 'fixedSets', movement: 'bench_press', name: 'DB floor press', sets: 3, reps: 8, repsTo: 10 },
 			{ kind: 'fixedSets', movement: 'weighted_row', name: 'Barbell row', sets: 3, reps: 8, repsTo: 10 }
 		]);
-		expect(block.notes).toBe(blockOf(committed, tue1, 'Accessory').notes);
-		expect(block.detail).toEqual(blockOf(committed, tue1, 'Accessory').detail);
+		// why: this fix touches only face lines, so the note and More stay as they were before it (the committed block also carries the real fix's MORE edit)
+		const before = blockOf(generated(withoutFix(tue1, 'Accessory')), tue1, 'Accessory');
+		expect(block.notes).toBe(before.notes);
+		expect(block.detail).toEqual(before.detail);
 	});
 
 	it('claim 1: the generated lines show on Today as work lines "DB floor press 3 × 8-10" and "Barbell row 3 × 8-10" (rules out the movement label "Bench press" replacing the coach\'s name, or dropping the upper bound)', () => {
@@ -135,16 +146,55 @@ describe('claim 5: a coach fix is applied to the block text as coaches see it, a
 			for (const session of committed) {
 				const entry = (texts[session.id] ??= {});
 				const blocks = (entry.blocks ??= {});
-				for (const block of session.blocks) blocks[block.name] = { ...blocks[block.name], fix: [[`## ${block.name} |`, `## ${block.name} |`]] };
+				// why: after the signed fixes, not instead of them; replacing them would compare an unfixed plan with the committed one
+				for (const block of session.blocks) {
+					const fixes = (blocks[block.name]?.fix as Pair[] | undefined) ?? [];
+					blocks[block.name] = { ...blocks[block.name], fix: [...fixes, [`## ${block.name} |`, `## ${block.name} |`]] };
+				}
 			}
 		});
 		expect(committed.flatMap((s) => s.blocks)).toHaveLength(222);
 		expect(rendered(everywhere)).toEqual(committedFiles);
 	});
 
-	it('with no fix entries the generated plan is the committed plan, byte for byte (rules out the fix step changing a plan that has no fixes)', () => {
-		expect(source).not.toContain('"fix"');
-		expect(rendered(source)).toEqual(committedFiles);
+	it("every coach fix signed in app-text.json is in the committed plan word for word: each block reads exactly its pre-fix text with each wrong replaced by its right, once (rules out a fix applied inexactly, a lossy read-back of real blocks, or a committed plan that predates its fixes)", () => {
+		const texts = JSON.parse(source) as Texts;
+		const noFixes = textsWith((all) => {
+			for (const entry of Object.values(all)) for (const block of Object.values(entry.blocks ?? {})) delete block.fix;
+		});
+		const before = generated(noFixes);
+		const inputs = readInputs();
+		let count = 0;
+		for (const [id, entry] of Object.entries(texts)) {
+			for (const [name, block] of Object.entries(entry.blocks ?? {})) {
+				const fixes = block.fix as Pair[] | undefined;
+				if (!fixes) continue;
+				const variables = planVariables(inputs, sessionOf(committed, id).week);
+				let text = blockText(blockOf(before, id, name));
+				for (const [wrong, right] of fixes) {
+					const shownWrong = resolveText(wrong, variables);
+					expect(text.split(shownWrong).length - 1, `${id}, ${name}: "${shownWrong}"`).toBe(1);
+					text = text.replace(shownWrong, () => resolveText(right, variables));
+					count++;
+				}
+				expect(blockText(blockOf(committed, id, name)), `${id}, ${name}`).toBe(text);
+			}
+		}
+		// why: r1-r3 signed 149 exact fixes; a count that drops means fixes were lost from the file, not applied
+		expect(count).toBeGreaterThanOrEqual(149);
+	});
+
+	it('a block with no fix entry is generated exactly as committed, with every fix entry removed (rules out the fix step changing a block that has no fixes)', () => {
+		// why: since r1 the committed plan carries real fixes, so "no fix entries anywhere" no longer gives the committed plan; the claim holds per block
+		const noFixes = textsWith((texts) => {
+			for (const entry of Object.values(texts)) for (const block of Object.values(entry.blocks ?? {})) delete block.fix;
+		});
+		expect(noFixes).not.toContain('"fix"');
+		const texts = JSON.parse(source) as Texts;
+		const unfixed = committed.flatMap((s) => s.blocks.filter((b) => texts[s.id]?.blocks?.[b.name]?.fix === undefined).map((b) => [s.id, b.name] as const));
+		expect(unfixed.length).toBeGreaterThan(100);
+		const plan = generated(noFixes);
+		for (const [id, name] of unfixed) expect(blockOf(plan, id, name), `${id}, ${name}`).toEqual(blockOf(committed, id, name));
 	});
 });
 
@@ -157,7 +207,7 @@ describe('claim 5: generation fails loudly, naming the session and block', () =>
 	});
 
 	it('when a wrong text is found more than once (rules out fixing whichever occurrence comes first)', () => {
-		expect(shown(tue1, 'Accessory').split('at RPE 8 or less').length - 1).toBeGreaterThan(1);
+		expect(shownBefore(tue1, 'Accessory').split('at RPE 8 or less').length - 1).toBeGreaterThan(1);
 		expect(fails(tue1, 'Accessory', [['at RPE 8 or less', 'at RPE 7 or less']])).toThrow(where(tue1, 'Accessory'));
 	});
 

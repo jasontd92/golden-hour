@@ -92,10 +92,34 @@ describe('claim 1: the generator marks a block that tells the athlete to alterna
 });
 
 describe('claim 6: no rendered text changes and the only plan change is the new field', () => {
-	it('on main, nothing says "Alternate" yet, so no committed plan block is marked (the byte-for-byte check lives in plan-generate.spec)', () => {
-		const committed = weekNames.flatMap((name) => PlanWeek.parse(JSON.parse(readFileSync(path.join(planDir, name), 'utf8'))));
-		expect(marked(committed)).toEqual([]);
-		expect(marked(sessionsOf(renderPlan(readInputs())))).toEqual([]);
+	// why: since PR #54 rebased on #55, the committed plan carries the signed "Alternate press and row" text, so weeks 1-7 Tuesday are marked
+	const committed = () => weekNames.flatMap((name) => PlanWeek.parse(JSON.parse(readFileSync(path.join(planDir, name), 'utf8'))));
+
+	it('the committed plan marks exactly weeks 1-7 Tuesday Accessory, as the generator does from the committed inputs (rules out a stale plan, or a hand-edited flag; the byte-for-byte check lives in plan-generate.spec)', () => {
+		expect(marked(committed())).toEqual(weeksOneToSeven);
+		expect(marked(sessionsOf(renderPlan(readInputs())))).toEqual(weeksOneToSeven);
+	});
+
+	it('every committed marked block says "Alternate"; weeks 8-10 Tuesday say "All push-up sets first" and are not marked (rules out marking any two-lift Accessory)', () => {
+		const accessories = committed().flatMap((s) => s.blocks.filter((b) => b.name === 'Accessory' && s.id.endsWith('-tue')).map((b) => ({ id: s.id, b })));
+		const says = (b: Block, words: string) => b.prescriptions.some((p) => p.kind === 'freeText' && p.text.includes(words));
+		for (const { id, b } of accessories.filter((a) => a.b.alternate === true)) expect(says(b, 'Alternate'), id).toBe(true);
+		for (const week of [8, 9, 10]) {
+			const b = accessories.find((a) => a.id === `evo5-w${String(week).padStart(2, '0')}-tue`)!.b;
+			expect(b.prescriptions.filter((p) => p.kind === 'fixedSets'), `week ${week}`).toHaveLength(2);
+			expect(says(b, 'All push-up sets first'), `week ${week}`).toBe(true);
+			expect(b.alternate, `week ${week}`).toBeUndefined();
+		}
+	});
+
+	it('each committed marked block reads the same, on Today and as coach-signed text, with and without the field (rules out the flag changing signed text)', () => {
+		const blocks = committed().flatMap((s) => s.blocks.filter((b) => b.alternate === true));
+		expect(blocks).toHaveLength(7);
+		for (const block of blocks) {
+			const { alternate: _alternate, ...plain } = block;
+			expect(blockText(block)).toBe(blockText(plain as Block));
+			expect(blockLines(block)).toEqual(blockLines(plain as Block));
+		}
 	});
 
 	it("with PR #54's app text, the generated plan minus the alternate field equals PR #54's committed plan exactly (rules out any other text or field changing)", () => {
