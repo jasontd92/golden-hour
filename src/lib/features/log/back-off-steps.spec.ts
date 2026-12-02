@@ -8,14 +8,15 @@ const pressDay = logSteps(PlanWeek.parse(weekOne).find((s) => s.date === '2026-1
 const squatDay = logSteps(PlanWeek.parse(weekNine).find((s) => s.date === '2027-01-25')!);
 
 describe('back-off steps on the set screen', () => {
-	// why: since r1 the Accessory is two guided set lines (floor press, then row), the second of them a set line in the same block, yet not back-off
-	it('Dec 1: only the 3 × 5 at 90 sets are back-off; main sets, pull-ups and the accessory floor press and row are not (rules out every set of the block, any second set line, or none)', () => {
+	// why: the r1 Accessory's second set line is not back-off, and since #55 its signed "Alternate press and row" walks press, row, press, row
+	it('Dec 1: only the 3 × 5 at 90 sets are back-off; main sets, pull-ups and the alternating accessory floor press and row are not (rules out every set of the block, any second set line, or none)', () => {
 		expect(pressDay.map((s) => [s.movement, s.prescriptionIndex, s.backOff === true])).toEqual([
 			['shoulder_press', 0, false], ['shoulder_press', 0, false], ['shoulder_press', 0, false],
 			['shoulder_press', 1, true], ['shoulder_press', 1, true], ['shoulder_press', 1, true],
 			...Array(5).fill(['pull_up', 0, false]),
-			...Array(3).fill(['bench_press', 0, false]),
-			...Array(3).fill(['weighted_row', 1, false])
+			['bench_press', 0, false], ['weighted_row', 1, false],
+			['bench_press', 0, false], ['weighted_row', 1, false],
+			['bench_press', 0, false], ['weighted_row', 1, false]
 		]);
 	});
 
