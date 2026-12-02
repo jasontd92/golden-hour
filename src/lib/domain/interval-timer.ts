@@ -66,7 +66,7 @@ export function timerAt(phases: readonly Phase[], run: TimerRun, now: number): T
 		}
 		start = end;
 	}
-	return { index: phases.length, phase: undefined, elapsed: 0, left: undefined, finished: true, total: Math.round((start - run.startedAt) / 1000) - leadSeconds };
+	return { index: phases.length, phase: undefined, elapsed: 0, left: undefined, finished: true, total: Math.floor((start - run.startedAt) / 1000) - leadSeconds };
 }
 
 export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;

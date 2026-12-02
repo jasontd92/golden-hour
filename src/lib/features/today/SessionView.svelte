@@ -49,7 +49,7 @@
 		<svelte:element this={nested ? 'h2' : 'h1'} class="title">{session.title}</svelte:element>
 		<p class="minutes"><span class="num">{sessionMinutes(session)}</span> min{status ? ` · ${status}` : ''}{rpe}</p>
 		{#each last as score (score.workout)}
-			{@const text = `${last.length > 1 ? `${score.name} ` : 'Last '}${score.score} · ${today ? ago(score.date, today) : score.date}`}
+			{@const text = `${(session.tests?.length ?? 0) > 1 ? `${score.name} ` : 'Last '}${score.score} · ${today ? ago(score.date, today) : score.date}`}
 			{#if score.linked}<a class="last" href={resolve('/progress/benchmarks/[id]', { id: score.workout })}>{text}</a>{:else}<p class="last">{text}</p>{/if}
 		{/each}
 		{#if session.check}<p class="check">{session.check}</p>{/if}

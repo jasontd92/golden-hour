@@ -226,7 +226,7 @@ export function timerTicker(
 	getRun: () => TimerRun | undefined,
 	getPhases: () => readonly Phase[],
 	onfinish: (seconds: number) => void
-): { readonly now: number } {
+): { readonly now: number; sync: () => void } {
 	let now = $state(Date.now());
 	let finishedRun: number | undefined;
 	$effect(() => {
@@ -269,6 +269,9 @@ export function timerTicker(
 	return {
 		get now() {
 			return now;
+		},
+		sync() {
+			now = Date.now();
 		}
 	};
 }

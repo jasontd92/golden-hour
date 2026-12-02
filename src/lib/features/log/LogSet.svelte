@@ -109,7 +109,7 @@
 							/>
 						</label>
 						{#if flow.scoreInvalid}<p class="hint" id="score-hint">{field.hint}</p>{/if}
-						{#if last.length === 1 && last[0]}<p class="hint last">Last {last[0].score} · {ago(last[0].date, today)}</p>{/if}
+						{#if session.tests?.length === 1 && last[0]}<p class="hint last">Last {last[0].score} · {ago(last[0].date, today)}</p>{/if}
 					{/if}
 				</div>
 			{/if}

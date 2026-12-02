@@ -16,7 +16,8 @@
 
 	function start(): void {
 		unlockAudio();
-		run = { startedAt: Date.now(), marks: [] };
+		ticker.sync();
+		run = { startedAt: ticker.now, marks: [] };
 		saveRun(runKey, run);
 	}
 
