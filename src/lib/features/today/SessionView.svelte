@@ -37,7 +37,7 @@
 		const p = progress?.[i];
 		if (!p || !started) return undefined;
 		if (p.done === p.total) return 'done';
-		return p.done > 0 || log?.session ? `${p.done}/${p.total}` : undefined;
+		return p.done > 0 ? `${p.done}/${p.total}` : undefined;
 	}
 
 	const uid = $props.id();
