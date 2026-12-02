@@ -1,0 +1,6 @@
+{
+	"at": "2026-12-02T12:19:23.700Z",
+	"by": "guard",
+	"result": "blocked",
+	"detail": "guard could not check this command, so it refuses it: ENOENT: no such file or directory, open '/Users/jason/Documents/golden-hour/.claude/worktrees/agent-abaf97cb5310f2bd7/.git-msg.local.txt;'"
+}
