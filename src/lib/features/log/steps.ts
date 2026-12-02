@@ -1,6 +1,7 @@
+import { backOffAt } from '#lib/domain/block-progress.ts';
 import type { LogRecord } from '#lib/domain/log.ts';
 import type { MovementId } from '#lib/domain/movements.ts';
-import type { PercentSet, PlanSession, Prescription } from '#lib/domain/plan.ts';
+import type { Block, PercentSet, PlanSession, Prescription } from '#lib/domain/plan.ts';
 import { wendlerSet } from '#lib/domain/strength.ts';
 import { movementLabels } from '#lib/ui/movement-labels.ts';
 
@@ -16,6 +17,7 @@ export interface LogStep {
 	caption?: string;
 	amrap: boolean;
 	groupSummary: string;
+	backOff?: true;
 }
 
 type SetPosition = Pick<LogRecord, 'blockIndex' | 'prescriptionIndex' | 'setIndex'>;
@@ -78,8 +80,13 @@ function prescriptionSteps(p: Prescription, blockIndex: number, prescriptionInde
 	}
 }
 
-export const logSteps = (session: PlanSession): LogStep[] =>
-	session.blocks.flatMap((block, b) => block.prescriptions.flatMap((p, i) => prescriptionSteps(p, b, i)));
+const blockSteps = (block: Block, blockIndex: number): LogStep[] =>
+	block.prescriptions.flatMap((p, i) => {
+		const steps = prescriptionSteps(p, blockIndex, i);
+		return backOffAt(block, i) ? steps.map((step) => ({ ...step, backOff: true as const })) : steps;
+	});
+
+export const logSteps = (session: PlanSession): LogStep[] => session.blocks.flatMap((block, b) => blockSteps(block, b));
 
 export const stepTitle = (step: LogStep) =>
 	`${capitalize(movementLabels[step.movement][0])} · ${step.setIndex + 1} of ${step.setCount}`;

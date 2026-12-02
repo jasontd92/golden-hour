@@ -69,7 +69,6 @@ test('three sets logged offline survive a reload and reach the API once online',
 	await expect(page).toHaveURL(`/log/${logDate}`);
 	await expect(page.getByText('Back squat · 1 of 3')).toBeVisible();
 	await expect(page.getByText('165', { exact: true })).toBeVisible();
-	await expect(page.getByText('lb · 3 reps')).toBeVisible();
 	await expect(page.getByText('3', { exact: true })).toBeVisible();
 	await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
 	const stepper = page.getByRole('button', { name: 'One more rep' });
@@ -83,8 +82,11 @@ test('three sets logged offline survive a reload and reach the API once online',
 	await expect(page.getByText('4', { exact: true })).toBeVisible();
 	await page.getByRole('button', { name: 'Done' }).click();
 	const saved = page.getByTestId('saved');
-	await expect(saved.getByText('4 reps saved')).toBeVisible();
-	await expect(saved.getByText(`Estimated max ${estimatedOneRm(165, 4)} lb`)).toBeVisible();
+	const target = page.locator('main .target');
+	await expect(target).toContainText('165');
+	await expect(target).toContainText(/4\s*reps/);
+	await expect(page.getByText(/reps saved/)).toHaveCount(0);
+	await expect(page.getByText(/estimated max/i)).toHaveCount(0);
 	await expect(page.getByRole('timer')).toHaveText('1:30');
 	const swapMs = await saved.evaluate((el) => Math.max(...getComputedStyle(el).transitionDuration.split(',').map((d) => parseFloat(d) * 1000)));
 	expect(swapMs).toBeGreaterThan(0);
@@ -95,11 +97,12 @@ test('three sets logged offline survive a reload and reach the API once online',
 	await page.getByRole('button', { name: 'Next: 190 × 3' }).click();
 	await expect(page.getByText('Back squat · 2 of 3')).toBeVisible();
 	await page.getByRole('button', { name: 'Done' }).click();
-	await expect(saved.getByText(`Estimated max ${estimatedOneRm(190, 3)} lb`)).toBeVisible();
+	await expect(target).toContainText('190');
+	await expect(page.getByText(/estimated max/i)).toHaveCount(0);
 
 	await page.getByRole('button', { name: 'Next: 210 × 3+' }).click();
 	await expect(page.getByText('Back squat · 3 of 3')).toBeVisible();
-	await expect(page.getByText('lb · 3 or more reps')).toBeVisible();
+	await expect(target).toContainText(/3\s*\+\s*reps/);
 	await page.getByRole('button', { name: 'Add a note' }).click();
 	const rpeSelect = page.getByRole('combobox', { name: 'RPE' });
 	await expect(rpeSelect).toHaveCSS('background-image', /linear-gradient/);
@@ -122,7 +125,9 @@ test('three sets logged offline survive a reload and reach the API once online',
 
 	await page.reload();
 	await expect(page.getByText('Back squat · 3 of 3')).toBeVisible();
-	await expect(saved.getByText('3 reps saved')).toBeVisible();
+	await expect(target).toContainText('210');
+	await expect(target).toContainText(/3\s*\+?\s*reps/);
+	await expect(saved.getByText(`Estimated max ${estimatedOneRm(210, 3)} lb`)).toBeVisible();
 	await expect(page.getByRole('timer')).toHaveText('1:30');
 	await expect(page.getByRole('link', { name: 'Offline' })).toBeVisible();
 	expect(await localRecords(page)).toEqual(logged);
@@ -387,14 +392,16 @@ test.describe('the Friday clean and jerk single', () => {
 			await expect(weight(page)).toHaveValue(typed);
 			await doneButton(page).click();
 			const saved = page.getByTestId('saved');
-			await expect(saved).toContainText(`${typed} lb`);
+			const shown = page.locator('main .target');
+			await expect(shown.getByText(typed, { exact: true })).toBeVisible();
+			await expect(shown).toContainText(/lb\s*·\s*1\s*rep\b/);
 			await expect(page.getByText(/estimated max/i)).toHaveCount(0);
 			await settled(saved);
 			await captureEvidence(page, testInfo, `single-saved-${typed}`);
 			expect((await localRecords(page)).map((r) => [r.record.load, r.record.reps])).toEqual([[Number(typed), 1]]);
 
 			await page.reload();
-			await expect(saved).toContainText(`${typed} lb`);
+			await expect(shown.getByText(typed, { exact: true })).toBeVisible();
 			await page.getByRole('button', { name: 'Undo' }).click();
 			await expect(weight(page)).toHaveValue(typed);
 			await expect(doneButton(page)).toBeEnabled();
@@ -541,7 +548,8 @@ for (const [from, date, open] of [
 test('without a token a set waits as Not synced, and the token entered once on /sync sends it', async ({ page }) => {
 	await openOn(page, logDate, `/log/${logDate}`);
 	await page.getByRole('button', { name: 'Done' }).click();
-	await expect(page.getByTestId('saved').getByText('3 reps saved')).toBeVisible();
+	await expect(page.getByTestId('saved')).toBeVisible();
+	await expect(page.getByRole('img', { name: '1 of 3 sets done' })).toBeVisible();
 
 	await page.getByRole('link', { name: 'Not synced' }).click();
 	await expect(page).toHaveURL('/sync');

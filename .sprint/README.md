@@ -26,6 +26,8 @@ Reference mockups: `.sprint/design/P2*.dc.html` (live canvas: https://claude.ai/
 
 **Principle.** One thing at a time, details on tap. Surface only what matters now. Avoid the LLM failure mode of dense, verbose screens.
 
+**Principle: text is the last resort (CEO, 2026-12-01).** When a UX problem is being solved with text, second-guess it: a layout, state, number, mark or interaction usually says it better. Text has its place, but it is often a lazy escape hatch. Where text stays, every piece of information in it must earn its place. Example: a last score reads "9 months ago", not a full date; the date is one tap away.
+
 **Tokens (from vuca.dev, dark only).**
 - `--bg-base: #06090b`, `--bg-glass: #ffffff0d`, `--border-glass: #ffffff1a`
 - `--text-primary: #eef4f3`, `--text-muted: #93a3a1`
@@ -41,7 +43,7 @@ Reference mockups: `.sprint/design/P2*.dc.html` (live canvas: https://claude.ai/
 
 **Screens.** Bottom tab bar (translucent) with Today, Week and Progress.
 1. **Today:** day name, session title, total minutes. Block rows show name and minutes, with an accent dot on hard blocks. Tap a row to expand its prescription (sets, movements, loads). A "Why this session" disclosure. A primary Start button.
-2. **Logging:** set context (lift, set n of m), the big target load, and a rep stepper defaulting to the minimum reps. Done saves. After Done, show reps saved, the estimated 1RM (Wendler: w × r × 0.0333 + w) and the rest countdown. Then "Next: …" and Undo. Note and effort live behind "Add a note". The offline indicator shows only when offline.
+2. **Logging:** set context (lift, set n of m), the big target load, and a rep stepper defaulting to the minimum reps. Done saves. After Done, the target becomes what was logged, the set's dot fills and the rest countdown starts. The estimated 1RM (Wendler: w × r × 0.0333 + w) shows only on max-reps sets (CEO, 2026-12-01). Then "Next: …" and Undo. Note and effort live behind "Add a note". The offline indicator shows only when offline.
 3. **Week:** seven rows (day, session name, hard dot). Today is highlighted and Sunday is Rest. No totals.
 4. **Progress:** two short lists, Benchmarks and Lifts (1RM), each showing only the best. Tapping a row opens its history (v1: a simple list of results with dates).
 

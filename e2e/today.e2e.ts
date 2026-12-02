@@ -184,9 +184,11 @@ test("today's date picks the session, and a day without one is rest", async ({ p
 });
 
 const rules = (JSON.parse(readFileSync('plan/rules.json', 'utf8')) as { sections: { title: string; lines: string[] }[] }).sections;
-const returnLine = rules[0]!.lines[0]!.split(' Any pain:')[0]!;
+const oldReturnParagraph = 'Days off 1-2: the next planned hard day; 3-6: back day 2; 7-13: day 4; 14 or more: day 8.';
+const everyReturn = ['Start here', 'Runs: every reason', 'Hard days', 'Lifting', 'Metcons and skills', 'Tests'];
+const returnTitles = (extra: string[]) => rules.map((s) => s.title).filter((title) => everyReturn.includes(title) || extra.includes(title));
 
-test('every session has the pain line and the link to the rules, with every block closed (rules out lift days only, or lines inside a block)', async ({ page }) => {
+test('every session has the pain line and no "Read this first" link (rules out lift days only, or the old link left in)', async ({ page }) => {
 	test.slow();
 	const dates = Array.from({ length: 13 }, (_, i) => i + 1).flatMap((week) =>
 		(JSON.parse(readFileSync(`plan/week-${String(week).padStart(2, '0')}.json`, 'utf8')) as { date: string }[]).map((s) => s.date)
@@ -196,15 +198,15 @@ test('every session has the pain line and the link to the rules, with every bloc
 	for (const date of dates) {
 		await page.goto(`/day/${date}`);
 		await expect(page.getByText('Pain: stop that exercise and log it.'), date).toBeVisible();
-		await expect(page.getByRole('link', { name: 'Missed days, sick, hurt or skied? Read this first.' }), date).toHaveAttribute('href', '/rules');
+		await expect(page.getByText(/Read this first/), date).toHaveCount(0);
+		await expect(page.getByRole('link', { name: 'Coming back' }), date).toHaveCount(0);
 	}
 });
 
-test('the Rules page, reached from a session, lists every section of plan/rules.json and opens to its lines (rules out a hand-kept list, or lines cut short)', async ({ page }, testInfo) => {
-	await openOn(page, '2026-12-08');
-	await page.getByRole('link', { name: 'Missed days, sick, hurt or skied? Read this first.' }).click();
-	await expect(page).toHaveURL('/rules');
+test('the Rules page alone lists every section of plan/rules.json, with no All rules link, and opens to its lines (rules out a hand-kept list, a filter left on, or lines cut short)', async ({ page }, testInfo) => {
+	await openOn(page, '2026-12-08', '/rules');
 	await expect(page.locator('main details > summary')).toHaveText(rules.map((s) => s.title));
+	await expect(page.getByRole('link', { name: 'All rules' })).toHaveCount(0);
 	for (const [i, section] of rules.entries()) {
 		const group = page.locator('main details').nth(i);
 		if (!(await group.evaluate((el) => (el as HTMLDetailsElement).open))) await group.locator('summary').click();
@@ -214,21 +216,64 @@ test('the Rules page, reached from a session, lists every section of plan/rules.
 	await captureEvidence(page, testInfo, 'rules');
 });
 
-for (const reason of ['Sick', 'Hurt', 'Traveling', 'Couldn’t make it']) {
-	test(`a day off, ${reason}, shows the return line; a planned day does not (rules out sick days only, or every day)`, async ({ page }, testInfo) => {
+for (const [label, reason, runs] of [
+	['Sick', 'sick', ['Runs: sick']],
+	['Hurt', 'hurt', ['Runs: hurt']],
+	['Traveling', 'travel', ['Runs: travel or other']],
+	['Couldn’t make it', 'unavailable', ['Runs: travel or other']]
+] as const) {
+	test(`a day off, ${label}, shows a Coming back link to its own rules, and no return paragraph; a planned day does not (rules out sick days only, every day, or one link for every reason)`, async ({ page }, testInfo) => {
 		await openOn(page, '2026-12-08');
-		const line = page.getByText(returnLine);
+		const link = page.getByRole('link', { name: 'Coming back' });
 		const skip = page.getByRole('button', { name: 'Skip', exact: true });
 		await expect(skip).toBeVisible();
-		await expect(line).toHaveCount(0);
+		await expect(link).toHaveCount(0);
 		await skip.click();
-		await page.getByRole('button', { name: reason, exact: true }).click();
+		await page.getByRole('button', { name: label, exact: true }).click();
 		await page.getByRole('dialog').getByRole('button', { name: 'Done', exact: true }).click();
-		await expect(line).toBeVisible();
-		await expect(line).toContainText('Days off 1-2: the next planned hard day; 3-6: back day 2; 7-13: day 4; 14 or more: day 8.');
-		await captureEvidence(page, testInfo, `day-off-${reason.split(/\W/)[0]!.toLowerCase()}`);
+		await expect(link).toHaveAttribute('href', `/rules?for=${reason}`);
+		await expect(page.getByText(oldReturnParagraph)).toHaveCount(0);
+		await captureEvidence(page, testInfo, `day-off-${reason}`);
+
+		await link.click();
+		await expect(page).toHaveURL(`/rules?for=${reason}`);
+		await expect(page.locator('main details > summary')).toHaveText(returnTitles([...runs]));
+		await page.getByRole('link', { name: 'All rules' }).click();
+		await expect(page).toHaveURL('/rules');
+		await expect(page.locator('main details > summary')).toHaveText(rules.map((s) => s.title));
 	});
 }
+
+test('did something else: Coming back adds Ski days and the travel-or-other runs (rules out the ski section dropped for other activity)', async ({ page }) => {
+	await openOn(page, '2026-12-08');
+	await page.getByRole('button', { name: 'Skip', exact: true }).click();
+	await page.getByRole('button', { name: 'Did something else', exact: true }).click();
+	await page.getByRole('textbox', { name: 'Activity' }).fill('Ski');
+	await page.getByRole('spinbutton', { name: 'Minutes' }).fill('120');
+	await page.getByRole('group', { name: 'Effort' }).getByRole('button', { name: '6', exact: true }).click();
+	await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
+	const link = page.getByRole('link', { name: 'Coming back' });
+	await expect(link).toHaveAttribute('href', '/rules?for=other_activity');
+	await link.click();
+	await expect(page.locator('main details > summary')).toHaveText(returnTitles(['Runs: travel or other', 'Ski days']));
+});
+
+test('a one-day sick day already behind you shows no Coming back link; one left open (Not sure yet) still does (rules out the link on every past day off, or only on today)', async ({ page }) => {
+	await openOn(page, '2026-12-08');
+	await page.getByRole('button', { name: 'Skip', exact: true }).click();
+	await page.getByRole('button', { name: 'Sick', exact: true }).click();
+	await page.getByRole('dialog').getByRole('button', { name: 'Done', exact: true }).click();
+	await expect(page.getByRole('link', { name: 'Coming back' })).toBeVisible();
+
+	await openOn(page, '2026-12-10', '/day/2026-12-08');
+	await expect(page.getByRole('button', { name: 'Change' })).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Coming back' })).toHaveCount(0);
+
+	await page.getByRole('button', { name: 'Change' }).click();
+	await page.getByRole('button', { name: 'Not sure yet' }).click();
+	await page.getByRole('dialog').getByRole('button', { name: 'Done', exact: true }).click();
+	await expect(page.getByRole('link', { name: 'Coming back' })).toHaveAttribute('href', '/rules?for=sick');
+});
 
 test('phones default to Today, not the desktop Plan', async ({ page }) => {
 	await openOn(page, '2026-12-09');

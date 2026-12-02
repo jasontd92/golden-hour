@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import type { DayLog } from '#lib/domain/log.ts';
 	import { coachNames, sessionMinutes, type PlanSession } from '#lib/domain/plan.ts';
+	import { blockProgress } from '#lib/domain/block-progress.ts';
 	import BlockRow from './BlockRow.svelte';
 
 	let {
@@ -24,6 +25,15 @@
 	} = $props();
 
 	const rpe = $derived(log?.session ? ` · RPE ${log.session.rpe}` : '');
+	const progress = $derived(log ? blockProgress(session, log) : undefined);
+	const started = $derived(log !== undefined && (log.session !== undefined || log.sets.length > 0));
+	const startLabel = $derived(log?.session ? 'Review' : started ? 'Continue' : 'Start');
+	function markOf(i: number): string | undefined {
+		const p = progress?.[i];
+		if (!p || !started) return undefined;
+		if (p.done === p.total) return 'done';
+		return p.done > 0 || log?.session ? `${p.done}/${p.total}` : undefined;
+	}
 
 	const uid = $props.id();
 </script>
@@ -37,7 +47,7 @@
 	</header>
 	<svelte:element this={nested ? 'div' : 'main'} class="blocks">
 		{#each session.blocks as block, i (i)}
-			<BlockRow {block} blockIndex={i} {log} group="{uid}-blocks" />
+			<BlockRow {block} blockIndex={i} {log} mark={markOf(i)} group="{uid}-blocks" />
 		{/each}
 		<div class="rule"></div>
 		<details class="why">
@@ -45,12 +55,11 @@
 			<p class="why-text">{session.why}</p>
 			{#if session.signedBy.length > 0}<p class="signed">Signed, {session.signedBy.map((coach) => coachNames[coach]).join(', ')}</p>{/if}
 		</details>
-		<p class="always">Pain: stop that exercise and log it.
-			<a href={resolve('/rules')}>Missed days, sick, hurt or skied? Read this first.</a></p>
+		<p class="always">Pain: stop that exercise and log it.</p>
 	</svelte:element>
 	{#if startable}
 		<div class="start">
-			<a href={resolve('/log/[date]', { date: session.date })}>Start</a>
+			<a href={resolve('/log/[date]', { date: session.date })}>{startLabel}</a>
 		</div>
 	{/if}
 	{@render actions?.()}
@@ -157,13 +166,6 @@
 		font-size: 15px;
 		line-height: 1.5;
 		color: var(--text-muted);
-	}
-
-	.always a {
-		display: flex;
-		align-items: center;
-		min-height: 44px;
-		color: inherit;
 	}
 
 	.why[open] .why-text {

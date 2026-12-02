@@ -107,12 +107,25 @@ export class LogFlow {
 		this.ready = true;
 	}
 
+	get shownLoad(): number | undefined {
+		return this.step?.enterLoad ? this.load : (this.load ?? this.step?.load);
+	}
+
+	get loadChanged(): boolean {
+		const step = this.step;
+		return step !== undefined && !step.enterLoad && this.load !== undefined && this.load !== step.load;
+	}
+
 	lighter(): void {
-		if (this.load !== undefined) this.load = this.load <= emptyBar ? undefined : this.load - loadStep;
+		if (this.load === undefined && !this.step?.enterLoad) this.load = this.step?.load;
+		if (this.load === undefined) return;
+		if (this.load > emptyBar) this.load -= loadStep;
+		else if (this.step?.enterLoad) this.load = undefined;
 	}
 
 	heavier(): void {
-		this.load = this.load === undefined ? emptyBar : this.load + loadStep;
+		const from = this.load ?? (this.step?.enterLoad ? undefined : this.step?.load);
+		this.load = from === undefined ? emptyBar : from + loadStep;
 	}
 
 	get loadMissing(): boolean {
@@ -150,7 +163,7 @@ export class LogFlow {
 	async done(): Promise<void> {
 		if (this.onSession) return this.#doneSession();
 		const step = this.step;
-		const load = step?.enterLoad ? this.load : step?.load;
+		const load = this.shownLoad;
 		if (!step || this.saved || this.loadMissing) return;
 		await this.#guarded(async () => {
 			const note = this.note.trim();
