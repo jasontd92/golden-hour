@@ -1,0 +1,132 @@
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { parseArgs } from 'node:util';
+import { PlanWeek, type PlanSession } from '#lib/domain/plan.ts';
+import { buildMessage, coachNames, outputSchema, weekMonday, type CoachDocs, type CoachRequest } from './coach/context.ts';
+import { implausibleLoads, weekDose } from './coach/dose.ts';
+import { compactJson, weekFileName } from './plan-generate.ts';
+
+export const blockStart = '2026-11-30';
+export const coachPlanDir = 'plan/coach';
+export const promptFile = 'prompts/head-coach.md';
+
+export interface ClaudeResult {
+	output: unknown;
+	costUsd: number;
+	seconds: number;
+}
+
+export type SystemPrompt = { file: string } | { text: string };
+
+export function runClaude(message: string, system: SystemPrompt, schema: object, model: string): ClaudeResult {
+	const started = Date.now();
+	const run = spawnSync(
+		'claude',
+		[
+			'-p',
+			'--model',
+			model,
+			'--output-format',
+			'json',
+			'--json-schema',
+			JSON.stringify(schema),
+			...('file' in system ? ['--system-prompt-file', system.file] : ['--system-prompt', system.text]),
+			'--tools',
+			'',
+			'--no-session-persistence'
+		],
+		{ input: message, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 20 * 60_000 }
+	);
+	if (run.status !== 0) throw new Error(`claude exited ${run.status}: ${run.stderr || run.stdout}`);
+	const result = JSON.parse(run.stdout) as { structured_output?: unknown; total_cost_usd?: number; is_error?: boolean; result?: string };
+	if (result.is_error || result.structured_output === undefined) throw new Error(`claude returned no structured output: ${result.result ?? ''}`);
+	return { output: result.structured_output, costUsd: result.total_cost_usd ?? 0, seconds: (Date.now() - started) / 1000 };
+}
+
+export function readDocs(root: string, options: { brief?: string; extra?: string } = {}): CoachDocs {
+	const read = (file: string) => readFileSync(path.resolve(root, file), 'utf8');
+	return {
+		athlete: read(options.brief ?? 'team/athlete.md'),
+		current: read('team/head-coach/current.md'),
+		profiles: Object.fromEntries(coachNames.map((name) => [name, read(`profiles/${name}.md`)])),
+		...(options.extra ? { extra: read(options.extra) } : {})
+	};
+}
+
+export function readWeek(file: string): PlanSession[] {
+	return PlanWeek.parse(JSON.parse(readFileSync(file, 'utf8')));
+}
+
+export function priorWeeks(dir: string, week: number, keep = 3): PlanSession[][] {
+	const weeks: PlanSession[][] = [];
+	for (let n = Math.max(1, week - keep); n < week; n++) {
+		const file = path.join(dir, weekFileName(n));
+		if (existsSync(file)) weeks.push(readWeek(file));
+	}
+	return weeks;
+}
+
+export interface CoachRun {
+	sessions: PlanSession[];
+	costUsd: number;
+	seconds: number;
+	attempts: number;
+}
+
+export function coach(request: CoachRequest, docs: CoachDocs, model: string, system = promptFile): CoachRun {
+	const schema = outputSchema(JSON.parse(readFileSync('schemas/plan-week.json', 'utf8')) as Record<string, unknown>);
+	let message = buildMessage(request, docs);
+	let costUsd = 0;
+	let seconds = 0;
+	for (let attempt = 1; attempt <= 2; attempt++) {
+		const result = runClaude(message, { file: system }, schema, model);
+		costUsd += result.costUsd;
+		seconds += result.seconds;
+		const parsed = PlanWeek.safeParse((result.output as { sessions?: unknown }).sessions);
+		const problems = parsed.success ? implausibleLoads(parsed.data) : [parsed.error.message];
+		if (parsed.success && problems.length === 0) return { sessions: parsed.data, costUsd, seconds, attempts: attempt };
+		message += `\n\nYour last answer failed validation:\n${problems.join('\n')}\nReturn the corrected week.`;
+	}
+	throw new Error('head coach output failed validation twice');
+}
+
+export function mergeRevision(current: PlanSession[], revised: PlanSession[]): PlanSession[] {
+	const from = revised.map((s) => s.date).sort()[0];
+	if (from === undefined) throw new Error('revision returned no sessions');
+	return [...current.filter((s) => s.date < from), ...revised].sort((a, b) => a.date.localeCompare(b.date));
+}
+
+if (import.meta.main) {
+	const { values, positionals } = parseArgs({
+		allowPositionals: true,
+		options: {
+			week: { type: 'string' },
+			note: { type: 'string' },
+			model: { type: 'string', default: 'opus' },
+			out: { type: 'string', default: coachPlanDir },
+			brief: { type: 'string' },
+			extra: { type: 'string' },
+			system: { type: 'string', default: promptFile }
+		}
+	});
+	const mode = positionals[0];
+	const week = Number(values.week);
+	if ((mode !== 'write' && mode !== 'revise') || !Number.isInteger(week) || week < 1) {
+		console.error('usage: pnpm head-coach write --week N [--note text] | pnpm head-coach revise --week N --note text');
+		process.exit(2);
+	}
+	const monday = weekMonday(blockStart, week);
+	const prior = priorWeeks(values.out, week);
+	const file = path.join(values.out, weekFileName(week));
+	const request: CoachRequest =
+		mode === 'write'
+			? { mode, week, monday, prior, ...(values.note ? { note: values.note } : {}) }
+			: { mode, week, monday, prior, current: readWeek(file), note: values.note ?? '' };
+	const docs = readDocs('.', { ...(values.brief ? { brief: values.brief } : {}), ...(values.extra ? { extra: values.extra } : {}) });
+	const run = coach(request, docs, values.model, values.system);
+	const sessions = request.mode === 'revise' ? mergeRevision(request.current, run.sessions) : run.sessions;
+	mkdirSync(values.out, { recursive: true });
+	writeFileSync(file, `${compactJson(PlanWeek.parse(sessions))}\n`);
+	console.log(JSON.stringify({ file, costUsd: run.costUsd, seconds: run.seconds, attempts: run.attempts, dose: weekDose(sessions) }, null, 2));
+}

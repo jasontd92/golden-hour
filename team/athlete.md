@@ -1,11 +1,11 @@
 # Athlete brief: Golden Hour, Evolution 5
 
 ## Who
-- CrossFit Level 1 coach.
-- Running background, including ultramarathons.
+- CrossFit Level 1 coach. Has competed in CrossFit competitions and Spartan races and run ultramarathons.
 - Military training background (rucking, calisthenics). This is background, not a current goal. Rucking is NOT a focus: at most one ruck or weighted-vest run every 3–6 months; weighted workouts more often are fine. The athlete believes running improves ruck times better than rucking itself does.
-- Since mid-2024 they have built startups and detrained. Goal: get healthier again in a focused, active way and get back to and past old PRs.
-- No injuries. No target event or date.
+- **The target is special-operations-level fitness**, the level the athlete trained at before. Since mid-2024 they have built startups and detrained; the November 2026 benchmarks below measure where they are now. Goal: get back to and past old PRs.
+- In the athlete's words (2026-12-06): "I definitely don't want junk programming, but I don't need to be coddled either."
+- No injuries. No target event or date. Training age: many years; this is a return, not a start.
 
 ## Hard constraints
 - **Days:** 6 training days max, Monday–Saturday. Never Sunday.

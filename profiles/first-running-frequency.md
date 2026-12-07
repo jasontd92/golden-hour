@@ -100,6 +100,15 @@ How many runs per week, what each run is for, how hard each is paced, and what n
   - The injury case against more frequency comes from untrained beginners in the 1970s, and modern reviews call the frequency–injury link conflicting.
   - [INFERENCE] With only three runs, the only way to add volume is longer single sessions, which is the pattern Frandsen links to injury.
 
+## Volume and dose
+FIRST's dose, from section 5: three quality runs a week (speed, tempo, long), with the fast repeats totalling about 3 miles (5,000 m) after the first month, plus two cross-training sessions of 40-45 minutes. The marathon program assumes at least 25 miles a week; the 2004 study's entry bar was running 10 miles.
+
+External evidence on how fast to raise running volume (not FIRST's):
+- Buist et al. 2008 (RCT, 532 novice runners): a 13-week program built on the 10% rule did not reduce injuries compared with a standard 8-week program (20.8% vs 20.3%, P = .90).
+- Nielsen et al. 2014 (cohort, novices): runners who raised weekly distance by more than 30% had a higher rate of distance-related injury than those under 10% (HR 1.59, 95% CI 0.96-2.66; not significant). No difference was found between about 10% and about 24% weekly increases.
+- Frandsen et al. 2025 [S18] and Nielsen et al. 2012 [S17] are already cited above.
+- Together: the 10% rule has no trial support; the evidence points at large single-week jumps (above about 30%) in novices, not at a fixed percentage.
+
 ## 10. Sources
 - [S1] Amby Burfoot, "The Less-Is-More Marathon Plan," *Runner's World*, Aug 2004. Copy at marathon.harvard.edu/articles/The_Less-Is-More_Marathon_Plan.pdf. Primary journalism quoting Pierce, including the plan and pace table.
 - [S2] Jake Grove, "Furman FIRST clinic running strong after 20 years," Furman News, 24 Jul 2023. https://www.furman.edu/news/furman-first-clinic-running-strong-after-20-years/ (institutional)
@@ -119,3 +128,6 @@ How many runs per week, what each run is for, how hard each is paced, and what n
 - [S16] Menges T, Dindorf C, Dully J, Fröhlich M. *Front Sports Act Living* 2026;8:1843803. doi:10.3389/fspor.2026.1843803
 - [S17] Nielsen RO, Buist I, Sørensen H, Lind M, Rasmussen S. "Training errors and running related injuries: a systematic review." *Int J Sports Phys Ther* 2012. PMID 22389869.
 - [S18] Frandsen JSB, Hulme A, Nielsen RO, et al. "How much running is too much?" *Br J Sports Med* 2025;59(17):1203–1210. doi:10.1136/bjsports-2024-109380
+
+- [S19] Buist I, Bredeweg SW, van Mechelen W, et al. "No effect of a graded training program on the number of running-related injuries in novice runners: a randomized controlled trial." *Am J Sports Med* 2008;36(1):33-39. https://research.rug.nl/en/publications/no-effect-of-a-graded-training-program-on-the-number-of-running-r/ (external evidence)
+- [S20] Nielsen RO, Parner ET, Nohr EA, et al. "Excessive progression in weekly running distance and risk of running-related injuries: an association which varies according to type of injury." *J Orthop Sports Phys Ther* 2014;44(10):739-747. https://vbn.aau.dk/da/publications/excessive-progression-in-weekly-running-distance-and-risk-of-runn (external evidence)

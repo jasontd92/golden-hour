@@ -75,6 +75,14 @@ How endurance work, especially running, is distributed across intensity zones: h
 - **Rosenblat … Seiler 2025** (Sports Med, IPD network meta-analysis; 13 studies, n=348, 150 recreational). There was "no difference in VO2max (SMD = −0.06) or TT performance (SMD = −0.05) between POL and pyramidal". "Athletes at a more competitive level may benefit from a POL TID intervention and recreational athletes from a PYR TID intervention."
 - **Bottom line:** the robust finding is the low-intensity majority, about 75–80% of sessions easy. Polarized vs pyramidal is roughly equivalent for performance. For recreational athletes, the paper Seiler co-authored leans pyramidal (some Z2/threshold work). The 4×8 result comes from one 7-week study of 35 cyclists.
 
+## Volume and dose
+Seiler's dose principles, from sections 4-6 and his co-authored review:
+- **Hard sessions:** 1-3 a week at or above maximal lactate steady state; two interval sessions a week is the dose the training studies support (principle 4). 3-4 a week for weeks at a time induces overreaching (principle 5).
+- **Distribution:** counted by session, about 75-80% of sessions easy (principle 2).
+- **Volume:** long-term development comes mainly from adding frequency and volume, not from intensifying the training of already well-trained athletes (section 6).
+- **World-class practice** (Haugen, Sandbakk, Seiler & Tønnessen 2022, 59 athletes and 16 coaches): 11-14 sessions a week; at least 80% of running volume at low intensity all year; mid-preparation 130-190 km/week for track runners and 160-220 km/week for marathoners.
+- Seiler gives no weekly progression percentage (section 6). For recreational athletes training 4-5 times and 6-10 h a week he notes "almost no published data" on the right distribution (section 9).
+
 ## 10. Sources
 1. Seiler KS, Kjerland GØ. "Quantifying training intensity distribution in elite endurance athletes: is there evidence for an 'optimal' distribution?" Scand J Med Sci Sports 2006;16:49–56. DOI 10.1111/j.1600-0838.2004.00418.x. Primary (via abstract and the 2009 summary).
 2. Seiler S, Tønnessen E. "Intervals, Thresholds, and Long Slow Distance: the Role of Intensity and Duration in Endurance Training." Sportscience 13, 32–53, 2009. https://www.sportsci.org/2009/ss.htm. Primary (full text read).
@@ -88,3 +96,5 @@ How endurance work, especially running, is distributed across intensity zones: h
 10. Athletics Weekly (interview by T. Chantrey). "Five training tips from the man who created the 80/20 rule." 21 Jul 2016. https://athleticsweekly.com/news/opinion/five-training-tips-stephen-seiler-80-20-rule-46788. Interview quotes, primary-ish.
 11. Roadman Cycling, "What Stephen Seiler says about polarised training." https://roadmancycling.com/blog/what-stephen-seiler-says-about-polarised-training. Secondary.
 12. Pez Cycling News, "Polarized Training And Stephen Seiler." https://pezcyclingnews.com/toolbox/cycling-polarized-training-stephen-seiler/. Secondary.
+
+13. Haugen T, Sandbakk Ø, Seiler S, Tønnessen E. "The Training Characteristics of World-Class Distance Runners: An Integration of Scientific Literature and Results-Proven Practice." Sports Med Open 2022;8:46. https://pmc.ncbi.nlm.nih.gov/articles/PMC8975965/ Primary (Seiler co-author).

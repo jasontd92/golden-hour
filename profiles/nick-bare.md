@@ -75,6 +75,14 @@ He is the program's voice for building and keeping muscle (bodybuilding-style hy
 - [INFERENCE] Vs low-frequency running models (3 runs/week): his own plans use about 4 runs a week, though his stated minimum is 3 aerobic sessions, any modality.
 - [INFERENCE] Vs Wendler-style low assistance: Bare favours high accessory volume.
 
+## Volume and dose
+Bare's own dose, from sections 4-6 above: at least 3 strength and 3 lower-intensity aerobic sessions a week as a minimum; his own plans run 5 lifts and 4 runs. Hypertrophy work is 3-4 sets per exercise at 8-12 reps, and he trains at "very high levels of volume." His per-muscle figure, "roughly 10 to 20 hard sets per muscle group weekly, depending on experience," is unverified (section 5).
+
+External evidence on hypertrophy dose (not Bare's):
+- Schoenfeld, Ogborn & Krieger 2017 (meta-regression, 15 studies): weekly sets per muscle had a graded dose-response with growth (P = 0.002); higher volume gave about 3.9% more gain than lower volume within studies. The categorical split (<5, 5-9, 10+ sets) was a trend (P = 0.074).
+- Pelland et al. 2026 (meta-regression, 67 studies): weekly set volume and frequency each have their own dose-response with hypertrophy and with strength; counting indirect sets (for example, pressing for triceps) as half a set fit the data best.
+- Schumann et al. 2022: concurrent aerobic training did not compromise hypertrophy at the whole-muscle level (source 16).
+
 ## 10. Sources
 1. Charles Thorp, "How Nick Bare Pioneered the 'Hybrid Athlete' Revolution," InsideHook, 7 Jul 2023. https://www.insidehook.com/wellness/nick-bare-hybirid-athlete-training (interview with direct quotes)
 2. Nick Bare, "Build Your Hybrid Athlete Program (Running + Lifting)," YouTube @nickbarefitness. https://www.youtube.com/watch?v=3Ke4QbFDH4A. Transcript via SozAI: https://sozai.app/transcript/build-hybrid-athlete-program-running-lifting/ (primary video, secondary transcript)
@@ -89,6 +97,9 @@ He is the program's voice for building and keeping muscle (bodybuilding-style hy
 11. The Nick Bare Podcast, ep. 185 "Answering Your Nutrition and Training Questions." https://podscripts.co/podcasts/the-nick-bare-podcast/185-answering-your-nutrition-and-training-questions (transcript failed to load; snippet only)
 12. Playbook program pages (paywalled, HTTP 403): Hybrid Athlete 1.0 https://my.playbookapp.io/nick-bare/programs/hybrid-athlete-10/953 ; 2.0 https://my.playbookapp.io/nick-bare/programs/hybrid-athlete-20/2050
 13. *Go One More*, BenBella Books, 2025; quotes via Goodreads https://www.goodreads.com/work/quotes/220415242 and Substack https://restoringthehumanexperience.substack.com/p/the-library-006-go-one-more (secondary)
+14. Schoenfeld BJ, Ogborn D, Krieger JW. "Dose-response relationship between weekly resistance training volume and increases in muscle mass: A systematic review and meta-analysis." J Sports Sci 2017;35(11):1073-1082. https://pubmed.ncbi.nlm.nih.gov/27433992/ (external evidence, not Bare)
+15. Pelland JC, Remmert JF, Robinson ZP, Hinson SR, Zourdos MC. "The Resistance Training Dose-Response: Meta-Regressions Exploring the Effects of Weekly Volume and Frequency on Muscle Hypertrophy and Strength Gains." Sports Med 2026;56(2):481-505. Preprint: https://sportrxiv.org/index.php/server/preprint/view/460 (external evidence)
+16. Schumann M, Feuerbacher JF, Sünkeler M, et al. "Compatibility of Concurrent Aerobic and Strength Training for Skeletal Muscle Size and Function: An Updated Systematic Review and Meta-Analysis." Sports Med 2022;52(3):601-612. https://pubmed.ncbi.nlm.nih.gov/34757594/ (external evidence)
 
 ## Athlete direction (from the athlete, not from Bare)
 Decided 2026-11-30. It overrides this profile wherever they conflict, and is not Nick Bare's view: keep speaking from the profile, and program within this.

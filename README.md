@@ -11,3 +11,16 @@ pnpm ledger     # per check: what it caught, what it cost, what got past it
 ```
 
 **Verification ledger.** Every check here has to earn its cost. `pnpm ledger` combines CI history from GitHub with `verification/runs/` (local and agent checks: mutation testing, sync proof, local e2e, oracle sessions, reviews, guard-hook blocks) and `verification/escapes/` (mistakes found after merge, charged to the check that should have caught them). The rules for who writes tests and how runs and escapes are recorded are in `AGENTS.md`.
+
+## Head coach
+
+One model call writes each training week; the six coach profiles in `profiles/` are its methodology, each owning one domain (see `prompts/head-coach.md`). Weeks are typed `PlanSession` JSON in `plan/coach/`.
+
+```sh
+pnpm head-coach write --week 2                     # write a week (Opus, about $0.75)
+pnpm head-coach revise --week 2 --note "missed Mon-Tue, hotel gym Wed-Thu"   # rewrite from the change on (about $0.60)
+pnpm head-coach:judge plan/coach/week-02.json      # temperament judge: fidelity, challenge, purpose, coherence, voice (Sonnet)
+pnpm head-coach:recall                             # do the profiles still state their doses? (Haiku, about $0.03)
+```
+
+Facts that change (benchmarks, recent training, equipment) live in `team/head-coach/current.md`; the athlete brief is `team/athlete.md`. Each run prints the week's dose (hard minutes, PR sets, run miles, hedge count) from `scripts/coach/dose.ts`.

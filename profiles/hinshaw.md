@@ -83,6 +83,14 @@ Monostructural aerobic development, mainly running: fatigue-factor testing, a ra
 - With the view that endurance kills strength: he says the reverse holds with moderation (BOXROX, 2016).
 - With low-intensity-dominant models such as Seiler's 80/20: [INFERENCE] his low frequency (about 2 sessions/week), interval-heavy design and pace-based zones differ from polarized, volume-driven endurance training. No direct statement found.
 
+## Volume and dose
+Hinshaw's own dose, from section 5: 2 running workouts a week in the aerobiccapacity.com Running program, with an add-on for more volume once the base is in place; 3-4 a week on his site in 2016 [SECONDARY]. Single sessions are substantial: Hop Scotch is 5,900 m, Froning's 13 Jan 2015 session 6,900 m, Fraser's 3 x 3 x 600 m 5,400 m. His stated aim is "complementary volume versus interfering volume," and he says nobody has defined how much is too much.
+
+External evidence on the interference he describes (not Hinshaw's):
+- Schumann et al. 2022 (43 studies): aerobic work alongside strength training did not reduce maximal strength or hypertrophy; it attenuated explosive strength, mainly when done in the same session. Running and cycling did not differ.
+- Wilson et al. 2012 (21 studies): interference grew with endurance frequency and duration (r = -0.26 to -0.75), and appeared with running but not cycling.
+- Together: moderate aerobic volume does not cost strength; same-session pairing with explosive work and high run frequency are where the costs were found.
+
 ## 10. Sources
 1. Riley, F. "Chris Hinshaw: The Endurance Engineer of Champions." BOXROX, 9 Sep 2015. https://www.boxrox.com/chris-hinshaw-endurance-engineer-champions/ (primary interview)
 2. Wild Hudson, R. "Chris Hinshaw: How to Build a Bigger Engine for Crossfit." BOXROX, 5 Aug 2016. https://www.boxrox.com/chris-hinshaw-build-bigger-engine/ (primary interview)
@@ -95,5 +103,7 @@ Monostructural aerobic development, mainly running: fatigue-factor testing, a ra
 9. The Prehab Guys. "Ep. 107: Pacing and Improving Work Capacity With Chris Hinshaw." 7 Sep 2022. https://theprehabguys.com/podcast/pacing-and-improving-work-capacity-with-chris-hinshaw/ (show notes only)
 10. Smith, A. "Top Endurance Coach Chris Hinshaw Discusses Mat Fraser vs Rich Froning." Fitness Volt, 6 Dec 2021. https://fitnessvolt.com/mat-fraser-vs-rich-froning/ (secondary)
 11. Built for Athletes. "Elite CrossFit Coach Discusses Balancing Endurance with Strength." 7 Dec 2020. https://builtforathletes.com/blogs/news/elite-crossfit-coach-discusses-balancing-endurance-with-strength (secondary, quotes BOXROX)
+12. Schumann M, et al. Sports Med 2022;52(3):601-612. https://pubmed.ncbi.nlm.nih.gov/34757594/ (external evidence, not Hinshaw)
+13. Wilson JM, et al. J Strength Cond Res 2012;26(8):2293-2307. DOI 10.1519/JSC.0b013e31823a3e2d (external evidence)
 
 Not accessible (403 or timeout): WHOOP Podcast 143; Medium "Building Your Aerobic Capacity"; Barbell Shrugged #220 transcript (podscripts.co); CrossFit Journal 2016 "aerobic" article.

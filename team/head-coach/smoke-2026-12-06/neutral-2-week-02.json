@@ -1,0 +1,407 @@
+[
+	{
+		"date": "2026-12-07",
+		"week": 2,
+		"title": "Squat 3s + bike/pull-up couplet",
+		"why": "Wendler 5/3/1 week 2 (3s) with a 3+ PR set and FSL 5x5, the first squat of the cycle since week 1's was missed. Hard conditioning goes after the lower lift (Wendler). Glassman's couplet runs under 10 min for the glycolytic pathway.",
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warmup + jumps",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "5 min easy assault bike, hip/ankle mobility, empty-bar squats" },
+					{ "kind": "fixedSets", "movement": "box_jump", "sets": 5, "reps": 2 }
+				],
+				"notes": "Ramp to squat; jumps are crisp singles, step down"
+			},
+			{
+				"name": "Back squat 5/3/1 week 2",
+				"kind": "strength",
+				"minutes": 14,
+				"hard": true,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "back_squat",
+						"trainingMax": 215,
+						"sets": [
+							{ "pct": 0.7, "reps": 3, "amrap": false },
+							{ "pct": 0.8, "reps": 3, "amrap": false },
+							{ "pct": 0.9, "reps": 3, "amrap": true }
+						]
+					}
+				],
+				"notes": "150x3, 170x3, 195x3+. Push the top set for a rep PR but stop one rep before a grind."
+			},
+			{
+				"name": "Squat FSL 5x5",
+				"kind": "strength",
+				"minutes": 8,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "back_squat",
+						"trainingMax": 215,
+						"sets": [
+							{ "pct": 0.7, "reps": 5, "amrap": false },
+							{ "pct": 0.7, "reps": 5, "amrap": false },
+							{ "pct": 0.7, "reps": 5, "amrap": false },
+							{ "pct": 0.7, "reps": 5, "amrap": false },
+							{ "pct": 0.7, "reps": 5, "amrap": false }
+						]
+					}
+				],
+				"notes": "5x5 at 150. About 60-90 s rest, every rep crisp."
+			},
+			{
+				"name": "Couplet: bike + pull-ups",
+				"kind": "metcon",
+				"minutes": 15,
+				"hard": true,
+				"prescriptions": [
+					{
+						"kind": "forTime",
+						"rounds": 5,
+						"timeCapMinutes": 12,
+						"movements": [
+							{ "movement": "bike", "meters": 400 },
+							{ "movement": "pull_up", "reps": 10 }
+						]
+					}
+				],
+				"notes": "0.25 mi on the bike display each round. Aim for under 10 min. Round 1 should be hard but possible."
+			},
+			{
+				"name": "Core",
+				"kind": "strength",
+				"minutes": 8,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "knees_to_elbow", "sets": 3, "reps": 12 }
+				],
+				"notes": "Controlled reps, no swing"
+			},
+			{
+				"name": "Cooldown",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Easy walk, then hip and lat stretch" }
+				]
+			}
+		]
+	},
+	{
+		"date": "2026-12-08",
+		"week": 2,
+		"title": "4 x 1200 m + L-sit",
+		"why": "FIRST speed run (week 2 rotation: 4 x 1200 m at 10k pace minus 40-45 s/mi), paced off the 53:03 10k because the 70 s 400 shows an aerobic limiter (Hinshaw's fatigue factor). This is Seiler's hard interval session for the week. Glassman L-sit skill work follows.",
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warmup",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "1 mi easy jog, leg swings, A-skips, 3 x 20 s strides" }
+				],
+				"notes": "Easy jog, then build gradually"
+			},
+			{
+				"name": "4 x 1200 m",
+				"kind": "conditioning",
+				"minutes": 36,
+				"hard": true,
+				"prescriptions": [
+					{
+						"kind": "intervals",
+						"rounds": 4,
+						"restSeconds": 0,
+						"movements": [
+							{ "movement": "run", "meters": 1200 },
+							{ "movement": "run", "meters": 400 }
+						]
+					}
+				],
+				"notes": "Each 1200 in 5:50 (7:50/mi, about 7.7 mph), then a 400 easy jog. Keep all four even; none faster than 5:45."
+			},
+			{
+				"name": "L-sit holds",
+				"kind": "skill",
+				"minutes": 8,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "intervals",
+						"rounds": 5,
+						"restSeconds": 60,
+						"movements": [
+							{ "movement": "l_sit", "seconds": 20 }
+						]
+					}
+				],
+				"notes": "On rings. Hold 20 s at about 80% of the 25 s max, with locked arms and straight legs."
+			},
+			{
+				"name": "Cooldown",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Walk, then calf and hip flexor stretch" }
+				]
+			}
+		]
+	},
+	{
+		"date": "2026-12-09",
+		"week": 2,
+		"title": "Press 3s + upper hypertrophy",
+		"why": "Wendler press week 2 with a 3+ PR set and FSL 5x5. Bare's upper hypertrophy volume at 3-4 sets of 8-12 covers the assistance that lagged in past retests. Easy bike to finish, since Wendler puts easy conditioning on upper days.",
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warmup",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "5 min easy bike, band pull-aparts 2x20, empty-bar presses" }
+				]
+			},
+			{
+				"name": "Press 5/3/1 week 2 + FSL",
+				"kind": "strength",
+				"minutes": 16,
+				"hard": true,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "shoulder_press",
+						"trainingMax": 135,
+						"sets": [
+							{ "pct": 0.7, "reps": 3, "amrap": false },
+							{ "pct": 0.8, "reps": 3, "amrap": false },
+							{ "pct": 0.9, "reps": 3, "amrap": true },
+							{ "pct": 0.7, "reps": 5, "amrap": false },
+							{ "pct": 0.7, "reps": 5, "amrap": false },
+							{ "pct": 0.7, "reps": 5, "amrap": false },
+							{ "pct": 0.7, "reps": 5, "amrap": false },
+							{ "pct": 0.7, "reps": 5, "amrap": false }
+						]
+					}
+				],
+				"notes": "95x3, 107.5x3, 122.5x3+ for a rep PR, then FSL 5x5 at 95"
+			},
+			{
+				"name": "Upper hypertrophy",
+				"kind": "strength",
+				"minutes": 17,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "dip", "sets": 4, "reps": 12 },
+					{ "kind": "fixedSets", "movement": "weighted_row", "sets": 4, "reps": 10, "load": 80 },
+					{ "kind": "freeText", "text": "DB curl 3x12 @ 35s superset with DB lateral raise 3x15 @ 20s" }
+				],
+				"notes": "Superset dips with rows. Finish each set 1-2 reps short of failure, 60 s rest."
+			},
+			{
+				"name": "Easy bike",
+				"kind": "conditioning",
+				"minutes": 12,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "steady", "movement": "bike", "minutes": 12 }
+				],
+				"notes": "Conversational pace, nasal breathing"
+			},
+			{
+				"name": "Cooldown",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Pec and lat stretch" }
+				]
+			}
+		]
+	},
+	{
+		"date": "2026-12-10",
+		"week": 2,
+		"title": "Easy run + pull-up EMOM",
+		"why": "FIRST's second run, kept easy to protect Seiler's 80/20 within running. This breaks Wendler's no-conditioning-before-lower-day rule, so it stays Z1 and short. Glassman calisthenics: submaximal strict pull-up volume toward 20.",
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warmup",
+				"kind": "warmup",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Walk 2 min, leg swings, ankle mobility" }
+				]
+			},
+			{
+				"name": "Easy run",
+				"kind": "conditioning",
+				"minutes": 30,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "steady", "movement": "run", "minutes": 30 }
+				],
+				"notes": "Z1, about 9:45-10:15/mi. Easy means easy; conversational the whole way."
+			},
+			{
+				"name": "Strict pull-up/push-up EMOM",
+				"kind": "skill",
+				"minutes": 14,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "emom",
+						"minutes": 12,
+						"movements": [
+							{ "movement": "pull_up", "reps": 8 },
+							{ "movement": "push_up", "reps": 15 }
+						]
+					}
+				],
+				"notes": "Odd minutes: 8 strict pull-ups (about 60% of max). Even minutes: 15 push-ups. Every rep clean, no kip."
+			},
+			{
+				"name": "Cooldown",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Calf, hamstring and lat stretch" }
+				]
+			}
+		]
+	},
+	{
+		"date": "2026-12-11",
+		"week": 2,
+		"title": "Deadlift 3s + 20-min triplet",
+		"why": "Wendler deadlift week 2 with a 3+ PR set and FSL 5x5. Hard conditioning sits after the lower lift. Glassman's time-priority triplet (M-W-G, 20 min) is the long metcon, alternating with Monday's short one.",
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warmup + jumps",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "5 min easy bike, hinge drill, empty-bar RDLs" },
+					{ "kind": "fixedSets", "movement": "box_jump", "sets": 5, "reps": 2 }
+				]
+			},
+			{
+				"name": "Deadlift 5/3/1 week 2 + FSL",
+				"kind": "strength",
+				"minutes": 18,
+				"hard": true,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "deadlift",
+						"trainingMax": 280,
+						"sets": [
+							{ "pct": 0.7, "reps": 3, "amrap": false },
+							{ "pct": 0.8, "reps": 3, "amrap": false },
+							{ "pct": 0.9, "reps": 3, "amrap": true },
+							{ "pct": 0.7, "reps": 5, "amrap": false },
+							{ "pct": 0.7, "reps": 5, "amrap": false },
+							{ "pct": 0.7, "reps": 5, "amrap": false },
+							{ "pct": 0.7, "reps": 5, "amrap": false },
+							{ "pct": 0.7, "reps": 5, "amrap": false }
+						]
+					}
+				],
+				"notes": "195x3, 225x3, 250x3+ for a rep PR, then FSL 5x5 at 195. Reset each rep, no touch-and-go."
+			},
+			{
+				"name": "AMRAP 20 triplet",
+				"kind": "metcon",
+				"minutes": 22,
+				"hard": true,
+				"prescriptions": [
+					{
+						"kind": "amrap",
+						"minutes": 20,
+						"movements": [
+							{ "movement": "bike", "meters": 400 },
+							{ "movement": "db_snatch", "load": 45, "reps": 12 },
+							{ "movement": "box_jump", "heightInches": 24, "reps": 12 }
+						]
+					}
+				],
+				"notes": "0.25 mi on the bike display. Steady, repeatable rounds, about 2:30 each. Moving the whole time beats sprinting."
+			},
+			{
+				"name": "Cooldown",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Easy walk, hip and hamstring stretch" }
+				]
+			}
+		]
+	},
+	{
+		"date": "2026-12-12",
+		"week": 2,
+		"title": "Long easy run + core",
+		"why": "FIRST long run at 10k pace plus 60-75 s/mi, all Z1 per Seiler. About 7.2 mi, just over the recent longest run of about 7, staying inside Frandsen's 10% single-run limit. Wendler core assistance follows.",
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warmup",
+				"kind": "warmup",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Brisk walk, leg swings" }
+				]
+			},
+			{
+				"name": "Long run",
+				"kind": "conditioning",
+				"minutes": 70,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "steady", "movement": "run", "minutes": 70 }
+				],
+				"notes": "9:35-9:50/mi, even effort. Finish feeling you could keep going."
+			},
+			{
+				"name": "Core",
+				"kind": "strength",
+				"minutes": 8,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "v_up", "sets": 3, "reps": 15 },
+					{ "kind": "fixedSets", "movement": "sit_up", "sets": 3, "reps": 20 }
+				],
+				"notes": "Quality reps; anchor the plank with the ab straps if needed"
+			},
+			{
+				"name": "Cooldown",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Walk, calf and hip stretch" }
+				]
+			}
+		]
+	}
+]
