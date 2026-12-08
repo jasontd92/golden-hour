@@ -6,9 +6,10 @@ import { readDocs, weekDays } from '../head-coach.ts';
 import { buildMessage, coachNames, outputSchema, stamp, weekMonday, type CoachRequest } from './context.ts';
 
 const docs = readDocs('.');
-const calendar = LocationCalendar.parse(JSON.parse(readFileSync('head-coach/locations.json', 'utf8')));
+// why: frozen first travel versions, so the pinned dates and options below do not move when the coach revises the live files
+const calendar = LocationCalendar.parse(JSON.parse(readFileSync('team/head-coach/samples/locations-travel-v1.json', 'utf8')));
 const week1 = PlanWeek.parse(JSON.parse(readFileSync('plan/week-01.json', 'utf8')));
-const week2 = PlanWeek.parse(JSON.parse(readFileSync('head-coach/weeks/week-02.json', 'utf8')));
+const week2 = PlanWeek.parse(JSON.parse(readFileSync('team/head-coach/samples/week-02-travel-v1.json', 'utf8')));
 const monday = weekMonday('2026-11-30', 2);
 const base = { week: 2, monday, days: weekDays(monday, calendar), prior: [week1] };
 const write: CoachRequest = { ...base, mode: 'write' };
