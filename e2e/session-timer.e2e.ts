@@ -1,6 +1,18 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './test.ts';
 import { captureEvidence } from './evidence.ts';
+import { servedSession } from './served-plan.ts';
+
+// why: these used week 2 (Fran Dec 7, AMRAP 10 Dec 11); the head coach replaces weeks, so each finds its session in the served plan
+const timed = new Set(['amrap', 'forTime', 'emom', 'intervals']);
+const amrapOnly = servedSession('an AMRAP over 5 min as its only timed work', (s) => {
+	const work = s.blocks.flatMap((b) => b.prescriptions).filter((p) => timed.has(p.kind));
+	return work.length === 1 && work[0]?.kind === 'amrap' && work[0].minutes > 5;
+});
+const amrapMinutes = amrapOnly.blocks.flatMap((b) => b.prescriptions).find((p) => p.kind === 'amrap')?.minutes ?? 0;
+const fran = servedSession('Fran with a 10 min cap', (s) =>
+	s.tests?.length === 1 && s.tests[0] === 'fran' && s.blocks.some((b) => b.prescriptions.some((p) => p.kind === 'forTime' && p.timeCapMinutes === 10))
+).date;
 
 const stepTitle = (page: Page) => page.locator('header .title');
 const timerBox = (page: Page) => page.getByRole('region', { name: 'Timer' });
@@ -119,15 +131,15 @@ test.describe('the Session step timer runs the timed block hands-free', () => {
 		await expect(timerBox(page).getByRole('button', { name: 'Reset' })).toBeVisible();
 	});
 
-	test('AMRAP 10 (Dec 11): one 10:00 countdown with no round counter (rules out per-minute phases)', async ({ page }) => {
-		await sessionStep(page, '2026-12-11');
+	test(`AMRAP ${amrapMinutes} (${amrapOnly.date}): one ${amrapMinutes}:00 countdown with no round counter (rules out per-minute phases)`, async ({ page }) => {
+		await sessionStep(page, amrapOnly.date);
 		await startTimer(page);
 		await page.clock.runFor(seconds(10));
-		await expect(shown(page)).toHaveText('10:00');
+		await expect(shown(page)).toHaveText(`${amrapMinutes}:00`);
 		await page.clock.runFor(seconds(5 * 60));
-		await expect(shown(page)).toHaveText('5:00');
+		await expect(shown(page)).toHaveText(`${amrapMinutes - 5}:00`);
 		await expect(timerBox(page)).not.toContainText(/\d+\/\d+/);
-		await page.clock.runFor(seconds(4 * 60 + 59));
+		await page.clock.runFor(seconds((amrapMinutes - 5) * 60 - 1));
 		await expect(shown(page)).toHaveText('0:01');
 		await page.clock.runFor(seconds(2));
 		await expect(timerBox(page).getByRole('button', { name: 'Reset' })).toBeVisible();
@@ -145,7 +157,7 @@ test.describe('the Session step timer runs the timed block hands-free', () => {
 
 test.describe('for time: Done stops the clock and fills the empty time', () => {
 	test('Fran: counts up, Done at 4:43 stops it and fills Time with 4:43 (rules out a countdown from the cap, a clock that keeps running, or no fill)', async ({ page }, testInfo) => {
-		await sessionStep(page, '2026-12-07');
+		await sessionStep(page, fran);
 		await expect(scoreBox(page)).toHaveValue('');
 		await startTimer(page);
 		await page.clock.runFor(seconds(10 + 30) - 500);
@@ -160,7 +172,7 @@ test.describe('for time: Done stops the clock and fills the empty time', () => {
 	});
 
 	test('Fran: Done while the clock reads 4:43 (half a second in) stops it at 4:43 and fills 4:43 (rules out rounding the stop up past what was on screen)', async ({ page }) => {
-		await sessionStep(page, '2026-12-07');
+		await sessionStep(page, fran);
 		await startTimer(page);
 		await page.clock.runFor(seconds(10 + 4 * 60 + 43));
 		await expect(shown(page)).toHaveText('4:43');
@@ -170,7 +182,7 @@ test.describe('for time: Done stops the clock and fills the empty time', () => {
 	});
 
 	test("Fran: a time already typed is kept when Done is tapped (rules out overwriting the athlete's own time)", async ({ page }) => {
-		await sessionStep(page, '2026-12-07');
+		await sessionStep(page, fran);
 		await scoreBox(page).fill('4:50');
 		await startTimer(page);
 		await page.clock.runFor(seconds(10 + 4 * 60 + 43) - 500);
@@ -180,7 +192,7 @@ test.describe('for time: Done stops the clock and fills the empty time', () => {
 	});
 
 	test('Fran: the clock stops at the 10:00 cap by itself and leaves Time empty (rules out filling a capped time as a finish)', async ({ page }) => {
-		await sessionStep(page, '2026-12-07');
+		await sessionStep(page, fran);
 		await startTimer(page);
 		await page.clock.runFor(seconds(10 + 9 * 60 + 59));
 		await expect(shown(page)).toHaveText('9:59');
@@ -215,7 +227,7 @@ test.describe('the timer runs from the stored start, so a reload keeps it; Reset
 	});
 
 	test('Fran stopped with Done and reloaded still reads 4:43, stopped (rules out losing the Done tap on reload)', async ({ page }) => {
-		await sessionStepAfterSets(page, '2026-12-07');
+		await sessionStepAfterSets(page, fran);
 		await startTimer(page);
 		await page.clock.runFor(seconds(10 + 4 * 60 + 43) - 500);
 		await tapDone(page);

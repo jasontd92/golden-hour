@@ -462,7 +462,8 @@ test.describe('the Friday clean and jerk single', () => {
 
 test.describe('the run text after Start', () => {
 	for (const [date, first, last] of [
-		['2026-12-09', 'Any symptom this morning: no session.', 'Another lap length:'],
+		// why: was Dec 9 (week 2, replaced by the head coach); Dec 2 is the same shape (one conditioning block of free text) in week 1, which is behind the athlete
+		['2026-12-02', 'First yes decides.', 'Write pace per rep, minutes and label in the note.'],
 		['2027-01-12', '1.5 mi easy, no faster than 10:04/mi', 'Pain or calf tightness: stop, walk home, log it.']
 	] as const) {
 		test(`${date}: is above the effort buttons and gone once saved (rules out it below the buttons, on run-only days, or beside the saved session)`, async ({ page }, testInfo) => {
@@ -488,7 +489,8 @@ test.describe('the run text after Start', () => {
 	}
 
 	test('is not shown on a day without a run (rules out an empty box, or lifting lines)', async ({ page }) => {
-		await openOn(page, '2026-12-07', '/log/2026-12-07');
+		// why: was Dec 7 (week 2, replaced by the head coach); Dec 1 (press + pull-ups, no run) is in week 1, which is behind the athlete
+		await openOn(page, '2026-12-01', '/log/2026-12-01');
 		await expect(page.getByRole('button', { name: 'Done' })).toBeVisible();
 		await throughTheSets(page);
 		await expect(efforts(page).first()).toBeVisible();
