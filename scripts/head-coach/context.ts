@@ -93,5 +93,5 @@ export const stamp = (evolution: number, sessions: unknown[]) =>
 	sessions.map((s) => {
 		const session = s as { date: string; week: number };
 		const id = `evo${evolution}-w${String(session.week).padStart(2, '0')}-${weekday(session.date)}`;
-		return { id, ...session, signedBy: [] };
+		return { ...session, id, signedBy: [] };
 	});
