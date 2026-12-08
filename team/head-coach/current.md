@@ -17,7 +17,7 @@ Facts the head coach needs beyond `team/athlete.md`. Update this file, not the p
 ## Recent training
 - Running in the four weeks before the block: about 5-10 miles a week, biggest week about 12 miles, longest run about 7 miles.
 - Week 1 (2026-11-30 to 12-05) was the committee plan: Monday missed (unwell, recovered by Tuesday), then several more days missed for travel. The athlete found the sessions they did lighter in volume and intensity than expected.
-- Week 2 (2026-12-07 to 12-12): travelling Monday to Thursday, home late Thursday night. One of the travel days can be spent in a globo gym; the others are running paths only. Locations per date are in `head-coach/locations.json`.
+- Week 2 (2026-12-07 to 12-12): Monday is done: the athlete did the committee's Squat + Fran session as written. Travelling Tuesday to Thursday, home late Thursday night. One of those days can be spent in a globo gym; the others are running paths only. Locations per date are in `head-coach/locations.json`.
 
 ## Equipment notes
 - 2.5 lb plates at home. No flat bench at home.
