@@ -3,8 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { PlanWeek, type PlanSession } from '#lib/domain/plan.ts';
 import { mergeRevision, readCalendar, validationProblems, weekDays } from './head-coach.ts';
 
-const committee2 = PlanWeek.parse(JSON.parse(readFileSync('plan/week-02.json', 'utf8')));
-const coach2 = PlanWeek.parse(JSON.parse(readFileSync('head-coach/weeks/week-02.json', 'utf8')));
+const readWeek = (file: string) => PlanWeek.parse(JSON.parse(readFileSync(file, 'utf8')));
+const committee2 = readWeek('plan/week-02.json');
+// why: counted and pinned claims use the frozen first travel version; the live week keeps changing as the coach revises it
+const coach2 = readWeek('team/head-coach/samples/week-02-travel-v1.json');
+const v1Calendar = 'team/head-coach/samples/locations-travel-v1.json';
 const from = (sessions: PlanSession[], date: string) => sessions.filter((s) => s.date >= date);
 
 describe('mergeRevision', () => {
@@ -38,14 +41,14 @@ describe('mergeRevision', () => {
 	});
 });
 
-describe('validationProblems on the real week and calendar', () => {
-	const calendar = readCalendar();
+describe('validationProblems on the frozen first travel week and calendar', () => {
+	const calendar = readCalendar(v1Calendar);
 
-	it('head-coach week 2 passes loads, calendar and equipment (rules out the script rejecting its own committed output)', () => {
+	it('the v1 head-coach week 2 passes loads, calendar and equipment against the v1 calendar (rules out the script rejecting its own output)', () => {
 		expect(validationProblems(coach2, calendar)).toEqual([]);
 	});
 
-	it('the committee week 2 (all at home, Dec 7-10 globo or outdoor) fails on the calendar (rules out validation that skips the calendar)', () => {
+	it('the committee week 2 (all at home; the v1 calendar has Dec 7-10 globo or outdoor) fails on the calendar (rules out validation that skips the calendar)', () => {
 		expect(validationProblems(committee2, calendar).length).toBeGreaterThan(0);
 	});
 
@@ -62,5 +65,21 @@ describe('validationProblems on the real week and calendar', () => {
 
 	it('a missing calendar file means every day is home (rules out crashing when no travel is planned)', () => {
 		expect(readCalendar('head-coach/does-not-exist.json')).toEqual({});
+	});
+});
+
+describe('the live head-coach week 2 (invariants only; the coach keeps revising it)', () => {
+	const live = readWeek('head-coach/weeks/week-02.json');
+
+	it('passes loads, calendar and equipment against the live calendar (rules out committing a revision the validator would reject)', () => {
+		expect(validationProblems(live, readCalendar())).toEqual([]);
+	});
+
+	it('Monday is the committee Monday the athlete logged, same id and content (rules out a revision that rewrites or re-ids a done day, detaching its log)', () => {
+		const committeeMonday = committee2.find((s) => s.date === '2026-12-07');
+		expect(committeeMonday?.id).toBe('evo5-w02-mon');
+		expect(live.find((s) => s.date === '2026-12-07')).toEqual(committeeMonday);
+		// why: the v1 Monday (Squat + Press + Couplet at globo) is the wrong revision this check must catch
+		expect(coach2.find((s) => s.date === '2026-12-07')).not.toEqual(committeeMonday);
 	});
 });
