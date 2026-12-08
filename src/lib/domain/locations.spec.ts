@@ -8,7 +8,10 @@ const readWeek = (file: string) => PlanWeek.parse(JSON.parse(readFileSync(file, 
 const committeeWeeks = readdirSync('plan')
 	.filter((f) => /^week-\d{2}\.json$/.test(f))
 	.map((f) => `plan/${f}`);
-const headCoachWeek2 = readWeek('head-coach/weeks/week-02.json');
+// why: pinned claims use the frozen first travel versions; the live files are checked for invariants only
+const headCoachWeek2 = readWeek('team/head-coach/samples/week-02-travel-v1.json');
+const liveWeek2 = readWeek('head-coach/weeks/week-02.json');
+const readCalendarFile = (file: string) => LocationCalendar.parse(JSON.parse(readFileSync(file, 'utf8')));
 
 const session = (location: Location, ...prescriptions: Prescription[]): PlanSession => ({
 	id: 'evo5-w02-mon',
@@ -108,11 +111,12 @@ describe('equipmentProblems on real plans', () => {
 		expect(readWeek(file).flatMap(equipmentProblems)).toEqual([]);
 	});
 
-	it('head-coach week 2 yields no problems (rules out a validator that rejects real travel weeks)', () => {
+	it('head-coach week 2, v1 and live, yields no problems (rules out a validator that rejects real travel weeks)', () => {
 		expect(headCoachWeek2.flatMap(equipmentProblems)).toEqual([]);
+		expect(liveWeek2.flatMap(equipmentProblems)).toEqual([]);
 	});
 
-	it('head-coach week 2: Monday is at the globo gym, Tuesday to Thursday outdoors (the real travel case)', () => {
+	it('head-coach week 2 v1: Monday is at the globo gym, Tuesday to Thursday outdoors (the real travel case)', () => {
 		const where = Object.fromEntries(headCoachWeek2.map((s) => [s.date, s.location]));
 		expect(where).toMatchObject({ '2026-12-07': 'globo', '2026-12-08': 'outdoor', '2026-12-09': 'outdoor', '2026-12-10': 'outdoor' });
 	});
@@ -125,10 +129,15 @@ describe('equipmentProblems on real plans', () => {
 });
 
 describe('location calendar', () => {
-	const calendar = LocationCalendar.parse(JSON.parse(readFileSync('head-coach/locations.json', 'utf8')));
+	const calendar = readCalendarFile('team/head-coach/samples/locations-travel-v1.json');
 
-	it('the real head-coach/locations.json parses (rules out a calendar the script cannot read)', () => {
+	it('the v1 travel calendar parses with Dec 7 as globo or outdoor (rules out a calendar the script cannot read)', () => {
 		expect(calendar['2026-12-07']).toEqual(['globo', 'outdoor']);
+	});
+
+	it('the live head-coach/locations.json parses and the live week 2 fits it (rules out committing a calendar or week the script rejects)', () => {
+		expect(LocationCalendar.safeParse(JSON.parse(readFileSync('head-coach/locations.json', 'utf8'))).success).toBe(true);
+		expect(calendarProblems(liveWeek2, readCalendarFile('head-coach/locations.json'))).toEqual([]);
 	});
 
 	it('a date maps to one location or to a list of choices', () => {
@@ -147,7 +156,7 @@ describe('location calendar', () => {
 		expect(LocationCalendar.safeParse({ Monday: 'hotel' }).success).toBe(false);
 	});
 
-	it('calendarProblems: real head-coach week 2 fits the real calendar (rules out a check that rejects allowed choices)', () => {
+	it('calendarProblems: v1 head-coach week 2 fits the v1 calendar (rules out a check that rejects allowed choices)', () => {
 		expect(calendarProblems(headCoachWeek2, calendar)).toEqual([]);
 	});
 
@@ -162,7 +171,7 @@ describe('location calendar', () => {
 		expect(calendarProblems([{ ...tuesday, location: 'home' }], calendar)).toHaveLength(1);
 	});
 
-	it('the committee plan (all at home) breaks the travel calendar on Dec 7-10 (rules out a calendar check that ignores the calendar)', () => {
+	it('the committee plan (all at home) breaks the v1 travel calendar on Dec 7-10 (rules out a calendar check that ignores the calendar)', () => {
 		const committee2 = readWeek('plan/week-02.json');
 		const flagged = calendarProblems(committee2, calendar).map((p) => p.slice(0, 10));
 		expect(flagged).toEqual(committee2.map((s) => s.date).filter((d) => d >= '2026-12-07' && d <= '2026-12-10'));
