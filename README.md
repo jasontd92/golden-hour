@@ -14,13 +14,13 @@ pnpm ledger     # per check: what it caught, what it cost, what got past it
 
 ## Head coach
 
-One model call writes each training week; the six coach profiles in `profiles/` are its methodology, each owning one domain (see `prompts/head-coach.md`). Weeks are typed `PlanSession` JSON in `plan/coach/`.
+One model call writes each training week; the six coach profiles in `profiles/` are its methodology, each owning one domain (see `prompts/head-coach.md`). Weeks are typed `PlanSession` JSON in `head-coach/weeks/`.
 
 ```sh
 pnpm head-coach write --week 2                     # write a week (Opus, about $0.75)
 pnpm head-coach revise --week 2 --note "missed Mon-Tue, hotel gym Wed-Thu"   # rewrite from the change on (about $0.60)
-pnpm head-coach:judge plan/coach/week-02.json      # temperament judge: fidelity, challenge, purpose, coherence, voice (Sonnet)
+pnpm head-coach:judge head-coach/weeks/week-02.json      # temperament judge: fidelity, challenge, purpose, coherence, voice (Sonnet)
 pnpm head-coach:recall                             # do the profiles still state their doses? (Haiku, about $0.03)
 ```
 
-Facts that change (benchmarks, recent training, equipment) live in `team/head-coach/current.md`; the athlete brief is `team/athlete.md`. Each run prints the week's dose (hard minutes, PR sets, run miles, hedge count) from `scripts/coach/dose.ts`.
+Where you will be goes in `head-coach/locations.json` (a date, then one location or a list for the coach to choose from); each location's equipment is `src/lib/domain/locations.ts`, and a week that uses equipment its location lacks is rejected. A week in `head-coach/weeks/` replaces that week of the generated plan in the app. Facts that change (benchmarks, recent training) live in `team/head-coach/current.md`; the athlete brief is `team/athlete.md`. Each run prints the week's dose (hard minutes, PR sets, run miles, hedge count) from `scripts/head-coach/dose.ts`.

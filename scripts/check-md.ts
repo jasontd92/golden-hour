@@ -4,6 +4,7 @@ import { listRepoFiles, report } from './repo-files.ts';
 export const markdownAllowlist = [
 	'README.md',
 	'AGENTS.md',
+	'DESIGN.md',
 	'CLAUDE.md',
 	'.claude/agents/**',
 	'data/README.md',

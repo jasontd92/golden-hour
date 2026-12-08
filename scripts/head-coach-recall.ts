@@ -19,7 +19,7 @@ const answerSchema = { type: 'object', properties: { answer: { type: 'string' } 
 
 if (import.meta.main) {
 	const { values } = parseArgs({ options: { model: { type: 'string', default: 'haiku' } } });
-	const cases = z.array(RecallCase).parse(JSON.parse(readFileSync('scripts/coach/recall.json', 'utf8')));
+	const cases = z.array(RecallCase).parse(JSON.parse(readFileSync('scripts/head-coach/recall.json', 'utf8')));
 	let cost = 0;
 	let passed = 0;
 	for (const item of cases) {

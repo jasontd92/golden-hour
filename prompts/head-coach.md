@@ -26,7 +26,8 @@ A week is a JSON array of sessions matching the schema you are given.
 - Prescriptions use real numbers: loads in pounds rounded to 5 (2.5 for the press), paces implied by distances and times. Use `percentSets` with the training max for main lifts, `amrap: true` where the method calls for a PR set.
 - Write the prescription, not contingencies. The athlete is a CrossFit coach and scales their own training. Leave out illness, pain and fatigue protocols and alternate versions of a workout, unless the equipment at that location needs a substitute.
 - Minutes per block are honest estimates; their sum is the session length.
-- `location` is `home` unless the session needs rec-center equipment (rower, track).
+- Each block's `coach` is the coach whose method it applies.
+- `location` is where the athlete will be that day. The `<where>` section lists each date's location, or the choices for that date, and what each place has. Program only what that place has; equipment it has only sometimes is not something to plan on. When a date offers a choice, pick the one that serves the week best and say why in `why`.
 
 ## Rewriting a week
 When you are given the current week and a change (missed days, travel, different equipment, feedback on dose or intensity), return the days from the change onward. Keep what the week was for: decide which sessions matter most this week, keep those (moved if needed), and let the rest go. Do not double up sessions to catch up. Feedback on dose or intensity is evidence about the athlete; apply it through the owning coach's method.

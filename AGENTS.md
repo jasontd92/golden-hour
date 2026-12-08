@@ -27,3 +27,6 @@ A reviewer flags a behaviour change that skipped the oracle, and tests that woul
 
 ## Coach sign-off
 Plan text is signed by its coaches at its exact rendered text and frozen; `pnpm check` fails on unsigned text. The process and every `pnpm coach` command: `team/protocol.md`, "After approval".
+
+## Design
+`DESIGN.md` is the design manifesto. It changes only through a pull request held with `ceo-review`; agents follow it and may propose edits, never make them unilaterally.

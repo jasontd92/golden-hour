@@ -1,4 +1,5 @@
-import type { PlanSession } from '#lib/domain/plan.ts';
+import { equipment } from '#lib/domain/locations.ts';
+import type { Location, PlanSession } from '#lib/domain/plan.ts';
 
 export const coachNames = ['wendler', 'nick-bare', 'glassman-crossfit', 'seiler', 'first-running-frequency', 'hinshaw'] as const;
 
@@ -9,9 +10,21 @@ export interface CoachDocs {
 	extra?: string;
 }
 
+export interface Day {
+	date: string;
+	options: Location[];
+}
+
+interface Week {
+	week: number;
+	monday: string;
+	days: Day[];
+	prior: PlanSession[][];
+}
+
 export type CoachRequest =
-	| { mode: 'write'; week: number; monday: string; prior: PlanSession[][]; note?: string }
-	| { mode: 'revise'; week: number; monday: string; prior: PlanSession[][]; current: PlanSession[]; note: string };
+	| (Week & { mode: 'write'; note?: string })
+	| (Week & { mode: 'revise'; current: PlanSession[]; note: string });
 
 const dayMs = 86_400_000;
 
@@ -24,13 +37,25 @@ const section = (tag: string, body: string, attrs = '') => `<${tag}${attrs}>\n${
 
 const json = (value: unknown) => JSON.stringify(value);
 
+const weekdays = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
+
+export const weekday = (date: string) => weekdays[new Date(`${date}T00:00:00Z`).getUTCDay()] ?? 'mon';
+
+export function whereSection(days: Day[]): string {
+	const used = [...new Set(days.flatMap((d) => d.options))];
+	const lines = days.map((d) => `${d.date} (${weekday(d.date)}): ${d.options.join(' or ')}`);
+	const kit = used.map((l) => `${l}: ${equipment[l].summary}`);
+	return section('where', `${lines.join('\n')}\n\nEquipment:\n${kit.join('\n')}`);
+}
+
 export function buildMessage(request: CoachRequest, docs: CoachDocs): string {
 	const parts = [
 		section('athlete', docs.athlete),
 		section('current_state', docs.current),
 		...Object.entries(docs.profiles).map(([name, text]) => section('profile', text, ` name="${name}"`)),
 		...(docs.extra ? [section('additional_guidance', docs.extra)] : []),
-		...request.prior.map((week) => section('written_week', json(week), ` number="${week[0]?.week ?? '?'}"`))
+		...request.prior.map((week) => section('written_week', json(week), ` number="${week[0]?.week ?? '?'}"`)),
+		whereSection(request.days)
 	];
 	const saturday = addDays(request.monday, 5);
 	const task =
@@ -41,12 +66,32 @@ export function buildMessage(request: CoachRequest, docs: CoachDocs): string {
 	return `${parts.join('\n\n')}\n\n${task}${note}\n\nReturn {"sessions": [...]} matching the schema.`;
 }
 
+const filledByCode = ['id', 'signedBy'];
+
+interface ObjectSchema {
+	properties: Record<string, unknown>;
+	required: string[];
+}
+
 export function outputSchema(planWeekSchema: Record<string, unknown>) {
 	const { $id: _id, $schema: _schema, ...week } = planWeekSchema;
+	const items = week.items as ObjectSchema;
+	const session = {
+		...items,
+		properties: Object.fromEntries(Object.entries(items.properties).filter(([key]) => !filledByCode.includes(key))),
+		required: items.required.filter((key) => !filledByCode.includes(key))
+	};
 	return {
 		type: 'object',
-		properties: { sessions: week },
+		properties: { sessions: { ...week, items: session } },
 		required: ['sessions'],
 		additionalProperties: false
 	};
 }
+
+export const stamp = (evolution: number, sessions: unknown[]) =>
+	sessions.map((s) => {
+		const session = s as { date: string; week: number };
+		const id = `evo${evolution}-w${String(session.week).padStart(2, '0')}-${weekday(session.date)}`;
+		return { id, ...session, signedBy: [] };
+	});

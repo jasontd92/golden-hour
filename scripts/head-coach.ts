@@ -2,13 +2,26 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
+import { LocationCalendar, calendarProblems, equipmentProblems, optionsFor } from '#lib/domain/locations.ts';
 import { PlanWeek, type PlanSession } from '#lib/domain/plan.ts';
-import { buildMessage, coachNames, outputSchema, weekMonday, type CoachDocs, type CoachRequest } from './coach/context.ts';
-import { implausibleLoads, weekDose } from './coach/dose.ts';
+import { addDays, buildMessage, coachNames, outputSchema, stamp, weekMonday, type CoachDocs, type CoachRequest } from './head-coach/context.ts';
+import { implausibleLoads, weekDose } from './head-coach/dose.ts';
 import { compactJson, weekFileName } from './plan-generate.ts';
 
 export const blockStart = '2026-11-30';
-export const coachPlanDir = 'plan/coach';
+export const evolution = 5;
+export const coachPlanDir = 'head-coach/weeks';
+export const calendarFile = 'head-coach/locations.json';
+
+export const readCalendar = (file = calendarFile): LocationCalendar =>
+	existsSync(file) ? LocationCalendar.parse(JSON.parse(readFileSync(file, 'utf8'))) : {};
+
+export const weekDays = (monday: string, calendar: LocationCalendar) =>
+	[0, 1, 2, 3, 4, 5].map((n) => addDays(monday, n)).map((date) => ({ date, options: optionsFor(calendar, date) }));
+
+export function validationProblems(sessions: PlanSession[], calendar: LocationCalendar): string[] {
+	return [...implausibleLoads(sessions), ...calendarProblems(sessions, calendar), ...sessions.flatMap(equipmentProblems)];
+}
 export const promptFile = 'prompts/head-coach.md';
 
 export interface ClaudeResult {
@@ -61,8 +74,8 @@ export function readWeek(file: string): PlanSession[] {
 export function priorWeeks(dir: string, week: number, keep = 3): PlanSession[][] {
 	const weeks: PlanSession[][] = [];
 	for (let n = Math.max(1, week - keep); n < week; n++) {
-		const file = path.join(dir, weekFileName(n));
-		if (existsSync(file)) weeks.push(readWeek(file));
+		const file = [path.join(dir, weekFileName(n)), path.join('plan', weekFileName(n))].find((f) => existsSync(f));
+		if (file) weeks.push(readWeek(file));
 	}
 	return weeks;
 }
@@ -74,7 +87,7 @@ export interface CoachRun {
 	attempts: number;
 }
 
-export function coach(request: CoachRequest, docs: CoachDocs, model: string, system = promptFile): CoachRun {
+export function coach(request: CoachRequest, docs: CoachDocs, calendar: LocationCalendar, model: string, system = promptFile): CoachRun {
 	const schema = outputSchema(JSON.parse(readFileSync('schemas/plan-week.json', 'utf8')) as Record<string, unknown>);
 	let message = buildMessage(request, docs);
 	let costUsd = 0;
@@ -83,8 +96,9 @@ export function coach(request: CoachRequest, docs: CoachDocs, model: string, sys
 		const result = runClaude(message, { file: system }, schema, model);
 		costUsd += result.costUsd;
 		seconds += result.seconds;
-		const parsed = PlanWeek.safeParse((result.output as { sessions?: unknown }).sessions);
-		const problems = parsed.success ? implausibleLoads(parsed.data) : [parsed.error.message];
+		const raw = (result.output as { sessions?: unknown[] }).sessions ?? [];
+		const parsed = PlanWeek.safeParse(stamp(evolution, raw));
+		const problems = parsed.success ? validationProblems(parsed.data, calendar) : [parsed.error.message];
 		if (parsed.success && problems.length === 0) return { sessions: parsed.data, costUsd, seconds, attempts: attempt };
 		message += `\n\nYour last answer failed validation:\n${problems.join('\n')}\nReturn the corrected week.`;
 	}
@@ -117,14 +131,16 @@ if (import.meta.main) {
 		process.exit(2);
 	}
 	const monday = weekMonday(blockStart, week);
-	const prior = priorWeeks(values.out, week);
+	const calendar = readCalendar();
+	const base = { week, monday, days: weekDays(monday, calendar), prior: priorWeeks(values.out, week) };
 	const file = path.join(values.out, weekFileName(week));
+	const current = [file, path.join('plan', weekFileName(week))].find((f) => existsSync(f));
 	const request: CoachRequest =
 		mode === 'write'
-			? { mode, week, monday, prior, ...(values.note ? { note: values.note } : {}) }
-			: { mode, week, monday, prior, current: readWeek(file), note: values.note ?? '' };
+			? { ...base, mode, ...(values.note ? { note: values.note } : {}) }
+			: { ...base, mode, current: current ? readWeek(current) : [], note: values.note ?? '' };
 	const docs = readDocs('.', { ...(values.brief ? { brief: values.brief } : {}), ...(values.extra ? { extra: values.extra } : {}) });
-	const run = coach(request, docs, values.model, values.system);
+	const run = coach(request, docs, calendar, values.model, values.system);
 	const sessions = request.mode === 'revise' ? mergeRevision(request.current, run.sessions) : run.sessions;
 	mkdirSync(values.out, { recursive: true });
 	writeFileSync(file, `${compactJson(PlanWeek.parse(sessions))}\n`);
