@@ -62,7 +62,10 @@
 			"type": "string",
 			"enum": [
 				"home",
-				"rec"
+				"rec",
+				"globo",
+				"hotel",
+				"outdoor"
 			]
 		},
 		"blocks": {

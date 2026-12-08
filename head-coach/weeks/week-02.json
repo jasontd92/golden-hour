@@ -1,0 +1,383 @@
+[
+	{
+		"id": "evo5-w02-mon",
+		"date": "2026-12-07",
+		"week": 2,
+		"title": "Squat + Press + Couplet",
+		"why": "Globo Monday puts squat and press four days before Friday's deadlift, and Wednesday's hard run isn't the day before a leg lift (Wendler). This repeats the missed 5s wave with PR sets and FSL 5x5. A Glassman couplet under 10 min follows the squats.",
+		"signedBy": [],
+		"location": "globo",
+		"blocks": [
+			{
+				"name": "Warm-up",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "5 min easy on any cardio machine, then hip and shoulder openers. 12 broad jumps (4x3), stepping back between. Then empty-bar squats building to the first work set." }
+				],
+				"coach": "wendler"
+			},
+			{
+				"name": "Back squat",
+				"kind": "strength",
+				"minutes": 16,
+				"hard": true,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "back_squat",
+						"trainingMax": 215,
+						"sets": [
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.75, "reps": 5, "amrap": false },
+							{ "pct": 0.85, "reps": 5, "amrap": true }
+						]
+					},
+					{
+						"kind": "percentSets",
+						"lift": "back_squat",
+						"trainingMax": 215,
+						"sets": [
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false }
+						]
+					}
+				],
+				"notes": "Top set is a rep PR attempt: go for it, but leave a clean rep in the tank. FSL sets crisp, 60-90 s rest.",
+				"coach": "wendler"
+			},
+			{
+				"name": "Shoulder press",
+				"kind": "strength",
+				"minutes": 14,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "shoulder_press",
+						"trainingMax": 135,
+						"sets": [
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.75, "reps": 5, "amrap": false },
+							{ "pct": 0.85, "reps": 5, "amrap": true }
+						]
+					},
+					{
+						"kind": "percentSets",
+						"lift": "shoulder_press",
+						"trainingMax": 135,
+						"sets": [
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false }
+						]
+					}
+				],
+				"notes": "5+ set for a rep PR with no layback. FSL 5x5 at the first-set weight, 60 s rest.",
+				"coach": "wendler"
+			},
+			{
+				"name": "Snatch / pull-up couplet",
+				"kind": "metcon",
+				"minutes": 10,
+				"hard": true,
+				"prescriptions": [
+					{
+						"kind": "forTime",
+						"rounds": 3,
+						"timeCapMinutes": 9,
+						"movements": [
+							{ "movement": "db_snatch", "load": 50, "reps": 15 },
+							{ "movement": "pull_up", "reps": 10 }
+						]
+					},
+					{ "kind": "freeText", "text": "Alternate arms on the snatches, 50 lb DB. Score the time." }
+				],
+				"notes": "Round 1 hard but possible. Snatches unbroken; break pull-ups early, in quick sets. Kipping is allowed. Expect 6-8 min.",
+				"coach": "glassman"
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Easy walk or spin, then hips, lats and thoracic stretch." }
+				],
+				"coach": "glassman"
+			}
+		]
+	},
+	{
+		"id": "evo5-w02-tue",
+		"date": "2026-12-08",
+		"week": 2,
+		"title": "Easy run + Trunk",
+		"why": "An easy run the day after squats, as part of Seiler's easy majority, held at true talk pace. FIRST: its job is aerobic volume ahead of Wednesday's speed. The trunk work covers Wendler's core category.",
+		"signedBy": [],
+		"location": "outdoor",
+		"blocks": [
+			{
+				"name": "Easy run",
+				"kind": "conditioning",
+				"minutes": 36,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "steady", "movement": "run", "minutes": 36 }
+				],
+				"notes": "3.5 mi at 10:00/mi or slower, full sentences throughout. The first 10 min are the warm-up.",
+				"coach": "seiler"
+			},
+			{
+				"name": "Trunk",
+				"kind": "strength",
+				"minutes": 12,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "v_up", "sets": 3, "reps": 15, "repsTo": 20 },
+					{ "kind": "fixedSets", "movement": "plank", "sets": 3, "reps": 1, "caption": "60 s hold" },
+					{ "kind": "freeText", "text": "Alternate v-ups and plank. Rest 45 s." }
+				],
+				"notes": "Controlled reps, near failure on the last set of each.",
+				"coach": "bare"
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Walk, then calves, hips and hamstrings." }
+				],
+				"coach": "seiler"
+			}
+		]
+	},
+	{
+		"id": "evo5-w02-wed",
+		"date": "2026-12-09",
+		"week": 2,
+		"title": "5 x 800 m",
+		"why": "The week's quality run. Paces follow FIRST's 10k-based speed table (from the 53:03 10k) at Hinshaw's 800 m gear, between 10k and mile pace. It is the second of three hard sessions, Seiler's ceiling, and comes two days before the deadlift.",
+		"signedBy": [],
+		"location": "outdoor",
+		"blocks": [
+			{
+				"name": "Warm-up",
+				"kind": "warmup",
+				"minutes": 14,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "1 mi easy, then drills, then 4 x 20 s strides at 800 pace with a walk back." }
+				],
+				"coach": "hinshaw"
+			},
+			{
+				"name": "800 m repeats",
+				"kind": "conditioning",
+				"minutes": 28,
+				"hard": true,
+				"prescriptions": [
+					{
+						"kind": "intervals",
+						"rounds": 5,
+						"restSeconds": 120,
+						"movements": [
+							{ "movement": "run", "meters": 800 }
+						]
+					},
+					{ "kind": "freeText", "text": "2 min easy jog between reps. Use a GPS-measured flat stretch of path." }
+				],
+				"notes": "Each 800 in 3:50-3:55 (7:40-7:50/mi). Rep 5 should match rep 1. A rep 1 s too fast costs later.",
+				"coach": "hinshaw"
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 8,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "0.5 mi easy jog, then walk and stretch." }
+				],
+				"coach": "seiler"
+			}
+		]
+	},
+	{
+		"id": "evo5-w02-thu",
+		"date": "2026-12-10",
+		"week": 2,
+		"title": "Gymnastics skill day",
+		"why": "No run today: Wendler never conditions the day before a lower-body lift, so Friday's deadlift gets fresh legs, and FIRST's 3 runs still stand. A Glassman single-element day: L-sit and handstand practice, with push-up volume for Bare's push work.",
+		"signedBy": [],
+		"location": "outdoor",
+		"blocks": [
+			{
+				"name": "Warm-up",
+				"kind": "warmup",
+				"minutes": 8,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Wrist and shoulder prep, 2 x 10 scap push-ups, 2 x 20 s hollow hold, 10 air squats." }
+				],
+				"coach": "glassman"
+			},
+			{
+				"name": "L-sit + handstand",
+				"kind": "skill",
+				"minutes": 16,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "L-sit from the floor (hands on the ground or a curb): 6 holds of 10-15 s, 90 s rest. Tuck one leg when the full L fails, and log the best straight-leg hold." },
+					{ "kind": "freeText", "text": "Handstand: 10 min of kick-up practice on grass. Hold each attempt as long as the line stays tight, and log the best." }
+				],
+				"notes": "Long, deliberate rest. Quality positions only; stop each hold as soon as the shape breaks.",
+				"coach": "glassman"
+			},
+			{
+				"name": "Push-ups",
+				"kind": "strength",
+				"minutes": 10,
+				"hard": false,
+				"restSeconds": 60,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "push_up", "sets": 5, "reps": 15, "repsTo": 20 }
+				],
+				"notes": "Chest to ground on every rep. Last set within 1-2 reps of failure.",
+				"coach": "bare"
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Walk, then hip flexor, pec and wrist stretches." }
+				],
+				"coach": "glassman"
+			}
+		]
+	},
+	{
+		"id": "evo5-w02-fri",
+		"date": "2026-12-11",
+		"week": 2,
+		"title": "Deadlift + Triplet",
+		"why": "Wendler's 5s wave on the deadlift, with a 5+ PR set and FSL 5x5. Hard conditioning comes after the deadlift, as Wendler places it. A Glassman 20-min triplet covers the longer time domain. This is the third hard session; Saturday stays easy.",
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warm-up",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "5 min easy assault bike, then hip hinge prep. 12 box jumps (4x3, 24 in, step down), then deadlift warm-up sets." }
+				],
+				"coach": "wendler"
+			},
+			{
+				"name": "Deadlift",
+				"kind": "strength",
+				"minutes": 16,
+				"hard": true,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "deadlift",
+						"trainingMax": 280,
+						"sets": [
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.75, "reps": 5, "amrap": false },
+							{ "pct": 0.85, "reps": 5, "amrap": true }
+						]
+					},
+					{
+						"kind": "percentSets",
+						"lift": "deadlift",
+						"trainingMax": 280,
+						"sets": [
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false }
+						]
+					}
+				],
+				"notes": "Top set is a rep PR attempt, with every rep reset and clean. FSL at the first-set weight, 60-90 s rest.",
+				"coach": "wendler"
+			},
+			{
+				"name": "Triplet AMRAP 20",
+				"kind": "metcon",
+				"minutes": 22,
+				"hard": true,
+				"prescriptions": [
+					{
+						"kind": "amrap",
+						"minutes": 20,
+						"movements": [
+							{ "movement": "bike", "meters": 402.336 },
+							{ "movement": "toes_to_bar", "reps": 10 },
+							{ "movement": "devils_press", "load": 35, "reps": 8 }
+						]
+					},
+					{ "kind": "freeText", "text": "0.25 mi on the assault bike, 35 lb DBs. Score rounds plus reps." }
+				],
+				"notes": "A steady, repeatable pace: each round within 10 s of round 1. Toes-to-bar in 1-2 sets, devil's press unbroken.",
+				"coach": "glassman"
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Easy walk, then hamstrings, lats and low back." }
+				],
+				"coach": "glassman"
+			}
+		]
+	},
+	{
+		"id": "evo5-w02-sat",
+		"date": "2026-12-12",
+		"week": 2,
+		"title": "Long run",
+		"why": "FIRST long run, the longest of the block so far but under 10% beyond the roughly 7 mi run in the last 30 days (Frandsen). It runs at Seiler's easy intensity, with the talk test overriding FIRST's faster long-run pace. Saturday is the one longer day.",
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Long run",
+				"kind": "conditioning",
+				"minutes": 62,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "steady", "movement": "run", "minutes": 62 },
+					{ "kind": "freeText", "text": "6 mi. Log miles, minutes, average pace and session RPE." }
+				],
+				"notes": "6 mi at 9:45-10:15/mi, full sentences the whole way. Flat or rolling road, or the treadmill at 1%.",
+				"coach": "first"
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Walk, then calves, hips and hamstrings." }
+				],
+				"coach": "first"
+			}
+		]
+	}
+]

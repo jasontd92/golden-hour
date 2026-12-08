@@ -2,8 +2,12 @@ import { readFileSync } from 'node:fs';
 import { disclosure, expect, expectDisclosure, hydrated, openDisclosure, test } from './test.ts';
 import { openOn } from './clock.ts';
 import { captureEvidence } from './evidence.ts';
+import { servedSession } from './served-plan.ts';
+import type { Prescription } from '../src/lib/domain/plan.ts';
 
-const whyWeekTwo = 'First squat of the block';
+// why: was Dec 7 (week 2, replaced by the head coach); Dec 4 is in week 1, behind the athlete, and signed by Wendler and Glassman like Dec 7
+const whySession = 'Learn the metcon load on a light single';
+const whyDate = '2026-12-04';
 
 test('before the plan starts, Today shows the first session, Tue Dec 1, with its date', async ({ page }, testInfo) => {
 	await openOn(page, '2026-11-17');
@@ -79,10 +83,16 @@ test('a block without coach detail has no More', async ({ page }) => {
 	await expect(disclosure(coolDown.locator('xpath=..'), /^More$/)).toHaveCount(0);
 });
 
+// why: was Dec 11's 0.2 mi bike (week 2); the head coach replaces weeks, so the first served bike under a mile is used, shown to 2 decimals
 test('fractional miles read as miles', async ({ page }) => {
-	await openOn(page, '2026-12-11');
-	await openDisclosure(page, /^Metcon/);
-	await expect(page.getByText('0.2 mi bike', { exact: true })).toBeVisible();
+	const under = (p: Prescription) => ('movements' in p ? p.movements : []).find((m) => m.movement === 'bike' && 'meters' in m && m.meters < 1609);
+	const session = servedSession('a bike distance under a mile', (s) => s.blocks.some((b) => b.prescriptions.some(under)));
+	const block = session.blocks.find((b) => b.prescriptions.some(under));
+	const work = block?.prescriptions.map(under).find((m) => m !== undefined);
+	const meters = work && 'meters' in work ? work.meters : 0;
+	await openOn(page, session.date);
+	await openDisclosure(page, new RegExp(`^${(block?.name ?? '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+	await expect(page.getByText(`${Math.round((meters / 1609.344) * 100) / 100} mi bike`, { exact: true })).toBeVisible();
 });
 
 test('week 5: New Year keeps its lift-only session, with no hard block', async ({ page }) => {
@@ -119,8 +129,8 @@ test('a block expands to its prescription on tap, one at a time, and collapses o
 });
 
 test('"Why this session" discloses the reason and the signature, and hides both again', async ({ page }, testInfo) => {
-	await openOn(page, '2026-12-07');
-	const why = page.getByText(whyWeekTwo);
+	await openOn(page, whyDate);
+	const why = page.getByText(whySession);
 	const signed = page.getByText('Signed, Wendler, Glassman', { exact: true });
 	await expect(why).toBeHidden();
 	await expect(signed).toBeHidden();
@@ -140,13 +150,13 @@ test.describe('before the app script runs', () => {
 	test.use({ javaScriptEnabled: false });
 
 	test('with JavaScript off, a block and "Why this session" still open on tap', async ({ page }) => {
-		await page.goto('/day/2026-12-07');
-		await expect(page.getByRole('heading', { level: 1, name: 'Squat + Fran' })).toBeVisible();
-		await openDisclosure(page, /^Back squat/);
-		await expect(page.getByText('3 × 5 at 140')).toBeVisible();
+		await page.goto(`/day/${whyDate}`);
+		await expect(page.getByRole('heading', { level: 1, name: 'Deadlift + Metcon' })).toBeVisible();
+		await openDisclosure(page, /^Deadlift/);
+		await expect(page.getByText('3 × 5 at 180')).toBeVisible();
 		await disclosure(page, 'Why this session').click();
 		await expectDisclosure(disclosure(page, 'Hide why'), { name: 'Hide why', expanded: true });
-		await expect(page.getByText(whyWeekTwo)).toBeVisible();
+		await expect(page.getByText(whySession)).toBeVisible();
 	});
 });
 
@@ -157,9 +167,9 @@ test('a disclosure opened while the app script is held back stays open once the 
 		await held;
 		await route.continue();
 	});
-	await page.goto('/day/2026-12-07', { waitUntil: 'commit' });
+	await page.goto(`/day/${whyDate}`, { waitUntil: 'commit' });
 	await disclosure(page, 'Why this session').click();
-	const why = page.getByText(whyWeekTwo);
+	const why = page.getByText(whySession);
 	await expect(why).toBeVisible();
 	await expectDisclosure(disclosure(page, 'Hide why'), { name: 'Hide why', expanded: true });
 	await expect(page.locator('html[data-hydrated]')).toHaveCount(0);
@@ -173,8 +183,9 @@ test('a disclosure opened while the app script is held back stays open once the 
 });
 
 test("today's date picks the session, and a day without one is rest", async ({ page }) => {
-	await openOn(page, '2026-12-10');
-	await expect(page.getByRole('heading', { level: 1, name: 'Easy run + Ring dip and L-sit max' })).toBeVisible();
+	// why: re-pointed from Thu Dec 10 (week 2) to Thu Dec 3 (week 1) when the head coach replaced week 2; week 1 is behind the athlete
+	await openOn(page, '2026-12-03');
+	await expect(page.getByRole('heading', { level: 1, name: 'Easy run + Skill practice' })).toBeVisible();
 	await expect(page.getByText('Thursday', { exact: true })).toBeVisible();
 
 	for (const restDay of ['2026-12-13', '2027-02-16', '2027-02-24']) {
@@ -276,8 +287,9 @@ test('a one-day sick day already behind you shows no Coming back link; one left 
 });
 
 test('phones default to Today, not the desktop Plan', async ({ page }) => {
-	await openOn(page, '2026-12-09');
-	await expect(page.getByRole('heading', { level: 1, name: '8 x 200' })).toBeVisible();
+	// why: re-pointed from Dec 9 (week 2) to Dec 2 (week 1) when the head coach replaced week 2; week 1 is behind the athlete
+	await openOn(page, '2026-12-02');
+	await expect(page.getByRole('heading', { level: 1, name: '4 x 4 min' })).toBeVisible();
 	await expect(page.getByRole('grid', { name: 'Weeks and days' })).toHaveCount(0);
 	await expect(page.locator('[data-view="desk"]')).toHaveCount(0);
 	await expect(page.getByRole('link', { name: 'Today' })).toHaveAttribute('aria-current', 'page');

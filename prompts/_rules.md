@@ -25,3 +25,5 @@ Output: write ONLY the final profile, in markdown, ~1200-2000 words, to the outp
 10. Sources (title, author/outlet, date, URL/DOI, primary/secondary)
 
 Any extra sections your prompt asks for go between 9 and 10.
+
+Every profile also has a **Volume and dose** section between 9 and 10: how much the coach prescribes (sessions, sets, reps, distance or minutes per week, and how it progresses), cited. Where the coach is thin on dose, add peer-reviewed external evidence for that domain, labelled as external and not the coach's view.

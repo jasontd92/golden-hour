@@ -2,6 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 import { disclosure, expect, openDisclosure, test } from './test.ts';
 import { openOn } from './clock.ts';
 import { captureEvidence } from './evidence.ts';
+import { servedPlan } from './served-plan.ts';
 
 interface Stored {
 	id: string;
@@ -358,14 +359,30 @@ test.describe('ruling 7: Mark done shows only when a tap would record at least o
 		await expect(markButton(again.block)).toHaveCount(0);
 	});
 
-	test('Dec 8: Handstand push-up max shows Mark done (its pull-ups are recordable); after it, 3/4 with no Mark done after a reload (rules out hiding it for any block with a max-rep set, or showing it for the max set left)', async ({ page }) => {
-		await openOn(page, '2026-12-08');
-		const { summary, block } = await openBlock(page, /^Handstand push-up max/);
+	// why: was Dec 8 HSPU max + 3 pull-up sets (week 2, replaced by the head coach); runs on the first served block of that shape, else skips (mark-done.spec.ts still proves 3/4)
+	const maxBlock = (() => {
+		for (const s of servedPlan)
+			for (const b of s.blocks) {
+				const kinds = b.prescriptions.filter((p) => p.kind !== 'freeText');
+				const max = kinds.filter((p) => p.kind === 'maxReps');
+				const fixed = kinds.flatMap((p) => (p.kind === 'fixedSets' && !p.enterLoad ? [p] : []));
+				if (max.length === 1 && fixed.length > 0 && max.length + fixed.length === kinds.length)
+					return { date: s.date, name: b.name, sets: fixed.reduce((t, p) => t + p.sets, 0) };
+			}
+		return { date: '', name: '', sets: 0 };
+	})();
+	const maxName = new RegExp(`^${maxBlock.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`);
+	const partial = `${maxBlock.sets}/${maxBlock.sets + 1}`;
+
+	test('a block of one max-rep set plus fixed sets shows Mark done (its fixed sets are recordable); after it, sets/(sets + 1) with no Mark done after a reload (rules out hiding it for any block with a max-rep set, or showing it for the max set left)', async ({ page }) => {
+		test.skip(maxBlock.date === '', 'no served block has one max-rep set plus fixed sets (the head coach replaced Dec 8); covered by mark-done.spec.ts on the committee plan');
+		await openOn(page, maxBlock.date);
+		const { summary, block } = await openBlock(page, maxName);
 		await markButton(block).click();
-		await expect(summary).toContainText('3/4');
+		await expect(summary).toContainText(partial);
 		await page.reload();
-		const again = await openBlock(page, /^Handstand push-up max/);
-		await expect(again.summary).toContainText('3/4');
+		const again = await openBlock(page, maxName);
+		await expect(again.summary).toContainText(partial);
 		await expect(again.block.getByText(/./).first()).toBeVisible();
 		await expect(markButton(again.block)).toHaveCount(0);
 	});

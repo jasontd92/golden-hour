@@ -1,0 +1,391 @@
+[
+	{
+		"date": "2026-12-07",
+		"week": 2,
+		"title": "Squat (first) + FSL + short couplet",
+		"why": "Wendler 5's PRO squat at start-too-light 65/75/85 (missed wk1) + 5x5 FSL, added for the low-volume feedback. Glassman sub-10-min couplet for the glycolytic pathway: hard conditioning after the lower lift, per Wendler. Hard day 1 of 2 (Seiler).",
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warmup + box jumps",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "box_jump", "sets": 3, "reps": 5 },
+					{ "kind": "freeText", "text": "Scaling: if legs feel heavy, cut the assistance first, then FSL. Main sets go last. Metcon: drop to 0.2 mi bike / 7 burpees so each round stays under ~90 s. Not back to normal after the warmup: do the main sets only, no metcon. Still unwell or in any pain: stop, log it and rest. The session is dropped, not made up." }
+				],
+				"notes": "Bike 4 min easy, squat mobility, empty-bar squats. Box jumps 24\", crisp, step down. That's Wendler's 10-15 contacts."
+			},
+			{
+				"name": "Back squat 5's PRO (65/75/85)",
+				"kind": "strength",
+				"minutes": 15,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "back_squat",
+						"trainingMax": 215,
+						"sets": [
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.75, "reps": 5, "amrap": false },
+							{ "pct": 0.85, "reps": 5, "amrap": false }
+						]
+					},
+					{
+						"kind": "percentSets",
+						"lift": "back_squat",
+						"trainingMax": 215,
+						"sets": [
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false }
+						]
+					}
+				],
+				"notes": "140/160/185 x5, then FSL 5x5 at 140. No extra reps. If a rep slows or form breaks, stop the set and log it. TM holds."
+			},
+			{
+				"name": "Assistance push/pull/core",
+				"kind": "strength",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "push_up", "sets": 3, "reps": 12 },
+					{ "kind": "fixedSets", "movement": "ring_row", "sets": 3, "reps": 12 },
+					{ "kind": "fixedSets", "movement": "sit_up", "sets": 3, "reps": 15 }
+				],
+				"notes": "Leader dose of 25-50 reps per category. Smooth reps, 2-3 left in the tank."
+			},
+			{
+				"name": "Couplet: bike + burpees",
+				"kind": "metcon",
+				"minutes": 15,
+				"hard": true,
+				"prescriptions": [
+					{
+						"kind": "forTime",
+						"rounds": 5,
+						"timeCapMinutes": 10,
+						"movements": [
+							{ "movement": "bike", "meters": 400 },
+							{ "movement": "burpee", "reps": 10 }
+						]
+					}
+				],
+				"notes": "5 min transition, then the couplet. 0.25 mi on the bike display. Round 1 hard but possible. Hold the same split each round. ~7 min."
+			},
+			{
+				"name": "Cooldown + log",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Log session RPE x 55 min, label HARD, the metcon time and round splits. If rounds faded more than 5%, or RPE came in 2+ above plan, note it (Seiler fade rule)." }
+				],
+				"notes": "Easy spin or walk, then hips and T-spine."
+			}
+		]
+	},
+	{
+		"date": "2026-12-08",
+		"week": 2,
+		"title": "Easy run + pull-up/L-sit practice",
+		"why": "FIRST purpose: an easy aerobic run that builds the base (Seiler Z1, talk test). Glassman gymnastics practice: submaximal strict pull-up volume and L-sit holds, moving toward 20 pull-ups and a 30 s+ L-sit. Easy conditioning on a non-lower day (Wendler).",
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warmup",
+				"kind": "warmup",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Scaling: easy means RPE 4 or less. Ceiling 10:05/mi (1.18 x 10k pace of 8:32), and the talk test overrides it. No such thing as too slow. Not back to normal: walk-run or 25 min only. Still unwell or in pain: skip the run, log it, do not make it up." }
+				],
+				"notes": "Brisk walk, leg swings, ankle bounces. The first run minutes finish the warmup."
+			},
+			{
+				"name": "Easy run",
+				"kind": "conditioning",
+				"minutes": 35,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "steady", "movement": "run", "minutes": 35 }
+				],
+				"notes": "Treadmill 1%. Full sentences the whole way, ~10:00/mi or slower. About 3.5 mi."
+			},
+			{
+				"name": "Pull-up + L-sit practice",
+				"kind": "skill",
+				"minutes": 15,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "pull_up", "sets": 5, "reps": 6 },
+					{
+						"kind": "intervals",
+						"rounds": 6,
+						"restSeconds": 45,
+						"movements": [
+							{ "movement": "l_sit", "seconds": 12 }
+						]
+					}
+				],
+				"notes": "5 min transition first. Pull-ups ~45% of max, dead hang to chin over bar. L-sit holds ~50% of max, locked elbows."
+			},
+			{
+				"name": "Cooldown + log",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Log session RPE x 60 min, label EASY, and whether you could speak in full sentences. If RPE went above 4, run the next easy run slower." }
+				],
+				"notes": "Calves, hip flexors, lats."
+			}
+		]
+	},
+	{
+		"date": "2026-12-09",
+		"week": 2,
+		"title": "Press + FSL + upper hypertrophy",
+		"why": "Wendler 5's PRO press, wk2 70/80/90, + 5x5 FSL. Bare upper-body hypertrophy (3-4 x 8-12) gives the complementary volume the athlete feels is missing. No conditioning: Thursday is deadlift, and Wendler bars conditioning the day before a lower lift.",
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warmup",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Scaling: if shoulders or elbows complain, cut the hypertrophy to 2 sets each, then drop FSL. Main sets go last. Not back to normal: main sets only. Still unwell or in pain: stop, log it, drop the session." }
+				],
+				"notes": "Bike 4 min easy, band pull-aparts, shoulder CARs, empty-bar presses."
+			},
+			{
+				"name": "Press 5's PRO (70/80/90)",
+				"kind": "strength",
+				"minutes": 15,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "shoulder_press",
+						"trainingMax": 135,
+						"sets": [
+							{ "pct": 0.7, "reps": 5, "amrap": false },
+							{ "pct": 0.8, "reps": 5, "amrap": false },
+							{ "pct": 0.9, "reps": 5, "amrap": false }
+						]
+					},
+					{
+						"kind": "percentSets",
+						"lift": "shoulder_press",
+						"trainingMax": 135,
+						"sets": [
+							{ "pct": 0.7, "reps": 5, "amrap": false },
+							{ "pct": 0.7, "reps": 5, "amrap": false },
+							{ "pct": 0.7, "reps": 5, "amrap": false },
+							{ "pct": 0.7, "reps": 5, "amrap": false },
+							{ "pct": 0.7, "reps": 5, "amrap": false }
+						]
+					}
+				],
+				"notes": "95/107.5/122.5 x5, then FSL 5x5 at 95. Glutes tight, bar speed steady. If a rep slows, stop and log. TM holds."
+			},
+			{
+				"name": "Upper hypertrophy",
+				"kind": "strength",
+				"minutes": 25,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "dip", "sets": 4, "reps": 10 },
+					{ "kind": "fixedSets", "movement": "weighted_row", "sets": 4, "reps": 10, "load": 80 },
+					{ "kind": "freeText", "text": "Superset 3 x 12: DB curls 25s + DB overhead triceps extension 35 (one DB, two hands). Ring dips: if 10 is out of reach, do 8 with a 2 s lower. Rows are one arm at a time, 10 each side." }
+				],
+				"notes": "Sets end 1-2 reps short of failure, 60-90 s rest. Add reps before load."
+			},
+			{
+				"name": "Cooldown + log",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Log session RPE x 55 min, label EASY (lifting day), and the press top-set bar speed." }
+				],
+				"notes": "Pec doorway stretch, lats, thoracic extension."
+			}
+		]
+	},
+	{
+		"date": "2026-12-10",
+		"week": 2,
+		"title": "Deadlift + 5 x 800 m",
+		"why": "Wendler 5's PRO deadlift, wk2, + 5x5 FSL. FIRST speed run at the 800 gear, up from wk1's 16 min of work. Hard day 2 of 2 (Seiler). Trade-off: intervals follow the DL in one session, where Wendler puts hard conditioning, so no hard run lands before a lower lift.",
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warmup + box jumps",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "box_jump", "sets": 3, "reps": 4 },
+					{ "kind": "freeText", "text": "Scaling: if legs feel heavy, cut FSL to 3x5. Main sets go last. Intervals: if rep 3 is more than 5% slower than rep 1, stop at 4. Not back to normal: deadlift only, swap the intervals for a 25 min easy bike. Still unwell or in pain: stop, log it, drop the session." }
+				],
+				"notes": "Bike 3 min, hinge drills, empty-bar RDLs. Box jumps at 24\", step down."
+			},
+			{
+				"name": "Deadlift 5's PRO (70/80/90)",
+				"kind": "strength",
+				"minutes": 15,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "deadlift",
+						"trainingMax": 280,
+						"sets": [
+							{ "pct": 0.7, "reps": 5, "amrap": false },
+							{ "pct": 0.8, "reps": 5, "amrap": false },
+							{ "pct": 0.9, "reps": 5, "amrap": false }
+						]
+					},
+					{
+						"kind": "percentSets",
+						"lift": "deadlift",
+						"trainingMax": 280,
+						"sets": [
+							{ "pct": 0.7, "reps": 5, "amrap": false },
+							{ "pct": 0.7, "reps": 5, "amrap": false },
+							{ "pct": 0.7, "reps": 5, "amrap": false },
+							{ "pct": 0.7, "reps": 5, "amrap": false },
+							{ "pct": 0.7, "reps": 5, "amrap": false }
+						]
+					}
+				],
+				"notes": "195/225/250 x5, then FSL 5x5 at 195. Reset each rep, no bounce. If a rep slows or the back rounds, stop and log. TM holds."
+			},
+			{
+				"name": "5 x 800 m treadmill",
+				"kind": "conditioning",
+				"minutes": 30,
+				"hard": true,
+				"prescriptions": [
+					{
+						"kind": "intervals",
+						"rounds": 5,
+						"restSeconds": 90,
+						"movements": [
+							{ "movement": "run", "meters": 800 }
+						]
+					}
+				],
+				"notes": "5 min easy jog + 2 strides, then 3:51 per 800 (7:45/mi, 10k pace -47 s). 90 s walk/jog between. Match rep 1 every rep."
+			},
+			{
+				"name": "Cooldown + log",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Log session RPE x 60 min, label HARD, all 5 rep times and the % fade from rep 1 to the slowest rep. A second fade or RPE+2 hard day in a row triggers the Seiler rule: next Friday metcon (or Monday's) becomes easy practice." }
+				],
+				"notes": "Walk 3 min, then hamstrings and calves."
+			}
+		]
+	},
+	{
+		"date": "2026-12-11",
+		"week": 2,
+		"title": "Easy bike + upper hypertrophy",
+		"why": "FIRST cross-training replaces a 4th run, so run mileage climbs gently. Kept easy (Seiler: two hard days is the dose, and tomorrow is the long run). Bare's second upper hypertrophy day brings chest, back and shoulders to ~10+ hard sets/wk.",
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warmup",
+				"kind": "warmup",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Scaling: bike stays RPE 4 or less, nasal breathing. If yesterday's legs are sore, keep it at 20 min. Not back to normal: bike only. Still unwell or in pain: rest, log it, don't make it up." }
+				],
+				"notes": "Joint circles, band pull-aparts. The first bike minutes finish the warmup."
+			},
+			{
+				"name": "Easy assault bike",
+				"kind": "conditioning",
+				"minutes": 25,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "steady", "movement": "bike", "minutes": 25 }
+				],
+				"notes": "Conversational, steady cadence. Note miles covered for reference only; no chasing distance."
+			},
+			{
+				"name": "Upper hypertrophy + core",
+				"kind": "strength",
+				"minutes": 25,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "push_up", "sets": 4, "reps": 12, "load": 20 },
+					{ "kind": "fixedSets", "movement": "ring_row", "sets": 4, "reps": 12 },
+					{ "kind": "fixedSets", "movement": "shoulder_press", "sets": 3, "reps": 10, "load": 35 },
+					{ "kind": "fixedSets", "movement": "v_up", "sets": 3, "reps": 15 }
+				],
+				"notes": "5 min transition first. 1-2 reps in reserve, 60-90 s rest. Vest push-ups chest to floor."
+			},
+			{
+				"name": "Cooldown + log",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Log session RPE x 60 min, label EASY." }
+				],
+				"notes": "Lats, pecs, hip flexors ahead of the long run."
+			}
+		]
+	},
+	{
+		"date": "2026-12-12",
+		"week": 2,
+		"title": "Long easy run",
+		"why": "FIRST long run for endurance, run fully easy per Seiler (talk test beats pace). 65 min ≈ 6.5-7 mi stays within 10% of the longest run in the last 30 days (Frandsen 2025), and weekly mileage rises ~15% after wk1's low dose.",
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warmup",
+				"kind": "warmup",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Scaling: ceiling 10:05/mi, and the talk test overrides it. Walk breaks are fine. Not back to normal: 40 min easy. Still unwell or in any pain (shin, knee, foot): stop, walk home, log it. The run is dropped, not made up." }
+				],
+				"notes": "Walk 3 min, leg swings, ankle bounces."
+			},
+			{
+				"name": "Long run",
+				"kind": "conditioning",
+				"minutes": 65,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "steady", "movement": "run", "minutes": 65 }
+				],
+				"notes": "9:45-10:05/mi or slower, full sentences throughout. Last 10 min may drift faster only if talk stays easy."
+			},
+			{
+				"name": "Cooldown + log",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Log session RPE x 75 min, label EASY, distance, and whether you could speak in full sentences. If RPE went above 4, run the next easy run slower." }
+				],
+				"notes": "Walk 5 min, then calves, hips and hamstrings."
+			}
+		]
+	}
+]

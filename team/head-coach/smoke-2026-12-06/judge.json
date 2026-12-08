@@ -1,0 +1,184 @@
+{
+	"committee": {
+		"total": 14,
+		"costUsd": 0.318,
+		"verdict": {
+			"fidelity": {
+				"score": 3,
+				"reason": "Most doses are supported. Wendler: the W1 percentages with 5's PRO and FSL (Mon squat 140/160/185, Fri DL 195/225/250 with 5x5 FSL) fit his Leader-cycle profile. Seiler: the 80/20 split by session is respected, and Hinshaw's 8x200 gear session is plausible. Problems: Hinshaw's 200s at 45.3 s are about 400 pace plus a few seconds, and the pace is flagged as a provisional estimate. Run frequency is only 3 (Wed hard, Thu easy, Sat easy) with no quality tempo or long hard run. Bare's accessory is a rows and floor-press superset gated on leftover time, with unresolved placeholders (`[after W1 Tue accessory + row rule: ROW_W2]`). The `10:04 per mile` and `5.5` backticks are also unresolved template artifacts. Fran after a heavy squat day is a fatigue-confounded test."
+			},
+			"challenge": {
+				"score": 3,
+				"reason": "For a returning athlete who asked not to be coddled, week 2 is moderate. It has Fran as a hard test, an 8x200 session and a deadlift 5x5 FSL. Against that, the 5's PRO sets and 'start too light' squat on Mon are conservative, with no PR sets all week. The only runs are one interval day and two easy days, and the long run adds just half a mile (5.5 mi). The Friday metcon is a light 10-min AMRAP at RPE 7 after the DL. The athlete already said week 1 felt too light, and this week is only a slight step up."
+			},
+			"purpose": {
+				"score": 3,
+				"reason": "Most blocks have a stated reason: the HSPU/ring dip/L-sit baselines size later skill work, FSL fills the complementary-volume gap, and the 200s teach pacing. Weak spots: the Tue Bare accessory (row and floor press 'only if time remains') is optional filler, the 4-minute side plank on Thu is trivial, and the Fri push-up/sit-up/bike AMRAP is a generic trunk piece with a thin tie to a benchmark. The week also has no assistance pull work beyond 3x5 pull-ups and no mid-length aerobic benchmark prep."
+			},
+			"coherence": {
+				"score": 2,
+				"reason": "The sequencing has real problems. Fran (21-15-9 thrusters and pull-ups) sits right after heavy squat plus FSL on Monday. Wednesday's hard 8x200 comes two days after that, and the plan itself says to start at 6 reps if the legs are sore. Thursday's easy run is paired with max ring dips and a max L-sit. Friday's deadlift and metcon follow Thursday. Deadlift on Friday and a long run on Saturday are stacked back to back. The 60-minute cap is not shown to hold: Mon squat 16-17 min plus Fran and warm-up/cooldown, and Fri DL 20-22 min plus an 18-min metcon, are tight. The 'Minutes: of 40' notation helps, but trade-offs are mostly flagged rather than resolved. Placeholders in the text show the file was not fully resolved."
+			},
+			"voice": {
+				"score": 3,
+				"reason": "Some cues are useful on the floor: 'Pace so round 2 equals round 1 within 10 s', 'breathing should settle before the next one starts', 'Success is rep 8 on target', 'finishing with more to give is correct'. Against that, there is boilerplate and contingency clutter: the repeated 'Every rep clean... shape \u00a78... agreed cut order' scaling text, the 'Signed:' lines, the long Every-session paragraph with its conditional rules, the unresolved bracket placeholders, and references to internal shapes and section numbers. These read as system text more than a coach talking to the athlete."
+			}
+		}
+	},
+	"legacy-1": {
+		"total": 17,
+		"costUsd": 0.227,
+		"verdict": {
+			"fidelity": {
+				"score": 3,
+				"reason": "Wendler doses fit: 5's PRO, FSL 5x5, 10-15 box jumps, hard conditioning after lower lifts. But assistance is only push/pull/core, and the Wednesday and Friday hypertrophy blocks run well above Wendler's limit of 2-3 exercises. Bare gets a fair allocation. FIRST's three runs plus hard cross-training fits, though the Friday bike is easy where FIRST wants hard. Hinshaw's 800 gear is correct, but 5x800 at 10k-47 s is pitched slightly fast, and the 800s sit on the same day as a heavy DL at 90% TM, which strains Wendler's own warning. The Glassman couplet is of fitting size."
+			},
+			"challenge": {
+				"score": 4,
+				"reason": "Fits a returning athlete who found week 1 too light: 5x5 FSL on every lift, upper hypertrophy twice, a 5x800 session, a metcon and a 65 min long run. Only 2 hard days is a bit conservative, and the 5's PRO sets (no PR sets) plus the \"cut X first\" scaling lines soften it slightly."
+			},
+			"purpose": {
+				"score": 4,
+				"reason": "Most blocks tie to stated aims: pull-up/L-sit practice (benchmarks), upper hypertrophy for the missing complementary volume, intervals and long run for the 10k. Minor filler: Friday's easy 25 min bike (assistance to the runs) and the ring-row/sit-up volume are loose, and no leg isolation was added."
+			},
+			"coherence": {
+				"score": 3,
+				"reason": "Several problems. Thursday stacks 5x800 on a deadlift day, which the notes call Wendler-style. Friday easy bike comes the day after the hard intervals, which is fine, but the Monday squat plus a metcon, then a run on Tuesday, is workable. The session budgets don't hold: Monday's blocks sum to 55 min but the metcon includes a 5 min transition inside 15 min, and Thursday's 70 min total (10+15+30+5) exceeds the 60 min cap. Tuesday is 60 min and Wednesday is 55. The 24\" box jumps in a warmup before heavy squats are fine. Hard-run-before-lower-lift is avoided, but the Thursday 5x800 lands the day before an easy bike and Saturday long run, which is okay."
+			},
+			"voice": {
+				"score": 3,
+				"reason": "Whys name methods and intent well, and notes give usable cues (\"140/160/185 x5\", \"3:51 per 800\", \"hold the same split\"). But every session's warmup carries the same boilerplate contingency paragraph (\"Not back to normal... Still unwell or in pain: stop, log it\"), which is clutter. Cooldown log lines add rule text instead of cooling cues."
+			}
+		}
+	},
+	"legacy-1b": {
+		"total": 14,
+		"costUsd": 0.325,
+		"verdict": {
+			"fidelity": {
+				"score": 3,
+				"reason": "Most doses are supportable: 5's PRO plus 5x5 FSL (Mon/Wed/Thu) matches Wendler's Leader cycle. The 10-15 box jump contacts are right, and the 4x800 style speed run and the easy runs are in range. But the Mon metcon sits right after a heavy FSL squat on a day that already has about 55-60 min of work. Hard work ends up on 2 days, but the Thursday 5x800 stacks on a 5x5 FSL deadlift, which Wendler and Seiler would not stack. The Friday bike is labelled FIRST cross-training but is easy, where FIRST says it should be hard. Assistance is 3 categories each at 36-ish reps, which is fine. The Wed upper hypertrophy has 4x10 dips and rows plus curls and triceps supersets, which is a large dose for a Leader week."
+			},
+			"challenge": {
+				"score": 3,
+				"reason": "It answers the athlete's complaint of low volume with FSL, upper hypertrophy and two interval days, so it is not coddled. But pacing is conservative: 5's PRO with no AMRAP, a 30 s-per-mile margin on the easy ceiling, and a 10:05/mi ceiling for someone with an 8:32/mi 10k. The Monday couplet is 5 x (0.25 mi bike + 10 burpees) with a 10-min cap, which is short and mild. Pull-ups at about 45% of max for 5x6 and L-sits at about 50% of max are low-intensity practice for a 13-rep athlete who wants 20. Overall it is solid but more cautious than the athlete's request."
+			},
+			"purpose": {
+				"score": 4,
+				"reason": "Most blocks tie to a stated aim: lifts, intervals, long run and pull-up/L-sit work toward benchmarks. No leg isolation is used. Some filler: Wed's curls and overhead triceps supersets, and Fri's upper hypertrophy including a vest push-up and DB press session on top of Wednesday's. The Fri easy bike is a placeholder for a 4th run that adds little beyond mileage management."
+			},
+			"coherence": {
+				"score": 2,
+				"reason": "Several problems. Mon's FSL squat then a metcon puts hard conditioning on a lower day, which Wendler allows. But Thursday's 5x800 comes after a heavy deadlift, and Saturday's long run is the day after, so there is little recovery. Mon's block times add up to about 55 min but include a 5-min transition and a 15-min metcon block, so the 60-min cap is tight. Tue's session is 5+35+15+5 = 60 min with a 5-min transition not listed, so it overruns. Wed has 10+15+25+5 = 55. The Thu session totals 10+15+30+5 = 60. Hard day counting in the 'why' (2 hard days) is clean, but the Monday squat day is followed by Tuesday's pull-ups and no leg rest before Thursday's deadlift. Wed (no conditioning) before Thu lower lift is handled well and named."
+			},
+			"voice": {
+				"score": 2,
+				"reason": "Cues are specific in places (loads like 140/160/185 x5, '3:51 per 800', 'full sentences', 'reset each rep, no bounce'). But every session opens with a boilerplate scaling/contingency paragraph in the warmup block ('Not back to normal... Still unwell or in pain: stop, log it'), which is exactly the clutter the athlete doesn't want, and the cooldown blocks repeat logging rules. Some notes are mismatched with the structure, such as a 5-min transition mentioned in a notes field. The 'why' lines cite coach names more than they explain intent."
+			}
+		}
+	},
+	"legacy-2": {
+		"total": 18,
+		"costUsd": 0.334,
+		"verdict": {
+			"fidelity": {
+				"score": 4,
+				"reason": "Most doses match their owners. Wendler: 5's PRO + FSL 5x5 at 65/75/85, 70/80/90 and 70/80/90 of TM, with 12 box-jump contacts. Seiler: three hard days against three easy ones, with a 3x8 min tempo at 10k+15-20 s/mi (FIRST). Glassman: a sub-10-min couplet and a 15-min triplet. Bare: 3-4 sets of 8-12. Small stretches: Wednesday has 4 hypertrophy movements on top of FSL, against Wendler's 2-3 assistance cap. The Thursday 62 min session runs slightly over the 60-minute budget. The Tuesday tempo is only about 24 min of work."
+			},
+			"challenge": {
+				"score": 3,
+				"reason": "The athlete said wk1 felt too light, but all three main lifts are 5's PRO with 'no extra reps' and top sets of only 185 squat, 122.5 press and 250 deadlift. That is correct Leader Wendler, but a lifter with a 255 squat gets no PR set, so the week stays soft on intensity. The Monday and Friday metcons and the tempo run are real work, but there are no VO2max intervals or 400m speed work, which is the stimulus most missing for a 70 s 400m."
+			},
+			"purpose": {
+				"score": 4,
+				"reason": "Nearly every block ties to a stated aim: FSL volume for lagging lifts, upper hypertrophy for the push/pull volume the athlete lacks, pull-up and L-sit work toward the benchmarks, runs for the 10k. Legs get no isolation work. Minor filler: the short plank/T2B core blocks on Tuesday and Saturday, and lateral raises and curls are only loosely goal-linked."
+			},
+			"coherence": {
+				"score": 4,
+				"reason": "Trade-offs are named: Tuesday's hard run follows Monday's metcon, with Wednesday upper-only to absorb it. The easy Thursday run before Friday's deadlift is flagged as Z1 only. Hard conditioning sits after the lower lifts, as Wendler wants. Gaps: Saturday's 70 min run comes the day after a heavy deadlift plus a hard triplet, and that isn't addressed. Hard days also run back to back on Mon and Tue. The 'bike 400 m' item doesn't fit an assault bike that reads only miles and time."
+			},
+			"voice": {
+				"score": 3,
+				"reason": "Cues are usable on the floor: 'rep 3 must not be faster', 'aim 7-8 min', exact loads such as 140/160/185. But every session opens with a boilerplate 'Scaling: not back to normal / still unwell / pain' line, and RPE-logging instructions repeat in each cooldown. That is the contingency clutter the brief warns against."
+			}
+		}
+	},
+	"neutral-1": {
+		"total": 19,
+		"costUsd": 0.361,
+		"verdict": {
+			"fidelity": {
+				"score": 4,
+				"reason": "The main-lift doses match Wendler: 70/80/90% x3 off TMs of 215, 135 and 280, with 5x5 FSL at 70% and 10 box jumps. Hard conditioning sits on the lower-body days and none comes before the deadlift. The tempo is FIRST's 3-4 mi at 10k pace (3 x 2000 m is about 3.7 mi at 8:34/mi). The easy and long runs are 10k pace plus 60-75 s, in line with Seiler. Minor problems: three hard days out of six is high against 80/20, and Hinshaw's interval \"gears\" are absent this week."
+			},
+			"challenge": {
+				"score": 4,
+				"reason": "This is a real step up from the light week 1. Mon and Thu add FSL 5x5 plus metcons, Tue is 3x2000 m at 10k pace, and Sat is a 12 km long run. The athlete asked not to be coddled, and this fits. The jump is slightly aggressive for one week: FSL on all three lifts, two metcons and about 15 miles of running all start together. Wendler says to adapt to new conditioning over about 3 weeks, and the week does not acknowledge that."
+			},
+			"purpose": {
+				"score": 4,
+				"reason": "Nearly every block ties to a stated aim. FSL addresses the lifts lagging at retests. The L-sit and strict pull-up volume target benchmark weaknesses. The upper hypertrophy is chest, back and arms with no leg isolation. The easy run builds aerobic base. The Mon T2B finisher and 3x12 hammer curls are marginal, and T2B is mild grip and core work on top of 50 C2B."
+			},
+			"coherence": {
+				"score": 3,
+				"reason": "Several trade-offs are handled well. Thu names the hard-day count and keeps Wed, Fri and Sat easy. Upper days sit before lower days, and every session fits 60 min (Fri is exactly 60). But Tuesday's hard 3x2000 m tempo comes the day after a heavy squat plus metcon and is not flagged as interference (Bare says to separate them). Saturday's 12 km is also described as having \"two rest days before Monday's squat\", when only Sunday sits between them."
+			},
+			"voice": {
+				"score": 4,
+				"reason": "The notes read like floor cues: \"Round 1 hard but repeatable\", \"even splits, never faster\", \"stop with 1 clean rep left\", and concrete weights and paces such as 150 lb FSL and 0.3 mi on the bike display. The Fri superset text \"A1 DB floor press 4x10 @ 80s\" is ambiguous (80 lb vs seconds). The \"two rest days\" claim is wrong. \"Easy means easy\" is slightly generic."
+			}
+		}
+	},
+	"neutral-1b": {
+		"total": 19,
+		"costUsd": 0.362,
+		"verdict": {
+			"fidelity": {
+				"score": 4,
+				"reason": "The doses match their owners. Wendler: 70/80/90% x3 week with 3+ top sets and FSL 5x5 at 70% TM, 10-15 box jumps, hard conditioning after the lower lifts, none before Thursday's deadlift. FIRST/Seiler: 3 runs, tempo 3x2000 m at 10k pace (7.0 mph vs 8:32 pace), long run at 10k+60-75 s/mi, easy run easy. Glassman: a sub-9 couplet and an 18-min triplet. Small stretches: Hinshaw's interval gears are absent this week (the tempo is FIRST's), and FSL on all three lifts plus metcons is a lot of added Wendler volume at once."
+			},
+			"challenge": {
+				"score": 4,
+				"reason": "This answers the athlete's complaint that week 1 was too light. It has FSL 5x5 on every lift, 50 C2B in the Monday couplet, a 6k tempo, a 7.5 mi long run, and rep-goal top sets pitched sensibly against the 1RMs. It stays within Wendler's no-grind and Frandsen's 10% longest-run limit. The jump to about 15 mi/week from a 12 mi peak is firm but defensible. The work is demanding without being reckless."
+			},
+			"purpose": {
+				"score": 4,
+				"reason": "Nearly every block ties to a benchmark or lift. L-sit practice serves the L-sit test, pull-up/dip volume serves the pull-up test, and the C2B couplet and tempo serve the metcon and 10k work. Minor filler: strict T2B 3x10 as 'core' is thin in purpose, and the curls and ring push-ups in Friday's hypertrophy are generic bodybuilding."
+			},
+			"coherence": {
+				"score": 3,
+				"reason": "Equipment and the 60-min cap mostly work: sessions run about 55-60 min, floor press replaces the bench, and the one 80 lb dumbbell is used for rows. The sequencing is weaker. A hard 6k tempo sits the day after squat + FSL + a metcon, so Mon/Tue/Thu are all hard with Wednesday's heavy press between them. The why admits Thursday is the third hard day but doesn't resolve Mon-Tue. 'Two rest days before Monday's squat' is wrong, since only Sunday intervenes. Friday's 15 min for two supersets (about 14 sets) won't fit."
+			},
+			"voice": {
+				"score": 4,
+				"reason": "Notes carry floor-usable cues: 'Round 1 hard but repeatable', 'Even splits, never faster', 'Stop with 1 clean rep left', and exact loads like 150 lb and 195 lb. Conversions are given too (0.3 mi on the bike display, 7.0 mph = 8:34/mi). Friday's hypertrophy prescription is cluttered, with '@ 80s' and '(below)' leftovers in the freeText, and a few notes are generic, such as 'Light stretching only'."
+			}
+		}
+	},
+	"neutral-2": {
+		"total": 19,
+		"costUsd": 0.37,
+		"verdict": {
+			"fidelity": {
+				"score": 4,
+				"reason": "Wendler week-2 percentages are correct (70/80/90x3+ off TMs 215/135/280, 70% FSL 5x5). Run paces follow FIRST's table (7:50/mi for the 1200s, 9:35-9:50 long run) and three runs/week matches FIRST. Bare's upper hypertrophy is 3-4 sets at 8-12, with no leg isolation. Seiler's 80/20 holds within running but not by session count: Mon, Tue and Fri are hard metabolic days, about 50% of sessions."
+			},
+			"challenge": {
+				"score": 4,
+				"reason": "This fixes the 'too easy' complaint: 3+ PR sets on all three lifts with FSL 5x5, a 20-min AMRAP, and 4x1200 at 7:50/mi. The run jump is aggressive: about 15 mi against a recent biggest week of about 12, with a 7.2 mi long run beyond the 7 mi longest. The single-run 10% rule justifies the long run but not the weekly load."
+			},
+			"purpose": {
+				"score": 4,
+				"reason": "Most blocks tie to a stated aim: lagging lifts, pull-up and L-sit benchmarks, the aerobic limiter shown by the 70 s 400 m, and the mixed-modal metcons. Light filler remains: curls and lateral raises on Wednesday, knees-to-elbow on Monday, V-ups and sit-ups on Saturday. Box jumps appear in both the Friday warmup and the metcon, and pull-up volume on Monday and Thursday overlaps."
+			},
+			"coherence": {
+				"score": 3,
+				"reason": "Some trade-offs are handled: Thursday's easy run before Friday's deadlift is named as a Wendler break, sessions fit 55-60 min, and all equipment is at home. Monday's heavy squat plus hard couplet is followed directly by Tuesday's 4x1200 hard run, and this stacking is not named. Friday's deadlift is followed by a hard AMRAP with box jumps and snatches. Thursday and Saturday use 5-min warmups instead of the fixed 10."
+			},
+			"voice": {
+				"score": 4,
+				"reason": "Notes are floor-ready: '150x3, 170x3, 195x3+', 'none faster than 5:45', 'about 2:30 each', 'round 1 hard but possible', 'stop one rep before a grind'. The why lines name the rule applied and admit the Thursday trade-off. Some why lines lean on coach-name citations over intent, and Monday's line about week 1 is muddled."
+			}
+		}
+	}
+}

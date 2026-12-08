@@ -1,7 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { lastBefore } from '#lib/domain/last-score.ts';
 import { planLastScores } from './last-scores.ts';
 import { loadPlan } from './plan.ts';
+
+// why: the fixtures are the generated plan's tests (Fran Dec 7 and Feb 12, dips + L-sit Dec 10); serve generated weeks only, whichever the head coach replaced
+vi.mock('./plan.ts', async (original) => {
+	const real = await original<typeof import('./plan.ts')>();
+	return { ...real, loadPlan: (files?: Record<string, unknown>) => real.loadPlan(files, {}) };
+});
 
 const none = () => undefined;
 

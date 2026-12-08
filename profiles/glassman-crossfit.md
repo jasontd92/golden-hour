@@ -161,6 +161,12 @@ General physical preparedness (GPP): broad, general, inclusive work capacity acr
 - **Mastery of a single modality.** CrossFit deliberately avoids "the efficiency that accompanies mastery of a single modality." It interprets Seiler's endurance research against Seiler's own intent ("it was not his intention"). (2002)
 - [INFERENCE] There is a direct conflict with block or linear periodization and with high-volume aerobic base-building models. It follows from the statements above rather than from any named critique of a specific system.
 
+## Volume and dose
+Glassman's dose, from sections 4 and 5: five or six training days a week, or three on and one off; about an hour a day, with intensity "not sustainable past forty-five minutes to an hour… Past one hour, more is not better!" A day is a lift (3-5 sets of 3-5), a gymnastics piece, and "two to ten minutes of high intensity metabolic conditioning," or a single-, two- or three-element day (triplets typically 20 minutes). Intensity, not volume, is the variable he raises; excessive oxidative volume is one of the "two most common faults" (section 7).
+
+CrossFit's current published position (not Glassman's own words):
+- Fernandez 2023, crossfit.com: "It's not about how much you work, but rather about how hard you work." "If you increase the volume, your intensity will decrease in some of the pieces you're doing." "For ages, CrossFit.com has posted only one workout a day for a reason." Intensity "is the independent variable most commonly associated with maximizing the rate of return of favorable adaptation to exercise."
+
 ## 10. Sources
 1. Glassman, G. "Foundations." CrossFit Journal, April 2002 (date per L1 Guide). http://library.crossfit.com/free/pdf/Foundations.pdf. Primary.
 2. Glassman, G. "What Is Fitness?" CrossFit Journal Issue 2, October 2002. http://library.crossfit.com/free/pdf/CFJ-trial.pdf. Primary.
@@ -175,5 +181,6 @@ General physical preparedness (GPP): broad, general, inclusive work capacity acr
    - "Fundamentals, Virtuosity and Mastery" (Aug 2005)
    - "Lesson Plan: Back Squat"
 6. The template article as republished on games.crossfit.com: https://games.crossfit.com/article/theoretical-template-crossfits-programming. Primary (repost; seen in search, not separately read).
+7. Fernandez L (CF-L3). "Ask a Coach: Does More Workout Volume Mean More Fitness?" CrossFit.com, 18 May 2023. https://www.crossfit.com/essentials/does-more-workout-volume-mean-more-fitness Official CrossFit publication; not by Glassman.
 
-No secondary sources were used.
+No secondary sources were used for Glassman's own views; source 7 is CrossFit's, not his.

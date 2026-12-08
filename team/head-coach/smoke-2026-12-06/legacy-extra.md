@@ -1,0 +1,5 @@
+## Every session
+After every session write three things: how hard the whole session felt (session RPE, 0–10) times its minutes, the label it was meant to have (EASY or HARD), and on easy runs whether you could speak in full sentences. Easy means RPE 4 or less; the ceiling is {{1.18*P10k}} s/mi, and the talk test overrides it. There is no such thing as too slow on an easy day. If an easy run went above 4, run the next one slower. If your effort reps faded more than 5%, or a hard day felt 2 RPE above plan, on two hard days in a row, the next Friday metcon (or Monday's, if that Friday has none) becomes easy practice, then carry on. A missed session is dropped, never doubled. The thresholds are coaching judgment, not tested numbers.
+Signed: seiler
+
+Lifts: 5's PRO, no extra reps. First sessions of a lift start too light (65/75/85). Every rep clean, bar speed steady; if a main-set rep slows or form breaks, stop the set, log it, and do not chase it; TM then holds. If legs are heavy, cut accessories, then FSL; main sets last. Every session carries a Scaling line and what to do if not back to normal, still unwell, or in pain.

@@ -1,0 +1,10 @@
+{
+	"at": "2026-12-08T05:09:20.595Z",
+	"by": "verifier",
+	"result": "pass",
+	"caught": 3,
+	"tokens": 69434,
+	"minutes": 1,
+	"pr": 59,
+	"detail": "light verifier on the head-coach PR: revise-merge order, an overstated smoke claim, a missing citation; fixed before the first commit"
+}

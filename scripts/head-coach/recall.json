@@ -1,0 +1,15 @@
+[
+	{ "coach": "wendler", "question": "In the original 5/3/1 four-week wave, what is the last working set of week 1, and is it a fixed set or a set for as many reps as possible?", "expect": ["85", "(5\\+|as many|AMRAP|PR set|max(imum)? reps)"] },
+	{ "coach": "wendler", "question": "What training max does the original 5/3/1 use, as a percentage of the 1RM?", "expect": ["90"] },
+	{ "coach": "wendler", "question": "How many total reps of assistance per category does 5/3/1 for Beginners prescribe, and what are the categories?", "expect": ["50.{0,6}100", "push", "pull", "(single.leg|core)"] },
+	{ "coach": "nick-bare", "question": "What is the minimum weekly number of strength sessions and of lower-intensity cardio sessions?", "expect": ["(3|three).{0,40}strength", "(3|three).{0,80}(cardio|aerobic|zone)"] },
+	{ "coach": "nick-bare", "question": "What does the external evidence cited in this profile say about weekly set volume and muscle growth?", "expect": ["(dose.?response|graded|more volume|higher volume)"] },
+	{ "coach": "glassman-crossfit", "question": "In the lift, gymnastics, metcon day pattern, how long is the metabolic conditioning?", "expect": ["(two to ten|2.{0,4}10)"] },
+	{ "coach": "glassman-crossfit", "question": "How many training days a week, and how long a session, does Glassman prescribe?", "expect": ["(five or six|5.{0,4}6|three.on|3.on)", "(hour|45|60)"] },
+	{ "coach": "seiler", "question": "How many hard sessions per week does Seiler's rule of thumb give, and what happened when more were added?", "expect": ["(1.{0,4}3|two)", "(no additional|overreach|no .{0,20}benefit)"] },
+	{ "coach": "seiler", "question": "When counted by session rather than heart-rate time, what share of sessions is easy?", "expect": ["(75|80)"] },
+	{ "coach": "first-running-frequency", "question": "How many quality runs per week does FIRST prescribe, and what are they?", "expect": ["(three|3)", "tempo", "long"] },
+	{ "coach": "first-running-frequency", "question": "Did a randomized trial find that the 10% rule reduces running injuries?", "expect": ["(no|not|did not)", "(Buist|randomi[sz]ed|RCT|trial)"] },
+	{ "coach": "hinshaw", "question": "What fatigue factor does Hinshaw target for CrossFit athletes?", "expect": ["20.{0,4}22"] },
+	{ "coach": "hinshaw", "question": "What is the structure of Bombolini?", "expect": ["500", "200", "100", "(3|three)"] }
+]

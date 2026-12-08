@@ -104,6 +104,19 @@ Barbell strength: the main lifts, supplemental volume, assistance, jumps/throws.
 - Against high-frequency max-out training: "too many workouts in a week sometimes do more harm than good" (#10).
 - [INFERENCE] Conflicts with CrossFit-style randomized, intense metcons placed before leg days, and with run-volume models that put hard running the day before squat/deadlift.
 
+## Volume and dose
+What 5/3/1 prescribes, per training day, from sections 5 and 6 above:
+- **Main lift:** three working sets. The last set is a PR set (5+, 3+, 1+) in the original and Anchor cycles; 5's PRO, with no AMRAP, belongs to Leader cycles, where supplemental volume rises instead. The PR set is also the method's progress signal: rep PRs at a given weight are what Wendler tracks (section 6).
+- **Supplemental:** FSL 5x5 (or 3-5 x 5-8), BBB 5x10, BBS 10x5, or none. "As long as your TM is solid, 99% of the time 5x5 @ FSL should be good/strong."
+- **Assistance:** 50-100 total reps each of push, pull and single-leg/core (5/3/1 for Beginners); 25-50 per category in Leader cycles, 50-100 in Anchor cycles.
+- **Jumps/throws:** 10-15 contacts before lifting.
+- **Conditioning:** about 3 days/week, hard sessions after squat and deadlift, easy ones between lifting days.
+
+External evidence on lifting dose (not Wendler's):
+- Ralston et al. 2017 (meta-analysis, 9 studies): medium and high weekly set volumes gave slightly larger strength gains than low volume (ES difference 0.15 for medium vs low); for trained lifters "either MWS or HWS may be an appropriate dose."
+- Schumann et al. 2022 (meta-analysis, 43 studies): adding aerobic training did not compromise maximal strength or hypertrophy. Explosive strength gains were attenuated (ES -0.28), mainly when aerobic and strength work shared a session; separating them by 3 h or more removed the effect. Effects were independent of aerobic mode, frequency and training status.
+- Wilson et al. 2012 (meta-analysis, 21 studies): interference grew with endurance frequency and duration, and was seen with running, not cycling. Schumann 2022 is newer and larger and did not reproduce the modality effect.
+
 ## 10. Sources
 1. Jim Wendler, "52 Most Common 5/3/1 Questions" (includes his running-hills essay), elitefts, first published 29 Jun 2010, page dated 26 May 2013. https://elitefts.com/blogs/training/52-most-common-531-questions (primary)
 2. Jim Wendler, "The Training Max: What You Need to Know", jimwendler.com, undated. https://www.jimwendler.com/blogs/jimwendler-com/101082310-the-training-max-what-you-need-to-know (primary)
@@ -117,3 +130,7 @@ Barbell strength: the main lifts, supplemental volume, assistance, jumps/throws.
 10. Hunter Richardson, "5/3/1 and Run", elitefts, 16 Apr 2022. https://elitefts.com/education/5-3-1-and-run (secondary; not Wendler)
 11. Lift Vault, "7th Week Protocol"; "Leader & Anchor Cycles"; "Joker Sets"; "5/3/1 Glossary". https://liftvault.com/resources/ (secondary; unaffiliated summaries of Beyond and Forever)
 12. Bryan Krahn, "5/3/1: How to Build Pure Strength", T-Nation, Jul 2009 (not retrieved; secondary reference)
+
+13. Ralston GW, Kilgore L, Wyatt FB, Baker JS. "The Effect of Weekly Set Volume on Strength Gain: A Meta-Analysis." Sports Med 2017;47(12):2585-2601. https://pubmed.ncbi.nlm.nih.gov/28755103/ (external evidence, not Wendler)
+14. Schumann M, Feuerbacher JF, Sünkeler M, et al. "Compatibility of Concurrent Aerobic and Strength Training for Skeletal Muscle Size and Function: An Updated Systematic Review and Meta-Analysis." Sports Med 2022;52(3):601-612. https://pubmed.ncbi.nlm.nih.gov/34757594/ (external evidence)
+15. Wilson JM, Marin PJ, Rhea MR, et al. "Concurrent training: a meta-analysis examining interference of aerobic and resistance exercises." J Strength Cond Res 2012;26(8):2293-2307. DOI 10.1519/JSC.0b013e31823a3e2d (external evidence)

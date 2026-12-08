@@ -16,6 +16,10 @@ export const coachNames: Record<Coach, string> = {
 	bare: 'Bare'
 };
 
+export const locations = ['home', 'rec', 'globo', 'hotel', 'outdoor'] as const;
+export const Location = z.enum(locations);
+export type Location = z.infer<typeof Location>;
+
 export const SessionId = z.string().regex(/^evo\d+-w\d{2}-(mon|tue|wed|thu|fri|sat)$/);
 export type SessionId = z.infer<typeof SessionId>;
 
@@ -110,7 +114,7 @@ export const PlanSession = z.strictObject({
 	tests: z.array(z.string().min(1)).optional(),
 	check: z.string().min(1).max(200).optional(),
 	signedBy: z.array(Coach),
-	location: z.enum(['home', 'rec']),
+	location: Location,
 	blocks: z.array(Block).min(1)
 });
 export type PlanSession = z.infer<typeof PlanSession>;
