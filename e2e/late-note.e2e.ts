@@ -37,8 +37,9 @@ const noteBox = (page: Page) => page.getByRole('textbox', { name: 'Note' });
 async function saveSession(page: Page): Promise<void> {
 	await openOn(page, dec3, `/log/${dec2}`);
 	await expect(page.locator('header .title')).toHaveText('Session');
-	await page.getByRole('group', { name: 'RPE' }).getByRole('button', { name: '6', exact: true }).click();
-	await page.getByRole('button', { name: 'Done', exact: true }).click();
+	// why: re-prescribed for session phases: the Session step asks "Whole-day RPE" and saves with Save
+	await page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: /^6(, planned)?$/ }).click();
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
 	await expect(page.getByTestId('saved')).toContainText('Session saved');
 }
 

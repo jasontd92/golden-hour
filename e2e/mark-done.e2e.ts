@@ -29,6 +29,9 @@ const undoButton = (scope: Page | Locator) => scope.getByRole('button', { name: 
 const doneMark = (scope: Locator) => scope.getByRole('img', { name: 'Done' });
 const startLink = (page: Page) => page.getByRole('link', { name: /^(Start|Continue|Review)$/ });
 const doneButton = (page: Page) => page.getByRole('button', { name: 'Done', exact: true });
+// why: re-prescribed for session phases: the Session step saves with Save, and its RPE group is "Whole-day RPE"
+const saveButton = (page: Page) => page.getByRole('button', { name: 'Save', exact: true });
+const wholeDayRpe = (page: Page, value: number) => page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: new RegExp(`^${value}(, planned)?$`) });
 const nextButton = (page: Page) => page.getByRole('button', { name: /^Next: / });
 const stepTitle = (page: Page) => page.locator('header .title');
 
@@ -257,8 +260,8 @@ test.describe('claim 4: saving the session after marking, with no new UI', () =>
 		await startLink(page).click();
 		await expect(page).toHaveURL(new RegExp(`/log/${dec1}$`));
 		await expect(stepTitle(page)).toHaveText('Session');
-		await page.getByRole('group', { name: 'RPE' }).getByRole('button', { name: '6', exact: true }).click();
-		await doneButton(page).click();
+		await wholeDayRpe(page, 6).click();
+		await saveButton(page).click();
 		await expect(page.getByTestId('saved')).toContainText('Session saved');
 		await page.goto('/');
 		await expect(startLink(page)).toHaveText('Review');
@@ -278,8 +281,8 @@ test.describe('claim 4: saving the session after marking, with no new UI', () =>
 		await expect(toLog).toHaveAttribute('href', `/log/${dec1}`);
 		await toLog.click();
 		await expect(stepTitle(page)).toHaveText('Session');
-		await page.getByRole('group', { name: 'RPE' }).getByRole('button', { name: '7', exact: true }).click();
-		await doneButton(page).click();
+		await wholeDayRpe(page, 7).click();
+		await saveButton(page).click();
 		await expect(page.getByTestId('saved')).toContainText('Session saved');
 		const session = (await records(page)).find((s) => s.record.kind === 'session' && s.record.sessionDate === dec1);
 		expect(session).toMatchObject({ pending: 1, record: { sessionId: 'evo5-w01-tue' } });

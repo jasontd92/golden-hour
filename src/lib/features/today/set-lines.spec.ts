@@ -10,10 +10,14 @@ const wednesday = week.find((s) => s.id === 'evo5-w01-wed')!;
 const tuesday = week.find((s) => s.id === 'evo5-w01-tue')!;
 
 const html = (session: PlanSession) => render(SessionView, { props: { session, dayLabel: 'Today' } }).body;
-const checkParagraphs = (body: string) => [...body.matchAll(/<p class="check[^"]*">([^<]*)<\/p>/g)].map((m) => m[1]);
+// why: re-prescribed for session phases: the check moved from the header into "Why this session", one paragraph per line after the why
+const checkParagraphs = (body: string) => {
+	const why = /<details class="why[^"]*">([\s\S]*?)<\/details>/.exec(body)?.[1] ?? '';
+	return [...why.matchAll(/<p class="why-text[^"]*">([^<]*)<\/p>/g)].map((m) => m[1]).slice(1);
+};
 
 describe('claim 4: the Today view shows each line of a session check', () => {
-	it('a two-line check is two lines on Today (rules out one paragraph with a newline, which a browser shows as one line)', () => {
+	it('a two-line check is two lines under Why (rules out one paragraph with a newline, which a browser shows as one line)', () => {
 		const session = PlanSession.parse({ ...wednesday, check: 'Fever in the last 24 h, chest symptoms or worse than Tuesday: rest.\nIn doubt: easy.' });
 		expect(checkParagraphs(html(session))).toEqual(['Fever in the last 24 h, chest symptoms or worse than Tuesday: rest.', 'In doubt: easy.']);
 	});

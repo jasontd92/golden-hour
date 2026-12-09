@@ -38,15 +38,17 @@ for (const [date, title, line] of [
 	],
 	['2026-12-04', 'Deadlift + Metcon', 'Still unwell: rest, the whole session.']
 ] as const) {
-	test(`${date}: the go/no-go line is in view under the title with every block closed (rules out a line inside a block or under the blocks)`, async ({ page }, testInfo) => {
+	// why: re-prescribed for session phases: the go/no-go line moved from under the title into "Why this session" (details on tap)
+	test(`${date}: the go/no-go line is hidden under the title and shows inside "Why this session" once opened (rules out a line left in the header, or inside a block)`, async ({ page }, testInfo) => {
 		await openOn(page, date);
-		const heading = page.getByRole('heading', { level: 1, name: title });
+		await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
 		const check = page.getByText(line, { exact: true });
-		await expect(check).toBeInViewport({ ratio: 1 });
-		await expect(page.locator('details[open]')).toHaveCount(0);
-		const top = async (of: typeof check) => (await of.boundingBox())!.y;
-		expect(await top(check)).toBeGreaterThan(await top(heading));
-		expect(await top(check)).toBeLessThan(await top(page.locator('main summary').filter({ visible: true }).first()));
+		await expect(check).toBeHidden();
+		await expect(page.locator('header').getByText(line, { exact: true })).toHaveCount(0);
+		await disclosure(page, 'Why this session').click();
+		await expectDisclosure(disclosure(page, 'Hide why'), { name: 'Hide why', expanded: true });
+		await expect(check).toBeVisible();
+		await expect(page.locator('details.why').getByText(line, { exact: true })).toBeVisible();
 		await captureEvidence(page, testInfo, `go-no-go-${date}`);
 	});
 }
@@ -199,16 +201,21 @@ const oldReturnParagraph = 'Days off 1-2: the next planned hard day; 3-6: back d
 const everyReturn = ['Start here', 'Runs: every reason', 'Hard days', 'Lifting', 'Metcons and skills', 'Tests'];
 const returnTitles = (extra: string[]) => rules.map((s) => s.title).filter((title) => everyReturn.includes(title) || extra.includes(title));
 
-test('every session has the pain line and no "Read this first" link (rules out lift days only, or the old link left in)', async ({ page }) => {
+// why: re-prescribed for session phases: the always-on pain line is gone from every day; the Rules page carries the pain rules
+test('no session shows the always-on pain line or a "Read this first" link, and the Rules page has the pain rules (rules out the line kept on some days, the old link left in, or pain rules lost entirely)', async ({ page }) => {
 	test.slow();
 	const dates = Array.from({ length: 13 }, (_, i) => i + 1).flatMap((week) =>
 		(JSON.parse(readFileSync(`plan/week-${String(week).padStart(2, '0')}.json`, 'utf8')) as { date: string }[]).map((s) => s.date)
 	);
 	expect(dates.length).toBeGreaterThan(70);
-	await openOn(page, '2026-12-08');
+	const painRules = rules.flatMap((s) => s.lines).filter((line) => /\bpain\b/i.test(line));
+	expect(painRules.length).toBeGreaterThan(0);
+	await openOn(page, '2026-12-08', '/rules');
+	await expect(page.locator('main').getByText(painRules[0]!, { exact: true })).toHaveCount(1);
 	for (const date of dates) {
 		await page.goto(`/day/${date}`);
-		await expect(page.getByText('Pain: stop that exercise and log it.'), date).toBeVisible();
+		await expect(page.locator('h1').filter({ visible: true }), date).toBeVisible();
+		await expect(page.getByText('Pain: stop that exercise and log it.'), date).toHaveCount(0);
 		await expect(page.getByText(/Read this first/), date).toHaveCount(0);
 		await expect(page.getByRole('link', { name: 'Coming back' }), date).toHaveCount(0);
 	}
