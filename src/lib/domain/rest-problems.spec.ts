@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { PlanSession, PlanWeek, restProblems, type Block, type Prescription } from './plan.ts';
+import { PlanSession, PlanWeek, restProblems, saysRestOrAlternation, type Block, type Prescription } from './plan.ts';
 
 const readWeek = (file: string) => PlanWeek.parse(JSON.parse(readFileSync(new URL(`../../../${file}`, import.meta.url), 'utf8')));
 const live = readWeek('head-coach/weeks/week-02.json');
@@ -101,6 +101,38 @@ describe('claim: text that states rest or alternation is a problem, wherever it 
 
 	it('a detail with another label that mentions a duration is not a problem: Scaling "One rep fewer per set" and "Breathe 5 s at the top" (rules out every detail counting as rest)', () => {
 		expect(restProblems(withTrunk((b) => ({ ...b, detail: [{ label: 'Scaling', text: 'One rep fewer per set. Breathe 5 s at the top.' }] })))).toEqual([]);
+	});
+});
+
+describe('claim: rest said in words (no digits) is a problem too, wherever it sits in the block', () => {
+	const said = ['Rest two minutes between sets.', 'Rest as needed between sets.', 'Keep moving; rest between rounds.', 'Push, then pull; rest after each pair.'];
+	const places: [string, (text: string) => (b: Block) => Block][] = [
+		['free text', (text) => (b) => ({ ...b, prescriptions: [...b.prescriptions, { kind: 'freeText', text }] })],
+		['notes', (text) => (b) => ({ ...b, notes: text })],
+		['a Pacing detail', (text) => (b) => ({ ...b, detail: [{ label: 'Pacing', text }] })]
+	];
+	for (const text of said) {
+		for (const [where, put] of places) {
+			it(`"${text}" in ${where} is a problem naming the day and block (rules out a check that needs digits to see rest)`, () => {
+				const problems = restProblems(withTrunk(put(text)));
+				expect(problems.length).toBeGreaterThan(0);
+				expect(problems.some((p) => p.includes('2026-12-08 Trunk') && p.includes(text))).toBe(true);
+			});
+		}
+	}
+
+	it('rest that is not between-set rest is not a problem: "Hold 60 s", "Still unwell: rest, the whole session", "rest day tomorrow" (rules out flagging the bare word "rest")', () => {
+		for (const text of ['Hold 60 s at the top.', 'Still unwell: rest, the whole session; dropped, not made up.', 'Easy today; rest day tomorrow.']) {
+			for (const [where, put] of places) {
+				expect(restProblems(withTrunk(put(text))), `${text} in ${where}`).toEqual([]);
+			}
+		}
+	});
+
+	it('saysRestOrAlternation agrees: true for "Rest two minutes between sets.", false for "rest day tomorrow" (rules out the Today screen and the plan check reading text differently)', () => {
+		const trunkWithNotes = (notes: string) => ({ ...trunk, notes });
+		expect(saysRestOrAlternation(trunkWithNotes('Rest two minutes between sets.'))).toBe(true);
+		expect(saysRestOrAlternation(trunkWithNotes('Easy today; rest day tomorrow.'))).toBe(false);
 	});
 });
 

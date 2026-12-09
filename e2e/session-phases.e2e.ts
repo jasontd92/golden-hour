@@ -290,12 +290,34 @@ test.describe('Finish early is a header button on set steps', () => {
 		await expect(page.getByRole('button', { name: 'Finish early', exact: true })).toHaveCount(0);
 	});
 
-	test('offline, the header shows "Offline" and no Finish early (rules out two header controls at once)', async ({ page, context }) => {
+	// why: re-prescribed: the old rule (Offline hides Finish early) left an offline or unsynced athlete with no way to end a session early; the sync link now sits under the title
+	test('offline, the header shows the "Offline" link under the step title and a working Finish early, and the title reads the step alone (rules out the sync state hiding Finish early, or the link folded into the title text)', async ({ page, context }) => {
 		await openOn(page, fran.date, `/log/${fran.date}`);
 		await expect(stepTitle(page)).toHaveText('Back squat · 1 of 3');
 		await context.setOffline(true);
+		const offline = page.locator('header .middle > .sync');
+		await expect(offline).toHaveText('Offline');
 		await expect(page.locator('header').getByRole('link', { name: 'Offline' })).toBeVisible();
+		await expect(stepTitle(page)).toHaveText('Back squat · 1 of 3');
+		const finish = page.locator('header').getByRole('button', { name: 'Finish early', exact: true });
+		await expect(finish).toBeVisible();
+		await finish.click();
+		await expect(stepTitle(page)).toHaveText('Session');
+		await expect(offline).toHaveText('Offline');
 		await expect(page.getByRole('button', { name: 'Finish early', exact: true })).toHaveCount(0);
 		await context.setOffline(false);
+	});
+
+	test('with a set waiting as "Not synced" (no token), the second set\'s header shows the link under the title and a working Finish early (rules out Not synced hiding Finish early)', async ({ page }) => {
+		await openOn(page, fran.date, `/log/${fran.date}`);
+		await page.getByRole('button', { name: 'Done', exact: true }).click();
+		await page.getByRole('button', { name: /^Next: / }).click();
+		await expect(stepTitle(page)).toHaveText('Back squat · 2 of 3');
+		await expect(page.locator('header .middle > .sync')).toHaveText('Not synced');
+		const finish = page.locator('header').getByRole('button', { name: 'Finish early', exact: true });
+		await expect(finish).toBeVisible();
+		await finish.click();
+		await expect(stepTitle(page)).toHaveText('Session');
+		await expect(page.locator('header').getByRole('link', { name: 'Not synced' })).toBeVisible();
 	});
 });

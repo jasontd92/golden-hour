@@ -56,8 +56,29 @@ export async function openDisclosure(scope: Page | Locator, name: string | RegEx
 	return summary;
 }
 
+// why: WebKit has no --mute-audio, so on a host run every node the app sends to the speakers goes through a zero gain instead; the context, its state and its clock are untouched
+function silenceAudioOutput(): void {
+	const real = Object.getOwnPropertyDescriptor(BaseAudioContext.prototype, 'destination')?.get;
+	if (!real) return;
+	const silent = new WeakMap<BaseAudioContext, GainNode>();
+	Object.defineProperty(BaseAudioContext.prototype, 'destination', {
+		configurable: true,
+		get(this: BaseAudioContext) {
+			let node = silent.get(this);
+			if (!node) {
+				node = this.createGain();
+				node.gain.value = 0;
+				node.connect(real.call(this) as AudioDestinationNode);
+				silent.set(this, node);
+			}
+			return node;
+		}
+	});
+}
+
 export const test = base.extend({
-	page: async ({ page, javaScriptEnabled }, use) => {
+	page: async ({ page, javaScriptEnabled, browserName }, use) => {
+		if (browserName === 'webkit' && !process.env.CI) await page.addInitScript(silenceAudioOutput);
 		const goto = page.goto.bind(page);
 		const reload = page.reload.bind(page);
 		page.goto = async (url, options) => {
