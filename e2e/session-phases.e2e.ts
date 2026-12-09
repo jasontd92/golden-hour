@@ -1,0 +1,301 @@
+import type { Page } from '@playwright/test';
+import { expect, openDisclosure, test } from './test.ts';
+import { openOn } from './clock.ts';
+import { captureEvidence } from './evidence.ts';
+import { servedSession } from './served-plan.ts';
+import { ago } from '../src/lib/domain/last-score.ts';
+
+// why: real served sessions (week 2 Fran, its 5 x 800 m, its rated press day, a day with no timed work), found in the served plan so a coach rewrite re-points or fails loudly
+const fran = servedSession('Fran with a 10 min cap and a planned rpe', (s) => s.tests?.length === 1 && s.tests[0] === 'fran' && s.rpe !== undefined && s.blocks.some((b) => b.prescriptions.some((p) => p.kind === 'forTime' && p.timeCapMinutes === 10)));
+const repeats = servedSession('open run intervals with no score', (s) => s.rpe !== undefined && s.blocks.some((b) => b.prescriptions.some((p) => p.kind === 'intervals' && p.rounds === 5 && p.movements.every((m) => !('seconds' in m)))));
+const rated = servedSession('a press day whose first sets are rated', (s) => s.date === '2026-12-10' && s.blocks.some((b) => b.prescriptions.some((p) => p.kind === 'percentSets' && p.rateEffort === true)));
+const untimed = servedSession('a day with no sets and no timed work, with a planned rpe', (s) => s.date === '2026-12-12' && s.rpe !== undefined);
+const franLast = `Last 6:34 · ${ago('2025-08', fran.date)}`;
+
+const stepTitle = (page: Page) => page.locator('header .title');
+const timerBox = (page: Page) => page.getByRole('region', { name: 'Timer' });
+const shown = (page: Page) => timerBox(page).getByRole('timer');
+const wholeDay = (page: Page) => page.getByRole('group', { name: 'Whole-day RPE' });
+const setRpe = (page: Page) => page.getByRole('group', { name: 'Set RPE' });
+const save = (page: Page) => page.getByRole('button', { name: 'Save', exact: true });
+const timeBox = (page: Page) => page.getByRole('textbox', { name: 'Time' });
+const repsBox = (page: Page) => page.getByRole('textbox', { name: 'Reps at the cap' });
+const anyScore = (page: Page) => page.getByRole('textbox', { name: /^(Time|Reps at the cap|Rounds \+ reps)$/ });
+const seconds = (n: number) => n * 1000;
+const tick = (page: Page) => page.clock.runFor(500);
+
+type SessionRecord = { kind?: string; deletedAt?: string; rpe?: number; score?: { type: string; value: number } };
+
+async function sessionRecords(page: Page): Promise<SessionRecord[]> {
+	return page.evaluate(
+		() =>
+			new Promise<SessionRecord[]>((resolve, reject) => {
+				const open = indexedDB.open('golden-hour-log');
+				open.onerror = () => reject(open.error);
+				open.onsuccess = () => {
+					const req = open.result.transaction('records').objectStore('records').getAll();
+					req.onerror = () => reject(req.error);
+					req.onsuccess = () => {
+						open.result.close();
+						resolve((req.result as { record: SessionRecord }[]).map((r) => r.record).filter((r) => r.kind === 'session' && !r.deletedAt));
+					};
+				};
+			})
+	);
+}
+
+// why: Finish early is a header button on a set step, so the Session step is one tap from the first set
+async function sessionStep(page: Page, date: string): Promise<void> {
+	await page.clock.install({ time: new Date(`${date}T09:00:00`) });
+	await page.goto(`/log/${date}`);
+	await expect(page.locator('footer button').first()).toBeVisible();
+	if ((await stepTitle(page).textContent()) !== 'Session') await page.getByRole('button', { name: 'Finish early' }).click();
+	await expect(stepTitle(page)).toHaveText('Session');
+	await page.clock.pauseAt(new Date(`${date}T09:30:00`));
+}
+
+async function startTimer(page: Page): Promise<void> {
+	await timerBox(page).getByRole('button', { name: 'Start timer' }).click();
+	await tick(page);
+}
+
+test.describe(`a timed session opens on the timer alone (Fran, ${fran.date})`, () => {
+	test('only Start timer and a secondary "Enter score": no score field, no RPE, no Save, no Done (rules out every field on one screen)', async ({ page }, testInfo) => {
+		await sessionStep(page, fran.date);
+		await expect(timerBox(page).getByRole('button', { name: 'Start timer' })).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Enter score', exact: true })).toBeVisible();
+		await expect(anyScore(page)).toHaveCount(0);
+		await expect(wholeDay(page)).toHaveCount(0);
+		await expect(save(page)).toHaveCount(0);
+		await expect(page.getByRole('button', { name: 'Done', exact: true })).toHaveCount(0);
+		await expect(page.getByRole('button', { name: 'Timer', exact: true })).toHaveCount(0);
+		await captureEvidence(page, testInfo, 'phases-timer-first');
+	});
+
+	test('the running for-time clock\'s button reads Stop, not Done or Next (rules out two Done-like buttons on one screen)', async ({ page }) => {
+		await sessionStep(page, fran.date);
+		await startTimer(page);
+		await page.clock.runFor(seconds(10 + 30));
+		await expect(timerBox(page).getByRole('button', { name: 'Stop', exact: true })).toBeVisible();
+		await expect(timerBox(page).getByRole('button', { name: /^(Done|Next)$/ })).toHaveCount(0);
+	});
+
+	test(`Stop at 4:43: the timer folds to a "Timer" button, Time reads 4:43 with "${franLast}" beside it, and Whole day shows 1-10 with ${fran.rpe} marked planned and none chosen; Save waits for an RPE (rules out no fill, the timer left open, a preselected planned RPE, or Save before an RPE)`, async ({ page }, testInfo) => {
+		await sessionStep(page, fran.date);
+		await startTimer(page);
+		await page.clock.runFor(seconds(10 + 4 * 60 + 43) - 500);
+		await expect(shown(page)).toHaveText('4:43');
+		await timerBox(page).getByRole('button', { name: 'Stop', exact: true }).click();
+		await tick(page);
+		await expect(timerBox(page)).toHaveCount(0);
+		await expect(page.getByRole('button', { name: 'Timer', exact: true })).toBeVisible();
+		await expect(timeBox(page)).toHaveValue('4:43');
+		await expect(page.getByText(franLast, { exact: true })).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Enter score', exact: true })).toHaveCount(0);
+
+		const buttons = wholeDay(page).getByRole('button');
+		await expect(buttons).toHaveCount(10);
+		await expect(buttons).toHaveText(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
+		const planned = wholeDay(page).getByRole('button', { name: `${fran.rpe}, planned`, exact: true });
+		await expect(planned).toHaveText(String(fran.rpe));
+		await expect(planned).toHaveClass(/\bplanned\b/);
+		await expect(wholeDay(page).locator('button.planned')).toHaveCount(1);
+		await expect(wholeDay(page).getByRole('button', { pressed: true })).toHaveCount(0);
+		await expect(page.getByText('Whole day', { exact: true })).toBeVisible();
+		await expect(save(page)).toBeDisabled();
+		await captureEvidence(page, testInfo, 'phases-score-rpe');
+
+		await wholeDay(page).getByRole('button', { name: '8', exact: true }).click();
+		await expect(save(page)).toBeEnabled();
+		await save(page).click();
+		await expect(page.getByTestId('saved')).toContainText('Session saved');
+		await expect(page.getByTestId('saved')).toContainText('RPE 8');
+		await expect(page.getByTestId('saved')).toContainText('4:43');
+		await expect(page.getByRole('link', { name: 'Finish', exact: true })).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Add a note', exact: true })).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Undo', exact: true })).toBeVisible();
+		await expect(save(page)).toHaveCount(0);
+		expect(await sessionRecords(page)).toMatchObject([{ rpe: 8, score: { type: 'time', value: 283 } }]);
+	});
+
+	test('the Timer button reopens the stopped timer, still at 4:43 (rules out a summary that loses the run)', async ({ page }) => {
+		await sessionStep(page, fran.date);
+		await startTimer(page);
+		await page.clock.runFor(seconds(10 + 4 * 60 + 43) - 500);
+		await timerBox(page).getByRole('button', { name: 'Stop', exact: true }).click();
+		await tick(page);
+		await page.getByRole('button', { name: 'Timer', exact: true }).click();
+		await expect(shown(page)).toHaveText('4:43');
+		await expect(timeBox(page)).toHaveValue('4:43');
+	});
+
+	test('the clock reaching the 10:00 cap switches the score to "Reps at the cap", empty, with "Finished" to switch back and no Last line; 92 reps saves as score type reps (rules out a capped run filled as a 10:00 finish, or reps saved as a time)', async ({ page }, testInfo) => {
+		await sessionStep(page, fran.date);
+		await startTimer(page);
+		await page.clock.runFor(seconds(10 + 10 * 60 + 5));
+		await expect(timerBox(page)).toHaveCount(0);
+		await expect(page.getByRole('button', { name: 'Timer', exact: true })).toBeVisible();
+		await expect(repsBox(page)).toHaveValue('');
+		await expect(repsBox(page)).toHaveAttribute('inputmode', 'numeric');
+		await expect(timeBox(page)).toHaveCount(0);
+		const toggle = page.getByRole('button', { name: 'Finished', exact: true });
+		await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+		await expect(page.getByText(/^Last /)).toHaveCount(0);
+		await expect(wholeDay(page)).toBeVisible();
+		await captureEvidence(page, testInfo, 'phases-capped');
+
+		await repsBox(page).fill('92.5');
+		await expect(repsBox(page)).toHaveAttribute('aria-invalid', 'true');
+		await expect(page.getByText('Use whole reps', { exact: true })).toBeVisible();
+		await expect(wholeDay(page)).toHaveCount(0);
+		await repsBox(page).fill('92');
+		await wholeDay(page).getByRole('button', { name: `${fran.rpe}, planned`, exact: true }).click();
+		await save(page).click();
+		await expect(page.getByTestId('saved')).toContainText('Session saved');
+		expect(await sessionRecords(page)).toMatchObject([{ rpe: fran.rpe, score: { type: 'reps', value: 92 } }]);
+	});
+
+	test('"Hit the cap" and "Finished" switch the score by hand between Time and reps, clearing it each way (rules out a one-way switch, or a time left in the reps field)', async ({ page }) => {
+		await sessionStep(page, fran.date);
+		await page.getByRole('button', { name: 'Enter score', exact: true }).click();
+		await timeBox(page).fill('943');
+		await expect(timeBox(page)).toHaveValue('9:43');
+		const hit = page.getByRole('button', { name: 'Hit the cap', exact: true });
+		await expect(hit).toHaveAttribute('aria-pressed', 'false');
+		await hit.click();
+		await expect(repsBox(page)).toHaveValue('');
+		await expect(page.getByText(franLast, { exact: true })).toHaveCount(0);
+		await page.getByRole('button', { name: 'Finished', exact: true }).click();
+		await expect(timeBox(page)).toHaveValue('');
+		await expect(page.getByText(franLast, { exact: true })).toBeVisible();
+	});
+
+	test('"Enter score" skips the timer: an empty Time field, the Timer button and Whole day show; a score that does not parse hides Whole day until fixed (rules out RPE asked beside an invalid score)', async ({ page }) => {
+		await sessionStep(page, fran.date);
+		await page.getByRole('button', { name: 'Enter score', exact: true }).click();
+		await expect(timerBox(page)).toHaveCount(0);
+		await expect(page.getByRole('button', { name: 'Timer', exact: true })).toBeVisible();
+		await expect(timeBox(page)).toHaveValue('');
+		await expect(wholeDay(page)).toBeVisible();
+		await timeBox(page).fill('475');
+		await expect(timeBox(page)).toHaveAttribute('aria-invalid', 'true');
+		await expect(wholeDay(page)).toHaveCount(0);
+		await expect(save(page)).toBeDisabled();
+		await timeBox(page).fill('455');
+		await expect(timeBox(page)).toHaveValue('4:55');
+		await expect(wholeDay(page)).toBeVisible();
+	});
+});
+
+test.describe(`a timed session with no score (5 x 800 m, ${repeats.date})`, () => {
+	test('the footer offers "Skip timer", which shows Whole day and Save with no score field (rules out "Enter score" with nothing to enter)', async ({ page }) => {
+		await sessionStep(page, repeats.date);
+		await expect(page.getByRole('button', { name: 'Enter score', exact: true })).toHaveCount(0);
+		await page.getByRole('button', { name: 'Skip timer', exact: true }).click();
+		await expect(timerBox(page)).toHaveCount(0);
+		await expect(page.getByRole('button', { name: 'Timer', exact: true })).toBeVisible();
+		await expect(anyScore(page)).toHaveCount(0);
+		await expect(wholeDay(page).getByRole('button', { name: `${repeats.rpe}, planned`, exact: true })).toBeVisible();
+		await expect(save(page)).toBeDisabled();
+	});
+
+	test('each open 800 reads "Next" while a rest follows, and the fifth reads "Stop"; once stopped the Timer button and Whole day show (rules out "Done" on the timer, or "Next" on the last phase)', async ({ page }) => {
+		await sessionStep(page, repeats.date);
+		await startTimer(page);
+		await page.clock.runFor(seconds(10));
+		for (let round = 1; round <= 4; round++) {
+			await expect(timerBox(page)).toContainText(`${round}/5`);
+			await expect(timerBox(page).getByRole('button', { name: /^(Done|Stop)$/ })).toHaveCount(0);
+			await timerBox(page).getByRole('button', { name: 'Next', exact: true }).click();
+			await page.clock.runFor(seconds(150) + 500);
+		}
+		await expect(timerBox(page)).toContainText('5/5');
+		await expect(timerBox(page).getByRole('button', { name: 'Next', exact: true })).toHaveCount(0);
+		await timerBox(page).getByRole('button', { name: 'Stop', exact: true }).click();
+		await tick(page);
+		await expect(page.getByRole('button', { name: 'Timer', exact: true })).toBeVisible();
+		await expect(wholeDay(page)).toBeVisible();
+	});
+});
+
+test(`a session without a timer opens straight on Whole day and Save (${untimed.date}) (rules out a timer phase, or an Enter score/Skip timer button, where there is no timed work)`, async ({ page }, testInfo) => {
+	await openOn(page, untimed.date, `/log/${untimed.date}`);
+	await expect(stepTitle(page)).toHaveText('Session');
+	await expect(wholeDay(page).getByRole('button', { name: `${untimed.rpe}, planned`, exact: true })).toBeVisible();
+	await expect(save(page)).toBeDisabled();
+	await expect(timerBox(page)).toHaveCount(0);
+	await expect(page.getByRole('button', { name: /^(Timer|Enter score|Skip timer)$/ })).toHaveCount(0);
+	await captureEvidence(page, testInfo, 'phases-no-timer');
+});
+
+test.describe(`per-set effort only where the plan asks for it (${rated.date})`, () => {
+	test('a rated press set shows an "Effort" row of 1-10 (Set RPE); 8 is saved as that set\'s rpe (rules out the effort kept only on screen)', async ({ page }, testInfo) => {
+		await openOn(page, rated.date, `/log/${rated.date}`);
+		await expect(stepTitle(page)).toHaveText('Shoulder press · 1 of 3');
+		await expect(setRpe(page).getByRole('button')).toHaveText(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
+		await expect(page.getByText('Effort', { exact: true })).toBeVisible();
+		await expect(setRpe(page).getByRole('button', { pressed: true })).toHaveCount(0);
+		await captureEvidence(page, testInfo, 'phases-set-effort');
+		await setRpe(page).getByRole('button', { name: '8', exact: true }).click();
+		await page.getByRole('button', { name: 'Done', exact: true }).click();
+		await expect(page.getByTestId('saved')).toBeVisible();
+		const rpes = await page.evaluate(
+			() =>
+				new Promise<(number | undefined)[]>((resolve) => {
+					const open = indexedDB.open('golden-hour-log');
+					open.onsuccess = () => {
+						const req = open.result.transaction('records').objectStore('records').getAll();
+						req.onsuccess = () => resolve((req.result as { record: { kind?: string; rpe?: number } }[]).filter((r) => r.record.kind !== 'session').map((r) => r.record.rpe));
+					};
+				})
+		);
+		expect(rpes).toEqual([8]);
+	});
+
+	test('an unrated set (the first FSL press set) shows no Effort row, and the note panel has no RPE select (rules out RPE on every set, or left in the note panel)', async ({ page }) => {
+		await openOn(page, rated.date, `/log/${rated.date}`);
+		for (let set = 0; set < 3; set++) {
+			await page.getByRole('button', { name: 'Done', exact: true }).click();
+			await page.getByRole('button', { name: /^Next: / }).click();
+		}
+		await expect(stepTitle(page)).toHaveText('Shoulder press · 1 of 5');
+		await expect(setRpe(page)).toHaveCount(0);
+		await page.getByRole('button', { name: 'Add a note', exact: true }).click();
+		await expect(page.getByRole('textbox', { name: 'Note' })).toBeVisible();
+		await expect(page.getByRole('combobox')).toHaveCount(0);
+		await expect(page.getByRole('group', { name: /RPE/ })).toHaveCount(0);
+	});
+});
+
+test('Today, Jan 12 Easy run: the pain contingency is not on the open block\'s face, and shows once its More opens (rules out the line dropped, or kept on the face)', async ({ page }, testInfo) => {
+	const pain = 'Pain or calf tightness: stop, walk home, log it.';
+	await openOn(page, '2027-01-12');
+	const run = (await openDisclosure(page, /^Easy run/)).locator('xpath=..');
+	await expect(run.getByText('1.5 mi easy, no faster than 10:04/mi, after press and skill.', { exact: true })).toBeVisible();
+	await expect(run.getByText(pain, { exact: true })).toBeHidden();
+	await openDisclosure(run, /^More$/);
+	await expect(run.locator('details.more').getByText(pain, { exact: true })).toBeVisible();
+	await captureEvidence(page, testInfo, 'phases-contingency-more');
+});
+
+test.describe('Finish early is a header button on set steps', () => {
+	test(`on the first set of ${fran.date}, it shows in the header without opening the note, and takes the athlete to the Session step (rules out it behind "Add a note")`, async ({ page }) => {
+		await openOn(page, fran.date, `/log/${fran.date}`);
+		await expect(stepTitle(page)).toHaveText('Back squat · 1 of 3');
+		const finish = page.locator('header').getByRole('button', { name: 'Finish early', exact: true });
+		await expect(finish).toBeVisible();
+		await expect(page.getByRole('textbox', { name: 'Note' })).toHaveCount(0);
+		await finish.click();
+		await expect(stepTitle(page)).toHaveText('Session');
+		await expect(page.getByRole('button', { name: 'Finish early', exact: true })).toHaveCount(0);
+	});
+
+	test('offline, the header shows "Offline" and no Finish early (rules out two header controls at once)', async ({ page, context }) => {
+		await openOn(page, fran.date, `/log/${fran.date}`);
+		await expect(stepTitle(page)).toHaveText('Back squat · 1 of 3');
+		await context.setOffline(true);
+		await expect(page.locator('header').getByRole('link', { name: 'Offline' })).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Finish early', exact: true })).toHaveCount(0);
+		await context.setOffline(false);
+	});
+});
