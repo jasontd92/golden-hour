@@ -195,6 +195,8 @@ export const prescriptionRest = (block: Block, p: Prescription): number | undefi
 
 const statesRest = /\d+(?:\s*[-–]\s*\d+)?\s*(?:s|sec|secs|seconds?|min|mins|minutes?)\s+(?:of\s+)?rest\b|\brest(?:\s+\w+){0,3}?\s+\d+(?:\s*[-–]\s*\d+)?\s*(?:s|sec|secs|seconds?|min|mins|minutes?)\b/i;
 const statesAlternation = /\balternat/i;
+// why: rest said in words ("Rest two minutes between sets", "rest as needed") disagrees with the timer as surely as digits do
+const statesRestInWords = /\brest\s+(?:(?:one|two|three|four|five|a|half a)\s+(?:minutes?|min)|as needed|between (?:sets|rounds|pairs)|after each (?:set|round|pair))\b/i;
 const statesDayRpe = /\brpe\s*\d+(?:\.\d)?\s+for the (?:whole )?(?:day|session)\b|session rpe \(whole day\)/i;
 
 const blockTexts = (block: Block) => [
@@ -203,7 +205,7 @@ const blockTexts = (block: Block) => [
 	...(block.detail ?? []).map((part) => `${part.label}: ${part.text}`)
 ];
 
-const restates = (text: string) => statesRest.test(text) || statesAlternation.test(text) || /^rest:/i.test(text);
+const restates = (text: string) => statesRest.test(text) || statesRestInWords.test(text) || statesAlternation.test(text) || /^rest:/i.test(text);
 
 export const saysRestOrAlternation = (block: Block) => blockTexts(block).some(restates);
 

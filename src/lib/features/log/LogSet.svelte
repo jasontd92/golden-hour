@@ -79,10 +79,12 @@
 		<a class="back" href={resolve('/')} aria-label="Back to today">
 			<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"></path></svg>
 		</a>
-		<span class="title">{flow.step ? stepTitle(flow.step) : flow.onSession ? sessionStepLabel : session.title}</span>
+		<span class="title">
+			{flow.step ? stepTitle(flow.step) : flow.onSession ? sessionStepLabel : session.title}
+			{#if status}<a class="sync" href={resolve('/sync')}>{status}</a>{/if}
+		</span>
 		<span class="status">
-			{#if status}<a href={resolve('/sync')}>{status}</a>
-			{:else if flow.ready && flow.step && !flow.saved}<button type="button" class="end" onclick={() => ((noteOpen = false), flow.finishEarly())}>Finish early</button>{/if}
+			{#if flow.ready && flow.step && !flow.saved}<button type="button" class="end" onclick={() => ((noteOpen = false), flow.finishEarly())}>Finish early</button>{/if}
 		</span>
 	</header>
 	{#if flow.ready && flow.onSession}
@@ -282,9 +284,18 @@
 	}
 
 	.title {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
 		text-align: center;
 		font-size: 15px;
 		color: var(--text-muted);
+	}
+
+	.title .sync {
+		font-size: 13px;
+		color: var(--text-muted);
+		text-decoration: none;
 	}
 
 	.status {
@@ -303,14 +314,6 @@
 		cursor: pointer;
 	}
 
-	.status a {
-		display: flex;
-		align-items: center;
-		min-height: 44px;
-		padding: 0 8px;
-		color: var(--text-muted);
-		text-decoration: none;
-	}
 
 	main {
 		flex: 1;
