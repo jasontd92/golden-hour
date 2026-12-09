@@ -5,7 +5,6 @@ import { openOn } from './clock.ts';
 import { captureEvidence } from './evidence.ts';
 import { servedPlan, servedSession } from './served-plan.ts';
 import { ago } from '../src/lib/domain/last-score.ts';
-import { e2eSyncToken } from './sync-env.ts';
 
 
 const stepTitle = (page: Page) => page.locator('header .title');
@@ -82,12 +81,8 @@ test.describe('a session with several tests names each: "<name> <score> · <age>
 
 // why: was Fran Dec 7 then Feb 12; with week 2 replaced, the served plan's first single test served twice (a timed one, logged in Time) is used
 test(`a time logged on ${repeatFirst} becomes the last score for the same single test on ${repeatLater}, on Today, /day and the log step (rules out history always winning)`, async ({ page }, testInfo) => {
-	// why: re-prescribed for session phases: Finish early hides while the header says Not synced, so the saved first session is synced before the second day's log
-	await openOn(page, repeatLater, '/sync');
-	await page.getByRole('textbox', { name: 'Sync token' }).fill(e2eSyncToken);
-	await page.getByRole('button', { name: 'Save' }).click();
-	await expect(page.getByPlaceholder('Token saved on this device')).toBeVisible();
-	await page.goto(`/log/${repeatFirst}`);
+	// why: no token is saved, so the first session waits as Not synced and Finish early must still show on the second day's log
+	await openOn(page, repeatLater, `/log/${repeatFirst}`);
 	await finishEarly(page);
 	await page.getByRole('textbox', { name: 'Time' }).fill('5:10');
 	await page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: /^8(, planned)?$/ }).click();

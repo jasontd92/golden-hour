@@ -3,7 +3,6 @@ import { disclosure, expect, openDisclosure, test } from './test.ts';
 import { estimatedOneRm } from '../src/lib/domain/strength.ts';
 import { openOn } from './clock.ts';
 import { captureEvidence } from './evidence.ts';
-import { e2eSyncToken } from './sync-env.ts';
 
 const pressDay = '2026-12-01';
 const squatDay = '2027-01-25';
@@ -34,20 +33,11 @@ async function logSets(page: Page, date: string, count: number): Promise<void> {
 	}
 }
 
-// why: re-prescribed for session phases: Finish early shows only when the header has no Offline/Not synced status, so these days sync their sets
-async function syncing(page: Page): Promise<void> {
-	await page.goto('/sync');
-	await page.getByRole('textbox', { name: 'Sync token' }).fill(e2eSyncToken);
-	await page.getByRole('button', { name: 'Save' }).click();
-	await expect(page.getByPlaceholder('Token saved on this device')).toBeVisible();
-	await page.goto('/');
-}
-
 async function saveSessionEarly(page: Page, date: string): Promise<void> {
 	await page.goto(`/log/${date}`);
 	await expect(doneButton(page).or(nextButton(page))).toBeVisible();
 	if (await nextButton(page).isVisible()) await nextButton(page).click();
-	// why: re-prescribed for session phases: Finish early is in the header (not behind Add a note); the Session step saves with Save and asks "Whole-day RPE"
+	// why: re-prescribed for session phases: Finish early is in the header (not behind Add a note) whatever the sync state, so no token is saved first; the Session step saves with Save and asks "Whole-day RPE"
 	await page.getByRole('button', { name: 'Finish early' }).click();
 	await expect(stepTitle(page)).toHaveText('Session');
 	await page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: /^6(, planned)?$/ }).click();
@@ -59,7 +49,6 @@ test.describe('Today marks each block and the Start link follows the log (Dec 1 
 	// why: re-prescribed for PR #56: on a saved day a set block with nothing logged shows its minutes, like an unstarted block, not 0/N
 	test('Start shows minutes; one set reads Continue and 1/6; all press sets read a Done check; saved with pull-ups and the alternating accessory unlogged reads Review, their minutes (8 and 12) with no count and no check, and Done on the free-text blocks (rules out "0/5" and "0/6", a check on unlogged set blocks, Start after logging, or minutes on the free-text blocks of a saved day)', async ({ page }, testInfo) => {
 		await openOn(page, pressDay);
-		await syncing(page);
 		const block = (name: RegExp) => disclosure(page, name);
 		await expect(startLink(page)).toHaveText('Start');
 		await expect(startLink(page)).toHaveAttribute('href', `/log/${pressDay}`);
@@ -103,7 +92,6 @@ test.describe('Today marks each block and the Start link follows the log (Dec 1 
 
 	test('PR #56 claim 4: saved with one pull-up logged, Pull-ups still reads 1/5 while the unlogged Accessory shows its 12 minutes, on Today and the day view (rules out minutes replacing a partial count on a saved day)', async ({ page }) => {
 		await openOn(page, pressDay);
-		await syncing(page);
 		const block = (name: RegExp) => disclosure(page, name);
 		await logSets(page, pressDay, 7);
 		await saveSessionEarly(page, pressDay);
