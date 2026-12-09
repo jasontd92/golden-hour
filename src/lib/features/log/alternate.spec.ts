@@ -12,7 +12,7 @@ import { logSteps, nextLabel, stepTitle, type LogStep } from './steps.ts';
 import { openLogStore } from './store.ts';
 
 // why: PR #54's plan predates the fields; scripts/plan-alternate.spec.ts proves the generator marks exactly these blocks.
-// There is no default rest any more, so the claim 3 sessions prescribe one on the Accessory block.
+// why: there is no default rest any more, so the claim 3 sessions prescribe one on the Accessory block
 const restSeconds = 60;
 const tuesday = (week: unknown, id: string) => PlanWeek.parse(week).find((s) => s.id === id)!;
 const withBlockRest = (session: PlanSession) =>
