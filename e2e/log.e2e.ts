@@ -87,7 +87,8 @@ test('three sets logged offline survive a reload and reach the API once online',
 	await expect(target).toContainText(/4\s*reps/);
 	await expect(page.getByText(/reps saved/)).toHaveCount(0);
 	await expect(page.getByText(/estimated max/i)).toHaveCount(0);
-	await expect(page.getByRole('timer')).toHaveText('1:30');
+	// why: re-prescribed for the typed-rest change: week 9 Monday back squat prescribes 120 s (Rest detail "Main sets 2 min"); the 90 s default is gone
+	await expect(page.getByRole('timer')).toHaveText('2:00');
 	const swapMs = await saved.evaluate((el) => Math.max(...getComputedStyle(el).transitionDuration.split(',').map((d) => parseFloat(d) * 1000)));
 	expect(swapMs).toBeGreaterThan(0);
 	expect(swapMs).toBeLessThan(250);
@@ -128,7 +129,7 @@ test('three sets logged offline survive a reload and reach the API once online',
 	await expect(target).toContainText('210');
 	await expect(target).toContainText(/3\s*\+?\s*reps/);
 	await expect(saved.getByText(`Estimated max ${estimatedOneRm(210, 3)} lb`)).toBeVisible();
-	await expect(page.getByRole('timer')).toHaveText('1:30');
+	await expect(page.getByRole('timer')).toHaveText('2:00');
 	await expect(page.getByRole('link', { name: 'Offline' })).toBeVisible();
 	expect(await localRecords(page)).toEqual(logged);
 

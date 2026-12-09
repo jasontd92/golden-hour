@@ -265,7 +265,8 @@ test.describe('claim 4: saving the session after marking, with no new UI', () =>
 		for (const name of [/^Warm-up/, /^Shoulder press/, /^Pull-ups/, /^Accessory/, /^Cool-down/]) await expect(doneMark(disclosure(page, name)), String(name)).toBeVisible();
 	});
 
-	test('a past day with nothing logged: after every set block is marked on the day view, a "Continue" link opens the guided flow on its Session step, the session saves as before, and the link is gone once saved (rules out marking hiding the only way to save that day, or a link that outlives the save)', async ({ page }) => {
+	// why: re-prescribed for the typed-rest change: once saved, the link reads "Review" (to add or edit a note) instead of disappearing
+	test('a past day with nothing logged: after every set block is marked on the day view, a "Continue" link opens the guided flow on its Session step, the session saves as before, and once saved the link reads "Review" to the same /log/<date> (rules out marking hiding the only way to save that day, a "Continue" that outlives the save, or no way back to the saved day)', async ({ page }) => {
 		await openOn(page, dec2, `/day/${dec1}`);
 		await expect(page.getByRole('link', { name: 'Did it' })).toHaveAttribute('href', `/log/${dec1}`);
 		for (const name of [/^Shoulder press/, /^Pull-ups/, /^Accessory/]) {
@@ -286,6 +287,7 @@ test.describe('claim 4: saving the session after marking, with no new UI', () =>
 		await page.goto(`/day/${dec1}`);
 		await expect(doneMark(disclosure(page, /^Accessory/))).toBeVisible();
 		await expect(page.getByRole('link', { name: 'Continue', exact: true })).toHaveCount(0);
+		await expect(page.getByRole('link', { name: 'Review', exact: true })).toHaveAttribute('href', `/log/${dec1}`);
 		await expect(page.getByRole('link', { name: 'Did it' })).toHaveCount(0);
 	});
 
