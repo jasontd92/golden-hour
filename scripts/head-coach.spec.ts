@@ -4,7 +4,7 @@ import { PlanWeek, restProblems, type PlanSession } from '#lib/domain/plan.ts';
 import { mergeRevision, readCalendar, validationProblems, weekDays } from './head-coach.ts';
 
 const readWeek = (file: string) => PlanWeek.parse(JSON.parse(readFileSync(file, 'utf8')));
-// rest fields, and the Rest detail they replace, removed: what is left is what a log attaches to and what the athlete does
+// why: rest fields, and the Rest detail they replace, removed: what is left is what a log attaches to and what the athlete does
 const withoutRest = (session: PlanSession) => ({
 	...session,
 	blocks: session.blocks.map(({ restSeconds: _r, alternate: _a, detail, ...b }) => {
