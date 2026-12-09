@@ -10,6 +10,7 @@
 			"most-improved-wod-3-cardio"
 		],
 		"check": "Pain on a run or lift in the last 7 days: no test; the lifts stand unless they hurt. No rec center, Week 9 fatigue rule, or a painful run in Weeks 8-9: use the fallback.",
+		"rpe": 9,
 		"signedBy": [
 			"wendler",
 			"glassman"
@@ -322,6 +323,7 @@
 		"week": 10,
 		"title": "Deadlift + Metcon",
 		"why": "Deadlift heaviest week (5, 3, then 1 or more reps) and its only PR set. No Joker (one extra heavier single). Sat is the longest run (8.5 mi): drop back-off sets if the back is tired after the PR set.",
+		"rpe": 7,
 		"signedBy": [
 			"wendler",
 			"glassman"

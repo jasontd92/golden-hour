@@ -45,6 +45,11 @@ export type MovementWork = z.infer<typeof MovementWork>;
 
 const movements = z.array(MovementWork).min(1);
 
+const rateEffort = z
+	.literal(true)
+	.optional()
+	.describe('The method judges these sets by effort (a PR set, reps to near failure, a load rule): the athlete rates each set\'s RPE. Leave out otherwise; the day gets one whole-session RPE.');
+
 const setRest = z
 	.int()
 	.positive()
@@ -56,7 +61,8 @@ export const Prescription = z.discriminatedUnion('kind', [
 		lift: MovementId,
 		trainingMax: loadLb,
 		sets: z.array(PercentSet).min(1),
-		restSeconds: setRest.optional()
+		restSeconds: setRest.optional(),
+		rateEffort
 	}),
 	z
 		.strictObject({
@@ -69,10 +75,11 @@ export const Prescription = z.discriminatedUnion('kind', [
 			load: loadLb.optional(),
 			enterLoad: z.literal(true).optional(),
 			caption: z.string().min(1).max(40).optional(),
-			restSeconds: setRest.optional()
+			restSeconds: setRest.optional(),
+			rateEffort
 		})
 		.refine((p) => p.repsTo === undefined || p.repsTo > p.reps, { message: 'repsTo is above reps' }),
-	z.strictObject({ kind: z.literal('maxReps'), movement: MovementId }),
+	z.strictObject({ kind: z.literal('maxReps'), movement: MovementId, rateEffort }),
 	z.strictObject({ kind: z.literal('amrap'), minutes: positiveInt, movements }),
 	z.strictObject({
 		kind: z.literal('forTime'),
@@ -127,6 +134,12 @@ export const PlanSession = z.strictObject({
 	label: z.string().min(1).max(24).optional(),
 	tests: z.array(z.string().min(1)).optional(),
 	check: z.string().min(1).max(200).optional(),
+	rpe: z
+		.int()
+		.min(1)
+		.max(10)
+		.optional()
+		.describe('Planned RPE for the whole session, 1-10. The athlete rates the whole day against it; never say it in text.'),
 	signedBy: z.array(Coach),
 	location: Location,
 	blocks: z.array(Block).min(1)
@@ -182,6 +195,7 @@ export const prescriptionRest = (block: Block, p: Prescription): number | undefi
 
 const statesRest = /\d+(?:\s*[-–]\s*\d+)?\s*(?:s|sec|secs|seconds?|min|mins|minutes?)\s+(?:of\s+)?rest\b|\brest(?:\s+\w+){0,3}?\s+\d+(?:\s*[-–]\s*\d+)?\s*(?:s|sec|secs|seconds?|min|mins|minutes?)\b/i;
 const statesAlternation = /\balternat/i;
+const statesDayRpe = /\brpe\s*\d+(?:\.\d)?\s+for the (?:whole )?(?:day|session)\b|session rpe \(whole day\)/i;
 
 const blockTexts = (block: Block) => [
 	...block.prescriptions.flatMap((p) => (p.kind === 'freeText' ? [p.text] : [])),
@@ -192,6 +206,15 @@ const blockTexts = (block: Block) => [
 const restates = (text: string) => statesRest.test(text) || statesAlternation.test(text) || /^rest:/i.test(text);
 
 export const saysRestOrAlternation = (block: Block) => blockTexts(block).some(restates);
+
+// why: the whole-day RPE is asked against the plan's number, so a coach week states it as a field, never as text
+export function sessionRpeProblems(session: PlanSession): string[] {
+	const texts = session.blocks.flatMap(blockTexts);
+	return [
+		...(session.rpe === undefined ? [`${session.date}: state the planned whole-session rpe`] : []),
+		...texts.filter((text) => statesDayRpe.test(text)).map((text) => `${session.date}: the day's RPE goes in rpe, not text ("${text}")`)
+	];
+}
 
 // why: rest and alternation drive the set order and rest timer, so they are typed fields; text that restates them can disagree with what the app does
 export function restProblems(session: PlanSession): string[] {
@@ -207,3 +230,7 @@ export function restProblems(session: PlanSession): string[] {
 		];
 	});
 }
+
+// why: a contingency ("If ...", "Short of time ...") is for the rare day it applies, so screens keep it a tap away
+const contingency = /^(?:if |when |short of |time left|pain\b|poor sleep|missed\b)|\?\s/i;
+export const isContingency = (text: string) => contingency.test(text);

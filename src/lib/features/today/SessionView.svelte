@@ -59,7 +59,6 @@
 			{@const text = `${(session.tests?.length ?? 0) > 1 ? `${score.name} ` : 'Last '}${score.score} · ${today ? ago(score.date, today) : score.date}`}
 			{#if score.linked}<a class="last" href={resolve('/progress/benchmarks/[id]', { id: score.workout })}>{text}</a>{:else}<p class="last">{text}</p>{/if}
 		{/each}
-		{#each session.check?.split('\n') ?? [] as line, i (i)}<p class="check">{line}</p>{/each}
 	</header>
 	<svelte:element this={nested ? 'div' : 'main'} class="blocks">
 		{#each session.blocks as block, i (i)}
@@ -69,9 +68,9 @@
 		<details class="why">
 			<summary><span class="closed">Why this session</span><span class="opened">Hide why</span></summary>
 			<p class="why-text">{session.why}</p>
+			{#each session.check?.split('\n') ?? [] as line, i (i)}<p class="why-text">{line}</p>{/each}
 			{#if session.signedBy.length > 0}<p class="signed">Signed, {session.signedBy.map((coach) => coachNames[coach]).join(', ')}</p>{/if}
 		</details>
-		<p class="always">Pain: stop that exercise and log it.</p>
 	</svelte:element>
 	{#if startable}
 		<div class="start">
@@ -108,10 +107,6 @@
 		text-decoration: none;
 	}
 
-	header .check {
-		margin-top: 6px;
-		color: var(--text-primary);
-	}
 
 	.title {
 		font-size: 34px;
@@ -183,13 +178,6 @@
 		color: var(--text-primary);
 	}
 
-	.always {
-		margin: 4px 0 8px;
-		padding: 0 8px;
-		font-size: 15px;
-		line-height: 1.5;
-		color: var(--text-muted);
-	}
 
 	.why[open] .why-text {
 		animation: reveal 200ms var(--ease-out);

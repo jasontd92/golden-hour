@@ -44,6 +44,12 @@
 			"minLength": 1,
 			"maxLength": 200
 		},
+		"rpe": {
+			"description": "Planned RPE for the whole session, 1-10. The athlete rates the whole day against it; never say it in text.",
+			"type": "integer",
+			"minimum": 1,
+			"maximum": 10
+		},
 		"signedBy": {
 			"type": "array",
 			"items": {
@@ -217,6 +223,11 @@
 											"exclusiveMinimum": 0,
 											"maximum": 9007199254740991,
 											"description": "Seconds of rest after each set of this prescription, when it differs from the block restSeconds (e.g. back-off sets after main sets)."
+										},
+										"rateEffort": {
+											"description": "The method judges these sets by effort (a PR set, reps to near failure, a load rule): the athlete rates each set's RPE. Leave out otherwise; the day gets one whole-session RPE.",
+											"type": "boolean",
+											"const": true
 										}
 									},
 									"required": [
@@ -327,6 +338,11 @@
 											"exclusiveMinimum": 0,
 											"maximum": 9007199254740991,
 											"description": "Seconds of rest after each set of this prescription, when it differs from the block restSeconds (e.g. back-off sets after main sets)."
+										},
+										"rateEffort": {
+											"description": "The method judges these sets by effort (a PR set, reps to near failure, a load rule): the athlete rates each set's RPE. Leave out otherwise; the day gets one whole-session RPE.",
+											"type": "boolean",
+											"const": true
 										}
 									},
 									"required": [
@@ -398,6 +414,11 @@
 												"sled",
 												"sandbag"
 											]
+										},
+										"rateEffort": {
+											"description": "The method judges these sets by effort (a PR set, reps to near failure, a load rule): the athlete rates each set's RPE. Leave out otherwise; the day gets one whole-session RPE.",
+											"type": "boolean",
+											"const": true
 										}
 									},
 									"required": [

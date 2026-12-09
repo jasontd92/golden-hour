@@ -5,6 +5,7 @@
 		"week": 6,
 		"title": "Squat + EMOM, then 3 rounds",
 		"why": "Weeks 4-6's heaviest squats at five clean reps. Back-off work is 3 sets, not 5: 24 clean and jerks follow and Wed is the paced ladder.",
+		"rpe": 8,
 		"signedBy": [
 			"wendler",
 			"glassman"
@@ -342,6 +343,7 @@
 			"diane"
 		],
 		"check": "Pain on a run or lift in the last 7 days: no test; the lifts stand unless they hurt.",
+		"rpe": 9,
 		"signedBy": [
 			"wendler",
 			"glassman"

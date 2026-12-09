@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { evolutionWeeks, sessionDate, sessionId, type MainLift, type PlanInputs, type Weekday } from '#lib/domain/evolution.ts';
 import { type Block, type BlockKind, type PercentSet, type PlanSession, type PlanWeek, type Prescription } from '#lib/domain/plan.ts';
-import { readAppText, withAlternation, withAppText, withRest } from './plan-app-text.ts';
+import { readAppText, withAlternation, withAppText, withRest, withSessionRpe } from './plan-app-text.ts';
 import { collectProblems, withFixes } from './plan-fixes.ts';
 import { withNamesExplained } from './plan-names.ts';
 import { evaluate, planVariables, resolveText, type Variables } from './plan-formula.ts';
@@ -354,7 +354,7 @@ export function generatePlan(inputs: PlanInputs): PlanWeek[] {
 	const plan = collectProblems(Array.from({ length: evolutionWeeks }, (_, i) => i + 1), (week) => {
 		const days = parseWeek(readFileSync(weekSource(week), 'utf8'));
 		const variables = planVariables(inputs, week);
-		return collectProblems(days.filter((day) => !isRest(day)), (day) => withRest(withAlternation(withFixes(withNamesExplained(withAppText(buildSession(inputs, week, day), texts)), texts, variables))));
+		return collectProblems(days.filter((day) => !isRest(day)), (day) => withSessionRpe(withRest(withAlternation(withFixes(withNamesExplained(withAppText(buildSession(inputs, week, day), texts)), texts, variables)))));
 	});
 	const ids = new Set(plan.flat().map((s) => s.id));
 	const unused = Object.keys(texts).filter((id) => !ids.has(id));

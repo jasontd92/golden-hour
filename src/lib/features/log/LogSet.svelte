@@ -39,15 +39,26 @@
 		const scored = flow.scored;
 		return all.find((t) => scored && t.b === scored.blockIndex && t.i === scored.prescriptionIndex) ?? all[0];
 	});
+	// why: the session step shows one phase at a time: the timer, then the score it filled in, then the whole-day RPE
+	let timerDone = $state(false);
+	let timerOpen = $state(false);
 	function timerFinished(seconds: number): void {
-		if (timed?.p.kind === 'forTime' && flow.scored?.type === 'time' && !flow.score && (timed.p.timeCapMinutes === undefined || seconds < timed.p.timeCapMinutes * 60)) flow.score = clock(seconds);
+		timerDone = true;
+		timerOpen = false;
+		if (timed?.p.kind !== 'forTime' || flow.score) return;
+		const cap = timed.p.timeCapMinutes;
+		if (cap !== undefined && seconds >= cap * 60) {
+			if (!flow.capped) flow.toggleCap();
+		} else if (flow.scored?.type === 'time') flow.score = clock(seconds);
 	}
+	const onTimer = $derived(timed !== undefined && !timerDone && flow.score === '' && flow.sessionRpe === undefined);
+	const showTimer = $derived(onTimer || timerOpen);
+	const askRpe = $derived(!onTimer && !flow.scoreInvalid);
 	const rest = restCountdown(() => flow.restEndsAt);
 
 	let noteOpen = $state(false);
 	let changingAt = $state<number>();
 	const changingLoad = $derived(changingAt === flow.index);
-	const rpeChoices = Array.from({ length: 19 }, (_, i) => 1 + i / 2);
 	const status = $derived(!logSync.online ? 'Offline' : logSync.notSynced ? 'Not synced' : undefined);
 
 	function typeScore(event: Event & { currentTarget: HTMLInputElement }) {
@@ -69,7 +80,10 @@
 			<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"></path></svg>
 		</a>
 		<span class="title">{flow.step ? stepTitle(flow.step) : flow.onSession ? sessionStepLabel : session.title}</span>
-		<span class="status">{#if status}<a href={resolve('/sync')}>{status}</a>{/if}</span>
+		<span class="status">
+			{#if status}<a href={resolve('/sync')}>{status}</a>
+			{:else if flow.ready && flow.step && !flow.saved}<button type="button" class="end" onclick={() => ((noteOpen = false), flow.finishEarly())}>Finish early</button>{/if}
+		</span>
 	</header>
 	{#if flow.ready && flow.onSession}
 		<main>
@@ -88,30 +102,41 @@
 					<div class="estimate">RPE <span class="num">{saved.rpe}</span>{#if saved.score} · <span class="num">{scoreText(saved.score)}</span>{/if}</div>
 				</div>
 			{:else}
-				{#if timed}<IntervalTimer prescription={timed.p} runKey={timed.key} onfinish={timerFinished} />{/if}
-				<div class="swap session-fields">
-					<EffortButtons bind:value={flow.sessionRpe} min={minRpe} max={maxRpe} label="RPE" />
-					<span class="count-label">RPE</span>
-					{#if flow.scored}
-						{@const field = scoreField[flow.scored.type]}
-						<label class="score">
-							<span>{field.label}</span>
-							<input
-								class="num"
-								type="text"
-								inputmode={field.inputmode}
-								autocomplete="off"
-								placeholder={field.placeholder}
-								value={flow.score}
-								aria-invalid={flow.scoreInvalid}
-								aria-describedby={flow.scoreInvalid ? 'score-hint' : undefined}
-								oninput={typeScore}
-							/>
-						</label>
-						{#if flow.scoreInvalid}<p class="hint" id="score-hint">{field.hint}</p>{/if}
-						{#if session.tests?.length === 1 && last[0]}<p class="hint last">Last {last[0].score} · {ago(last[0].date, today)}</p>{/if}
-					{/if}
-				</div>
+				{#if showTimer && timed}
+					<IntervalTimer prescription={timed.p} runKey={timed.key} onfinish={timerFinished} />
+				{:else if timed && timerDone}
+					<button type="button" class="phase-summary" onclick={() => (timerOpen = true)}>Timer</button>
+				{/if}
+				{#if !onTimer}
+					<div class="swap session-fields">
+						{#if flow.scored}
+							{@const field = scoreField[flow.scored.type]}
+							<label class="score">
+								<span>{field.label}</span>
+								<input
+									class="num"
+									type="text"
+									inputmode={field.inputmode}
+									autocomplete="off"
+									placeholder={field.placeholder}
+									value={flow.score}
+									aria-invalid={flow.scoreInvalid}
+									aria-describedby={flow.scoreInvalid ? 'score-hint' : undefined}
+									oninput={typeScore}
+								/>
+							</label>
+							{#if flow.scoreInvalid}<p class="hint" id="score-hint">{field.hint}</p>{/if}
+							{#if session.tests?.length === 1 && last[0] && !flow.capped}<p class="hint last">Last {last[0].score} · {ago(last[0].date, today)}</p>{/if}
+							{#if flow.canCap}<button type="button" class="quiet-toggle" aria-pressed={flow.capped} onclick={() => flow.toggleCap()}>{flow.capped ? 'Finished' : 'Hit the cap'}</button>{/if}
+						{/if}
+						{#if askRpe}
+							<div class="whole-day">
+								<span class="count-label">Whole day</span>
+								<EffortButtons bind:value={flow.sessionRpe} min={minRpe} max={maxRpe} label="Whole-day RPE" planned={session.rpe} />
+							</div>
+						{/if}
+					</div>
+				{/if}
 			{/if}
 		</main>
 		{#if noteOpen}
@@ -121,14 +146,11 @@
 		{/if}
 		<footer>
 			{#if !flow.savedSession}
-				<button type="button" class="primary" disabled={flow.scoreInvalid || flow.sessionRpe === undefined} onclick={done}>Done</button>
-				<button
-					type="button"
-					class="secondary"
-					aria-expanded={noteOpen}
-					aria-controls="note"
-					onclick={() => (noteOpen = !noteOpen)}>{noteOpen ? 'Hide note' : 'Add a note'}</button
-				>
+				{#if onTimer}
+					<button type="button" class="secondary" onclick={() => (timerDone = true)}>{flow.scored ? 'Enter score' : 'Skip timer'}</button>
+				{:else}
+					<button type="button" class="primary" disabled={flow.scoreInvalid || flow.sessionRpe === undefined} onclick={done}>Save</button>
+				{/if}
 			{:else}
 				<a class="primary" href={resolve('/')}>Finish</a>
 				<button
@@ -203,16 +225,15 @@
 					<button type="button" class="step" aria-label="One more rep" onclick={() => flow.more()}>+</button>
 				</div>
 			{/if}
+			{#if step.rateEffort && !saved}
+				<div class="effort">
+					<span class="count-label">Effort</span>
+					<EffortButtons bind:value={flow.rpe} min={minRpe} max={maxRpe} label="Set RPE" compact />
+				</div>
+			{/if}
 		</main>
 		{#if noteOpen && !flow.saved}
 			<div class="swap note" id="note" data-testid="note">
-				<label>
-					<span>RPE</span>
-					<select bind:value={flow.rpe}>
-						<option value={undefined}>—</option>
-						{#each rpeChoices as choice (choice)}<option value={choice}>{choice}</option>{/each}
-					</select>
-				</label>
 				<textarea bind:value={flow.note} maxlength="500" rows="3" placeholder="Note" aria-label="Note"></textarea>
 			</div>
 		{/if}
@@ -227,7 +248,6 @@
 					aria-controls="note"
 					onclick={() => (noteOpen = !noteOpen)}>{noteOpen ? 'Hide note' : 'Add a note'}</button
 				>
-				{#if noteOpen}<button type="button" class="secondary" onclick={() => ((noteOpen = false), flow.finishEarly())}>Finish early</button>{/if}
 			{:else}
 				<button type="button" class="primary" onclick={() => flow.advance()}>Next: {flow.next}</button>
 				<button type="button" class="secondary" onclick={() => flow.undo()}>Undo</button>
@@ -270,6 +290,17 @@
 	.status {
 		justify-self: end;
 		font-size: 13px;
+	}
+
+	.status .end {
+		min-height: 44px;
+		padding: 0 8px;
+		border: 0;
+		background: none;
+		font: inherit;
+		font-size: 13px;
+		color: var(--text-muted);
+		cursor: pointer;
 	}
 
 	.status a {
@@ -385,6 +416,34 @@
 		line-height: 1.08;
 		letter-spacing: -0.02em;
 		text-align: center;
+	}
+
+	.phase-summary,
+	.quiet-toggle {
+		min-height: 44px;
+		padding: 0 12px;
+		border: 0;
+		background: none;
+		font: inherit;
+		font-size: 15px;
+		color: var(--text-muted);
+		cursor: pointer;
+		touch-action: manipulation;
+	}
+
+	.whole-day {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.effort {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 6px;
+		width: 100%;
 	}
 
 	.session-fields {
@@ -544,42 +603,8 @@
 		gap: 8px;
 	}
 
-	.note label {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		min-height: 44px;
-		font-size: 15px;
-		color: var(--text-muted);
-	}
 
-	.note select,
-	.note textarea,
-	.score input {
-		background: var(--bg-glass);
-		border: 1px solid var(--border-glass);
-		border-radius: 12px;
-		color: var(--text-primary);
-		font-size: 16px;
-	}
 
-	.note select {
-		appearance: none;
-		-webkit-appearance: none;
-		min-height: 44px;
-		min-width: 72px;
-		padding: 0 26px 0 12px;
-		text-align: center;
-		text-align-last: center;
-		background-image:
-			linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
-			linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
-		background-position:
-			calc(100% - 17px) 50%,
-			calc(100% - 12px) 50%;
-		background-size: 5px 5px;
-		background-repeat: no-repeat;
-	}
 
 	.note textarea {
 		padding: 12px;

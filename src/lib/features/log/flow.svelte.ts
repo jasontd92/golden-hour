@@ -35,7 +35,8 @@ export class LogFlow {
 	readonly sessionDate: string;
 	readonly #sessionId: SessionId;
 	readonly steps: readonly LogStep[];
-	readonly scored: ScoredPrescription | undefined;
+	readonly #scored: ScoredPrescription | undefined;
+	capped = $state(false);
 	readonly #deps: FlowDeps;
 	#busy = false;
 	#existing: SessionRecord | undefined;
@@ -44,7 +45,7 @@ export class LogFlow {
 		this.sessionDate = session.date;
 		this.#sessionId = session.id;
 		this.steps = logSteps(session);
-		this.scored = scoredPrescription(session);
+		this.#scored = scoredPrescription(session);
 		this.#deps = deps;
 		this.#show(0);
 	}
@@ -60,6 +61,22 @@ export class LogFlow {
 	get next(): string | undefined {
 		if (this.onSession) return undefined;
 		return nextLabel(this.steps, this.index) ?? sessionStepLabel;
+	}
+
+	// why: a for-time workout that hits its cap is scored in reps done by the cap, not a time
+	get scored(): ScoredPrescription | undefined {
+		const base = this.#scored;
+		return base && this.capped && base.type === 'time' ? { ...base, type: 'reps' } : base;
+	}
+
+	get canCap(): boolean {
+		return this.#scored?.type === 'time';
+	}
+
+	toggleCap(): void {
+		if (!this.canCap) return;
+		this.capped = !this.capped;
+		this.score = '';
 	}
 
 	get scoreInvalid(): boolean {
@@ -78,6 +95,7 @@ export class LogFlow {
 		this.note = saved?.note ?? '';
 		this.savedSession = undefined;
 		this.sessionRpe = undefined;
+		this.capped = false;
 		this.score = '';
 	}
 
@@ -85,6 +103,7 @@ export class LogFlow {
 		this.#show(this.steps.length);
 		this.savedSession = existing?.deletedAt ? undefined : existing;
 		this.sessionRpe = existing?.rpe;
+		this.capped = existing?.score?.type === 'reps';
 		this.score = existing?.score ? scoreText(existing.score) : '';
 		this.note = existing?.note ?? '';
 	}

@@ -120,3 +120,13 @@ export function withRest(session: PlanSession): PlanSession {
 		})
 	};
 }
+
+const dayRpe = /\bRPE (\d+)(?:\.\d)? for the day\b/i;
+
+// why: the log screen asks the whole-day RPE against the plan's number, so the generator reads the coaches' "RPE N for the day" into the field
+export function withSessionRpe(session: PlanSession): PlanSession {
+	const stated = session.blocks
+		.flatMap((block) => block.prescriptions.flatMap((p) => (p.kind === 'freeText' ? [dayRpe.exec(p.text)?.[1]] : [])))
+		.find((n) => n !== undefined);
+	return stated === undefined ? session : { ...session, rpe: Number(stated) };
+}

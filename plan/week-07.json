@@ -333,6 +333,7 @@
 		"title": "Deadlift + Metcon",
 		"why": "Training max test on the deadlift, two days after the tempo.",
 		"label": "Max-rep set",
+		"rpe": 6,
 		"signedBy": [
 			"wendler",
 			"glassman"

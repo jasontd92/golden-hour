@@ -10,6 +10,7 @@
 			"grace"
 		],
 		"check": "Pain on a run or lift in the last 7 days: no test; the lifts stand unless they hurt.",
+		"rpe": 9,
 		"signedBy": [
 			"wendler",
 			"glassman"
@@ -325,6 +326,7 @@
 		"week": 9,
 		"title": "Deadlift + Pacing metcon",
 		"why": "Deadlift threes at minimum reps, no back-off sets: a running metcon follows and Sat is 8 mi.",
+		"rpe": 7,
 		"signedBy": [
 			"wendler",
 			"glassman",
