@@ -252,7 +252,8 @@ test.describe('the timer runs from the stored start, so a reload keeps it; Reset
 	});
 });
 
-test('rest after a set counts down from 1:30, then up past zero as +m:ss (Jan 25 back squat) (rules out a rest that stops at 0:00)', async ({ page }, testInfo) => {
+// why: re-prescribed for the typed-rest change: the Jan 25 back squat prescribes 120 s (plan/week-09.json restSeconds, Rest detail "Main sets 2 min"); the silent 90 s default is gone
+test('rest after a set counts down from the plan\'s 2:00, then up past zero as +m:ss (Jan 25 back squat) (rules out a rest that stops at 0:00, or the old silent 90 s default)', async ({ page }, testInfo) => {
 	const errors = noPageErrors(page);
 	await page.clock.install({ time: new Date('2027-01-25T09:00:00') });
 	await page.goto('/log/2027-01-25');
@@ -260,8 +261,8 @@ test('rest after a set counts down from 1:30, then up past zero as +m:ss (Jan 25
 	await page.clock.pauseAt(new Date('2027-01-25T09:30:00'));
 	await page.getByRole('button', { name: 'Done', exact: true }).click();
 	const rest = page.getByRole('timer');
-	await expect(rest).toHaveText('1:30');
-	await page.clock.runFor(seconds(89.5));
+	await expect(rest).toHaveText('2:00');
+	await page.clock.runFor(seconds(119.5));
 	await expect(rest).toHaveText('0:01');
 	await page.clock.runFor(seconds(5.5));
 	await expect(rest).toHaveText('+0:05');
@@ -271,7 +272,8 @@ test('rest after a set counts down from 1:30, then up past zero as +m:ss (Jan 25
 	expect(errors).toEqual([]);
 });
 
-test('PR #56 claim 1: on Jan 12 the shoulder press rests 1:30 but a pull-up set, "rest 75 s", rests 1:15 (rules out a fixed 90 s rest, or the press default carried into pull-ups)', async ({ page }, testInfo) => {
+// why: re-prescribed for the typed-rest change: the Jan 12 shoulder press prescribes 120 s (plan/week-07.json restSeconds, Rest detail "Main sets 2 min"), not the removed 90 s default
+test('PR #56 claim 1: on Jan 12 the shoulder press rests 2:00 but a pull-up set, "rest 75 s", rests 1:15 (rules out one fixed rest for every block, the old 90 s default, or the press rest carried into pull-ups)', async ({ page }, testInfo) => {
 	const errors = noPageErrors(page);
 	await page.clock.install({ time: new Date('2027-01-12T09:00:00') });
 	await page.goto('/log/2027-01-12');
@@ -281,12 +283,12 @@ test('PR #56 claim 1: on Jan 12 the shoulder press rests 1:30 but a pull-up set,
 	const next = page.getByRole('button', { name: /^Next: / });
 	const rest = page.getByRole('timer');
 	await done.click();
-	await expect(rest).toHaveText('1:30');
+	await expect(rest).toHaveText('2:00');
 	for (const set of [2, 3, 4]) {
 		await next.click();
 		await expect(stepTitle(page)).toHaveText(`Shoulder press · ${set} of 4`);
 		await done.click();
-		await expect(rest).toHaveText('1:30');
+		await expect(rest).toHaveText('2:00');
 	}
 	await next.click();
 	await expect(stepTitle(page)).toHaveText('Pull-up · 1 of 4');
