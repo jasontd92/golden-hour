@@ -7,7 +7,7 @@ import { blockProgress } from '#lib/domain/block-progress.ts';
 import type { DayLog, LogRecord } from '#lib/domain/log.ts';
 import { PlanSession, PlanWeek, Prescription } from '#lib/domain/plan.ts';
 import { LogFlow } from './flow.svelte.ts';
-import { restSeconds, type Rest } from './rest.ts';
+import type { Rest } from './rest.ts';
 import { canSkip, logSteps, nextLabel, offTarget, repRange, repsTarget, stepTitle, type LogStep } from './steps.ts';
 import { openLogStore } from './store.ts';
 
@@ -197,7 +197,7 @@ describe('claim 2: the log flow walks a named rep-range prescription set by set'
 	});
 });
 
-describe('PR #56 claim 1: the rest timer after a saved set follows the block\'s stated rest, falling back to 90 s', () => {
+describe('PR #56 claim 1: the rest timer after a saved set follows the block\'s prescribed rest, with no default', () => {
 	const tue1Plan = PlanWeek.parse(weekOne).find((s) => s.id === 'evo5-w01-tue')!;
 	const pullUps1 = tue1Plan.blocks.findIndex((b) => b.name === 'Pull-ups');
 	const press1 = tue1Plan.blocks.findIndex((b) => b.name === 'Shoulder press');
@@ -229,17 +229,31 @@ describe('PR #56 claim 1: the rest timer after a saved set follows the block\'s 
 		expect(await restsAfterEachSet(tue1Plan, pullUps1)).toEqual([60, 60, 60, 60, 60]);
 	});
 
-	it('Dec 1 Shoulder press, with no stated rest, keeps the 90 s default on every set (rules out no timer, or the next block\'s rest leaking back)', async () => {
-		expect(restSeconds).toBe(90);
-		expect(tue1Plan.blocks[press1]!.restSeconds).toBeUndefined();
+	// why: re-prescribed for the typed-rest change: there is no 90 s default; the generator reads the block's Rest detail "Main sets 2 min" into 120
+	it('Dec 1 Shoulder press rests 120 s, read from its Rest detail "Main sets 2 min", after every set (rules out the old 90 s default, no timer, or the next block\'s 60 s leaking back)', async () => {
+		expect(tue1Plan.blocks[press1]!.detail?.find((d) => d.label === 'Rest')?.text).toBe('Main sets 2 min. Back-off sets 60-90 s.');
+		expect(tue1Plan.blocks[press1]!.restSeconds).toBe(120);
 		const rests = await restsAfterEachSet(tue1Plan, press1);
 		expect(rests).toHaveLength(6);
-		expect(rests).toEqual(Array(6).fill(90));
+		expect(rests).toEqual(Array(6).fill(120));
 	});
 
-	it('the step carries its block\'s rest, and only its own: Dec 1 press steps none, pull-up and accessory steps 60 (rules out a session-wide rest)', () => {
+	it('a block with no prescribed rest starts a count-up from the set: restEndsAt is the set\'s loggedAt, kept for reload (rules out a silent 90 s default, or no timer at all)', async () => {
+		const bare = PlanSession.parse({ ...tue1Plan, blocks: tue1Plan.blocks.map((b, i) => (i === press1 ? { ...b, restSeconds: undefined } : b)) });
+		expect(bare.blocks[press1]!.restSeconds).toBeUndefined();
+		const h = harness(bare);
+		const flow = h.flow();
+		await walkToBlock(flow, press1);
+		await flow.done();
+		expect(flow.saved).toBeDefined();
+		expect(flow.restEndsAt).toBe(Date.parse(flow.saved!.loggedAt));
+		expect(flow.restEndsAt).toBe(t0);
+		expect(h.rest()).toMatchObject({ entryId: flow.saved!.id, endsAt: t0 });
+	});
+
+	it('the step carries its block\'s rest, and only its own: Dec 1 press steps 120, pull-up and accessory steps 60 (rules out a session-wide rest)', () => {
 		const steps = logSteps(tue1Plan);
-		expect(steps.filter((s) => s.blockIndex === press1).map((s) => s.restSeconds)).toEqual(Array(6).fill(undefined));
+		expect(steps.filter((s) => s.blockIndex === press1).map((s) => s.restSeconds)).toEqual(Array(6).fill(120));
 		expect(steps.filter((s) => s.blockIndex === pullUps1).map((s) => s.restSeconds)).toEqual(Array(5).fill(60));
 		expect(steps.filter((s) => s.blockIndex === accessory1).map((s) => s.restSeconds)).toEqual(Array(6).fill(60));
 	});

@@ -1,9 +1,25 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { PlanWeek, type PlanSession } from '#lib/domain/plan.ts';
+import { PlanWeek, restProblems, type PlanSession } from '#lib/domain/plan.ts';
 import { mergeRevision, readCalendar, validationProblems, weekDays } from './head-coach.ts';
 
 const readWeek = (file: string) => PlanWeek.parse(JSON.parse(readFileSync(file, 'utf8')));
+// rest fields, and the Rest detail they replace, removed: what is left is what a log attaches to and what the athlete does
+const withoutRest = (session: PlanSession) => ({
+	...session,
+	blocks: session.blocks.map(({ restSeconds: _r, alternate: _a, detail, ...b }) => {
+		const kept = (detail ?? []).filter((d) => d.label.toLowerCase() !== 'rest');
+		return {
+			...b,
+			...(kept.length > 0 ? { detail: kept } : {}),
+			prescriptions: b.prescriptions.map((p) => {
+				if (p.kind !== 'percentSets' && p.kind !== 'fixedSets') return p;
+				const { restSeconds: _pr, ...rest } = p;
+				return rest;
+			})
+		};
+	})
+});
 const committee2 = readWeek('plan/week-02.json');
 // why: counted and pinned claims use the frozen first travel version; the live week keeps changing as the coach revises it
 const coach2 = readWeek('team/head-coach/samples/week-02-travel-v1.json');
@@ -44,8 +60,11 @@ describe('mergeRevision', () => {
 describe('validationProblems on the frozen first travel week and calendar', () => {
 	const calendar = readCalendar(v1Calendar);
 
-	it('the v1 head-coach week 2 passes loads, calendar and equipment against the v1 calendar (rules out the script rejecting its own output)', () => {
-		expect(validationProblems(coach2, calendar)).toEqual([]);
+	// why: re-prescribed for the typed-rest change: v1 predates the rest fields, so its only problems are now rest problems
+	it('the v1 head-coach week 2 passes loads, calendar and equipment against the v1 calendar; its only problems are its rest problems (rules out the script rejecting its own output, or validation leaving rest out so the model never retries)', () => {
+		const rest = coach2.flatMap(restProblems);
+		expect(rest.length).toBeGreaterThan(0);
+		expect(validationProblems(coach2, calendar)).toEqual(rest);
 	});
 
 	it('the committee week 2 (all at home; the v1 calendar has Dec 7-10 globo or outdoor) fails on the calendar (rules out validation that skips the calendar)', () => {
@@ -75,11 +94,21 @@ describe('the live head-coach week 2 (invariants only; the coach keeps revising 
 		expect(validationProblems(live, readCalendar())).toEqual([]);
 	});
 
-	it('Monday is the committee Monday the athlete logged, same id and content (rules out a revision that rewrites or re-ids a done day, detaching its log)', () => {
+	// why: re-prescribed for the typed-rest change: the live Monday gained rest fields and lost its Rest detail; everything a log attaches to is unchanged
+	it('Monday is the committee Monday the athlete logged, same id and content apart from rest (rules out a revision that rewrites or re-ids a done day, detaching its log)', () => {
 		const committeeMonday = committee2.find((s) => s.date === '2026-12-07');
+		const liveMonday = live.find((s) => s.date === '2026-12-07');
 		expect(committeeMonday?.id).toBe('evo5-w02-mon');
-		expect(live.find((s) => s.date === '2026-12-07')).toEqual(committeeMonday);
+		expect(liveMonday?.id).toBe('evo5-w02-mon');
+		expect(withoutRest(liveMonday!)).toEqual(withoutRest(committeeMonday!));
 		// why: the v1 Monday (Squat + Press + Couplet at globo) is the wrong revision this check must catch
-		expect(coach2.find((s) => s.date === '2026-12-07')).not.toEqual(committeeMonday);
+		expect(withoutRest(coach2.find((s) => s.date === '2026-12-07')!)).not.toEqual(withoutRest(committeeMonday!));
+	});
+
+	it('Monday\'s logged prescriptions keep their block and prescription indices: Back squat is block 1, main percentSets 0, back-off percentSets 1 (rules out a rest edit that inserts or reorders prescriptions)', () => {
+		const shape = (s: PlanSession) => s.blocks.map((b) => `${b.name}: ${b.prescriptions.map((p) => p.kind).join(',')}`);
+		const liveMonday = live.find((s) => s.date === '2026-12-07')!;
+		expect(shape(liveMonday)).toEqual(shape(committee2.find((s) => s.date === '2026-12-07')!));
+		expect(shape(liveMonday)[1]).toBe('Back squat: percentSets,percentSets,freeText');
 	});
 });

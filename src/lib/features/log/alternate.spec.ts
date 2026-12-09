@@ -7,12 +7,16 @@ import { blockProgress } from '#lib/domain/block-progress.ts';
 import type { LogRecord } from '#lib/domain/log.ts';
 import { PlanSession, PlanWeek, type Prescription } from '#lib/domain/plan.ts';
 import { LogFlow } from './flow.svelte.ts';
-import { restSeconds, type Rest } from './rest.ts';
+import type { Rest } from './rest.ts';
 import { logSteps, nextLabel, stepTitle, type LogStep } from './steps.ts';
 import { openLogStore } from './store.ts';
 
-// why: PR #54's plan predates the field; scripts/plan-alternate.spec.ts proves the generator marks exactly these blocks
+// why: PR #54's plan predates the fields; scripts/plan-alternate.spec.ts proves the generator marks exactly these blocks.
+// There is no default rest any more, so the claim 3 sessions prescribe one on the Accessory block.
+const restSeconds = 60;
 const tuesday = (week: unknown, id: string) => PlanWeek.parse(week).find((s) => s.id === id)!;
+const withBlockRest = (session: PlanSession) =>
+	PlanSession.parse({ ...session, blocks: session.blocks.map((b) => (b.name === 'Accessory' ? { ...b, restSeconds } : b)) });
 const accessoryOf = (session: PlanSession) => session.blocks.findIndex((b) => b.name === 'Accessory');
 const marked = (session: PlanSession) =>
 	PlanSession.parse({ ...session, blocks: session.blocks.map((b) => (b.name === 'Accessory' ? { ...b, alternate: true } : b)) });
@@ -64,7 +68,7 @@ async function walkToBlock(flow: LogFlow, blockIndex: number) {
 }
 
 async function restsThroughBlock(session: PlanSession, blockIndex: number) {
-	const h = harness(session);
+	const h = harness(withBlockRest(session));
 	const flow = h.flow();
 	await walkToBlock(flow, blockIndex);
 	const seen: string[] = [];
@@ -135,7 +139,7 @@ describe('claim 3: rest follows each pair, not the first set of a pair', () => {
 	});
 
 	it('resuming after the pair, with its rest running, shows the row resting; once the rest is gone, press 2 (rules out the pair rule breaking resume)', async () => {
-		const h = harness(week1);
+		const h = harness(withBlockRest(week1));
 		const flow = h.flow();
 		await walkToBlock(flow, acc1);
 		await flow.done();

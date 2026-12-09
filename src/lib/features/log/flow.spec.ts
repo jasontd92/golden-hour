@@ -126,8 +126,10 @@ describe('LogFlow', () => {
 			deviceId: 'device-1'
 		});
 		expect(flow.saved?.id).toBe(saved?.id);
-		expect(flow.restEndsAt).toBe(t0 + 90_000);
-		expect(h.rest()).toEqual({ sessionDate: '2027-01-18', entryId: saved?.id, endsAt: t0 + 90_000 });
+		// why: re-prescribed for the typed-rest change: week 8 Monday back squat prescribes 120 s (its Rest detail, "2 min"); the 90 s default is gone
+		expect(monday!.blocks[1]!.restSeconds).toBe(120);
+		expect(flow.restEndsAt).toBe(t0 + 120_000);
+		expect(h.rest()).toEqual({ sessionDate: '2027-01-18', entryId: saved?.id, endsAt: t0 + 120_000 });
 		expect(h.syncRequests()).toBe(1);
 	});
 
