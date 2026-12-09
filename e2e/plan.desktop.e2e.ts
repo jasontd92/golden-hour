@@ -89,15 +89,18 @@ test('a week 1 or 2 hard day looks the same as a later one, and nothing says sca
 	await expect(cell(page, /scaled/i)).toHaveCount(0);
 });
 
-test('the pane shows the go/no-go line of the selected day, and only the day and minutes on a day without one (rules out a line left over from the last day)', async ({ page }) => {
+// why: re-prescribed for session phases: the go/no-go line is inside the pane's "Why this session", shown on tap
+test('the pane shows the go/no-go line of the selected day under "Why this session", and only the day and minutes in its header (rules out a line left over from the last day, or left in the header)', async ({ page }) => {
 	await openOn(page, '2026-12-01');
 	await cell(page, /^Wed Dec 2, /).click();
-	await expect(
-		pane(page).getByText(
-			'Fever in the last 24 h, chest symptoms or worse than Tuesday: rest. Any other symptom, or Tuesday skipped or cut short because of how you felt: easy run only. In doubt: easy.',
-			{ exact: true }
-		)
-	).toBeVisible();
+	const check = pane(page).getByText(
+		'Fever in the last 24 h, chest symptoms or worse than Tuesday: rest. Any other symptom, or Tuesday skipped or cut short because of how you felt: easy run only. In doubt: easy.',
+		{ exact: true }
+	);
+	await expect(check).toBeHidden();
+	await pane(page).locator('details.why > summary').click();
+	await expect(check).toBeVisible();
+	await expect(pane(page).locator('header').filter({ has: page.getByRole('heading', { level: 2 }) }).locator('p')).toHaveText(['Wednesday, Dec 2', /^\d+ min$/]);
 	await cell(page, /^Thu Dec 3, /).click();
 	const header = pane(page).locator('header').filter({ has: page.getByRole('heading', { level: 2 }) });
 	await expect(header.locator('p')).toHaveText(['Thursday, Dec 3', /^\d+ min$/]);

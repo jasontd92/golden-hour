@@ -5,6 +5,7 @@ import { openOn } from './clock.ts';
 import { captureEvidence } from './evidence.ts';
 import { servedPlan, servedSession } from './served-plan.ts';
 import { ago } from '../src/lib/domain/last-score.ts';
+import { e2eSyncToken } from './sync-env.ts';
 
 
 const stepTitle = (page: Page) => page.locator('header .title');
@@ -31,16 +32,14 @@ const results = readFileSync(new URL('../data/normalized/results.jsonl', import.
 	.map((line) => JSON.parse(line) as { workout: string; date?: string; value?: number; conflict?: string });
 const hasHistory = (id: string) => results.some((r) => r.workout === id && r.date !== undefined && r.value !== undefined && r.conflict === undefined);
 
+// why: re-prescribed for session phases: Finish early is in the header, and a timed session opens on its timer, so "Enter score" shows the score field and its Last line
 async function finishEarly(page: Page): Promise<void> {
-	const next = page.getByRole('button', { name: /^Next: / });
-	await expect(page.getByRole('button', { name: 'Done', exact: true }).or(next)).toBeVisible();
+	await expect(page.locator('footer button').first()).toBeVisible();
 	// why: a test-only day (the mile) opens on the Session step, with nothing to finish early
-	if ((await stepTitle(page).textContent()) !== 'Session') {
-		if (await next.isVisible()) await next.click();
-		await page.getByRole('button', { name: 'Add a note' }).click();
-		await page.getByRole('button', { name: 'Finish early' }).click();
-	}
+	if ((await stepTitle(page).textContent()) !== 'Session') await page.getByRole('button', { name: 'Finish early' }).click();
 	await expect(stepTitle(page)).toHaveText('Session');
+	const enterScore = page.getByRole('button', { name: 'Enter score', exact: true });
+	if ((await enterScore.count()) > 0) await enterScore.click();
 }
 
 test.describe('a session with one test shows "Last <score> · <age>"', () => {
@@ -83,11 +82,16 @@ test.describe('a session with several tests names each: "<name> <score> · <age>
 
 // why: was Fran Dec 7 then Feb 12; with week 2 replaced, the served plan's first single test served twice (a timed one, logged in Time) is used
 test(`a time logged on ${repeatFirst} becomes the last score for the same single test on ${repeatLater}, on Today, /day and the log step (rules out history always winning)`, async ({ page }, testInfo) => {
-	await openOn(page, repeatLater, `/log/${repeatFirst}`);
+	// why: re-prescribed for session phases: Finish early hides while the header says Not synced, so the saved first session is synced before the second day's log
+	await openOn(page, repeatLater, '/sync');
+	await page.getByRole('textbox', { name: 'Sync token' }).fill(e2eSyncToken);
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByPlaceholder('Token saved on this device')).toBeVisible();
+	await page.goto(`/log/${repeatFirst}`);
 	await finishEarly(page);
 	await page.getByRole('textbox', { name: 'Time' }).fill('5:10');
-	await page.getByRole('group', { name: 'RPE' }).getByRole('button', { name: '8', exact: true }).click();
-	await page.getByRole('button', { name: 'Done', exact: true }).click();
+	await page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: /^8(, planned)?$/ }).click();
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
 	await expect(page.getByTestId('saved')).toContainText('Session saved');
 
 	const line = `Last 5:10 · ${ago(repeatFirst, repeatLater)}`;

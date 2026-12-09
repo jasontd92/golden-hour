@@ -40,11 +40,13 @@ function generateWithPr54(appText = pr54AppText): Record<string, string> {
 const sessionsOf = (rendered: Record<string, string>): PlanSession[] => weekNames.flatMap((name) => PlanWeek.parse(JSON.parse(rendered[name]!)));
 const marked = (sessions: PlanSession[]) => sessions.flatMap((s) => s.blocks.flatMap((b) => (b.alternate === true ? [`${s.id} ${b.name}`] : [])));
 // why: intervals prescriptions already had their own restSeconds; only the block-level field is new
+// why: re-prescribed for session phases, which adds the session-level rpe (read from "RPE N for the day"); a set-level rpe does not exist in the plan
 const withoutAddedFields = (value: unknown): unknown =>
 	JSON.parse(
 		JSON.stringify(value, function (this: Record<string, unknown>, key, v: unknown) {
 			if (key === 'alternate') return undefined;
 			if (key === 'restSeconds' && 'prescriptions' in this) return undefined;
+			if (key === 'rpe' && 'blocks' in this) return undefined;
 			return v;
 		})
 	);
@@ -177,7 +179,8 @@ describe('claim 6: no rendered text changes and the only plan change is the new 
 	});
 
 	// why: re-prescribed for PR #56, which adds restSeconds; alternate and restSeconds are the only fields allowed to differ from PR #54's plan
-	it("with PR #54's app text, the generated plan minus the alternate and restSeconds fields equals PR #54's committed plan exactly (rules out any other text or field changing)", () => {
+	// why: re-prescribed for session phases, which adds the session rpe; alternate, restSeconds and rpe are the only fields allowed to differ
+	it("with PR #54's app text, the generated plan minus the alternate, restSeconds and session rpe fields equals PR #54's committed plan exactly (rules out any other text or field changing)", () => {
 		const rendered = generateWithPr54();
 		for (const [i, name] of weekNames.entries()) expect(withoutAddedFields(JSON.parse(rendered[name]!)), name).toEqual(pr54Committed[i]);
 	});
@@ -188,10 +191,13 @@ describe('claim 6: no rendered text changes and the only plan change is the new 
 		expect(sessions.find((s) => s.id === 'evo5-w01-tue')!.blocks.find((b) => b.name === 'Pull-ups')!.restSeconds).toBe(60);
 	});
 
-	it('every week with no marked block renders byte for byte as PR #54 committed it once its restSeconds lines are removed (rules out reordering keys or reformatting the JSON)', () => {
+	// why: re-prescribed for session phases: the session-level "rpe": N line is new too, and removed with the rest lines
+	it('every week with no marked block renders byte for byte as PR #54 committed it once its restSeconds and session rpe lines are removed (rules out reordering keys or reformatting the JSON)', () => {
 		const rendered = generateWithPr54();
 		const blockRest = /^\t{4}"restSeconds": \d+,\n/gm;
-		for (const name of weekNames.slice(7)) expect(rendered[name]!.replaceAll(blockRest, ''), name).toBe(readFileSync(path.join(fixtureDir, 'plan', name), 'utf8'));
+		const sessionRpe = /^\t{2}"rpe": \d+,\n/gm;
+		for (const name of weekNames.slice(7)) expect(rendered[name]!.replaceAll(blockRest, '').replaceAll(sessionRpe, ''), name).toBe(readFileSync(path.join(fixtureDir, 'plan', name), 'utf8'));
+		expect(weekNames.slice(7).filter((name) => /^\t{2}"rpe": \d+,$/m.test(rendered[name]!)).length).toBeGreaterThan(0);
 		expect(weekNames.slice(7).filter((name) => /^\t{4}"restSeconds": \d+,$/m.test(rendered[name]!))).toEqual(['week-08.json', 'week-09.json', 'week-10.json', 'week-11.json']);
 	});
 

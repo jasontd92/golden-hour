@@ -7,14 +7,19 @@ import { clockDigits, readScore, runLines, scoreText } from './session-step.ts';
 const planned = [weekSeven, weekThirteen].flatMap((week) => PlanWeek.parse(week));
 const session = (id: string) => planned.find((s) => s.id === id)!;
 
+// why: re-prescribed for session phases: runLines drops contingencies like Today's face does; in these runs that is exactly the pain line, named here rather than derived with isContingency
+const painLine = 'Pain or calf tightness: stop, walk home, log it.';
+
 describe('runLines, the face text of the run after Start', () => {
 	it.each([
 		['evo5-w07-sat', 'Long run'],
 		['evo5-w07-tue', 'Easy run'],
 		['evo5-w13-sat', '400 test']
-	])('%s is every line of %s and nothing else (rules out one line, the lines behind More, or the lifts and Grace beside it)', (id, name) => {
+	])('%s is every line of %s but its pain contingency, in order, and nothing else (rules out one line, the lines behind More, the contingency kept, or the lifts and Grace beside it)', (id, name) => {
 		const run = session(id).blocks.find((b) => b.name === name)!;
-		const face = run.prescriptions.flatMap((p) => (p.kind === 'freeText' ? [p.text] : []));
+		const free = run.prescriptions.flatMap((p) => (p.kind === 'freeText' ? [p.text] : []));
+		expect(free).toContain(painLine);
+		const face = free.filter((text) => text !== painLine);
 		expect(face.length).toBeGreaterThan(1);
 		expect(runLines(session(id))).toEqual(face);
 	});
