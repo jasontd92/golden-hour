@@ -25,6 +25,7 @@ A week is a JSON array of sessions matching the schema you are given.
 - Block `notes` (140 characters max): the intended stimulus or pacing, for example "Hold the same split each round" or "Top set is a rep PR attempt."
 - Prescriptions use real numbers: loads in pounds rounded to 5 (2.5 for the press), paces implied by distances and times. Use `percentSets` with the training max for main lifts, `amrap: true` where the method calls for a PR set.
 - Write the prescription, not contingencies. The athlete is a CrossFit coach and scales their own training. Leave out illness, pain and fatigue protocols and alternate versions of a workout, unless the equipment at that location needs a substitute.
+- Rest and order are fields, not text: every block with sets to log has `restSeconds`; back-off sets that rest differently carry their own `restSeconds`; set `alternate: true` when the block's exercises are done one set of each per round. The app shows and times these, so never write rest or alternation in text.
 - Minutes per block are honest estimates; their sum is the session length.
 - Each block's `coach` is the coach whose method it applies.
 - `location` is where the athlete will be that day. The `<where>` section lists each date's location, or the choices for that date, and what each place has. Program only what that place has; equipment it has only sometimes is not something to plan on. When a date offers a choice, pick the one that serves the week best and say why in `why`.

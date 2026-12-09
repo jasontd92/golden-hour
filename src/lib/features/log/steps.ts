@@ -1,7 +1,7 @@
 import { backOffAt, setOrder } from '#lib/domain/block-progress.ts';
 import type { LogRecord } from '#lib/domain/log.ts';
 import type { MovementId } from '#lib/domain/movements.ts';
-import type { Block, PercentSet, PlanSession, Prescription } from '#lib/domain/plan.ts';
+import { prescriptionRest, type Block, type PercentSet, type PlanSession, type Prescription } from '#lib/domain/plan.ts';
 import { wendlerSet } from '#lib/domain/strength.ts';
 import { movementLabels } from '#lib/ui/movement-labels.ts';
 
@@ -90,10 +90,11 @@ function prescriptionSteps(p: Prescription, blockIndex: number, prescriptionInde
 
 function blockSteps(block: Block, blockIndex: number): LogStep[] {
 	const byPrescription = block.prescriptions.map((p, i) => {
+		const rest = prescriptionRest(block, p);
 		const steps = prescriptionSteps(p, blockIndex, i).map((step) => ({
 			...step,
 			...(block.optional ? { optional: true as const } : {}),
-			...(block.restSeconds === undefined ? {} : { restSeconds: block.restSeconds })
+			...(rest === undefined ? {} : { restSeconds: rest })
 		}));
 		return backOffAt(block, i) ? steps.map((step) => ({ ...step, backOff: true as const })) : steps;
 	});

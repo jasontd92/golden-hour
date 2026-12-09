@@ -45,12 +45,18 @@ export type MovementWork = z.infer<typeof MovementWork>;
 
 const movements = z.array(MovementWork).min(1);
 
+const setRest = z
+	.int()
+	.positive()
+	.describe('Seconds of rest after each set of this prescription, when it differs from the block restSeconds (e.g. back-off sets after main sets).');
+
 export const Prescription = z.discriminatedUnion('kind', [
 	z.strictObject({
 		kind: z.literal('percentSets'),
 		lift: MovementId,
 		trainingMax: loadLb,
-		sets: z.array(PercentSet).min(1)
+		sets: z.array(PercentSet).min(1),
+		restSeconds: setRest.optional()
 	}),
 	z
 		.strictObject({
@@ -62,7 +68,8 @@ export const Prescription = z.discriminatedUnion('kind', [
 			repsTo: positiveInt.optional(),
 			load: loadLb.optional(),
 			enterLoad: z.literal(true).optional(),
-			caption: z.string().min(1).max(40).optional()
+			caption: z.string().min(1).max(40).optional(),
+			restSeconds: setRest.optional()
 		})
 		.refine((p) => p.repsTo === undefined || p.repsTo > p.reps, { message: 'repsTo is above reps' }),
 	z.strictObject({ kind: z.literal('maxReps'), movement: MovementId }),
@@ -95,8 +102,15 @@ export const Block = z.strictObject({
 	minutes: positiveInt,
 	hard: z.boolean(),
 	optional: z.literal(true).optional(),
-	alternate: z.literal(true).optional(),
-	restSeconds: z.int().positive().optional(),
+	alternate: z
+		.literal(true)
+		.optional()
+		.describe('The block\'s set prescriptions are done in rounds: one set of each, back to back, then rest. The app shows and times this; never say it in text.'),
+	restSeconds: z
+		.int()
+		.positive()
+		.optional()
+		.describe('Seconds of rest after each set (after each round when alternate). Required on any block with sets to log. The app shows and times this; never say rest in text.'),
 	prescriptions: z.array(Prescription).min(1),
 	notes: z.string().min(1).max(140).optional(),
 	coach: Coach.optional(),
@@ -160,3 +174,36 @@ export const freeTextInWorkBlocks = (sessions: PlanSession[]): FreeTextUse[] =>
 				)
 			)
 	);
+
+const loggable = (p: Prescription) => p.kind === 'percentSets' || p.kind === 'fixedSets' || p.kind === 'maxReps';
+
+export const prescriptionRest = (block: Block, p: Prescription): number | undefined =>
+	(p.kind === 'percentSets' || p.kind === 'fixedSets' ? p.restSeconds : undefined) ?? block.restSeconds;
+
+const statesRest = /\d+(?:\s*[-–]\s*\d+)?\s*(?:s|sec|secs|seconds?|min|mins|minutes?)\s+(?:of\s+)?rest\b|\brest(?:\s+\w+){0,3}?\s+\d+(?:\s*[-–]\s*\d+)?\s*(?:s|sec|secs|seconds?|min|mins|minutes?)\b/i;
+const statesAlternation = /\balternat/i;
+
+const blockTexts = (block: Block) => [
+	...block.prescriptions.flatMap((p) => (p.kind === 'freeText' ? [p.text] : [])),
+	...(block.notes ? [block.notes] : []),
+	...(block.detail ?? []).map((part) => `${part.label}: ${part.text}`)
+];
+
+const restates = (text: string) => statesRest.test(text) || statesAlternation.test(text) || /^rest:/i.test(text);
+
+export const saysRestOrAlternation = (block: Block) => blockTexts(block).some(restates);
+
+// why: rest and alternation drive the set order and rest timer, so they are typed fields; text that restates them can disagree with what the app does
+export function restProblems(session: PlanSession): string[] {
+	return session.blocks.flatMap((block) => {
+		const at = `${session.date} ${block.name}`;
+		const sets = block.prescriptions.filter(loggable);
+		return [
+			...(sets.some((p) => prescriptionRest(block, p) === undefined) ? [`${at}: a block with sets to log states restSeconds`] : []),
+			...(block.alternate && sets.length < 2 ? [`${at}: alternate needs two or more set prescriptions`] : []),
+			...blockTexts(block)
+				.filter(restates)
+				.map((text) => `${at}: rest and alternation go in restSeconds and alternate, not text ("${text}")`)
+		];
+	});
+}

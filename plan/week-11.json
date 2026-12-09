@@ -30,6 +30,7 @@
 				"kind": "strength",
 				"minutes": 9,
 				"hard": false,
+				"restSeconds": 60,
 				"prescriptions": [
 					{
 						"kind": "percentSets",
@@ -117,6 +118,7 @@
 				"kind": "strength",
 				"minutes": 8,
 				"hard": false,
+				"restSeconds": 60,
 				"prescriptions": [
 					{
 						"kind": "percentSets",
@@ -325,6 +327,7 @@
 				"kind": "strength",
 				"minutes": 8,
 				"hard": false,
+				"restSeconds": 60,
 				"prescriptions": [
 					{
 						"kind": "percentSets",

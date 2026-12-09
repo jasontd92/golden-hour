@@ -30,6 +30,7 @@
 				"kind": "strength",
 				"minutes": 18,
 				"hard": false,
+				"restSeconds": 120,
 				"prescriptions": [
 					{
 						"kind": "percentSets",
@@ -124,6 +125,7 @@
 				"kind": "strength",
 				"minutes": 18,
 				"hard": false,
+				"restSeconds": 120,
 				"prescriptions": [
 					{
 						"kind": "percentSets",
@@ -344,6 +346,7 @@
 				"kind": "strength",
 				"minutes": 11,
 				"hard": false,
+				"restSeconds": 120,
 				"prescriptions": [
 					{ "kind": "freeText", "text": "Fatigue rule fired by Week 9 Wed: easy practice replaces the metcon; the deadlift stands." },
 					{
