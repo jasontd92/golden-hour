@@ -79,8 +79,8 @@
 		<a class="back" href={resolve('/')} aria-label="Back to today">
 			<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"></path></svg>
 		</a>
-		<span class="title">
-			{flow.step ? stepTitle(flow.step) : flow.onSession ? sessionStepLabel : session.title}
+		<span class="middle">
+			<span class="title">{flow.step ? stepTitle(flow.step) : flow.onSession ? sessionStepLabel : session.title}</span>
 			{#if status}<a class="sync" href={resolve('/sync')}>{status}</a>{/if}
 		</span>
 		<span class="status">
@@ -283,16 +283,19 @@
 		color: var(--text-primary);
 	}
 
-	.title {
+	.middle {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
+	}
+
+	.title {
 		text-align: center;
 		font-size: 15px;
 		color: var(--text-muted);
 	}
 
-	.title .sync {
+	.middle .sync {
 		font-size: 13px;
 		color: var(--text-muted);
 		text-decoration: none;
