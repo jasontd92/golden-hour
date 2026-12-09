@@ -97,6 +97,9 @@ export function withAlternation(session: PlanSession): PlanSession {
 }
 
 const statedRest = /\brest (\d+)(?:\s*[-\u2013]\s*\d+)?\s*s\b/i;
+const detailRest = /(\d+)(?:\s*[-\u2013]\s*\d+)?\s*(s|min)\b/i;
+
+const seconds = (match: RegExpExecArray | null) => (match ? Number(match[1]) * (match[2]?.toLowerCase() === 'min' ? 60 : 1) : undefined);
 const loggable = (p: Prescription) => p.kind === 'fixedSets' || p.kind === 'percentSets' || p.kind === 'maxReps';
 
 // why: the rest timer starts at the low end of a stated range; the athlete may take the rest of it
@@ -104,7 +107,9 @@ export function withRest(session: PlanSession): PlanSession {
 	const restOf = (block: Block) => {
 		if (!block.prescriptions.some(loggable)) return undefined;
 		const stated = block.prescriptions.flatMap((p) => (p.kind === 'freeText' ? [statedRest.exec(p.text)?.[1]] : [])).find((s) => s !== undefined);
-		return stated === undefined ? undefined : Number(stated);
+		if (stated !== undefined) return Number(stated);
+		const detail = block.detail?.find((part) => part.label.toLowerCase() === 'rest');
+		return detail ? seconds(detailRest.exec(detail.text)) : undefined;
 	};
 	if (!session.blocks.some((block) => restOf(block) !== undefined)) return session;
 	return {

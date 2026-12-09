@@ -51,7 +51,7 @@
 			<button type="button" class="quiet" onclick={() => (sheet = { step: 'reason' })}>{date === today ? 'Skip' : 'Time off'}</button>
 		{:else}
 			<p class="choices">
-				{#if session && date < today && !loggedSessions.on(date).session}<a class="strong" href={resolve('/log/[date]', { date })}>Continue</a>{/if}
+				{#if session && date < today}<a class="strong" href={resolve('/log/[date]', { date })}>{loggedSessions.on(date).session ? 'Review' : 'Continue'}</a>{/if}
 				{#if date <= today}<button type="button" onclick={() => (sheet = { step: 'activity' })}>Add activity</button>{/if}
 				{#if day.kind === 'rest'}<button type="button" onclick={() => (sheet = { step: 'reason' })}>Time off</button>{/if}
 			</p>

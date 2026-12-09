@@ -1,7 +1,5 @@
 import { z } from 'zod';
 
-export const restSeconds = 90;
-
 export const wallClock = (): Date => new Date();
 
 const restKey = 'golden-hour.rest';

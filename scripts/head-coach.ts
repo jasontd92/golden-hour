@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { LocationCalendar, calendarProblems, equipmentProblems, optionsFor } from '#lib/domain/locations.ts';
-import { PlanWeek, type PlanSession } from '#lib/domain/plan.ts';
+import { PlanWeek, restProblems, type PlanSession } from '#lib/domain/plan.ts';
 import { addDays, buildMessage, coachNames, outputSchema, stamp, weekMonday, type CoachDocs, type CoachRequest } from './head-coach/context.ts';
 import { implausibleLoads, weekDose } from './head-coach/dose.ts';
 import { compactJson, weekFileName } from './plan-generate.ts';
@@ -20,7 +20,7 @@ export const weekDays = (monday: string, calendar: LocationCalendar) =>
 	[0, 1, 2, 3, 4, 5].map((n) => addDays(monday, n)).map((date) => ({ date, options: optionsFor(calendar, date) }));
 
 export function validationProblems(sessions: PlanSession[], calendar: LocationCalendar): string[] {
-	return [...implausibleLoads(sessions), ...calendarProblems(sessions, calendar), ...sessions.flatMap(equipmentProblems)];
+	return [...implausibleLoads(sessions), ...calendarProblems(sessions, calendar), ...sessions.flatMap(equipmentProblems), ...sessions.flatMap(restProblems)];
 }
 export const promptFile = 'prompts/head-coach.md';
 

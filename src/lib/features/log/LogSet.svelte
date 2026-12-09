@@ -114,9 +114,9 @@
 				</div>
 			{/if}
 		</main>
-		{#if noteOpen && !flow.savedSession}
+		{#if noteOpen}
 			<div class="swap note" id="note" data-testid="note">
-				<textarea bind:value={flow.note} maxlength="500" rows="3" placeholder="Note" aria-label="Note"></textarea>
+				<textarea bind:value={flow.note} maxlength="500" rows="3" placeholder="Note" aria-label="Note" onchange={() => flow.saveNote()}></textarea>
 			</div>
 		{/if}
 		<footer>
@@ -131,6 +131,13 @@
 				>
 			{:else}
 				<a class="primary" href={resolve('/')}>Finish</a>
+				<button
+					type="button"
+					class="secondary"
+					aria-expanded={noteOpen}
+					aria-controls="note"
+					onclick={() => (noteOpen = !noteOpen)}>{noteOpen ? 'Hide note' : flow.savedSession.note ? 'Edit note' : 'Add a note'}</button
+				>
 				<button type="button" class="secondary" onclick={() => flow.undo()}>Undo</button>
 			{/if}
 		</footer>

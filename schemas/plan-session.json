@@ -103,10 +103,12 @@
 						"const": true
 					},
 					"alternate": {
+						"description": "The block's set prescriptions are done in rounds: one set of each, back to back, then rest. The app shows and times this; never say it in text.",
 						"type": "boolean",
 						"const": true
 					},
 					"restSeconds": {
+						"description": "Seconds of rest after each set (after each round when alternate). Required on any block with sets to log. The app shows and times this; never say rest in text.",
 						"type": "integer",
 						"exclusiveMinimum": 0,
 						"maximum": 9007199254740991
@@ -209,6 +211,12 @@
 												],
 												"additionalProperties": false
 											}
+										},
+										"restSeconds": {
+											"type": "integer",
+											"exclusiveMinimum": 0,
+											"maximum": 9007199254740991,
+											"description": "Seconds of rest after each set of this prescription, when it differs from the block restSeconds (e.g. back-off sets after main sets)."
 										}
 									},
 									"required": [
@@ -313,6 +321,12 @@
 											"type": "string",
 											"minLength": 1,
 											"maxLength": 40
+										},
+										"restSeconds": {
+											"type": "integer",
+											"exclusiveMinimum": 0,
+											"maximum": 9007199254740991,
+											"description": "Seconds of rest after each set of this prescription, when it differs from the block restSeconds (e.g. back-off sets after main sets)."
 										}
 									},
 									"required": [

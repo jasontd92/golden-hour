@@ -1,7 +1,7 @@
 import type { LogRecord, SessionRecord } from '#lib/domain/log.ts';
 import type { PlanSession, SessionId } from '#lib/domain/plan.ts';
 import { newLogEntry, newSessionLog } from './entry.ts';
-import { restSeconds, wallClock, type Rest } from './rest.ts';
+import { wallClock, type Rest } from './rest.ts';
 import { readScore, scoredPrescription, scoreText, type ScoredPrescription } from './session-step.ts';
 import { canSkip, loggedAt, logSteps, nextLabel, passedOver, type LogStep } from './steps.ts';
 import type { LogStore } from './store.ts';
@@ -184,7 +184,8 @@ export class LogFlow {
 				this.#now()
 			);
 			const record = await (await this.#deps.store()).save(entry);
-			const endsAt = step.noRest ? undefined : Date.parse(record.loggedAt) + (step.restSeconds ?? restSeconds) * 1000;
+			// why: with no prescribed rest the timer counts up from the set, never a made-up countdown
+			const endsAt = step.noRest ? undefined : Date.parse(record.loggedAt) + (step.restSeconds ?? 0) * 1000;
 			this.#deps.keepRest(endsAt === undefined ? undefined : { sessionDate: this.sessionDate, entryId: record.id, endsAt });
 			this.saved = record;
 			this.restEndsAt = endsAt;
@@ -211,6 +212,19 @@ export class LogFlow {
 			);
 			this.savedSession = this.#existing = await (await this.#deps.store()).saveSession(sessionLog);
 			this.#deps.keepRest(undefined);
+			this.#deps.saved();
+		});
+	}
+
+	// why: a saved session stays open to a note, so marking it done never locks the athlete out of saying how it went
+	async saveNote(): Promise<void> {
+		const saved = this.savedSession;
+		if (!saved) return;
+		const note = this.note.trim();
+		if (note === (saved.note ?? '')) return;
+		await this.#guarded(async () => {
+			const { revision: _, deletedAt: __, note: ___, ...log } = saved;
+			this.savedSession = this.#existing = await (await this.#deps.store()).saveSession({ ...log, ...(note ? { note } : {}) });
 			this.#deps.saved();
 		});
 	}
