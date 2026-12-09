@@ -1,8 +1,8 @@
 import type { SessionScore } from '#lib/domain/log.ts';
-import type { PlanSession } from '#lib/domain/plan.ts';
+import { isContingency, type PlanSession } from '#lib/domain/plan.ts';
 import { formatScore, parseScore } from '#lib/domain/score.ts';
 
-export type ScoredType = 'time' | 'rounds_reps';
+export type ScoredType = 'time' | 'rounds_reps' | 'reps';
 
 export interface ScoredPrescription {
 	blockIndex: number;
@@ -27,7 +27,7 @@ export const maxRpe = 10;
 export const runLines = (session: PlanSession): string[] =>
 	session.blocks
 		.filter((block) => block.kind === 'conditioning')
-		.flatMap((block) => block.prescriptions.flatMap((p) => (p.kind === 'freeText' ? [p.text] : [])));
+		.flatMap((block) => block.prescriptions.flatMap((p) => (p.kind === 'freeText' && !isContingency(p.text) ? [p.text] : [])));
 
 const sixtyOrMore = (text: string) => text.split(':').slice(1).some((field) => Number(field) >= 60);
 const repsOverflow = (text: string) => Number(text.split('+')[1] ?? 0) >= 1000;
@@ -37,7 +37,7 @@ export function readScore(text: string, scored: ScoredPrescription): SessionScor
 	if (!trimmed) return undefined;
 	const parsed = parseScore(trimmed, scored.type);
 	if (!parsed) return 'invalid';
-	if (scored.type === 'time' ? sixtyOrMore(trimmed) : repsOverflow(trimmed)) return 'invalid';
+	if (scored.type === 'time' ? sixtyOrMore(trimmed) : scored.type === 'reps' ? !Number.isInteger(parsed.value) || parsed.value < 0 : repsOverflow(trimmed)) return 'invalid';
 	return { ...scored, value: parsed.value };
 }
 
@@ -52,5 +52,6 @@ export function clockDigits(text: string): string {
 
 export const scoreField: Record<ScoredType, { label: string; placeholder: string; inputmode: 'numeric' | 'tel'; hint: string }> = {
 	time: { label: 'Time', placeholder: '0:00', inputmode: 'numeric', hint: 'Use m:ss' },
-	rounds_reps: { label: 'Rounds + reps', placeholder: '5+12', inputmode: 'tel', hint: 'Use rounds+reps' }
+	rounds_reps: { label: 'Rounds + reps', placeholder: '5+12', inputmode: 'tel', hint: 'Use rounds+reps' },
+	reps: { label: 'Reps at the cap', placeholder: '0', inputmode: 'numeric', hint: 'Use whole reps' }
 };

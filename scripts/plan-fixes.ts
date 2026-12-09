@@ -9,7 +9,7 @@ export const blockHeader = (block: Block) =>
 	`## ${block.name} | ${block.minutes} min${block.hard ? ' | hard' : ''}${block.optional ? ' | optional, not in the session minutes' : ''}`;
 
 export const blockBody = (block: Block): string[] => [
-	...appLines(block).map((line) => `${line.tone === 'quiet' ? 'FACE' : 'WORK'} ${line.text}`),
+	...appLines(block, { inline: true }).map((line) => `${line.tone === 'quiet' ? 'FACE' : 'WORK'} ${line.text}`),
 	...block.prescriptions.flatMap((p) => (p.kind === 'fixedSets' && p.caption ? [`LOG STEP ${p.caption}`] : [])),
 	...(block.detail ?? []).map((d) => `MORE ${d.label}: ${d.text}`)
 ];

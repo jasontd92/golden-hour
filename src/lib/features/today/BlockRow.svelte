@@ -3,7 +3,7 @@
 	import type { Block } from '#lib/domain/plan.ts';
 	import HardDot from '#lib/ui/HardDot.svelte';
 	import { backOffAt } from '#lib/domain/block-progress.ts';
-	import { blockLines, loggedText } from './prescription-lines.ts';
+	import { blockLines, contingencies, loggedText } from './prescription-lines.ts';
 
 	let {
 		block,
@@ -43,6 +43,7 @@
 		marked = undefined;
 	});
 	const lines = $derived(blockLines(block));
+	const ifs = $derived(contingencies(block));
 	const backOffStart = $derived(lines.findIndex((line) => line.at !== undefined && backOffAt(block, line.at.prescriptionIndex)));
 </script>
 
@@ -71,11 +72,12 @@
 				<p class={line.tone}>{line.text}</p>
 			{/if}
 		{/each}
-		{#if block.detail?.length}
+		{#if block.detail?.length || ifs.length}
 			<details class="more">
 				<summary>More</summary>
 				<div class="parts">
-					{#each block.detail as part, i (i)}<p class="quiet"><strong>{part.label}.</strong> {part.text}</p>{/each}
+					{#each ifs as text, i (i)}<p class="quiet">{text}</p>{/each}
+					{#each block.detail ?? [] as part, i (i)}<p class="quiet"><strong>{part.label}.</strong> {part.text}</p>{/each}
 				</div>
 			</details>
 		{/if}

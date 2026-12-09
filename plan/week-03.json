@@ -5,6 +5,7 @@
 		"week": 3,
 		"title": "Squat + Long metcon",
 		"why": "Weeks 1-3's heaviest squats at five clean reps; Back-off work is 3 sets to make room for the long metcon.",
+		"rpe": 8,
 		"signedBy": [
 			"wendler",
 			"glassman"
@@ -317,6 +318,7 @@
 		"week": 3,
 		"title": "Deadlift + Pacing metcon",
 		"why": "Weeks 1-3's heaviest deadlift. Back-off work is 3 sets, not the usual 5, because a running metcon follows and Sat is the long run.",
+		"rpe": 7,
 		"signedBy": [
 			"wendler",
 			"glassman",

@@ -23,6 +23,7 @@ export interface LogStep {
 	optional?: true;
 	noRest?: true;
 	restSeconds?: number;
+	rateEffort?: true;
 }
 
 type SetPosition = Pick<LogRecord, 'blockIndex' | 'prescriptionIndex' | 'setIndex'>;
@@ -91,8 +92,10 @@ function prescriptionSteps(p: Prescription, blockIndex: number, prescriptionInde
 function blockSteps(block: Block, blockIndex: number): LogStep[] {
 	const byPrescription = block.prescriptions.map((p, i) => {
 		const rest = prescriptionRest(block, p);
+		const rate = p.kind === 'percentSets' || p.kind === 'fixedSets' || p.kind === 'maxReps' ? p.rateEffort : undefined;
 		const steps = prescriptionSteps(p, blockIndex, i).map((step) => ({
 			...step,
+			...(rate ? { rateEffort: true as const } : {}),
 			...(block.optional ? { optional: true as const } : {}),
 			...(rest === undefined ? {} : { restSeconds: rest })
 		}));

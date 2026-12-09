@@ -57,7 +57,7 @@
 		</div>
 		{#if next && phaseName(next)}<div class="next">{capitalize(phaseName(next) ?? '')}</div>{/if}
 		<div class="actions">
-			{#if phase.open}<button type="button" class="go" onclick={mark}>Done</button>{/if}
+			{#if phase.open}<button type="button" class="go" onclick={mark}>{next ? 'Next' : 'Stop'}</button>{/if}
 			<button type="button" class="quiet" onclick={reset}>Reset</button>
 		</div>
 	{/if}

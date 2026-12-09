@@ -10,6 +10,7 @@
 			"fran"
 		],
 		"check": "Pain on a run or lift in the last 7 days: no test; the lifts stand unless they hurt.",
+		"rpe": 9,
 		"signedBy": [
 			"wendler",
 			"glassman"
@@ -354,6 +355,7 @@
 		"week": 2,
 		"title": "Deadlift + Metcon",
 		"why": "First full back-off dose on the hinge: the complementary volume earlier evolutions lacked.",
+		"rpe": 7,
 		"signedBy": [
 			"wendler",
 			"glassman"

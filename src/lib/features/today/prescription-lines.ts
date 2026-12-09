@@ -1,5 +1,5 @@
 import type { DayLog } from '#lib/domain/log.ts';
-import { prescriptionRest, saysRestOrAlternation, type Block, type MovementWork, type PercentSet, type Prescription } from '#lib/domain/plan.ts';
+import { isContingency, prescriptionRest, saysRestOrAlternation, type Block, type MovementWork, type PercentSet, type Prescription } from '#lib/domain/plan.ts';
 import { formatScore } from '#lib/domain/score.ts';
 import { wendlerSet } from '#lib/domain/strength.ts';
 import { movementLabels } from '#lib/ui/movement-labels.ts';
@@ -131,11 +131,16 @@ const ownRest = (block: Block, p: Prescription, lines: Line[]): Line[] => {
 	return [...lines.slice(0, -1), { ...last, text: `${last.text} · ${duration(rest)} rest` }];
 };
 
-export function blockLines(block: Block): Line[] {
+export const contingencies = (block: Block): string[] =>
+	block.prescriptions.flatMap((p) => (p.kind === 'freeText' && isContingency(p.text) ? [p.text] : []));
+
+// why: Today moves contingencies under More; signed text (scripts/plan-fixes.ts) keeps every line where the coach put it
+export function blockLines(block: Block, { inline = false }: { inline?: boolean } = {}): Line[] {
 	const rest = restLine(block);
 	// why: the block's rest sits under the last sets it applies to, above back-off sets that rest their own way and any coach text
 	const after = block.prescriptions.findLastIndex((p) => hasSets(p) && prescriptionRest(block, p) === block.restSeconds);
 	const lines = block.prescriptions.flatMap((p, i) => {
+		if (!inline && p.kind === 'freeText' && isContingency(p.text)) return rest && i === after ? [rest] : [];
 		const own = ownRest(block, p, prescriptionLines(p, block.name, i));
 		return rest && i === after ? [...own, rest] : own;
 	});

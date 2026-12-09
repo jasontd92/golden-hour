@@ -10,6 +10,7 @@
 			"assault-bike-2mi"
 		],
 		"check": "Pain on a run or lift in the last 7 days: no test.",
+		"rpe": 9,
 		"signedBy": [
 			"glassman"
 		],
@@ -190,6 +191,7 @@
 			"grace"
 		],
 		"check": "Any symptom today: no session. Pain on a run or lift in the last 7 days: no test. Back from missed days: open the test first.",
+		"rpe": 9,
 		"signedBy": [
 			"hinshaw",
 			"glassman"
