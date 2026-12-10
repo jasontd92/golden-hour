@@ -193,7 +193,7 @@ const loggable = (p: Prescription) => p.kind === 'percentSets' || p.kind === 'fi
 export const prescriptionRest = (block: Block, p: Prescription): number | undefined =>
 	(p.kind === 'percentSets' || p.kind === 'fixedSets' ? p.restSeconds : undefined) ?? block.restSeconds;
 
-const statesRest = /\d+(?:\s*[-–]\s*\d+)?\s*(?:s|sec|secs|seconds?|min|mins|minutes?)\s+(?:of\s+)?(?:rest|recovery)\b|\brest(?:\s+\w+){0,3}?\s+\d+(?:\s*[-–]\s*\d+)?\s*(?:s|sec|secs|seconds?|min|mins|minutes?)\b/i;
+const statesRest = /\d+(?:\s*[-–]\s*\d+)?\s*(?:s|sec|secs|seconds?|min|mins|minutes?)\s+(?:of\s+)?rest\b|\d\s*(?:s|sec|secs|seconds?|min|mins|minutes?)\s+of\s+recovery\b|\brest(?:\s+\w+){0,3}?\s+\d+(?:\s*[-–]\s*\d+)?\s*(?:s|sec|secs|seconds?|min|mins|minutes?)\b/i;
 const statesAlternation = /\balternat/i;
 // why: rest said in words ("Rest two minutes between sets", "rest as needed") disagrees with the timer as surely as digits do
 const amount = String.raw`(?:a|one|two|three|four|five|half a|a few|a couple of|\d+(?:\s*[-–]\s*\d+)?)\s*(?:minutes?|mins?|seconds?|secs?|s)(?:'s)?`;
@@ -201,12 +201,17 @@ const gap = String.raw`(?:between|after each)\s+(?:sets|rounds|pairs|efforts|int
 const statesRestInWords = new RegExp(
 	[
 		String.raw`\brest\s+(?:(?:one|two|three|four|five|a|half a|a few|a couple of)\s+(?:minutes?|min)|as needed|between (?:sets|rounds|pairs)|after each (?:set|round|pair))\b`,
-		String.raw`\b${amount}\s+(?:of\s+)?(?:rest|recovery)\b`,
+		String.raw`\b${amount}\s+(?:(?:of\s+)?rest|of\s+recovery)\b`,
 		String.raw`\b${amount}\s+(?:(?:of\s+)?(?:rest|recovery|easy|off)\s+)?${gap}\b`
 	].join('|'),
 	'i'
 );
-const statesDayRpe = /\brpe\s*(?:of\s+)?\d+(?:\.\d)?\s+(?:for|on)\s+(?:the\s+)?(?:whole\s+)?(?:day|session|today)\b|\b(?:session|day|daily|day's|whole[- ]day|overall)\s+rpe(?:\s*\(whole day\))?\s*(?:of\s+|is\s+|[:=]\s*)?\d/i;
+// why: a stated day target, not a 1-10 scale, a logging instruction or a condition ("at session RPE 5 or more")
+const dayRpeNumber = String.raw`\d+(?:\.\d)?(?!\d|\.\d|\s*[-–]\s*\d|\s*(?:\+|or (?:more|higher|above|less|lower|below)))`;
+const statesDayRpe = new RegExp(
+	String.raw`\brpe\s*(?:of\s+)?${dayRpeNumber}\s+(?:for|on)\s+(?:the\s+)?(?:whole\s+)?(?:day|session|today)\b(?!')|\b(?:session|day|daily|day's|whole[- ]day|overall)\s+rpe(?:\s*\(whole day\))?\s*(?:of\s+|is\s+|[:=]\s*)?${dayRpeNumber}`,
+	'i'
+);
 
 const blockTexts = (block: Block) => [
 	...block.prescriptions.flatMap((p) => (p.kind === 'freeText' ? [p.text] : [])),
