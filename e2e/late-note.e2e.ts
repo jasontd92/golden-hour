@@ -88,4 +88,32 @@ test.describe('claim: a note can be added to a session after it is saved', () =>
 		await expect(page.getByTestId('saved')).toContainText('Session saved');
 		await expect(noteToggle(page, 'Add a note')).toBeVisible();
 	});
+
+	// why: Dec 1 (week 1 Tuesday) has set blocks; one set logged then Finish early leaves sets unlogged on a saved session
+	test('a past day saved with sets unlogged: Review opens the saved session, not the next set, and its note saves into that record (rules out resume landing on the first unlogged set)', async ({ page }) => {
+		const dec1 = '2026-12-01';
+		await openOn(page, dec2, `/log/${dec1}`);
+		await page.getByRole('button', { name: 'Done', exact: true }).click();
+		await page.getByRole('button', { name: /^Next: / }).click();
+		await page.locator('header').getByRole('button', { name: 'Finish early', exact: true }).click();
+		await expect(page.locator('header .title')).toHaveText('Session');
+		await page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: /^7(, planned)?$/ }).click();
+		await page.getByRole('button', { name: 'Save', exact: true }).click();
+		await expect(page.getByTestId('saved')).toContainText('Session saved');
+		const [saved] = await sessionsOn(page, dec1);
+		expect(saved?.record.rpe).toBe(7);
+
+		await page.goto(`/day/${dec1}`);
+		const review = page.getByRole('link', { name: 'Review', exact: true });
+		await expect(review).toHaveAttribute('href', `/log/${dec1}`);
+		await review.click();
+		await expect(page.locator('header .title')).toHaveText('Session');
+		await expect(page.getByTestId('saved')).toContainText('Session saved');
+		await expect(page.getByRole('button', { name: 'Done', exact: true })).toHaveCount(0);
+
+		await noteToggle(page, 'Add a note').click();
+		await noteBox(page).fill('Ran out of time after the first set');
+		await noteBox(page).blur();
+		await expect.poll(async () => (await sessionsOn(page, dec1)).map((s) => [s.id, s.record.note])).toEqual([[saved!.id, 'Ran out of time after the first set']]);
+	});
 });

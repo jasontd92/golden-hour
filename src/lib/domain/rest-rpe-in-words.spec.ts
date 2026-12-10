@@ -1,0 +1,70 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { PlanSession, PlanWeek, restProblems, saysRestOrAlternation, sessionRpeProblems, type Block } from './plan.ts';
+
+const readWeek = (file: string) => PlanWeek.parse(JSON.parse(readFileSync(file, 'utf8')));
+const live = readWeek('head-coach/weeks/week-02.json');
+const dec8 = live.find((s) => s.date === '2026-12-08')!;
+const trunk = dec8.blocks.find((b) => b.name === 'Trunk')!;
+const withTrunk = (change: (block: Block) => Block): PlanSession =>
+	PlanSession.parse({ ...dec8, blocks: dec8.blocks.map((b) => (b.name === 'Trunk' ? change(b) : b)) });
+
+const places: [string, (text: string) => (b: Block) => Block][] = [
+	['free text', (text) => (b) => ({ ...b, prescriptions: [...b.prescriptions, { kind: 'freeText', text }] })],
+	['notes', (text) => (b) => ({ ...b, notes: text })],
+	['a Pacing detail', (text) => (b) => ({ ...b, detail: [{ label: 'Pacing', text }] })]
+];
+
+describe('claim: rest said as an amount before a gap or "rest/recovery" is a rest problem', () => {
+	const said = ['Take a minute between sets.', 'Three minutes between rounds', '2 min of recovery', "a minute's rest"];
+	for (const text of said) {
+		for (const [where, put] of places) {
+			it(`"${text}" in ${where} is a problem naming Dec 8 Trunk and quoting the text (rules out a check that only sees "rest" followed by an amount)`, () => {
+				const problems = restProblems(withTrunk(put(text)));
+				expect(problems.some((p) => p.includes('2026-12-08 Trunk') && p.includes(text))).toBe(true);
+			});
+		}
+		it(`saysRestOrAlternation is true for "${text}" (rules out Today still rendering a rest line beside the coach's own words)`, () => {
+			expect(saysRestOrAlternation({ ...trunk, notes: text })).toBe(true);
+		});
+	}
+
+	it('"Take a minute to set up the bar" is no problem and not rest to Today (rules out flagging any amount of time)', () => {
+		const text = 'Take a minute to set up the bar.';
+		for (const [where, put] of places) expect(restProblems(withTrunk(put(text))), where).toEqual([]);
+		expect(saysRestOrAlternation({ ...trunk, notes: text })).toBe(false);
+	});
+});
+
+describe("claim: the day's RPE in text is a session RPE problem in more phrasings", () => {
+	const said = ['Session RPE 7.', 'Day RPE 6', 'RPE 8 on the day', 'Planned session RPE (whole day): 9'];
+	for (const text of said) {
+		for (const [where, put] of places) {
+			it(`"${text}" in ${where} is one problem quoting the text, beside the rpe field (rules out only "RPE n for the day" counting)`, () => {
+				const session = withTrunk(put(text));
+				expect(session.rpe).toBe(3);
+				const problems = sessionRpeProblems(session);
+				expect(problems).toHaveLength(1);
+				expect(problems[0]).toContain('2026-12-08');
+				expect(problems[0]).toContain(text);
+			});
+		}
+	}
+
+	it('"Log miles, minutes, average pace and session RPE." is no problem (rules out flagging the words "session RPE" without a number)', () => {
+		for (const [where, put] of places) expect(sessionRpeProblems(withTrunk(put('Log miles, minutes, average pace and session RPE.'))), where).toEqual([]);
+	});
+});
+
+describe('claim: every committed plan week still passes', () => {
+	const coachWeeks = readdirSync('head-coach/weeks').filter((f) => /^week-\d+\.json$/.test(f));
+
+	it('every head-coach week has no rest or session RPE problems (rules out the wider wording flagging the coach\'s real text)', () => {
+		expect(coachWeeks.length).toBeGreaterThan(0);
+		for (const file of coachWeeks) {
+			const week = readWeek(`head-coach/weeks/${file}`);
+			expect(week.flatMap(restProblems), file).toEqual([]);
+			expect(week.flatMap(sessionRpeProblems), file).toEqual([]);
+		}
+	});
+});
