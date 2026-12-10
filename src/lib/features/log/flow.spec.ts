@@ -394,6 +394,75 @@ describe('LogFlow', () => {
 	});
 });
 
+describe('claim: resume opens the saved session whenever a live session record exists, even with sets unlogged', () => {
+	// why: pullUpsThenFran has two pull-up sets; saving the session before both are logged leaves sets unlogged
+	async function savedWithSetsLeft(logged: number) {
+		const h = harness(pullUpsThenFran);
+		const flow = h.flow();
+		await flow.resume();
+		for (let i = 0; i < logged; i++) {
+			await flow.done();
+			flow.advance();
+		}
+		flow.finishEarly();
+		expect(flow.onSession).toBe(true);
+		flow.sessionRpe = 6;
+		flow.note = 'short on time';
+		await flow.done();
+		expect(flow.savedSession).toBeDefined();
+		return { h, flow };
+	}
+
+	it.each([0, 1])('with %i of 2 sets logged and the session saved, a reopen lands on the saved session with its RPE and note, no finishEarly needed (rules out reopening on the first unlogged set)', async (logged) => {
+		const { h, flow } = await savedWithSetsLeft(logged);
+		const reopened = h.flow();
+		await reopened.resume();
+		expect(reopened.ready).toBe(true);
+		expect(reopened.onSession).toBe(true);
+		expect(reopened.step).toBeUndefined();
+		expect(reopened.savedSession?.id).toBe(flow.savedSession?.id);
+		expect(reopened.sessionRpe).toBe(6);
+		expect(reopened.note).toBe('short on time');
+	});
+
+	it('the reopened saved session still has unlogged sets in the store (rules out the fix logging or dropping the missing sets)', async () => {
+		const { h } = await savedWithSetsLeft(1);
+		const reopened = h.flow();
+		await reopened.resume();
+		expect((await (await h.store).entries()).map((e) => e.setIndex)).toEqual([0]);
+	});
+
+	it('with the session record undone (a tombstone), a reopen goes back to the first unlogged set (rules out a deleted record counting as saved)', async () => {
+		const { h, flow } = await savedWithSetsLeft(1);
+		await flow.undo();
+		const reopened = h.flow();
+		await reopened.resume();
+		expect(reopened.onSession).toBe(false);
+		expect(reopened.savedSession).toBeUndefined();
+		expect(reopened.index).toBe(1);
+		expect(reopened.step).toMatchObject({ movement: 'pull_up' });
+	});
+
+	it('with no session record and a set logged and rested, a reopen opens the next unlogged set, not the Session step (rules out always opening the session once anything is logged)', async () => {
+		const h = harness(pullUpsThenFran);
+		const first = h.flow();
+		await first.resume();
+		await first.done();
+		first.advance();
+		const reopened = h.flow();
+		await reopened.resume();
+		expect(reopened.onSession).toBe(false);
+		expect(reopened.index).toBe(1);
+	});
+
+	it('with nothing logged at all, a reopen opens the first set (rules out the Session step as a default)', async () => {
+		const reopened = harness(pullUpsThenFran).flow();
+		await reopened.resume();
+		expect(reopened.onSession).toBe(false);
+		expect(reopened.index).toBe(0);
+	});
+});
+
 describe('the Friday clean and jerk single', () => {
 	const friday = plannedSessions.find((s) => s.id === 'evo5-w01-fri')!;
 

@@ -11,10 +11,11 @@ const texts = (block: Block) => blockLines(block).map((l) => l.text);
 const restMentions = (block: Block) => texts(block).filter((t) => /\brest\b/i.test(t));
 
 describe('claim: Today renders rest from the fields, exactly once', () => {
+	// why: re-prescribed for the fixed-set caption: the plank line now carries its hold, "Plank 3 × 1 · 60 s hold"
 	it('Dec 8 Trunk (alternate, 45 s): the sets, then "Alternate · 45 s rest after each round", then the notes (rules out no line, the removed free text, or a separate "45 s rest" line as well)', () => {
 		expect(texts(blockOn(live, '2026-12-08', 'Trunk'))).toEqual([
 			'V-ups 3 × 15-20',
-			'Plank 3 × 1',
+			'Plank 3 × 1 · 60 s hold',
 			'Alternate · 45 s rest after each round',
 			'Controlled reps; last set of each within 1-2 reps of failure.'
 		]);
