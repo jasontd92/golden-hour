@@ -34,10 +34,25 @@ describe('claim: rest said as an amount before a gap or "rest/recovery" is a res
 		for (const [where, put] of places) expect(restProblems(withTrunk(put(text))), where).toEqual([]);
 		expect(saysRestOrAlternation({ ...trunk, notes: text })).toBe(false);
 	});
+
+	for (const text of ['Cool down: 5 min recovery jog', 'Easy 20 min recovery spin']) {
+		it(`"${text}" is recovery as an activity: no rest problem and not rest to Today (rules out "<amount> recovery" counting as stated rest)`, () => {
+			for (const [where, put] of places) expect(restProblems(withTrunk(put(text))), where).toEqual([]);
+			expect(saysRestOrAlternation({ ...trunk, notes: text })).toBe(false);
+		});
+	}
 });
 
 describe("claim: the day's RPE in text is a session RPE problem in more phrasings", () => {
-	const said = ['Session RPE 7.', 'Day RPE 6', 'RPE 8 on the day', 'Planned session RPE (whole day): 9'];
+	const said = [
+		'Session RPE 7.',
+		'Session RPE 10.',
+		'Planned session RPE 7.',
+		'Day RPE 6',
+		'RPE 8 on the day',
+		'RPE 9 for the day',
+		'Planned session RPE (whole day): 9'
+	];
 	for (const text of said) {
 		for (const [where, put] of places) {
 			it(`"${text}" in ${where} is one problem quoting the text, beside the rpe field (rules out only "RPE n for the day" counting)`, () => {
@@ -54,6 +69,18 @@ describe("claim: the day's RPE in text is a session RPE problem in more phrasing
 	it('"Log miles, minutes, average pace and session RPE." is no problem (rules out flagging the words "session RPE" without a number)', () => {
 		for (const [where, put] of places) expect(sessionRpeProblems(withTrunk(put('Log miles, minutes, average pace and session RPE.'))), where).toEqual([]);
 	});
+
+	const notTargets: [string, string][] = [
+		['Log session RPE 1–10 after the run', 'a 1–10 scale (en dash) read as a target of 1'],
+		['Rate overall RPE 1-10 at the end', 'a 1-10 scale (hyphen) read as a target of 1'],
+		["RPE 8 for the session's top set", '"for the session" matched without seeing the possessive'],
+		['Skied yesterday or today at session RPE 5 or more', 'a condition ("5 or more") read as a target']
+	];
+	for (const [text, wrong] of notTargets) {
+		it(`"${text}" is no session RPE problem (rules out ${wrong})`, () => {
+			for (const [where, put] of places) expect(sessionRpeProblems(withTrunk(put(text))), where).toEqual([]);
+		});
+	}
 });
 
 describe('claim: every committed plan week still passes', () => {
