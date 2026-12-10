@@ -121,7 +121,7 @@ export class LogFlow {
 		const rest = this.#deps.recallRest();
 		const resting = last && rest?.entryId === last.id ? rest.endsAt : undefined;
 		if (last && resting !== undefined && !sessionLog) this.#show(lastIndex, last, resting);
-		else if (firstOpen === -1) this.#showSession();
+		else if (firstOpen === -1 || sessionLog) this.#showSession();
 		else this.#show(Math.max(0, firstOpen));
 		this.ready = true;
 	}
