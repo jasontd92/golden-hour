@@ -28,12 +28,12 @@
 	}
 
 	h1 {
-		font-size: 28px;
+		font-size: var(--type-title-2);
 		line-height: 1.1;
 	}
 
 	main {
-		padding: 0 16px 24px;
+		padding: 0 var(--space-4) var(--space-6);
 		max-width: 680px;
 	}
 
@@ -43,11 +43,11 @@
 
 	summary {
 		min-height: 56px;
-		padding: 0 8px;
+		padding: 0 var(--space-2);
 		display: flex;
 		align-items: center;
 		list-style: none;
-		font-size: 17px;
+		font-size: var(--type-body);
 		cursor: pointer;
 	}
 
@@ -59,15 +59,15 @@
 		display: flex;
 		align-items: center;
 		min-height: 44px;
-		padding: 0 8px;
+		padding: 0 var(--space-2);
 		border-top: 1px solid var(--border-glass);
 		color: var(--text-muted);
-		font-size: 15px;
+		font-size: var(--type-secondary);
 		text-decoration: none;
 	}
 
 	.lines {
-		padding: 0 8px 16px;
+		padding: 0 var(--space-2) var(--space-4);
 		display: flex;
 		flex-direction: column;
 		gap: 10px;
@@ -76,7 +76,7 @@
 	p {
 		margin: 0;
 		max-width: 62ch;
-		font-size: 15px;
+		font-size: var(--type-secondary);
 		line-height: 1.5;
 		color: var(--text-muted);
 	}

@@ -72,7 +72,7 @@
 	}
 
 	.big {
-		font-size: 72px;
+		font-size: var(--type-hero);
 		line-height: 1;
 		font-weight: 650;
 		letter-spacing: -0.03em;
@@ -86,31 +86,31 @@
 
 	.what {
 		display: flex;
-		gap: 8px;
-		font-size: 17px;
+		gap: var(--space-2);
+		font-size: var(--type-body);
 	}
 
 	.next {
-		font-size: 13px;
+		font-size: var(--type-caption);
 		color: var(--text-muted);
 	}
 
 	.actions {
-		margin-top: 12px;
+		margin-top: var(--space-3);
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 4px;
+		gap: var(--space-1);
 	}
 
 	.go {
 		min-height: 48px;
 		padding: 0 28px;
 		border: 0;
-		border-radius: var(--radius);
+		border-radius: var(--radius-lg);
 		background: var(--bg-glass);
 		color: var(--text-primary);
-		font-size: 17px;
+		font-size: var(--type-body);
 		font-weight: 600;
 		touch-action: manipulation;
 	}
@@ -120,6 +120,6 @@
 		border: 0;
 		background: none;
 		color: var(--text-muted);
-		font-size: 15px;
+		font-size: var(--type-secondary);
 	}
 </style>

@@ -66,11 +66,11 @@
 
 	.name {
 		flex: 1;
-		font-size: 17px;
+		font-size: var(--type-body);
 	}
 
 	.best {
-		font-size: 16px;
+		font-size: var(--type-body);
 		font-weight: 500;
 	}
 

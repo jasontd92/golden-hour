@@ -2,6 +2,8 @@ import { expect, test } from './test.ts';
 import { openOn } from './clock.ts';
 import { captureEvidence } from './evidence.ts';
 
+const effort = 'rgb(245, 181, 74)';
+
 // why: re-pointed from week 2 to week 1 when the head coach replaced week 2; week 1 is behind the athlete, so no coach rewrites it
 test('Week lists seven days with today highlighted and Sunday as rest', async ({ page }, testInfo) => {
 	await openOn(page, '2026-12-02', '/week');
@@ -13,7 +15,9 @@ test('Week lists seven days with today highlighted and Sunday as rest', async ({
 	const today = page.locator('[aria-current="date"]');
 	await expect(today).toHaveText(/Wed\s*4 x 4 min/);
 	await expect(today.getByText('Wed')).toHaveCSS('color', 'rgb(47, 216, 198)');
-	await expect(page.getByRole('img', { name: 'Hard effort' })).toHaveCount(2);
+	const hard = page.getByRole('img', { name: 'Hard effort' });
+	await expect(hard).toHaveCount(2);
+	for (const dot of await hard.all()) await expect(dot).toHaveCSS('background-color', effort);
 	await expect(page.getByRole('link', { name: 'Week' })).toHaveAttribute('aria-current', 'page');
 	await captureEvidence(page, testInfo, 'week');
 });

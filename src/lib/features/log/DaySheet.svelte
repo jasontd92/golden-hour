@@ -140,13 +140,13 @@
 		margin: auto auto 0;
 		padding: 0;
 		border: 1px solid var(--border-glass);
-		border-radius: var(--radius) var(--radius) 0 0;
+		border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 		background: var(--bg-base);
 		color: var(--text-primary);
 	}
 
 	dialog::backdrop {
-		background: #000a;
+		background: var(--scrim);
 	}
 
 	.sheet {
@@ -154,7 +154,7 @@
 		padding: 20px 16px calc(20px + var(--safe-bottom));
 		display: flex;
 		flex-direction: column;
-		gap: 16px;
+		gap: var(--space-4);
 	}
 
 	.head {
@@ -164,8 +164,8 @@
 	}
 
 	h2 {
-		padding: 0 8px;
-		font-size: 20px;
+		padding: 0 var(--space-2);
+		font-size: var(--type-title-3);
 	}
 
 	.close {
@@ -183,7 +183,7 @@
 	form {
 		display: flex;
 		flex-direction: column;
-		gap: 12px;
+		gap: var(--space-3);
 	}
 
 	.rows {
@@ -208,24 +208,24 @@
 	}
 
 	.row {
-		padding: 0 8px;
+		padding: 0 var(--space-2);
 		border-top: 1px solid var(--border-glass);
 		text-align: left;
-		font-size: 17px;
+		font-size: var(--type-body);
 	}
 
 	.choices {
 		display: flex;
-		gap: 8px;
+		gap: var(--space-2);
 	}
 
 	.choices button {
 		flex: 1;
-		padding: 0 8px;
-		border-radius: var(--radius);
+		padding: 0 var(--space-2);
+		border-radius: var(--radius-lg);
 		background: var(--bg-glass);
 		color: var(--text-muted);
-		font-size: 15px;
+		font-size: var(--type-secondary);
 	}
 
 	.choices button[aria-pressed='true'] {
@@ -234,25 +234,25 @@
 	}
 
 	.field {
-		padding: 0 8px;
+		padding: 0 var(--space-2);
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 16px;
+		gap: var(--space-4);
 		color: var(--text-muted);
-		font-size: 15px;
+		font-size: var(--type-secondary);
 	}
 
 	input,
 	textarea {
 		min-height: 44px;
-		padding: 0 12px;
+		padding: 0 var(--space-3);
 		border: 1px solid var(--border-glass);
-		border-radius: 12px;
+		border-radius: var(--radius-md);
 		background: var(--bg-glass);
 		color: var(--text-primary);
 		font: inherit;
-		font-size: 16px;
+		font-size: var(--type-input);
 	}
 
 	input {
@@ -261,18 +261,18 @@
 
 	textarea {
 		width: 100%;
-		padding: 12px;
+		padding: var(--space-3);
 		resize: none;
 	}
 
 	summary {
-		padding: 0 8px;
+		padding: 0 var(--space-2);
 		min-height: 44px;
 		display: flex;
 		align-items: center;
 		list-style: none;
 		color: var(--text-muted);
-		font-size: 15px;
+		font-size: var(--type-secondary);
 	}
 
 	summary::-webkit-details-marker {
@@ -282,17 +282,17 @@
 	.end {
 		display: flex;
 		justify-content: flex-end;
-		gap: 8px;
+		gap: var(--space-2);
 	}
 
 	.quiet {
-		padding: 0 16px;
+		padding: 0 var(--space-4);
 		color: var(--text-muted);
 	}
 
 	.primary {
 		padding: 0 28px;
-		border-radius: var(--radius);
+		border-radius: var(--radius-lg);
 		background: var(--accent);
 		color: var(--bg-base);
 		font-weight: 600;
@@ -305,7 +305,7 @@
 	@media (hover: hover) and (pointer: fine) {
 		dialog {
 			margin: auto;
-			border-radius: var(--radius);
+			border-radius: var(--radius-lg);
 		}
 	}
 </style>

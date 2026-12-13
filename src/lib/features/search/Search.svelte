@@ -91,13 +91,13 @@
 	input {
 		width: 120px;
 		height: 44px;
-		padding: 0 12px;
+		padding: 0 var(--space-3);
 		border: 0;
-		border-radius: var(--radius);
+		border-radius: var(--radius-lg);
 		background: transparent;
 		color: var(--text-primary);
 		font: inherit;
-		font-size: 16px;
+		font-size: var(--type-input);
 		text-align: right;
 		appearance: none;
 		transition: width 200ms var(--ease-out);
@@ -127,10 +127,10 @@
 		max-height: 60vh;
 		overflow: auto;
 		margin: 0;
-		padding: 4px;
+		padding: var(--space-1);
 		list-style: none;
 		border: 1px solid var(--border-glass);
-		border-radius: var(--radius);
+		border-radius: var(--radius-lg);
 		background: var(--bg-base);
 	}
 
@@ -140,9 +140,9 @@
 		padding: 0 10px;
 		display: flex;
 		align-items: center;
-		gap: 12px;
-		border-radius: var(--radius);
-		font-size: 15px;
+		gap: var(--space-3);
+		border-radius: var(--radius-lg);
+		font-size: var(--type-secondary);
 		color: var(--text-primary);
 		text-decoration: none;
 	}
@@ -153,7 +153,7 @@
 
 	li :global(.note),
 	.none {
-		font-size: 13px;
+		font-size: var(--type-caption);
 		color: var(--text-muted);
 		white-space: nowrap;
 	}

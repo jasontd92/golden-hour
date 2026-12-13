@@ -11,7 +11,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 2px;
-		font-size: 15px;
+		font-size: var(--type-secondary);
 		line-height: 1.4;
 		color: var(--text-muted);
 	}

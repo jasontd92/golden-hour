@@ -96,29 +96,29 @@
 
 	header p {
 		margin: 0;
-		font-size: 15px;
+		font-size: var(--type-secondary);
 		color: var(--text-muted);
 	}
 
 	header .last {
 		margin: 0;
-		font-size: 15px;
+		font-size: var(--type-secondary);
 		color: var(--text-muted);
 		text-decoration: none;
 	}
 
 
 	.title {
-		font-size: 34px;
+		font-size: var(--type-title-1);
 		line-height: 1.08;
 	}
 
 	.nested header {
-		padding: 0 0 24px;
+		padding: 0 0 var(--space-6);
 	}
 
 	.nested .title {
-		font-size: 28px;
+		font-size: var(--type-title-2);
 		line-height: 1.1;
 	}
 
@@ -128,7 +128,7 @@
 
 	.blocks {
 		flex: 1;
-		padding: 0 16px;
+		padding: 0 var(--space-4);
 		display: flex;
 		flex-direction: column;
 	}
@@ -144,12 +144,12 @@
 	summary {
 		width: fit-content;
 		min-height: 44px;
-		padding: 0 8px;
+		padding: 0 var(--space-2);
 		display: flex;
 		align-items: center;
 		list-style: none;
 		color: var(--text-muted);
-		font-size: 15px;
+		font-size: var(--type-secondary);
 	}
 
 	summary::-webkit-details-marker {
@@ -163,17 +163,17 @@
 
 	.why-text {
 		margin: 0;
-		padding: 0 8px;
+		padding: 0 var(--space-2);
 		max-width: 34ch;
-		font-size: 15px;
+		font-size: var(--type-secondary);
 		line-height: 1.5;
 		color: var(--text-muted);
 	}
 
 	.signed {
-		margin: 12px 0 0;
-		padding: 0 8px;
-		font-size: 15px;
+		margin: var(--space-3) 0 0;
+		padding: 0 var(--space-2);
+		font-size: var(--type-secondary);
 		font-style: italic;
 		color: var(--text-primary);
 	}
@@ -190,7 +190,7 @@
 	}
 
 	.start {
-		padding: 12px 16px;
+		padding: var(--space-3) var(--space-4);
 	}
 
 	.start a {
@@ -198,11 +198,11 @@
 		align-items: center;
 		justify-content: center;
 		min-height: 56px;
-		border-radius: var(--radius);
+		border-radius: var(--radius-lg);
 		background: var(--accent);
 		color: var(--bg-base);
 		font-weight: 600;
-		font-size: 17px;
+		font-size: var(--type-body);
 		text-decoration: none;
 		user-select: none;
 		-webkit-user-select: none;

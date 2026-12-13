@@ -46,12 +46,12 @@
 <style>
 	figure {
 		position: relative;
-		margin: 16px 0 0;
+		margin: var(--space-4) 0 0;
 		height: 236px;
 	}
 
 	figcaption {
-		font-size: 13px;
+		font-size: var(--type-caption);
 		color: var(--text-muted);
 	}
 
@@ -76,7 +76,7 @@
 		width: 40px;
 		transform: translateY(-50%);
 		text-align: right;
-		font-size: 12px;
+		font-size: var(--type-caption);
 		color: var(--text-muted);
 	}
 
@@ -109,7 +109,7 @@
 	.x {
 		position: absolute;
 		top: 178px;
-		font-size: 12px;
+		font-size: var(--type-caption);
 		color: var(--text-muted);
 		white-space: nowrap;
 	}

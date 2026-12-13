@@ -74,27 +74,27 @@
 
 <style>
 	.day-actions {
-		padding: 4px 0 12px;
+		padding: var(--space-1) 0 var(--space-3);
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
-		font-size: 15px;
+		font-size: var(--type-secondary);
 	}
 
 	p {
 		margin: 0;
-		padding: 0 8px;
+		padding: 0 var(--space-2);
 		min-height: 44px;
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0 8px;
+		gap: 0 var(--space-2);
 	}
 
 	button,
 	a {
 		min-height: 44px;
-		padding: 0 8px;
+		padding: 0 var(--space-2);
 		display: inline-flex;
 		align-items: center;
 		border: 0;

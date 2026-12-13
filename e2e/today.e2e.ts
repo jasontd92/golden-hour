@@ -22,6 +22,13 @@ test('before the plan starts, Today shows the first session, Tue Dec 1, with its
 	await captureEvidence(page, testInfo, 'today');
 });
 
+test('a hard block on Today carries the effort dot in amber, never the accent teal', async ({ page }) => {
+	await openOn(page, '2026-12-02');
+	const hard = page.getByRole('img', { name: 'Hard effort' });
+	await expect(hard).not.toHaveCount(0);
+	for (const dot of await hard.all()) await expect(dot).toHaveCSS('background-color', 'rgb(245, 181, 74)');
+});
+
 test('week 1 Tuesday: press 90/100/115 x 5, then 3 x 5 at 90', async ({ page }, testInfo) => {
 	await openOn(page, '2026-12-01');
 	await expect(page.getByRole('heading', { level: 1, name: 'Press + Pull-ups' })).toBeVisible();

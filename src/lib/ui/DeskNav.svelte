@@ -20,7 +20,7 @@
 		display: flex;
 		align-items: center;
 		gap: 28px;
-		font-size: 15px;
+		font-size: var(--type-secondary);
 	}
 
 	.end {

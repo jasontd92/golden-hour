@@ -42,29 +42,29 @@
 <style>
 	.kicker {
 		margin: 0;
-		font-size: 15px;
+		font-size: var(--type-secondary);
 		color: var(--text-muted);
 	}
 
 	h2 {
 		margin-top: 6px;
-		font-size: 28px;
+		font-size: var(--type-title-2);
 		line-height: 1.1;
 	}
 
 	dl {
-		margin: 24px 0 0;
+		margin: var(--space-6) 0 0;
 		border-bottom: 1px solid var(--border-glass);
 	}
 
 	div {
 		min-height: 52px;
-		padding: 0 8px;
+		padding: 0 var(--space-2);
 		display: flex;
 		align-items: center;
 		gap: 10px;
 		border-top: 1px solid var(--border-glass);
-		font-size: 16px;
+		font-size: var(--type-body);
 	}
 
 	dt {
@@ -74,6 +74,6 @@
 
 	dd {
 		margin: 0;
-		font-size: 15px;
+		font-size: var(--type-secondary);
 	}
 </style>

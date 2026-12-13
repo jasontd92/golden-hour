@@ -42,7 +42,7 @@
 
 <style>
 	.state {
-		font-size: 13px;
+		font-size: var(--type-caption);
 		color: var(--text-muted);
 	}
 
@@ -55,12 +55,12 @@
 
 	header p {
 		margin: 0;
-		font-size: 15px;
+		font-size: var(--type-secondary);
 		color: var(--text-muted);
 	}
 
 	h1 {
-		font-size: 34px;
+		font-size: var(--type-title-1);
 		line-height: 1.08;
 	}
 
@@ -70,7 +70,7 @@
 	}
 
 	main {
-		padding: 0 16px;
+		padding: 0 var(--space-4);
 		display: flex;
 		flex-direction: column;
 	}
@@ -80,7 +80,7 @@
 		align-items: center;
 		gap: 14px;
 		min-height: 64px;
-		padding: 0 8px;
+		padding: 0 var(--space-2);
 		border-top: 1px solid var(--border-glass);
 		color: inherit;
 		text-decoration: none;
@@ -103,13 +103,13 @@
 
 	.day {
 		width: 36px;
-		font-size: 15px;
+		font-size: var(--type-secondary);
 		color: var(--text-muted);
 	}
 
 	.title {
 		flex: 1;
-		font-size: 17px;
+		font-size: var(--type-body);
 	}
 
 	.current .day {

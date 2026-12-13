@@ -229,23 +229,23 @@
 		display: flex;
 		align-items: flex-end;
 		justify-content: space-between;
-		gap: 24px;
+		gap: var(--space-6);
 	}
 
 	.titles {
 		display: flex;
 		flex-direction: column;
-		gap: 4px;
+		gap: var(--space-1);
 	}
 
 	.titles p {
 		margin: 0;
-		font-size: 15px;
+		font-size: var(--type-secondary);
 		color: var(--text-muted);
 	}
 
 	h1 {
-		font-size: 34px;
+		font-size: var(--type-title-1);
 		line-height: 1.08;
 	}
 
@@ -258,8 +258,8 @@
 		display: flex;
 		align-items: center;
 		gap: 18px;
-		padding-bottom: 4px;
-		font-size: 13px;
+		padding-bottom: var(--space-1);
+		font-size: var(--type-caption);
 		color: var(--text-muted);
 	}
 
@@ -272,7 +272,7 @@
 	.swatch {
 		width: 20px;
 		height: 12px;
-		border-radius: var(--radius);
+		border-radius: var(--radius-pill);
 		background: var(--bg-glass);
 	}
 
@@ -281,26 +281,26 @@
 		width: 8px;
 		height: 8px;
 		border-radius: 50%;
-		background: var(--accent);
-		border: 1.5px solid var(--accent);
+		background: var(--effort);
+		border: 1.5px solid var(--effort);
 	}
 
 
 	.row {
 		display: grid;
 		grid-template-columns: clamp(60px, 4vw + 19px, 76px) clamp(88px, 2vw + 67.2px, 96px) repeat(6, minmax(0, 1fr));
-		column-gap: 4px;
+		column-gap: var(--space-1);
 		height: 34px;
 		align-items: center;
 	}
 
 	.row.columns {
 		height: 40px;
-		font-size: 13px;
+		font-size: var(--type-caption);
 	}
 
 	.row.phase-start {
-		margin-top: 8px;
+		margin-top: var(--space-2);
 	}
 
 	.column {
@@ -312,7 +312,7 @@
 	}
 
 	.phase {
-		font-size: 13px;
+		font-size: var(--type-caption);
 		color: var(--text-muted);
 	}
 
@@ -327,14 +327,14 @@
 		height: 30px;
 		min-width: 0;
 		border: 0;
-		border-radius: var(--radius);
+		border-radius: var(--radius-md);
 		padding: 0 var(--cell-pad);
 		display: flex;
 		align-items: center;
-		gap: 4px;
+		gap: var(--space-1);
 		background: transparent;
 		color: var(--text-primary);
-		font-size: 13px;
+		font-size: var(--type-caption);
 		text-align: left;
 		cursor: pointer;
 	}
@@ -411,7 +411,7 @@
 
 	.day-label {
 		margin: 0 0 6px;
-		font-size: 15px;
+		font-size: var(--type-secondary);
 		color: var(--text-muted);
 	}
 
@@ -420,7 +420,7 @@
 		padding: 0;
 		background: transparent;
 		color: var(--text-muted);
-		font-size: 15px;
+		font-size: var(--type-secondary);
 		cursor: pointer;
 		transition: color 100ms ease;
 	}
@@ -433,7 +433,7 @@
 	}
 
 	.pane h2 {
-		font-size: 28px;
+		font-size: var(--type-title-2);
 		line-height: 1.1;
 	}
 

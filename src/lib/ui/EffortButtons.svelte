@@ -33,7 +33,7 @@
 
 	.efforts.compact {
 		grid-template-columns: repeat(10, minmax(28px, 1fr));
-		gap: 4px;
+		gap: var(--space-1);
 		width: 100%;
 		max-width: 400px;
 	}
@@ -42,16 +42,16 @@
 		position: relative;
 		height: 56px;
 		border: 0;
-		border-radius: 16px;
+		border-radius: var(--radius-lg);
 		background: var(--bg-glass);
 		color: var(--text-primary);
-		font-size: 22px;
+		font-size: var(--type-title-3);
 	}
 
 	.compact button {
 		height: 44px;
-		border-radius: 12px;
-		font-size: 17px;
+		border-radius: var(--radius-md);
+		font-size: var(--type-body);
 	}
 
 	/* why: the plan's number is a mark on the scale, not a sentence */
