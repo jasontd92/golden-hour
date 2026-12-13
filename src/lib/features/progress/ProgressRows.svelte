@@ -2,6 +2,7 @@
 	import { resolve } from '$app/paths';
 	import type { ProgressRow } from '#lib/domain/progress.ts';
 	import Mark from '#lib/ui/Mark.svelte';
+	import Row from '#lib/ui/Row.svelte';
 
 	let {
 		rows,
@@ -14,23 +15,19 @@
 <ul aria-label={label}>
 	{#each rows as row (row.id)}
 		<li>
-			<a class="row" href={kind === 'lifts'
-					? resolve('/progress/lifts/[id]', { id: row.id })
-					: resolve('/progress/benchmarks/[id]', { id: row.id })}>
-				<span class="name">{row.name}</span>
-				{#if row.conflicted}
-					<Mark kind="conflict" />
-				{/if}
-				<span class="best num">{row.best}</span>
-			</a>
+			<Row href={kind === 'lifts' ? resolve('/progress/lifts/[id]', { id: row.id }) : resolve('/progress/benchmarks/[id]', { id: row.id })}>
+				{row.name}
+				{#snippet marks()}{#if row.conflicted}<Mark kind="conflict" />{/if}{/snippet}
+				{#snippet value()}{row.best}{/snippet}
+			</Row>
 		</li>
 	{/each}
 	{#if allCount !== undefined}
 		<li>
-			<a class="row all" href={kind === 'lifts' ? resolve('/progress/lifts') : resolve('/progress/benchmarks')}>
-				<span class="name">All <span class="visually-hidden">{kind}</span></span>
-				<span class="best num">{allCount}</span>
-			</a>
+			<Row muted href={kind === 'lifts' ? resolve('/progress/lifts') : resolve('/progress/benchmarks')}>
+				<span>All <span class="visually-hidden">{kind}</span></span>
+				{#snippet value()}{allCount}{/snippet}
+			</Row>
 		</li>
 	{/if}
 </ul>
@@ -40,41 +37,5 @@
 		margin: 0;
 		padding: 0;
 		list-style: none;
-	}
-
-	.row {
-		display: flex;
-		align-items: baseline;
-		gap: 10px;
-		min-height: 52px;
-		padding: 15px 8px 0;
-		border-top: 1px solid var(--border-glass);
-		color: var(--text-primary);
-		text-decoration: none;
-		user-select: none;
-		-webkit-user-select: none;
-		transition: transform var(--press-duration) var(--ease-out);
-	}
-
-	.row:active {
-		transform: scale(0.98);
-	}
-
-	.all {
-		color: var(--text-muted);
-	}
-
-	.name {
-		flex: 1;
-		font-size: var(--type-body);
-	}
-
-	.best {
-		font-size: var(--type-body);
-		font-weight: 500;
-	}
-
-	.all .best {
-		font-weight: 400;
 	}
 </style>

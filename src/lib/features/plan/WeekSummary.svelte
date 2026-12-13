@@ -3,6 +3,7 @@
 	import type { MainLift } from '#lib/domain/evolution.ts';
 	import type { PlanSession } from '#lib/domain/plan.ts';
 	import { weekSummary } from '#lib/domain/plan-grid.ts';
+	import ScreenHeader from '#lib/ui/ScreenHeader.svelte';
 
 	let { plan, week, logged, today }: { plan: PlanSession[]; week: number; logged: ReadonlySet<string>; today: string } =
 		$props();
@@ -27,8 +28,7 @@
 </script>
 
 {#if summary}
-	<p class="kicker">{dateRange(summary.monday, summary.sunday)}</p>
-	<h2>Week {summary.week} · {summary.phase}</h2>
+	<ScreenHeader nested kicker={dateRange(summary.monday, summary.sunday)} title="Week {summary.week} · {summary.phase}" />
 	<dl>
 		{#each rows as [name, value] (name)}
 			<div>
@@ -40,20 +40,8 @@
 {/if}
 
 <style>
-	.kicker {
-		margin: 0;
-		font-size: var(--type-secondary);
-		color: var(--text-muted);
-	}
-
-	h2 {
-		margin-top: 6px;
-		font-size: var(--type-title-2);
-		line-height: 1.1;
-	}
-
 	dl {
-		margin: var(--space-6) 0 0;
+		margin: 0;
 		border-bottom: 1px solid var(--border-glass);
 	}
 

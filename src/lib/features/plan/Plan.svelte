@@ -7,6 +7,7 @@
 	import { focusDate, pickToday } from '#lib/domain/schedule.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Mark, { todayOutline } from '#lib/ui/Mark.svelte';
+	import ScreenHeader from '#lib/ui/ScreenHeader.svelte';
 	import { viewport } from '#lib/ui/viewport.svelte.ts';
 	import WeekSummary from './WeekSummary.svelte';
 
@@ -104,16 +105,15 @@
 
 <div class="plan" class:closed={!selection}>
 	<section aria-label="Plan calendar">
-		<header>
-			<div class="titles">
-				<p>Evolution 5 · {span}</p>
-				<h1>Week {homeWeek} <span>of {planWeeks}</span></h1>
-			</div>
-			<div class="key" aria-hidden="true">
-				<span><Mark kind="hard" />Hard</span>
-				<span><i class="swatch"></i>Logged</span>
-			</div>
-		</header>
+		<ScreenHeader inset={false} kicker="Evolution 5 · {span}">
+			{#snippet title()}Week {homeWeek} <span class="of">of {planWeeks}</span>{/snippet}
+			{#snippet trailing()}
+				<div class="key" aria-hidden="true">
+					<span><Mark kind="hard" />Hard</span>
+					<span><i class="swatch"></i>Logged</span>
+				</div>
+			{/snippet}
+		</ScreenHeader>
 		<div role="grid" aria-label="Weeks and days" tabindex="-1" onkeydown={onGridKey}>
 			<div role="row" class="row columns">
 				<span role="columnheader"><span class="visually-hidden">Phase</span></span>
@@ -188,8 +188,7 @@
 							{@render session(selectedDay.session, label, status(selectedDay.date))}
 						{/key}
 					{:else if !selectedDay.session}
-						<p class="day-label">{label}</p>
-						<h2>Rest</h2>
+						<ScreenHeader nested kicker={label} title="Rest" />
 					{/if}
 					{#key selectedDay.date}{@render actions(selectedDay.date, selectedDay.session)}{/key}
 				{/if}
@@ -226,32 +225,7 @@
 		min-width: 0;
 	}
 
-	header {
-		padding: 20px 0 22px;
-		display: flex;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: var(--space-6);
-	}
-
-	.titles {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-1);
-	}
-
-	.titles p {
-		margin: 0;
-		font-size: var(--type-secondary);
-		color: var(--text-muted);
-	}
-
-	h1 {
-		font-size: var(--type-title-1);
-		line-height: 1.08;
-	}
-
-	h1 span {
+	.of {
 		color: var(--text-muted);
 		font-weight: 600;
 	}
@@ -398,22 +372,11 @@
 		right: calc(-1 * var(--space-2));
 	}
 
-	.day-label {
-		margin: 0 0 6px;
-		font-size: var(--type-secondary);
-		color: var(--text-muted);
-	}
-
 	.pane {
 		min-height: 0;
 		overflow: auto;
 		display: flex;
 		flex-direction: column;
-	}
-
-	.pane h2 {
-		font-size: var(--type-title-2);
-		line-height: 1.1;
 	}
 
 	@media (hover: hover) and (pointer: fine) {

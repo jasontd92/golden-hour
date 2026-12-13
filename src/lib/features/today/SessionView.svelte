@@ -6,6 +6,8 @@
 	import { coachNames, sessionMinutes, type PlanSession } from '#lib/domain/plan.ts';
 	import { blockProgress, unloggedRecordable } from '#lib/domain/block-progress.ts';
 	import Button from '#lib/ui/Button.svelte';
+	import Disclosure from '#lib/ui/Disclosure.svelte';
+	import ScreenHeader from '#lib/ui/ScreenHeader.svelte';
 	import BlockRow from './BlockRow.svelte';
 
 	let {
@@ -52,26 +54,26 @@
 </script>
 
 <div class="screen" class:nested>
-	<header>
-		<p class="day">{dayLabel}</p>
-		<svelte:element this={nested ? 'h2' : 'h1'} class="title">{session.title}</svelte:element>
-		<p class="minutes"><span class="num">{sessionMinutes(session)}</span> min{status ? ` · ${status}` : ''}{rpe}</p>
-		{#each last as score (score.workout)}
-			{@const text = `${(session.tests?.length ?? 0) > 1 ? `${score.name} ` : 'Last '}${score.score} · ${today ? ago(score.date, today) : score.date}`}
-			{#if score.linked}<a class="last" href={resolve('/progress/benchmarks/[id]', { id: score.workout })}>{text}</a>{:else}<p class="last">{text}</p>{/if}
-		{/each}
-	</header>
+	<ScreenHeader kicker={dayLabel} title={session.title} {nested}>
+		{#snippet meta()}
+			<p><span class="num">{sessionMinutes(session)}</span> min{status ? ` · ${status}` : ''}{rpe}</p>
+			{#each last as score (score.workout)}
+				{@const text = `${(session.tests?.length ?? 0) > 1 ? `${score.name} ` : 'Last '}${score.score} · ${today ? ago(score.date, today) : score.date}`}
+				{#if score.linked}<a class="last" href={resolve('/progress/benchmarks/[id]', { id: score.workout })}>{text}</a>{:else}<p>{text}</p>{/if}
+			{/each}
+		{/snippet}
+	</ScreenHeader>
 	<svelte:element this={nested ? 'div' : 'main'} class="blocks">
 		{#each session.blocks as block, i (i)}
 			<BlockRow {block} blockIndex={i} {log} mark={markOf(i)} group="{uid}-blocks" canMark={canMark(i)} {markDone} {undoMark} />
 		{/each}
 		<div class="rule"></div>
-		<details class="why">
-			<summary><span class="closed">Why this session</span><span class="opened">Hide why</span></summary>
+		<Disclosure class="why">
+			{#snippet summary()}<span class="closed">Why this session</span><span class="opened">Hide why</span>{/snippet}
 			<p class="why-text">{session.why}</p>
 			{#each session.check?.split('\n') ?? [] as line, i (i)}<p class="why-text">{line}</p>{/each}
 			{#if session.signedBy.length > 0}<p class="signed">Signed, {session.signedBy.map((coach) => coachNames[coach]).join(', ')}</p>{/if}
-		</details>
+		</Disclosure>
 	</svelte:element>
 	{#if startable}
 		<div class="start">
@@ -88,41 +90,6 @@
 		flex-direction: column;
 	}
 
-	header {
-		padding: 24px 24px 28px;
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-	}
-
-	header p {
-		margin: 0;
-		font-size: var(--type-secondary);
-		color: var(--text-muted);
-	}
-
-	header .last {
-		margin: 0;
-		font-size: var(--type-secondary);
-		color: var(--text-muted);
-		text-decoration: none;
-	}
-
-
-	.title {
-		font-size: var(--type-title-1);
-		line-height: 1.08;
-	}
-
-	.nested header {
-		padding: 0 0 var(--space-6);
-	}
-
-	.nested .title {
-		font-size: var(--type-title-2);
-		line-height: 1.1;
-	}
-
 	.nested .blocks {
 		padding: 0;
 	}
@@ -135,30 +102,19 @@
 	}
 
 	.rule {
+		margin-bottom: var(--space-3);
 		border-top: 1px solid var(--border-glass);
 	}
 
-	.why {
-		margin-top: 14px;
-	}
-
-	summary {
-		width: fit-content;
-		min-height: 44px;
-		padding: 0 var(--space-2);
-		display: flex;
-		align-items: center;
-		list-style: none;
+	p,
+	.last {
+		margin: 0;
 		color: var(--text-muted);
-		font-size: var(--type-secondary);
+		text-decoration: none;
 	}
 
-	summary::-webkit-details-marker {
-		display: none;
-	}
-
-	.why[open] .closed,
-	.why:not([open]) .opened {
+	:global(.why[open]) .closed,
+	:global(.why:not([open])) .opened {
 		display: none;
 	}
 
@@ -179,16 +135,6 @@
 		color: var(--text-primary);
 	}
 
-
-	.why[open] .why-text {
-		animation: reveal 200ms var(--ease-out);
-	}
-
-	@keyframes reveal {
-		from {
-			opacity: 0;
-		}
-	}
 
 	.start {
 		padding: var(--space-3) var(--space-4);
