@@ -104,6 +104,13 @@ const sessionFields = fc.record({
 		}).map((score) => ({ ...score })),
 		{ nil: undefined }
 	),
+	run: fc.option(
+		fc
+			.record({ distanceMi: fc.integer({ min: 1, max: 2620 }).map((n) => n / 100), seconds: fc.integer({ min: 1, max: 4 * 3600 }) }, { requiredKeys: [] })
+			.filter((run) => Object.keys(run).length > 0)
+			.map((run) => ({ ...run })),
+		{ nil: undefined }
+	),
 	note: fc.option(fc.constantFrom('legs heavy', 'paced it'), { nil: undefined })
 });
 type SessionFields = typeof sessionFields extends fc.Arbitrary<infer F> ? F : never;
@@ -344,8 +351,8 @@ describe('hold-the-line A: no log entry is ever lost', () => {
 
 	it('positive control: a scripted interrupted, partial, raced, replayed and reloaded history converges', async () => {
 		const set = { movement: 'back_squat' as const, reps: 5, load: 225 };
-		const run = { rpe: 6, score: undefined, note: undefined };
-		const fran = { rpe: 9, score: { blockIndex: 2 as const, prescriptionIndex: 0 as const, type: 'time' as const, value: 245 }, note: 'paced it' as const };
+		const run = { rpe: 6, score: undefined, run: { distanceMi: 5.5, seconds: 3270 }, note: undefined };
+		const fran = { rpe: 9, score: { blockIndex: 2 as const, prescriptionIndex: 0 as const, type: 'time' as const, value: 245 }, run: undefined, note: 'paced it' as const };
 		const result = await play([
 			{ kind: 'log', tab: 0, set },
 			{ kind: 'logSession', tab: 1, date: '2026-12-07', session: run },
@@ -364,7 +371,7 @@ describe('hold-the-line A: no log entry is ever lost', () => {
 			{ kind: 'resaveSession', tab: 1, pick: 1, session: { ...fran, rpe: 8 }, duringSync: false },
 			{ kind: 'online' },
 			{ kind: 'concurrentSync' },
-			{ kind: 'resaveSession', tab: 0, pick: 0, session: { ...run, rpe: 5 }, duringSync: false },
+			{ kind: 'resaveSession', tab: 0, pick: 0, session: { ...run, rpe: 5, run: { seconds: 3300 } }, duringSync: false },
 			{ kind: 'resaveSession', tab: 0, pick: 1, session: { ...fran, score: undefined }, duringSync: true }
 		]);
 		expect(result.expected.filter((logged) => 'kind' in logged)).toHaveLength(2);
@@ -389,6 +396,26 @@ describe('hold-the-line A: no log entry is ever lost', () => {
 		for (const record of records.slice(0, 2)) await store.amend(record.id, { rpe: 8 });
 		await syncOutbox(store, new Network(post).transport);
 		expect((await allLogRecords(db)).sort(byId)).toStrictEqual(records.slice(0, 2).map((r) => ({ ...r, rpe: 8, revision: 2 })).toSorted(byId));
+		store.close();
+	});
+
+	it('runs reach the server and come back as sent, and sessions saved before runs existed round-trip unchanged (rules out a dropped column, a half run, or a null run on old records)', async () => {
+		const { db, post } = await freshServer();
+		const store = await openLogStore(`session-run-${run++}`);
+		const at = (n: number) => ({ id: v7({ msecs: Date.UTC(2027, 0, 16, 17) + n, seq: 0 }), loggedAt: new Date(Date.UTC(2027, 0, 16, 17, n)).toISOString(), deviceId: 'phone-1' });
+		const records = [
+			await store.saveSession({ kind: 'session', ...at(0), sessionDate: '2026-12-05', sessionId: 'evo5-w01-sat', rpe: 4, note: 'before runs' }),
+			await store.saveSession({ kind: 'session', ...at(1), sessionDate: '2027-01-16', sessionId: 'evo5-w07-sat', rpe: 4, run: { distanceMi: 6.5, seconds: 3861 } }),
+			await store.saveSession({ kind: 'session', ...at(2), sessionDate: '2027-01-14', rpe: 3, run: { seconds: 1500 } }),
+			await store.saveSession({ kind: 'session', ...at(3), sessionDate: '2027-01-13', rpe: 7, run: { distanceMi: 3.25 } })
+		];
+		expect(await syncOutbox(store, new Network(post).transport)).toEqual({ kind: 'synced', count: 4 });
+		const onServer = (await allSessionRecords(db)).sort(byId);
+		expect(onServer).toStrictEqual(records.toSorted(byId));
+		expect(onServer.find((r) => r.sessionDate === '2026-12-05')).not.toHaveProperty('run');
+		const resaved = await store.saveSession({ kind: 'session', ...at(4), sessionDate: '2026-12-05', sessionId: 'evo5-w01-sat', rpe: 4, note: 'before runs', run: { distanceMi: 5 } });
+		await syncOutbox(store, new Network(post).transport);
+		expect((await allSessionRecords(db)).find((r) => r.id === records[0]!.id)).toStrictEqual(resaved);
 		store.close();
 	});
 

@@ -1,8 +1,8 @@
-import type { LogRecord, SessionRecord } from '#lib/domain/log.ts';
+import type { LogRecord, RunLog, SessionRecord } from '#lib/domain/log.ts';
 import type { PlanSession, SessionId } from '#lib/domain/plan.ts';
 import { newLogEntry, newSessionLog } from './entry.ts';
 import { wallClock, type Rest } from './rest.ts';
-import { readScore, scoredPrescription, scoreText, type ScoredPrescription } from './session-step.ts';
+import { asksForRun, durationText, readDistance, readDuration, readRun, readScore, scoredPrescription, scoreText, type ScoredPrescription } from './session-step.ts';
 import { canSkip, loggedAt, logSteps, nextLabel, passedOver, type LogStep } from './steps.ts';
 import type { LogStore } from './store.ts';
 
@@ -30,12 +30,15 @@ export class LogFlow {
 	restEndsAt = $state<number | undefined>();
 	sessionRpe = $state<number | undefined>();
 	score = $state('');
+	distance = $state('');
+	duration = $state('');
 	savedSession = $state<SessionRecord | undefined>();
 	ready = $state(false);
 	readonly sessionDate: string;
 	readonly #sessionId: SessionId;
 	readonly steps: readonly LogStep[];
 	readonly #scored: ScoredPrescription | undefined;
+	readonly asksForRun: boolean;
 	capped = $state(false);
 	readonly #deps: FlowDeps;
 	#busy = false;
@@ -46,6 +49,7 @@ export class LogFlow {
 		this.#sessionId = session.id;
 		this.steps = logSteps(session);
 		this.#scored = scoredPrescription(session);
+		this.asksForRun = asksForRun(session);
 		this.#deps = deps;
 		this.#show(0);
 	}
@@ -83,6 +87,18 @@ export class LogFlow {
 		return this.scored !== undefined && readScore(this.score, this.scored) === 'invalid';
 	}
 
+	get run(): RunLog | undefined | 'invalid' {
+		return this.asksForRun ? readRun(this.distance, this.duration) : undefined;
+	}
+
+	get distanceInvalid(): boolean {
+		return this.asksForRun && readDistance(this.distance) === 'invalid';
+	}
+
+	get durationInvalid(): boolean {
+		return this.asksForRun && readDuration(this.duration) === 'invalid';
+	}
+
 	#now = () => (this.#deps.now ?? wallClock)();
 
 	#show(index: number, saved?: LogRecord, restEndsAt?: number): void {
@@ -97,6 +113,8 @@ export class LogFlow {
 		this.sessionRpe = undefined;
 		this.capped = false;
 		this.score = '';
+		this.distance = '';
+		this.duration = '';
 	}
 
 	#showSession(existing = this.#existing): void {
@@ -105,6 +123,8 @@ export class LogFlow {
 		this.sessionRpe = existing?.rpe;
 		this.capped = existing?.score?.type === 'reps';
 		this.score = existing?.score ? scoreText(existing.score) : '';
+		this.distance = existing?.run?.distanceMi === undefined ? '' : String(existing.run.distanceMi);
+		this.duration = existing?.run?.seconds === undefined ? '' : durationText(existing.run.seconds);
 		this.note = existing?.note ?? '';
 	}
 
@@ -215,7 +235,8 @@ export class LogFlow {
 	async #doneSession(): Promise<void> {
 		const score = this.scored ? readScore(this.score, this.scored) : undefined;
 		const rpe = this.sessionRpe;
-		if (this.savedSession || score === 'invalid' || rpe === undefined) return;
+		const run = this.run;
+		if (this.savedSession || score === 'invalid' || run === 'invalid' || rpe === undefined) return;
 		await this.#guarded(async () => {
 			const note = this.note.trim();
 			const sessionLog = newSessionLog(
@@ -224,6 +245,7 @@ export class LogFlow {
 					sessionDate: this.sessionDate,
 					rpe,
 					...(score ? { score } : {}),
+					...(run ? { run } : {}),
 					...(note ? { note } : {})
 				},
 				this.#deps.deviceId(),

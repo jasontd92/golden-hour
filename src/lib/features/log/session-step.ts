@@ -1,4 +1,4 @@
-import type { SessionScore } from '#lib/domain/log.ts';
+import { maxRunMiles, maxRunSeconds, type RunLog, type SessionScore } from '#lib/domain/log.ts';
 import { isContingency, type PlanSession } from '#lib/domain/plan.ts';
 import { formatScore, parseScore } from '#lib/domain/score.ts';
 
@@ -56,3 +56,57 @@ export const scoreField: Record<ScoredType, { label: string; placeholder: string
 	rounds_reps: { label: 'Rounds + reps', placeholder: '5+12', inputmode: 'tel', hint: 'Use rounds+reps' },
 	reps: { label: 'Reps at the cap', placeholder: '0', inputmode: 'numeric', hint: 'Use whole reps' }
 };
+
+// why: the plan's run text asks for miles, minutes and pace (DESIGN.md §1.10); a scored test already takes its own time
+export const asksForRun = (session: PlanSession): boolean =>
+	session.blocks.some((block) => block.kind === 'conditioning') && scoredPrescription(session) === undefined;
+
+const miles = /^(\d{1,3})(\.\d{0,2})?$/;
+
+export function readDistance(text: string): number | undefined | 'invalid' {
+	const trimmed = text.trim();
+	if (!trimmed) return undefined;
+	if (!miles.test(trimmed)) return 'invalid';
+	const value = Number(trimmed);
+	return value > 0 && value <= maxRunMiles ? value : 'invalid';
+}
+
+const duration = /^(?:(\d{1,2}):([0-5]\d)|(\d{1,3})):([0-5]\d)$/;
+
+export function readDuration(text: string): number | undefined | 'invalid' {
+	const trimmed = text.trim();
+	if (!trimmed) return undefined;
+	const match = duration.exec(trimmed);
+	if (!match) return 'invalid';
+	const [, hours, hourMinutes, minutes, seconds] = match;
+	const total = hours === undefined ? Number(minutes) * 60 + Number(seconds) : Number(hours) * 3600 + Number(hourMinutes) * 60 + Number(seconds);
+	return total > 0 && total <= maxRunSeconds ? total : 'invalid';
+}
+
+export function durationDigits(text: string): string {
+	const digits = text.replace(/\D/g, '').replace(/^0+/, '').slice(0, 6);
+	if (!digits) return '';
+	const padded = digits.padStart(3, '0');
+	if (padded.length <= 4) return `${Number(padded.slice(0, -2))}:${padded.slice(-2)}`;
+	return `${Number(padded.slice(0, -4))}:${padded.slice(-4, -2)}:${padded.slice(-2)}`;
+}
+
+export function durationText(seconds: number): string {
+	const hours = Math.floor(seconds / 3600);
+	const minutes = Math.floor((seconds % 3600) / 60);
+	const rest = String(seconds % 60).padStart(2, '0');
+	return hours > 0 ? `${hours}:${String(minutes).padStart(2, '0')}:${rest}` : `${minutes}:${rest}`;
+}
+
+export function paceText(run: RunLog): string | undefined {
+	if (run.distanceMi === undefined || run.seconds === undefined) return undefined;
+	return durationText(Math.round(run.seconds / run.distanceMi));
+}
+
+export function readRun(distance: string, time: string): RunLog | undefined | 'invalid' {
+	const distanceMi = readDistance(distance);
+	const seconds = readDuration(time);
+	if (distanceMi === 'invalid' || seconds === 'invalid') return 'invalid';
+	if (distanceMi === undefined && seconds === undefined) return undefined;
+	return { ...(distanceMi === undefined ? {} : { distanceMi }), ...(seconds === undefined ? {} : { seconds }) };
+}

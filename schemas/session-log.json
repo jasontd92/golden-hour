@@ -63,6 +63,23 @@
 			],
 			"additionalProperties": false
 		},
+		"run": {
+			"type": "object",
+			"properties": {
+				"distanceMi": {
+					"type": "number",
+					"exclusiveMinimum": 0,
+					"maximum": 200,
+					"multipleOf": 0.01
+				},
+				"seconds": {
+					"type": "integer",
+					"exclusiveMinimum": 0,
+					"maximum": 172800
+				}
+			},
+			"additionalProperties": false
+		},
 		"note": {
 			"type": "string",
 			"minLength": 1,
