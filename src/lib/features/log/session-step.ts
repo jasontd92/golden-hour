@@ -23,6 +23,7 @@ export function scoredPrescription(session: PlanSession): ScoredPrescription | u
 
 export const minRpe = 1;
 export const maxRpe = 10;
+export const rpeScale: readonly number[] = Array.from({ length: maxRpe - minRpe + 1 }, (_, i) => minRpe + i);
 
 export const runLines = (session: PlanSession): string[] =>
 	session.blocks

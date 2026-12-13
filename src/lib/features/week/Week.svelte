@@ -3,7 +3,7 @@
 	import { dateRange, weekdayShort } from '#lib/domain/calendar.ts';
 	import { isHardSession, planWeeks, type PlanSession } from '#lib/domain/plan.ts';
 	import { weekView } from '#lib/domain/schedule.ts';
-	import HardDot from '#lib/ui/HardDot.svelte';
+	import Mark from '#lib/ui/Mark.svelte';
 
 	let {
 		plan,
@@ -28,7 +28,7 @@
 					<span class="day">{weekdayShort(day.date)}</span>
 					<span class="title">{day.session.title}</span>
 					{#if state}<span class="state">{state}</span>{/if}
-					{#if isHardSession(day.session)}<HardDot />{/if}
+					{#if isHardSession(day.session)}<Mark kind="hard" />{/if}
 				</a>
 			{:else}
 				<div class="row rest" class:current aria-current={current ? 'date' : undefined}>

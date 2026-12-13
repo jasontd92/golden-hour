@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Button from '#lib/ui/Button.svelte';
 	import { logSync, useSyncToken } from './effects.svelte.ts';
 
 	let token = $state('');
@@ -24,7 +25,7 @@
 			aria-label="Sync token"
 			placeholder={logSync.hasToken ? 'Token saved on this device' : 'Sync token'}
 		/>
-		<button type="submit">Save</button>
+		<Button type="submit">Save</Button>
 	</form>
 </div>
 
@@ -67,15 +68,5 @@
 		border: 1px solid var(--border-glass);
 		border-radius: var(--radius-md);
 		color: var(--text-primary);
-	}
-
-	button {
-		min-height: 48px;
-		padding: 0 18px;
-		border-radius: var(--radius-md);
-		background: var(--bg-glass);
-		border: 1px solid var(--border-glass);
-		color: var(--text-primary);
-		font-weight: 600;
 	}
 </style>

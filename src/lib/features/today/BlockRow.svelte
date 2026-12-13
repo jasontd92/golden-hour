@@ -1,7 +1,8 @@
 <script lang="ts">
 	import type { DayLog } from '#lib/domain/log.ts';
 	import type { Block } from '#lib/domain/plan.ts';
-	import HardDot from '#lib/ui/HardDot.svelte';
+	import Button from '#lib/ui/Button.svelte';
+	import Mark from '#lib/ui/Mark.svelte';
 	import { backOffAt } from '#lib/domain/block-progress.ts';
 	import { blockLines, contingencies, loggedText } from './prescription-lines.ts';
 
@@ -50,9 +51,9 @@
 <details class="block" name={group}>
 	<summary>
 		<span class="name">{block.name}</span>
-		{#if block.hard}<HardDot />{/if}
+		{#if block.hard}<Mark kind="hard" />{/if}
 		{#if mark === 'done'}
-			<svg class="done" role="img" aria-label="Done" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+			<Mark kind="done" />
 		{:else if mark}
 			<span class="partial num" aria-label="{mark.replace('/', ' of ')} done">{mark}</span>
 		{:else}
@@ -82,9 +83,9 @@
 			</details>
 		{/if}
 		{#if marked?.length && undoMark}
-			<button type="button" class="action" onclick={undoIt}>Undo</button>
+			<span class="action"><Button variant="quiet" flush onclick={undoIt}>Undo</Button></span>
 		{:else if canMark && markDone}
-			<button type="button" class="action" onclick={markIt}>Mark done</button>
+			<span class="action"><Button variant="quiet" flush onclick={markIt}>Mark done</Button></span>
 		{/if}
 	</div>
 </details>
@@ -102,15 +103,6 @@
 
 	.action {
 		align-self: flex-start;
-		min-height: 44px;
-		padding: 0;
-		border: 0;
-		background: none;
-		font: inherit;
-		font-size: var(--type-secondary);
-		color: var(--text-muted);
-		cursor: pointer;
-		touch-action: manipulation;
 	}
 
 	.parts {
@@ -157,10 +149,6 @@
 	.partial {
 		color: var(--text-muted);
 		font-size: var(--type-secondary);
-	}
-
-	.done {
-		color: var(--accent);
 	}
 
 	.group-label {

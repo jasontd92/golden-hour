@@ -5,6 +5,8 @@
 	import { columnNames, planGrid, type GridDay } from '#lib/domain/plan-grid.ts';
 	import { stateLabel, type DayState } from '#lib/domain/time-off.ts';
 	import { focusDate, pickToday } from '#lib/domain/schedule.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import Mark, { todayOutline } from '#lib/ui/Mark.svelte';
 	import { viewport } from '#lib/ui/viewport.svelte.ts';
 	import WeekSummary from './WeekSummary.svelte';
 
@@ -108,7 +110,7 @@
 				<h1>Week {homeWeek} <span>of {planWeeks}</span></h1>
 			</div>
 			<div class="key" aria-hidden="true">
-				<span><i class="dot"></i>Hard</span>
+				<span><Mark kind="hard" />Hard</span>
 				<span><i class="swatch"></i>Logged</span>
 			</div>
 		</header>
@@ -146,7 +148,7 @@
 						<span role="gridcell">
 							<button
 								type="button"
-								class="cell day"
+								class="cell day {day.date === today ? todayOutline : ''}"
 								class:logged={logged.has(day.date)}
 								class:today={day.date === today}
 								class:selected={isSelectedDay(day)}
@@ -157,7 +159,7 @@
 								bind:this={() => cells[row]?.[col], (el) => ((cells[row] ??= [])[col] = el)}
 								onclick={() => select(row, col)}
 							>
-								{#if day.hard}<i class="dot"></i>{/if}
+								{#if day.hard}<Mark kind="hard" />{/if}
 								{#if stateOf(day.date, day.session).kind === 'off'}
 									<span class="trunc muted off">{status(day.date)}</span>
 								{:else if day.label}
@@ -174,7 +176,7 @@
 	{#if selection}
 		<aside aria-label="Selected">
 			{#if !(selectedDay && selectedDay.date === home)}
-				<button type="button" class="quiet today-link" onclick={() => (chosen = undefined)}>Today</button>
+				<span class="today-link"><Button variant="quiet" onclick={() => (chosen = undefined)}>Today</Button></span>
 			{/if}
 			<div class="pane">
 				{#if selection.kind === 'week'}
@@ -276,15 +278,6 @@
 		background: var(--bg-glass);
 	}
 
-	.dot {
-		flex: none;
-		width: 8px;
-		height: 8px;
-		border-radius: 50%;
-		background: var(--effort);
-		border: 1.5px solid var(--effort);
-	}
-
 
 	.row {
 		display: grid;
@@ -375,10 +368,6 @@
 		box-shadow: inset 0 0 0 1px var(--text-primary);
 	}
 
-	.day.today {
-		box-shadow: inset 0 0 0 1px var(--accent);
-	}
-
 	.day.today.selected {
 		box-shadow: inset 0 0 0 2px var(--accent);
 	}
@@ -405,24 +394,14 @@
 
 	.today-link {
 		position: absolute;
-		top: 24px;
-		right: 0;
+		top: var(--space-3);
+		right: calc(-1 * var(--space-2));
 	}
 
 	.day-label {
 		margin: 0 0 6px;
 		font-size: var(--type-secondary);
 		color: var(--text-muted);
-	}
-
-	.quiet {
-		border: 0;
-		padding: 0;
-		background: transparent;
-		color: var(--text-muted);
-		font-size: var(--type-secondary);
-		cursor: pointer;
-		transition: color 100ms ease;
 	}
 
 	.pane {
@@ -437,22 +416,10 @@
 		line-height: 1.1;
 	}
 
-	.visually-hidden {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
-	}
-
 	@media (hover: hover) and (pointer: fine) {
 		.cell:hover::before {
 			opacity: 1;
 		}
 
-		.quiet:hover {
-			color: var(--text-primary);
-		}
 	}
 </style>

@@ -13,7 +13,9 @@ test('progress shows the favorites, the battery and the main lifts, then All', a
 	await expect(benchmarks).toHaveCount(testBattery.length + 3);
 	await expect(benchmarks.first()).toHaveText(/^Turkey Trot Triple\s*46:18$/);
 	await expect(benchmarks.filter({ hasText: /^Fran\s*4:43$/ })).toBeVisible();
-	await expect(benchmarks.filter({ hasText: /^CrossFit Total\s*Sources disagree\s*845$/ })).toBeVisible();
+	const total = benchmarks.filter({ hasText: /^CrossFit Total\s*845$/ });
+	await expect(total).toBeVisible();
+	await expect(total.getByRole('img', { name: 'Sources disagree' })).toHaveCount(1);
 	await expect(benchmarks.filter({ hasText: 'King Kong' })).toHaveCount(0);
 	await expect(benchmarks.last()).toHaveText(/^All benchmarks\s*23$/);
 	await expect(lifts).toHaveCount(5);
@@ -82,6 +84,6 @@ test('back squat history starts with the 2026-11-16 CrossFit Total', async ({ pa
 test('a conflicted result explains the marker on its history', async ({ page }, testInfo) => {
 	await page.goto('/progress/benchmarks/crossfit-total');
 	const rows = page.getByRole('list', { name: 'CrossFit Total results' }).getByRole('listitem');
-	await expect(rows.filter({ hasText: 'Sources disagree' })).toHaveCount(1);
+	await expect(rows.filter({ has: page.getByRole('img', { name: 'Sources disagree' }) })).toHaveCount(1);
 	await captureEvidence(page, testInfo, 'crossfit-total-history');
 });
