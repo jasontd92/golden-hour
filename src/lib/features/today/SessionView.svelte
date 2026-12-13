@@ -53,7 +53,8 @@
 				return { mark: 'partial', label: label ?? '' };
 			case 'notLogged':
 				return { mark: 'open', label: label ?? '' };
-			default:
+			case 'rest':
+			case undefined:
 				return undefined;
 		}
 	});
@@ -74,7 +75,7 @@
 <div class="screen" class:nested>
 	<ScreenHeader kicker={dayLabel} title={session.title} {nested}>
 		{#snippet meta()}
-			<p><span class="num">{sessionMinutes(session)}</span> min{#if shown}{' · '}<span class="state-mark" aria-hidden="true"><Mark kind={shown.mark} reason={shown.reason} /></span>{shown.label}{/if}{#if log?.session}{' · '}RPE <span class="num">{log.session.rpe}</span>{/if}</p>
+			<p><span class="num">{sessionMinutes(session)}</span> min{#if shown}&nbsp;· <span class="state-mark" aria-hidden="true"><Mark kind={shown.mark} reason={shown.reason} /></span>{shown.label}{/if}{#if log?.session}&nbsp;· RPE <span class="num">{log.session.rpe}</span>{/if}</p>
 			{#each last as score (score.workout)}
 				{@const text = `${(session.tests?.length ?? 0) > 1 ? `${score.name} ` : 'Last '}${score.score} · ${today ? ago(score.date, today) : score.date}`}
 				{#if score.linked}<a class="last" href={resolve('/progress/benchmarks/[id]', { id: score.workout })}>{text}</a>{:else}<p>{text}</p>{/if}

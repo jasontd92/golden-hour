@@ -544,7 +544,7 @@ test('the third CrossFit Total squat is captioned Attempt 3, starts empty and ca
 
 for (const [from, date, open] of [
 	['a rest day', '2026-12-06', ['Add activity']],
-	['skipping a planned day', '2026-12-04', ['Skip', 'Did something else']]
+	['taking a planned day off', '2026-12-04', ['Time off', 'Did something else']]
 ] as const) {
 	test(`another activity from ${from} offers ten efforts, none chosen, and cannot be saved until one is (rules out a default of 5, by button or by Enter)`, async ({ page }, testInfo) => {
 		await openOn(page, date);

@@ -250,7 +250,7 @@ for (const [label, reason, runs] of [
 	test(`a day off, ${label}, shows a Coming back link to its own rules, and no return paragraph; a planned day does not (rules out sick days only, every day, or one link for every reason)`, async ({ page }, testInfo) => {
 		await openOn(page, '2026-12-08');
 		const link = page.getByRole('link', { name: 'Coming back' });
-		const skip = page.getByRole('button', { name: 'Skip', exact: true });
+		const skip = page.getByRole('button', { name: 'Time off', exact: true });
 		await expect(skip).toBeVisible();
 		await expect(link).toHaveCount(0);
 		await skip.click();
@@ -271,7 +271,7 @@ for (const [label, reason, runs] of [
 
 test('did something else: Coming back adds Ski days and the travel-or-other runs (rules out the ski section dropped for other activity)', async ({ page }) => {
 	await openOn(page, '2026-12-08');
-	await page.getByRole('button', { name: 'Skip', exact: true }).click();
+	await page.getByRole('button', { name: 'Time off', exact: true }).click();
 	await page.getByRole('button', { name: 'Did something else', exact: true }).click();
 	await page.getByRole('textbox', { name: 'Activity' }).fill('Ski');
 	await page.getByRole('spinbutton', { name: 'Minutes' }).fill('120');
@@ -285,7 +285,7 @@ test('did something else: Coming back adds Ski days and the travel-or-other runs
 
 test('a one-day sick day already behind you shows no Coming back link; one left open (Not sure yet) still does (rules out the link on every past day off, or only on today)', async ({ page }) => {
 	await openOn(page, '2026-12-08');
-	await page.getByRole('button', { name: 'Skip', exact: true }).click();
+	await page.getByRole('button', { name: 'Time off', exact: true }).click();
 	await page.getByRole('button', { name: 'Sick', exact: true }).click();
 	await page.getByRole('dialog').getByRole('button', { name: 'Done', exact: true }).click();
 	await expect(page.getByRole('link', { name: 'Coming back' })).toBeVisible();

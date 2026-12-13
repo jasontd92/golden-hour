@@ -361,3 +361,15 @@ test('the Plan pane marks each block like Today: n/m while partly logged, a Done
 	await expect(doneMark(/^Cool-down/)).toBeVisible();
 	await captureEvidence(page, testInfo, 'plan-pane-marks');
 });
+
+test('the pane for today offers Time off and no Start or Skip; a past day not logged keeps Log it into the session flow (rules out a Start on the planning surface)', async ({ page }, testInfo) => {
+	await openOn(page, '2026-12-12');
+	await expect(pane(page).getByRole('heading', { level: 2, name: 'Long run' })).toBeVisible();
+	await expect(pane(page).getByRole('button', { name: 'Time off', exact: true })).toBeVisible();
+	await expect(page.getByRole('link', { name: /^(Start|Continue)$/ })).toHaveCount(0);
+	await expect(page.getByRole('button', { name: /^(Skip|Missed)$/ })).toHaveCount(0);
+	await captureEvidence(page, testInfo, 'plan-pane-today');
+	await cell(page, /^Tue Dec 8, /).click();
+	await expect(pane(page).getByRole('link', { name: 'Log it', exact: true })).toHaveAttribute('href', '/log/2026-12-08');
+	await expect(pane(page).locator('.button.primary')).toHaveCount(1);
+});
