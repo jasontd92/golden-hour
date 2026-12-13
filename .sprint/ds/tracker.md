@@ -10,8 +10,8 @@
 - **Base health**: green (ci on #65)
 - **Open PRs**: none
 - **Live worktrees**: none
-- **Merged + verified**: WS0, WS1, WS2, WS4, WS3, WS5+WS5b, WS6, WS8, WS9
-- **Live subagents**: ws10-impl, ws7-verify
+- **Merged + verified**: WS0, WS1, WS2, WS4, WS3, WS5+WS5b, WS6, WS7, WS8, WS9
+- **Live subagents**: ws10-impl
 - **Next chunk**: WS6 after WS4; WS9 when a lane frees
 
 ## §2 CEO directives (durable — read every iteration)
@@ -144,12 +144,13 @@ Explicitly cut: oracle sessions, mutation testing, new property tests for UI. Do
 - Decisions: done = session saved (any date, even with blocks unlogged); in progress = ≥1 set, no save, any date ("partly" merged into `inProgress`: one mark, one word); all sets logged but unsaved = in progress; in-progress offers no Time off/Add activity; WS4 SessionView override removed; Week rows draw Mark (done/partial/open/off glyph, no reason word; aria-label carries it); today gets the accent outline; stepping row `‹ Week N-1 · This week · Week N+1 ›` under the header, links to /week?w=N, absent control keeps its slot; ?w read after hydration (prerendered), clamped; kicker "<range> · <phase>".
 - **VERIFIER VERDICT**: PASS WITH FINDINGS — 6/6 met; dayState tests discriminating (verifier mutants incl. the old every-set rule fail); main CI 49123556121 success; "Partly done" gone from src and screens. [Low] /week?w=N renders the build-date week for ~60–220 ms before switching (plain /week has the same pre-existing flash) → refinement #43, follow-up. [HUMAN] Week off days are a muted reason glyph with no word: conforms to §4, but first-sight learnability (§1.4) is the CEO's call → morning report + refinement #42.
 
-### WS7 — desktop plan — MERGED, verifying
+### WS7 — desktop plan — VERIFIED
 - PR: #80 → squash `6077233`; PR CI 49150497555 green on bc09a19 (bundle 97,459/100,000); main CI 49151653591 in progress at handoff
 - Tests: unit 2192/2192; e2e plan.desktop, desk-nav-place.desktop (new), navigation(.desktop), mark-done.desktop, last-score.desktop, week, today, day-state 148/148 on host Playwright (Docker hung; e2e:local blocked)
 - Decisions: cells draw state only via Mark (same mapping as Week/RecentDays), words in aria-label; cell text = test label / holiday / new `shortTitle` (title minus the column's focus prefix); 1024 two-line cells (no overlay fallback), marks inline before the label, grid scrolls in its region with sticky header; key on its own line, Hard + marks in use, no swatch; WeekSummary "Done n of m"; layout `.content` wrapper + `--content-width`: desktop shell full width on every page, only content uses 430.
 - Spec errors: most cells (not only today) were empty — `label` existed only for tests/holidays; the pane already met its items.
 - Gotcha: Docker hung (ws10's e2e:local blocked at docker run holding lock.1).
+- **VERIFIER VERDICT**: PASS WITH FINDINGS — 6/6 + carried-in met (nav/search identical coordinates on 8 desktop pages; 768–1023 phone layout intact); main CI 49151653591 success. [Low] 1024 wraps split numbers from units ("5 x / 800 m") and strand the hard dot; some cells take 3 lines → follow-up. [Low] repeats remain beyond Sat Long run (Tue Pull-ups ×9, Thu Skill practice ×10) → refinement #45 widened. [Low, pre-existing] grid day buttons 30–34 px tall vs §8 44 → refinement #46.
 
 ### WS8 — Progress — VERIFIED
 - PR: #75 → squash `df1a61e`; PR CI green on 2cfc17d; main CI 49115864994 in progress at handoff
