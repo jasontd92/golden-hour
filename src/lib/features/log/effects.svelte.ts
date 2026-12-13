@@ -1,6 +1,5 @@
 import { untrack } from 'svelte';
 import { dayLog, type DayLog, type LogRecord, type SessionRecord } from '#lib/domain/log.ts';
-import { loggedDates } from '#lib/domain/plan-grid.ts';
 import { activitiesOn, dayState, type Activity, type ActivityRecord, type DayRecords, type DayState, type TimeOff, type TimeOffRecord } from '#lib/domain/time-off.ts';
 import type { PlanSession } from '#lib/domain/plan.ts';
 import type { TimeOffChange } from './store.ts';
@@ -24,12 +23,8 @@ let records = $state.raw<readonly (LogRecord | SessionRecord)[]>([]);
 let days = $state.raw<DayRecords>({ timeOff: [], activities: [] });
 let loaded = $state(false);
 let refreshRecords: () => void = () => undefined;
-const logged = $derived(loggedDates(records));
 
 export const loggedSessions = {
-	get dates() {
-		return logged;
-	},
 	on(date: string): DayLog {
 		return dayLog(records, date);
 	},

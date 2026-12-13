@@ -35,7 +35,7 @@
 </Viewport>
 <Viewport only="desk" page>
 	{#key found}
-	<Plan picked={found.split('~')[0]} plan={data.plan} today={clock.today} logged={loggedSessions.dates} stateOf={(date, session) => loggedSessions.state(date, session, clock.today)}>
+	<Plan picked={found.split('~')[0]} plan={data.plan} today={clock.today} stateOf={(date, session) => loggedSessions.state(date, session, clock.today)}>
 		{#snippet session(session, dayLabel)}
 			<SessionView {session} {dayLabel} state={loggedSessions.state(session.date, session, clock.today)} nested log={loggedSessions.on(session.date)} last={loggedSessions.lastScores(session, data.lastScores)} today={clock.today} markDone={(i) => dayRecords.markDone(session, i)} undoMark={(ids) => dayRecords.unmark(ids)}>
 				{#snippet under()}<DayActions date={session.date} {session} today={clock.today} />{/snippet}

@@ -59,7 +59,7 @@
 			</div>
 		</Viewport>
 	{/if}
-	{@render children()}
+	<div class="content">{@render children()}</div>
 	{#if !midSession}<Viewport only="phone"><TabBar view="phone" active={activeTab(place, 'phone', trail.lastTab)} /></Viewport>{/if}
 	{#if appUpdate.ready && !midSession}<UpdatePrompt />{/if}
 </div>
@@ -90,6 +90,21 @@
 
 	.search {
 		margin-left: auto;
+	}
+
+	/* why: on desktop the nav and search span the window on every page; only page content takes the centred column (DESIGN.md §1.8, §3) */
+	.top,
+	.content {
+		width: 100%;
+		max-width: var(--content-width, none);
+		margin-inline: auto;
+	}
+
+	.content {
+		flex: 1;
+		min-height: 0;
+		display: flex;
+		flex-direction: column;
 	}
 
 	.back {
@@ -130,8 +145,13 @@
 	}
 
 	@media (min-width: 1024px) {
-		.shell:has(:global([data-desk-page])) {
+		.shell {
 			--shell-width: none;
+			--content-width: 430px;
+		}
+
+		.shell:has(:global([data-desk-page])) {
+			--content-width: none;
 			height: 100dvh;
 			min-height: 0;
 			padding-bottom: 0;

@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { disclosure, expect, expectDisclosure, openDisclosure, test } from './test.ts';
 import { openOn } from './clock.ts';
 import { captureEvidence } from './evidence.ts';
-import { isHard, servedPlan, servedSession } from './served-plan.ts';
+import { isHard, servedSession } from './served-plan.ts';
 
 const pane = (page: Page) => page.getByRole('complementary', { name: 'Selected' });
 const grid = (page: Page) => page.getByRole('grid', { name: 'Weeks and days' });
@@ -12,7 +12,7 @@ const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const cellDate = (date: string) =>
 	new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '');
 
-async function seedLog(page: Page, records: ({ id: string; sessionDate: string } & Record<string, unknown>)[]): Promise<void> {
+async function seedLog(page: Page, records: ({ id: string } & Record<string, unknown>)[]): Promise<void> {
 	await page.evaluate(
 		(seeded) =>
 			new Promise<void>((done, fail) => {
@@ -38,8 +38,8 @@ async function seedLog(page: Page, records: ({ id: string; sessionDate: string }
 test('the default view at desktop width is Plan, with today open in the pane', async ({ page }, testInfo) => {
 	await openOn(page, '2026-12-04');
 	await seedLog(page, [
-		{ id: '01938a5e-0000-7000-8000-000000000001', sessionDate: '2026-12-01' },
-		{ id: '01938a5e-0000-7000-8000-000000000002', sessionDate: '2026-12-02', kind: 'session' }
+		{ id: '01938a5e-0000-7000-8000-000000000001', kind: 'session', sessionDate: '2026-12-01', rpe: 7, loggedAt: '2026-12-01T17:00:00.000-07:00', deviceId: 'e2e' },
+		{ id: '01938a5e-0000-7000-8000-000000000002', kind: 'session', sessionDate: '2026-12-02', rpe: 8, loggedAt: '2026-12-02T17:00:00.000-07:00', deviceId: 'e2e' }
 	]);
 	await page.reload();
 	await expect(page.getByRole('heading', { level: 1, name: 'Week 1 of 13' })).toBeVisible();
@@ -54,9 +54,11 @@ test('the default view at desktop width is Plan, with today open in the pane', a
 	const today = cell(page, /^Fri Dec 4, Deadlift \+ Metcon, hard, today$/);
 	await expect(today).toHaveAttribute('aria-pressed', 'true');
 	await expect(today).toHaveCSS('box-shadow', /rgb\(47, 216, 198\)/);
-	await expect(cell(page, /^Tue Dec 1, .*, logged$/)).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.05)');
-	await expect(cell(page, /^Wed Dec 2, .*, logged$/)).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.05)');
-	await expect(cell(page, /^Sat Dec 5, /)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+	await expect(cell(page, /^Tue Dec 1, .*, done$/).locator('[data-mark="done"]')).toHaveCount(1);
+	await expect(cell(page, /^Wed Dec 2, .*, done$/).locator('[data-mark="done"]')).toHaveCount(1);
+	// why: DESIGN.md §4, the swatch that once marked a logged day is gone; a cell's fill never carries state
+	for (const name of [/^Tue Dec 1, /, /^Sat Dec 5, /]) await expect(cell(page, name)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+	await expect(today).toHaveText('Metcon');
 	await expect(cell(page, /^Mon Nov 30, Rest$/)).toHaveText('');
 	await expect(cell(page, /^Mon Jan 11, Squat/)).toHaveText('Max-rep set');
 	await expect(cell(page, /^Sat Feb 27, 400 test \+ Grace/)).toHaveText('400 + Grace');
@@ -84,7 +86,7 @@ test('a week 1 or 2 hard day looks the same as a later one, and nothing says sca
 	const weekTwo = new RegExp(`^${cellDate(weekTwoHard.date)}, ${escaped(weekTwoHard.title)}, hard$`);
 	for (const name of [/^Wed Dec 2, 4 x 4 min, hard$/, /^Fri Dec 4, Deadlift \+ Metcon, hard$/, weekTwo]) expect(await dot(name)).toEqual(later);
 	await expect(cell(page, /^Thu Dec 3, /).locator('[data-mark="hard"]')).toHaveCount(0);
-	await expect(page.locator('.key > span')).toHaveText(['Hard', 'Logged']);
+	await expect(page.locator('.key > span')).toHaveText(['Hard']);
 	await expect(page.locator('.key [data-mark="hard"]')).toHaveCSS('background-color', 'rgb(245, 181, 74)');
 	await expect(page.locator('.key')).not.toContainText(/scaled/i);
 	await expect(cell(page, /scaled/i)).toHaveCount(0);
@@ -134,9 +136,9 @@ test('clicking a week number opens that week’s summary', async ({ page }, test
 	await expect(facts.filter({ hasText: 'Press TM' })).toBeVisible();
 	await expect(facts.filter({ hasText: 'Deadlift TM' })).toBeVisible();
 	await expect(facts.filter({ hasText: 'Long run' })).toContainText('min');
-	await expect(facts.filter({ hasText: 'Logged' })).toHaveCount(0);
+	await expect(facts.filter({ hasText: 'Done' })).toHaveCount(0);
 	await cell(page, /^Week 1, Leader/).click();
-	await expect(facts.filter({ hasText: 'Logged' })).toContainText('0 of 5');
+	await expect(facts.filter({ hasText: 'Done' })).toContainText('0 of 5');
 	await captureEvidence(page, testInfo, 'week-summary');
 });
 
@@ -186,6 +188,19 @@ test('Progress charts Fran and a lift on the 13-week axis', async ({ page }, tes
 const truncated = (locator: ReturnType<Page['locator']>) =>
 	locator.evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent));
 
+// why: a day label wraps rather than truncating, so a cell is cut off only if its content spills past the button's box
+const spilled = (page: Page) =>
+	grid(page)
+		.locator('button.day')
+		.evaluateAll((cells) =>
+			cells
+				.filter((c) => {
+					const box = c.getBoundingClientRect();
+					return c.scrollWidth > c.clientWidth || c.scrollHeight > c.clientHeight || [...c.querySelectorAll('.label, [data-mark]')].some((el) => el.getBoundingClientRect().right > box.right + 0.5);
+				})
+				.map((c) => c.getAttribute('aria-label'))
+		);
+
 test('holiday cells name the holiday and open its lift-only session', async ({ page }, testInfo) => {
 	await openOn(page, '2026-12-09');
 	await expect(cell(page, /^Wed Dec 23, Mile test, hard/)).toHaveText('Mile');
@@ -194,17 +209,20 @@ test('holiday cells name the holiday and open its lift-only session', async ({ p
 	await expect(pane(page).getByText('Friday, Dec 25 · Christmas')).toBeVisible();
 	await expect(pane(page).getByRole('heading', { level: 2, name: 'Deadlift' })).toBeVisible();
 	expect(await truncated(grid(page).locator('.trunc'))).toEqual([]);
+	expect(await spilled(page)).toEqual([]);
 	await captureEvidence(page, testInfo, 'plan-holiday-weeks');
 });
 
-for (const width of [1280, 1440]) {
+for (const [width, height] of [[1024, 768], [1280, 900], [1440, 900]] as const) {
 	test(`no cell or column header truncates at ${width} with the pane open`, async ({ page }) => {
-		await page.setViewportSize({ width, height: 900 });
+		await page.setViewportSize({ width, height });
 		await openOn(page, '2026-12-09');
 		await expect(pane(page)).toBeVisible();
 		const headers = grid(page).getByRole('columnheader');
 		await expect(headers.filter({ hasText: /^Wed\s*Hard run$/ })).toHaveAttribute('title', 'Hard run');
 		expect(await truncated(grid(page).locator('.trunc'))).toEqual([]);
+		expect(await spilled(page)).toEqual([]);
+		await expect(grid(page).locator('button.day .label')).not.toHaveCount(0);
 	});
 }
 
@@ -250,19 +268,29 @@ test('at 1440 every column, gutter and padding keeps its pre-fluid px value', as
 	expect(progress).toEqual(['48px', '48px', '40px']);
 });
 
-test('at 1024 with the pane open, headers fit and every cell carries its full label on hover', async ({ page }) => {
-	await page.setViewportSize({ width: 1024, height: 900 });
+test('at 1024 with the pane open, every session cell shows its whole label, wrapping onto a second line where it must, and the grid scrolls inside its region (rules out an ellipsis or a cell left empty)', async ({ page }) => {
+	await page.setViewportSize({ width: 1024, height: 768 });
 	await openOn(page, '2026-12-09');
 	await expect(pane(page)).toBeVisible();
 	expect(await truncated(grid(page).getByRole('columnheader').locator('.trunc'))).toEqual([]);
-	const labelled = await grid(page)
-		.locator('button.day:has(.trunc)')
-		.evaluateAll((cells) => cells.map((c) => ({ label: c.querySelector('.trunc')?.textContent ?? '', title: c.getAttribute('title') ?? '' })));
-	// why: the floor was the committee's 20 labels; the head coach writes fewer, so it follows the served plan's label count (never zero)
-	const labels = servedPlan.filter((s) => s.label !== undefined).length;
-	expect(labels).toBeGreaterThan(0);
-	expect(labelled.length).toBeGreaterThanOrEqual(labels);
-	expect(labelled.filter(({ label, title }) => !title.startsWith(`${label}\n`))).toEqual([]);
+	const cells = await grid(page)
+		.locator('button.day')
+		.evaluateAll((all) =>
+			all.map((c) => {
+				const label = c.querySelector('.label');
+				const lines = label ? Math.round(label.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(label).lineHeight)) : 0;
+				return { name: c.getAttribute('aria-label') ?? '', label: label?.textContent ?? '', lines, ellipsis: label ? getComputedStyle(label).textOverflow : '' };
+			})
+		);
+	const sessions = cells.filter((c) => !/, Rest$/.test(c.name));
+	expect(sessions.length).toBeGreaterThan(60);
+	expect(sessions.filter((c) => c.label === '')).toEqual([]);
+	expect(sessions.filter((c) => c.ellipsis === 'ellipsis')).toEqual([]);
+	expect(sessions.some((c) => c.lines >= 2)).toBe(true);
+	expect(await spilled(page)).toEqual([]);
+	expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(768);
+	const region = await grid(page).evaluate((g) => ({ overflow: getComputedStyle(g).overflowY, scrolls: g.scrollHeight > g.clientHeight }));
+	expect(region).toEqual({ overflow: 'auto', scrolls: true });
 });
 
 // why: re-pointed from Dec 7 (week 2, replaced by the head coach) to Dec 4 in week 1, which is behind the athlete; deadlift TM 280 gives 180/210/240, back-off 3 x 5 at 180
@@ -297,7 +325,7 @@ test('a logged day shows the logged reps, the session RPE and the score in the p
 		}
 	]);
 	await page.reload();
-	await cell(page, /^Fri Dec 4, .*, logged/).click();
+	await cell(page, /^Fri Dec 4, .*, done/).click();
 	// why: DESIGN.md §4, a saved session is done even with blocks unlogged; the blocks still show their own n/total
 	await expect(pane(page).getByText(/^\d+ min · Done · RPE 8$/)).toBeVisible();
 	await openDisclosure(pane(page), /^Metcon/);
@@ -373,4 +401,61 @@ test('the pane for today offers Time off and no Start or Skip; a past day not lo
 	await cell(page, /^Tue Dec 8, /).click();
 	await expect(pane(page).getByRole('link', { name: 'Log it', exact: true })).toHaveAttribute('href', '/log/2026-12-08');
 	await expect(pane(page).locator('.button.primary')).toHaveCount(1);
+});
+
+const at = (day: string) => `${day}T17:00:00.000-07:00`;
+// why: DESIGN.md §4 Day as WS6 defines it; done = saved, in progress = a set and no save, not logged = past with no record, off = time off; today Thu Dec 10
+const record = [
+	{ id: '01938a5e-0000-7000-8000-000000000701', kind: 'session', sessionDate: '2026-12-01', rpe: 7, loggedAt: at('2026-12-01'), deviceId: 'e2e' },
+	{ id: '01938a5e-0000-7000-8000-000000000702', sessionDate: '2026-12-02', blockIndex: 0, prescriptionIndex: 0, setIndex: 0, movement: 'back_squat', reps: 5, loggedAt: at('2026-12-02'), deviceId: 'e2e' },
+	{ id: '01938a5e-0000-7000-8000-000000000703', kind: 'timeOff', from: '2026-12-04', to: '2026-12-04', reason: 'sick', loggedAt: at('2026-12-04'), deviceId: 'e2e' },
+	{ id: '01938a5e-0000-7000-8000-000000000704', kind: 'timeOff', from: '2026-12-08', to: '2026-12-08', reason: 'travel', loggedAt: at('2026-12-08'), deviceId: 'e2e' },
+	{ id: '01938a5e-0000-7000-8000-000000000705', kind: 'session', sessionDate: '2026-12-09', rpe: 8, loggedAt: at('2026-12-09'), deviceId: 'e2e' }
+];
+const stateMarks = (page: Page, name: RegExp) => cell(page, name).locator('[data-mark]:not([data-mark="hard"])');
+
+for (const [width, height, open] of [[1440, 900, true], [1440, 900, false], [1024, 768, true], [1024, 768, false]] as const) {
+	test(`at ${width} with the pane ${open ? 'open' : 'closed'} each past day draws its §4 mark, future days none, and the key lists exactly the marks in use (rules out the Logged swatch, a status word in a cell, or a key entry for a mark not drawn)`, async ({ page }, testInfo) => {
+		await page.setViewportSize({ width, height });
+		await openOn(page, '2026-12-10');
+		await seedLog(page, record);
+		await page.reload();
+		if (!open) await page.keyboard.press('Escape');
+		await expect(pane(page)).toHaveCount(open ? 1 : 0);
+		for (const [name, kind] of [
+			[/^Tue Dec 1, .*, done$/, 'done'],
+			[/^Wed Dec 2, .*, in progress$/, 'partial'],
+			[/^Thu Dec 3, .*, not logged$/, 'open'],
+			[/^Fri Dec 4, .*, sick$/, 'off'],
+			[/^Sat Dec 5, .*, not logged$/, 'open'],
+			[/^Tue Dec 8, .*, traveling$/, 'off'],
+			[/^Wed Dec 9, .*, done$/, 'done']
+		] as const) {
+			await expect(stateMarks(page, name), String(name)).toHaveCount(1);
+			await expect(stateMarks(page, name), String(name)).toHaveAttribute('data-mark', kind);
+		}
+		await expect(cell(page, /^Fri Dec 4, /).getByRole('img', { name: 'Sick' })).toBeAttached();
+		await expect(cell(page, /^Tue Dec 8, /).getByRole('img', { name: 'Traveling' })).toBeAttached();
+		const today = cell(page, /today$/);
+		await expect(today).toHaveAccessibleName(/^Thu Dec 10, /);
+		await expect(stateMarks(page, /today$/)).toHaveCount(0);
+		await expect(today.locator('.label')).not.toBeEmpty();
+		await expect(today).toHaveCSS('box-shadow', /rgb\(47, 216, 198\)/);
+		for (const name of [/^Fri Dec 11, /, /^Sat Dec 12, /, /^Mon Dec 14, /, /^Sat Feb 27, /]) await expect(stateMarks(page, name), String(name)).toHaveCount(0);
+		await expect(grid(page)).not.toContainText(/Done|In progress|Not logged|Sick|Traveling|Logged/);
+		await expect(page.locator('.key > span')).toHaveText(['Hard', 'Done', 'In progress', 'Not logged', 'Sick', 'Traveling']);
+		await expect(page.locator('.key .swatch')).toHaveCount(0);
+		expect(await spilled(page)).toEqual([]);
+		await captureEvidence(page, testInfo, `plan-states-${width}-${open ? 'pane' : 'closed'}`);
+	});
+}
+
+test('the week summary counts done sessions by the §4 states, not any record (rules out counting an in-progress day as done)', async ({ page }) => {
+	await openOn(page, '2026-12-10');
+	await seedLog(page, record);
+	await page.reload();
+	await cell(page, /^Week 1, Leader/).click();
+	await expect(pane(page).locator('dl > div').filter({ hasText: 'Done' })).toContainText('1 of 5');
+	await cell(page, /^Week 2, Leader/).click();
+	await expect(pane(page).locator('dl > div').filter({ hasText: 'Done' })).toContainText('1 of 6');
 });

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { PlanWeek, type PlanSession } from './plan.ts';
-import { attemptDates, columnNames, loggedDates, nextAttempt, planGrid, testIds, trainingMaxByWeek, weekSummary } from './plan-grid.ts';
+import { attemptDates, columnNames, nextAttempt, planGrid, shortTitle, testIds, trainingMaxByWeek, weekSummary } from './plan-grid.ts';
 import { planSessions } from './schedule.ts';
 import { testBattery, testsOutsideCatalog } from './battery.ts';
 import { WorkoutsFile } from './history.ts';
@@ -141,9 +141,18 @@ describe('attempts', () => {
 	});
 });
 
-describe('loggedDates', () => {
-	it('keys any record with a session date', () => {
-		expect([...loggedDates([{ sessionDate: '2026-12-07' }, { sessionDate: '2026-12-07' }, { sessionDate: '2026-12-09' }])]).toEqual(['2026-12-07', '2026-12-09']);
+describe('shortTitle', () => {
+	const session = (title: string) => ({ ...(plan[0] as PlanSession), title });
+	it('drops the column focus the header already names, and keeps any other title whole (rules out cutting a focus that is not the column\'s)', () => {
+		expect(shortTitle(session('Deadlift + Metcon'), 'Deadlift')).toBe('Metcon');
+		expect(shortTitle(session('Easy run + Skill practice'), 'Easy run')).toBe('Skill practice');
+		expect(shortTitle(session('Press + Upper volume'), 'Easy run')).toBe('Press + Upper volume');
+		expect(shortTitle(session('Long run'), 'Long run')).toBe('Long run');
+		expect(shortTitle(session('4 x 4 min'), undefined)).toBe('4 x 4 min');
+	});
+
+	it('gives every planned day a short title, so no session cell is empty (rules out a bare outlined today)', () => {
+		for (const d of planGrid(plan).flatMap((w) => w.days)) if (d.session) expect(d.short, d.date).toBeTruthy();
 	});
 });
 
