@@ -10,8 +10,8 @@
 - **Base health**: green (ci on #65)
 - **Open PRs**: none
 - **Live worktrees**: none
-- **Merged + verified**: none
-- **Live subagents**: ws3-impl, ws8-impl, ws5b-impl, ws4-verify
+- **Merged + verified**: WS0, WS1, WS2, WS4
+- **Live subagents**: ws3-impl, ws8-impl, ws5b-impl
 - **Next chunk**: WS6 after WS4; WS9 when a lane frees
 
 ## §2 CEO directives (durable — read every iteration)
@@ -110,12 +110,13 @@ Explicitly cut: oracle sessions, mutation testing, new property tests for UI. Do
 - Spec errors: `today` listed as a Mark kind; `.strong`/LogSet `.secondary` matched no §7 variant.
 - **VERIFIER VERDICT**: PASS WITH FINDINGS — 6/6 met; #70 main CI 49071999318 success. [Low] Rules disclosure chevrons sit after the label, elsewhere at the right edge (§7) → WS10. [Low] Row press `scale(0.98)` vs §8 0.97 → WS10.
 ### WS3 — navigation and search — NOT STARTED
-### WS4 — Today, day view and day actions — MERGED, verifying
+### WS4 — Today, day view and day actions — VERIFIED
 - PR: #73 → squash `0896dd0`; PR CI 49088428187 green on ba75e05; main CI 49089099711 in progress at handoff
 - Tests: unit 2128/2128; e2e day-state (new), today, mark-done, log, session-ux, late-note, plan.desktop, mark-done.desktop, week (81/81 on re-run of the 3 failing specs)
 - Decisions: phone primary docked in the bottom third (§3/§8 over the spec's "in the header"); header meta carries Mark + §4 word; DayActions owns the single primary (Start / Continue / Review / Log it / I'm back); "Did it" → "Log it"; no Start or Continue on desktop pane or /day at desktop width; RecentDays strip (7 days, weekday letter + Mark, hidden when nothing open) replaces NotLogged; sheet titles are questions; partial block's Mark done sits outside the closed disclosure; one-line hard key; kickers "Saturday · Week 2 · Leader".
 - Interim: SessionView shows "In progress" itself until WS6's dayState lands (remove the override then). e2e asserts that move with WS6: plan.desktop "Partly done · RPE 8", day-state "In progress".
 - Spec errors: AC4 "within the header area" conflicts with §3/§8 bottom-third; `today` as a Mark kind; LogSet's set Skip is not a day entry.
+- **VERIFIER VERDICT**: PASS WITH FINDINGS — 9/9 met (AC4 under DESIGN.md §3/§8, which outranks the spec); main CI 49089099711 success. [Low] desktop today in progress has no Continue while past in-progress days do → PM ruling: intended (today is trained on the phone; past days are record fixes), refinement #24. [Low] in-progress today still offers Time off → WS6 (dayState). [Low] off-day "Since Sat Dec 12" reads like a third quiet control → WS10. [Low] pre-plan strip days announced as "Rest" → WS10.
 ### WS5 — logging flow — VERIFIER FAIL → fix chunk WS5b
 - PR: #71 → squash `20cc6c2`; PR CI 49073184316 green; main CI 49087531873 in progress at handoff
 - Tests: unit 2124/2124; e2e log, session-phases, session-timer, session-ux, last-score, late-note, mark-done (re-run 62/62 after re-prescribing the bodyweight hero test)
