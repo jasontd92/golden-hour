@@ -1,4 +1,3 @@
-import { weekdayName } from '#lib/domain/calendar.ts';
 import type { View } from './viewport.svelte.ts';
 
 export type Tab = 'today' | 'plan' | 'progress';
@@ -29,23 +28,6 @@ export function shownTab(tab: Tab, view: View): Tab {
 export function isPushed(place: Place, view: View): boolean {
 	if (place.routeId === '/progress') return view === 'phone' && place.hash.length > 0;
 	return pushedRoutes.has(place.routeId) || isProgress(place.routeId);
-}
-
-const names: Record<string, string> = {
-	'/week': 'Plan',
-	'/progress': 'Progress',
-	'/progress/benchmarks': 'Benchmarks',
-	'/progress/lifts': 'Lifts',
-	'/rules': 'Rules',
-	'/sync': 'Sync',
-	'/log/[date]': 'Session'
-};
-
-export function nameOf(place: Place, view: View): string {
-	if (place.routeId === '/') return view === 'desk' ? 'Plan' : 'Today';
-	const date = place.params['date'];
-	if (place.routeId === '/day/[date]' && date) return weekdayName(date);
-	return names[place.routeId ?? ''] ?? 'Back';
 }
 
 export function tabHome(tab: Tab, view: View): TabHome {

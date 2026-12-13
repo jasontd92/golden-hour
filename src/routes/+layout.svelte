@@ -7,7 +7,6 @@
 	import { trackToday } from '#lib/ui/clock.svelte.ts';
 	import { appUpdate, watchServiceWorker } from '#lib/ui/service-worker.svelte.ts';
 	import BackLink from '#lib/ui/BackLink.svelte';
-	import DeskNav from '#lib/ui/DeskNav.svelte';
 	import { activeTab, isPushed, type Place } from '#lib/ui/navigation.ts';
 	import TabBar from '#lib/ui/TabBar.svelte';
 	import Viewport from '#lib/ui/Viewport.svelte';
@@ -46,7 +45,7 @@
 <div class="shell" class:mid-session={midSession}>
 	{#if !midSession}
 		<Viewport only="desk">
-			<DeskNav active={activeTab(place, 'desk', trail.lastTab)}>{@render headerSearch(false)}</DeskNav>
+			<TabBar view="desk" active={activeTab(place, 'desk', trail.lastTab)}>{@render headerSearch(false)}</TabBar>
 			{#if isPushed(place, 'desk')}<div class="top">{@render back('desk')}</div>{/if}
 		</Viewport>
 		<Viewport only="phone">
@@ -56,7 +55,7 @@
 		</Viewport>
 	{/if}
 	{@render children()}
-	{#if !midSession}<Viewport only="phone"><TabBar active={activeTab(place, 'phone', trail.lastTab)} /></Viewport>{/if}
+	{#if !midSession}<Viewport only="phone"><TabBar view="phone" active={activeTab(place, 'phone', trail.lastTab)} /></Viewport>{/if}
 	{#if appUpdate.ready && !midSession}<UpdatePrompt />{/if}
 </div>
 

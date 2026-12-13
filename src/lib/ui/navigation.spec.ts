@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activeTab, isPushed, nameOf, tabHome, tabOf, type Place } from './navigation.ts';
+import { activeTab, isPushed, tabHome, tabOf, type Place } from './navigation.ts';
 
 const at = (routeId: string | null, params: Record<string, string> = {}, hash = ''): Place => ({ routeId, params, hash });
 
@@ -37,17 +37,6 @@ describe('isPushed', () => {
 	it('pushes a searched history on phone, but selects it in the pane on desktop', () => {
 		expect(isPushed(at('/progress', {}, 'lift:back-squat~1'), 'phone')).toBe(true);
 		expect(isPushed(at('/progress', {}, 'lift:back-squat~1'), 'desk')).toBe(false);
-	});
-});
-
-describe('nameOf', () => {
-	it('names a back target the way its tab or title reads', () => {
-		expect(nameOf(at('/'), 'phone')).toBe('Today');
-		expect(nameOf(at('/'), 'desk')).toBe('Plan');
-		expect(nameOf(at('/week'), 'phone')).toBe('Plan');
-		expect(nameOf(at('/day/[date]', { date: '2026-12-04' }), 'phone')).toBe('Friday');
-		expect(nameOf(at('/progress/benchmarks'), 'phone')).toBe('Benchmarks');
-		expect(nameOf(at('/somewhere'), 'phone')).toBe('Back');
 	});
 });
 

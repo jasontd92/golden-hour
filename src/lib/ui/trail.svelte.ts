@@ -1,10 +1,11 @@
 import { resolve } from '$app/paths';
 import { afterNavigate } from '$app/navigation';
-import { activeTab, nameOf, tabHome, tabLabels, tabOf, type Place, type Tab } from './navigation.ts';
+import { activeTab, shownTab, tabHome, tabLabels, tabOf, type Place, type Tab } from './navigation.ts';
 import type { View } from './viewport.svelte.ts';
 
 interface Step extends Place {
 	href: string;
+	title: string;
 }
 
 let steps = $state.raw<Step[]>([]);
@@ -22,17 +23,17 @@ export const trail = {
 	},
 	back(here: Place, view: View): BackTarget {
 		const previous = steps.at(-2);
-		if (previous) return { href: previous.href, label: nameOf(previous, view), inApp: true };
+		if (previous) return { href: previous.href, label: previous.routeId === '/' ? tabLabels[shownTab('today', view)] : previous.title, inApp: true };
 		const tab = activeTab(here, view, lastTab);
 		return { href: resolve(tabHome(tab, view)), label: tabLabels[tab], inApp: false };
 	}
 };
 
 function stepOf(to: { url: URL; route: { id: string | null }; params: Record<string, string> | null }): Step {
-	return { routeId: to.route.id, params: to.params ?? {}, hash: to.url.hash.slice(1), href: to.url.pathname + to.url.search + to.url.hash };
+	return { routeId: to.route.id, params: to.params ?? {}, hash: to.url.hash.slice(1), href: to.url.pathname + to.url.search + to.url.hash, title: document.title.split(' · ')[0] ?? '' };
 }
 
-// why: mirrors the browser history so Back can name, and return to, the screen the athlete came from
+// why: mirrors the browser history so Back can name, by its page title, and return to the screen the athlete came from
 export function trackTrail(): void {
 	afterNavigate((navigation) => {
 		const { to } = navigation;
