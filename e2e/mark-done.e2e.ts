@@ -37,7 +37,7 @@ const stepTitle = (page: Page) => page.locator('header .title');
 
 async function openBlock(page: Page, name: RegExp): Promise<{ summary: Locator; block: Locator }> {
 	const summary = await openDisclosure(page, name);
-	return { summary, block: summary.locator('xpath=..') };
+	return { summary, block: summary.locator('xpath=../..') };
 }
 
 async function records(page: Page): Promise<Stored[]> {
@@ -142,6 +142,29 @@ test.describe('claim 1: where Mark done shows', () => {
 		}
 		const { block } = await openBlock(page, /^Pull-ups/);
 		await expect(markButton(block)).toBeVisible();
+	});
+
+	test('a partly logged block shows its n/total and a visible Mark done while closed, and Undo takes its place after the tap (rules out Mark done only inside an opened block)', async ({ page }, testInfo) => {
+		await openOn(page, dec1);
+		await logSets(page, dec1, 1);
+		await page.goto('/');
+		const press = disclosure(page, /^Shoulder press/);
+		await expect(press).toContainText('1/6');
+		const row = press.locator('xpath=../..');
+		await expect(press.locator('xpath=..')).not.toHaveAttribute('open');
+		const mark = markButton(row).filter({ visible: true });
+		await expect(mark).toHaveCount(1);
+		await captureEvidence(page, testInfo, 'mark-done-partial-closed');
+		const before = (await mark.boundingBox())!;
+		await mark.click();
+		await expect(doneMark(press)).toBeVisible();
+		const undo = undoButton(row).filter({ visible: true });
+		await expect(undo).toHaveCount(1);
+		const after = (await undo.boundingBox())!;
+		expect(Math.abs(after.y - before.y)).toBeLessThan(2);
+		await undo.click();
+		await expect(press).toContainText('1/6');
+		await expect(markButton(row).filter({ visible: true })).toHaveCount(1);
 	});
 
 	test('on the day view, today\'s set block shows Mark done and a future day\'s does not (rules out ignoring the session date)', async ({ page }) => {
@@ -271,7 +294,7 @@ test.describe('claim 4: saving the session after marking, with no new UI', () =>
 	// why: re-prescribed for the typed-rest change: once saved, the link reads "Review" (to add or edit a note) instead of disappearing
 	test('a past day with nothing logged: after every set block is marked on the day view, a "Continue" link opens the guided flow on its Session step, the session saves as before, and once saved the link reads "Review" to the same /log/<date> (rules out marking hiding the only way to save that day, a "Continue" that outlives the save, or no way back to the saved day)', async ({ page }) => {
 		await openOn(page, dec2, `/day/${dec1}`);
-		await expect(page.getByRole('link', { name: 'Did it' })).toHaveAttribute('href', `/log/${dec1}`);
+		await expect(page.getByRole('link', { name: 'Log it' })).toHaveAttribute('href', `/log/${dec1}`);
 		for (const name of [/^Shoulder press/, /^Pull-ups/, /^Accessory/]) {
 			const { summary, block } = await openBlock(page, name);
 			await markButton(block).click();
@@ -291,10 +314,10 @@ test.describe('claim 4: saving the session after marking, with no new UI', () =>
 		await expect(doneMark(disclosure(page, /^Accessory/))).toBeVisible();
 		await expect(page.getByRole('link', { name: 'Continue', exact: true })).toHaveCount(0);
 		await expect(page.getByRole('link', { name: 'Review', exact: true })).toHaveAttribute('href', `/log/${dec1}`);
-		await expect(page.getByRole('link', { name: 'Did it' })).toHaveCount(0);
+		await expect(page.getByRole('link', { name: 'Log it' })).toHaveCount(0);
 	});
 
-	test('a past day with only one block marked also offers "Continue" to /log/<date> (rules out the link needing every block marked, or needing "Did it" first)', async ({ page }) => {
+	test('a past day with only one block marked also offers "Continue" to /log/<date> (rules out the link needing every block marked, or needing "Log it" first)', async ({ page }) => {
 		await openOn(page, dec2, `/day/${dec1}`);
 		const { summary, block } = await openBlock(page, /^Pull-ups/);
 		await markButton(block).click();
@@ -302,13 +325,15 @@ test.describe('claim 4: saving the session after marking, with no new UI', () =>
 		await expect(page.getByRole('link', { name: 'Continue', exact: true })).toHaveAttribute('href', `/log/${dec1}`);
 	});
 
-	test('today\'s day view adds no "Continue" link after a mark (Today already has Start/Continue/Review) (rules out the link on date <= today)', async ({ page }) => {
+	test('today\'s day view shows Start, and after a mark exactly one primary, Continue (rules out two primaries, or no way into the flow from the day view)', async ({ page }) => {
 		await openOn(page, dec1, `/day/${dec1}`);
+		await expect(startLink(page)).toHaveText('Start');
 		const { summary, block } = await openBlock(page, /^Pull-ups/);
 		await markButton(block).click();
 		await expect(doneMark(summary)).toBeVisible();
 		await expect(undoButton(block)).toBeVisible();
-		await expect(page.getByRole('link', { name: 'Continue', exact: true })).toHaveCount(0);
+		await expect(startLink(page)).toHaveText('Continue');
+		await expect(startLink(page)).toHaveAttribute('href', `/log/${dec1}`);
 	});
 
 	test('a future day with a set on record shows no "Continue" link (rules out a link keyed on sets logged alone)', async ({ page }) => {

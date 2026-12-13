@@ -267,7 +267,7 @@ test.describe('back-off sets (Dec 1 press: 90 / 100 / 115 × 5, then 3 × 5 at 9
 
 test.describe('the day sheet', () => {
 	const openSheet = async (page: Page) => {
-		await page.getByRole('button', { name: 'Skip', exact: true }).click();
+		await page.getByRole('button', { name: 'Time off', exact: true }).click();
 		await expect(page.getByRole('dialog')).toBeVisible();
 	};
 
@@ -299,7 +299,7 @@ test.describe('the day sheet', () => {
 		await page.mouse.click(10, 10);
 		await expect(page.getByRole('dialog')).toHaveCount(0);
 
-		await expect(page.getByRole('button', { name: 'Skip', exact: true })).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Time off', exact: true })).toBeVisible();
 		await expect(page.getByRole('link', { name: 'Coming back' })).toHaveCount(0);
 	});
 });
