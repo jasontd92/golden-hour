@@ -64,12 +64,12 @@
 
 	p {
 		margin: 0;
-		font-size: 15px;
+		font-size: var(--type-secondary);
 		color: var(--text-muted);
 	}
 
 	h1 {
-		font-size: 34px;
+		font-size: var(--type-title-1);
 		line-height: 1.08;
 	}
 </style>

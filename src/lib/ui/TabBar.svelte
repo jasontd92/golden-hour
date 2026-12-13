@@ -36,7 +36,7 @@
 		justify-content: center;
 		min-height: var(--tab-bar-height);
 		color: var(--text-muted);
-		font-size: 13px;
+		font-size: var(--type-caption);
 		text-decoration: none;
 		user-select: none;
 		-webkit-user-select: none;

@@ -30,7 +30,7 @@
 	}
 
 	h1 {
-		font-size: 34px;
+		font-size: var(--type-title-1);
 		line-height: 1.08;
 	}
 
@@ -38,7 +38,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 28px;
-		padding: 0 16px 32px;
+		padding: 0 var(--space-4) var(--space-8);
 	}
 
 	section {
@@ -47,8 +47,8 @@
 	}
 
 	h2 {
-		margin: 0 8px 8px;
-		font-size: 15px;
+		margin: 0 var(--space-2) var(--space-2);
+		font-size: var(--type-secondary);
 		font-weight: 400;
 		letter-spacing: 0;
 		color: var(--text-muted);

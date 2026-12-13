@@ -144,18 +144,18 @@
 		padding: 20px 0 22px;
 		display: flex;
 		flex-direction: column;
-		gap: 4px;
+		gap: var(--space-1);
 	}
 
 	header p,
 	.titles p {
 		margin: 0;
-		font-size: 15px;
+		font-size: var(--type-secondary);
 		color: var(--text-muted);
 	}
 
 	h1 {
-		font-size: 34px;
+		font-size: var(--type-title-1);
 		line-height: 1.08;
 	}
 
@@ -164,12 +164,12 @@
 		overflow: auto;
 		display: flex;
 		flex-direction: column;
-		gap: 24px;
+		gap: var(--space-6);
 	}
 
 	.group h2 {
 		margin: 0 8px 6px;
-		font-size: 15px;
+		font-size: var(--type-secondary);
 		font-weight: 400;
 		letter-spacing: 0;
 		color: var(--text-muted);
@@ -192,14 +192,14 @@
 		width: 100%;
 		height: 44px;
 		margin: 2px 0;
-		padding: 0 8px;
+		padding: 0 var(--space-2);
 		border: 0;
-		border-radius: var(--radius);
+		border-radius: var(--radius-lg);
 		display: flex;
 		align-items: center;
 		gap: 10px;
 		background: transparent;
-		font-size: 16px;
+		font-size: var(--type-body);
 		text-align: left;
 		cursor: pointer;
 	}
@@ -224,7 +224,7 @@
 	}
 
 	.best {
-		font-size: 15px;
+		font-size: var(--type-secondary);
 		font-weight: 500;
 	}
 
@@ -241,11 +241,11 @@
 		display: flex;
 		align-items: flex-end;
 		justify-content: space-between;
-		gap: 24px;
+		gap: var(--space-6);
 	}
 
 	.what {
-		margin-top: 12px;
+		margin-top: var(--space-3);
 	}
 
 	.ranges {
@@ -259,7 +259,7 @@
 	}
 
 	.titles h2 {
-		font-size: 28px;
+		font-size: var(--type-title-2);
 		line-height: 1.1;
 	}
 
@@ -277,13 +277,13 @@
 	}
 
 	dt {
-		font-size: 13px;
+		font-size: var(--type-caption);
 		color: var(--text-muted);
 	}
 
 	dd {
 		margin: 0;
-		font-size: 28px;
+		font-size: var(--type-title-2);
 		font-weight: 500;
 		letter-spacing: -0.01em;
 	}
@@ -302,7 +302,7 @@
 
 	h3 {
 		margin: 0 8px 6px;
-		font-size: 13px;
+		font-size: var(--type-caption);
 		font-weight: 400;
 		letter-spacing: 0;
 		color: var(--text-muted);
@@ -310,12 +310,12 @@
 
 	ol li {
 		min-height: 36px;
-		padding: 0 8px;
+		padding: 0 var(--space-2);
 		display: flex;
 		align-items: center;
-		gap: 16px;
+		gap: var(--space-4);
 		border-top: 1px solid var(--border-glass);
-		font-size: 15px;
+		font-size: var(--type-secondary);
 	}
 
 	.date {
@@ -330,7 +330,7 @@
 
 	.note {
 		flex: 1;
-		font-size: 13px;
+		font-size: var(--type-caption);
 		color: var(--text-muted);
 	}
 

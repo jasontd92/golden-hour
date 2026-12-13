@@ -13,6 +13,6 @@
 
 <style>
 	main {
-		padding: 0 16px 32px;
+		padding: 0 var(--space-4) var(--space-8);
 	}
 </style>

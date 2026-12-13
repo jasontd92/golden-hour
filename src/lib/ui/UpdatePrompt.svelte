@@ -13,11 +13,11 @@
 		min-height: 44px;
 		padding: 0 18px;
 		border: 1px solid var(--border-glass);
-		border-radius: 999px;
+		border-radius: var(--radius-pill);
 		background: var(--bg-glass);
 		backdrop-filter: blur(var(--blur));
 		-webkit-backdrop-filter: blur(var(--blur));
-		font-size: 15px;
+		font-size: var(--type-secondary);
 		transition:
 			transform var(--press-duration) var(--ease-out),
 			opacity 200ms var(--ease-out);

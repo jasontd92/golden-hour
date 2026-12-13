@@ -78,13 +78,15 @@ test('a week 1 or 2 hard day looks the same as a later one, and nothing says sca
 		});
 	};
 	const later = await dot(/^Wed Dec 23, Mile test, hard/);
-	expect(later.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+	expect(later.backgroundColor).toBe('rgb(245, 181, 74)');
+	expect(later.borderColor).toBe('rgb(245, 181, 74)');
 	// why: week 2's hard day is read from the served plan, since the head coach rewrites week 2
 	const weekTwoHard = servedSession('a hard day in week 2', (s) => s.week === 2 && isHard(s));
 	const weekTwo = new RegExp(`^${cellDate(weekTwoHard.date)}, ${escaped(weekTwoHard.title)}, hard$`);
 	for (const name of [/^Wed Dec 2, 4 x 4 min, hard$/, /^Fri Dec 4, Deadlift \+ Metcon, hard$/, weekTwo]) expect(await dot(name)).toEqual(later);
 	await expect(cell(page, /^Thu Dec 3, /).locator('.dot')).toHaveCount(0);
 	await expect(page.locator('.key > span')).toHaveText(['Hard', 'Logged']);
+	await expect(page.locator('.key .dot')).toHaveCSS('background-color', 'rgb(245, 181, 74)');
 	await expect(page.locator('.key')).not.toContainText(/scaled/i);
 	await expect(cell(page, /scaled/i)).toHaveCount(0);
 });

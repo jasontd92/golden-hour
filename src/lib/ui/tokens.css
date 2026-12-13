@@ -6,7 +6,29 @@
 	--text-muted: #93a3a1;
 	--accent: #2fd8c6;
 	--accent-2: #2aa9c9;
-	--radius: 16px;
+	--effort: #f5b54a;
+	--attention: #f2777a;
+	--scrim: #000000aa;
+	--type-caption: 13px;
+	--type-secondary: 15px;
+	--type-body: 17px;
+	--type-title-3: 22px;
+	--type-title-2: 28px;
+	--type-title-1: 34px;
+	--type-metric: 44px;
+	--type-hero: 80px;
+	--type-input: 16px;
+	--space-1: 4px;
+	--space-2: 8px;
+	--space-3: 12px;
+	--space-4: 16px;
+	--space-6: 24px;
+	--space-8: 32px;
+	--space-12: 48px;
+	--radius-sm: 8px;
+	--radius-md: 12px;
+	--radius-lg: 16px;
+	--radius-pill: 999px;
 	--blur: 16px;
 	--font-sans: 'Geist Variable', system-ui, sans-serif;
 	--font-mono: 'Geist Mono Variable', ui-monospace, monospace;
@@ -64,7 +86,7 @@ input,
 select,
 textarea {
 	font: inherit;
-	font-size: 16px;
+	font-size: var(--type-input);
 }
 
 button,

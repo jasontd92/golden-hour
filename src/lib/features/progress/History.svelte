@@ -38,11 +38,11 @@
 
 <style>
 	main {
-		padding: 0 16px 32px;
+		padding: 0 var(--space-4) var(--space-8);
 	}
 
 	.what {
-		padding: 0 8px 12px;
+		padding: 0 var(--space-2) var(--space-3);
 	}
 
 	ol {
@@ -56,7 +56,7 @@
 		flex-wrap: wrap;
 		align-items: baseline;
 		gap: 4px 10px;
-		padding: 12px 8px;
+		padding: var(--space-3) var(--space-2);
 		border-top: 1px solid var(--border-glass);
 	}
 
@@ -68,24 +68,24 @@
 	}
 
 	.date {
-		font-size: 17px;
+		font-size: var(--type-body);
 	}
 
 	.source,
 	.conflict {
-		font-size: 13px;
+		font-size: var(--type-caption);
 		color: var(--text-muted);
 	}
 
 	.score {
-		font-size: 16px;
+		font-size: var(--type-body);
 		font-weight: 500;
 	}
 
 	.conflict {
 		flex-basis: 100%;
 		display: flex;
-		gap: 8px;
+		gap: var(--space-2);
 		margin: 0;
 	}
 </style>

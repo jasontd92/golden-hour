@@ -94,14 +94,14 @@
 <style>
 	figure {
 		position: relative;
-		margin: 32px 0 0;
+		margin: var(--space-8) 0 0;
 		height: 236px;
 	}
 
 	figcaption {
 		display: flex;
 		gap: 18px;
-		font-size: 13px;
+		font-size: var(--type-caption);
 		color: var(--text-muted);
 	}
 
@@ -146,7 +146,7 @@
 		width: 40px;
 		transform: translateY(-50%);
 		text-align: right;
-		font-size: 12px;
+		font-size: var(--type-caption);
 		color: var(--text-muted);
 	}
 
@@ -162,7 +162,7 @@
 		position: absolute;
 		top: -24px;
 		transform: translateX(-50%);
-		font-size: 12px;
+		font-size: var(--type-caption);
 		color: var(--text-muted);
 	}
 
@@ -206,8 +206,8 @@
 	.direct {
 		position: absolute;
 		transform: translate(-50%, -100%);
-		padding-bottom: 8px;
-		font-size: 12px;
+		padding-bottom: var(--space-2);
+		font-size: var(--type-caption);
 		color: var(--text-muted);
 		white-space: nowrap;
 	}
@@ -216,7 +216,7 @@
 		position: absolute;
 		top: 178px;
 		transform: translateX(-50%);
-		font-size: 12px;
+		font-size: var(--type-caption);
 		color: var(--text-muted);
 	}
 </style>

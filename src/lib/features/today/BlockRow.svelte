@@ -97,7 +97,7 @@
 		align-items: center;
 		border: 0;
 		color: var(--text-muted);
-		font-size: 15px;
+		font-size: var(--type-secondary);
 	}
 
 	.action {
@@ -107,7 +107,7 @@
 		border: 0;
 		background: none;
 		font: inherit;
-		font-size: 15px;
+		font-size: var(--type-secondary);
 		color: var(--text-muted);
 		cursor: pointer;
 		touch-action: manipulation;
@@ -120,7 +120,7 @@
 	}
 
 	.parts p {
-		font-size: 15px;
+		font-size: var(--type-secondary);
 	}
 
 	.more strong {
@@ -134,14 +134,14 @@
 
 	summary {
 		min-height: 60px;
-		padding: 0 8px;
+		padding: 0 var(--space-2);
 		display: flex;
 		align-items: center;
 		gap: 10px;
 		background: transparent;
 		border: 0;
 		list-style: none;
-		font-size: 17px;
+		font-size: var(--type-body);
 		text-align: left;
 	}
 
@@ -156,7 +156,7 @@
 	.minutes,
 	.partial {
 		color: var(--text-muted);
-		font-size: 14px;
+		font-size: var(--type-secondary);
 	}
 
 	.done {
@@ -164,8 +164,8 @@
 	}
 
 	.group-label {
-		margin-top: 8px;
-		font-size: 13px;
+		margin-top: var(--space-2);
+		font-size: var(--type-caption);
 		color: var(--text-muted);
 	}
 
@@ -189,7 +189,7 @@
 
 	p {
 		margin: 0;
-		font-size: 17px;
+		font-size: var(--type-body);
 		line-height: 1.4;
 	}
 
@@ -199,7 +199,7 @@
 
 	.with-log {
 		display: flex;
-		gap: 12px;
+		gap: var(--space-3);
 	}
 
 	.with-log > :first-child {
@@ -207,7 +207,7 @@
 	}
 
 	.logged {
-		font-size: 14px;
+		font-size: var(--type-secondary);
 		font-weight: 400;
 		color: var(--text-muted);
 	}

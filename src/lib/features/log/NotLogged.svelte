@@ -26,13 +26,13 @@
 
 <style>
 	details {
-		padding: 12px 16px 0;
-		font-size: 15px;
+		padding: var(--space-3) var(--space-4) 0;
+		font-size: var(--type-secondary);
 		color: var(--text-muted);
 	}
 
 	summary {
-		padding: 0 8px;
+		padding: 0 var(--space-2);
 		min-height: 44px;
 		display: flex;
 		align-items: center;
@@ -45,7 +45,7 @@
 
 	p {
 		margin: 0;
-		padding: 8px 8px 0;
+		padding: var(--space-2) var(--space-2) 0;
 		color: var(--text-primary);
 	}
 </style>

@@ -42,20 +42,20 @@
 	}
 
 	h1 {
-		font-size: 34px;
+		font-size: var(--type-title-1);
 		line-height: 1.08;
 	}
 
 	p {
 		margin: 0;
-		font-size: 15px;
+		font-size: var(--type-secondary);
 		color: var(--text-muted);
 	}
 
 	form {
-		padding: 0 16px;
+		padding: 0 var(--space-4);
 		display: flex;
-		gap: 8px;
+		gap: var(--space-2);
 	}
 
 	input {
@@ -65,14 +65,14 @@
 		padding: 0 14px;
 		background: var(--bg-glass);
 		border: 1px solid var(--border-glass);
-		border-radius: 12px;
+		border-radius: var(--radius-md);
 		color: var(--text-primary);
 	}
 
 	button {
 		min-height: 48px;
 		padding: 0 18px;
-		border-radius: 12px;
+		border-radius: var(--radius-md);
 		background: var(--bg-glass);
 		border: 1px solid var(--border-glass);
 		color: var(--text-primary);

@@ -13,7 +13,7 @@
 	header {
 		display: flex;
 		flex-direction: column;
-		gap: 12px;
+		gap: var(--space-3);
 		padding: 24px 24px 20px;
 	}
 
@@ -23,12 +23,12 @@
 		display: flex;
 		align-items: center;
 		color: var(--text-muted);
-		font-size: 15px;
+		font-size: var(--type-secondary);
 		text-decoration: none;
 	}
 
 	h1 {
-		font-size: 34px;
+		font-size: var(--type-title-1);
 		line-height: 1.08;
 	}
 </style>

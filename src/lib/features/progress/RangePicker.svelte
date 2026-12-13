@@ -11,16 +11,16 @@
 <style>
 	div {
 		display: flex;
-		gap: 4px;
+		gap: var(--space-1);
 	}
 
 	button {
 		min-height: 44px;
 		padding: 0 10px;
 		border: 0;
-		border-radius: var(--radius);
+		border-radius: var(--radius-lg);
 		background: transparent;
-		font-size: 14px;
+		font-size: var(--type-secondary);
 		color: var(--text-muted);
 		white-space: nowrap;
 		cursor: pointer;
