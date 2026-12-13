@@ -6,12 +6,12 @@
 ## §1 Active state
 - **Shape**: INDEPENDENT PRs to `main`. Each chunk leaves `main` coherent; dependencies are serialised in §3 order.
 - **Ground truth**: GitHub PR state, not this file.
-- **Base**: `origin/main` @ `0896dd0` (WS4 merged)
+- **Base**: `origin/main` @ `911ada9` (WS5b merged)
 - **Base health**: green (ci on #65)
 - **Open PRs**: none
 - **Live worktrees**: none
 - **Merged + verified**: WS0, WS1, WS2, WS4
-- **Live subagents**: ws3-impl, ws8-impl, ws5b-impl
+- **Live subagents**: ws3-impl, ws8-impl, ws6-impl, ws5b-verify
 - **Next chunk**: WS6 after WS4; WS9 when a lane frees
 
 ## §2 CEO directives (durable — read every iteration)
@@ -125,8 +125,12 @@ Explicitly cut: oracle sessions, mutation testing, new property tests for UI. Do
 - Gotchas: usage-limit stop mid-chunk; resumed cleanly. First commit attempt carried a Co-Authored-By trailer; blocked and redone.
 - **VERIFIER VERDICT**: FAIL — 6/8 met, AC4 NOT MET (session name and day appear nowhere on the session step / saved session; §1.3), AC8 unverified (main CI running). [Medium] saved session's only forward action is a small top-right link (§8 Reach). [Low] "Next 100 × 5" lacks lb. [Low] disabled Finish gives no reason (left as refinement). [Low] rest bar literals.
 - PM rulings (designer): Session-mode header gets a kicker `<weekday> · <session title>` on every step; saved session gets a bottom primary "Done"; header Finish is quiet on every step; units on the next line. → **WS5b** (ws5b-impl).
-### WS5b — session-mode you-are-here + saved-session reach — IN PROGRESS (ws5b-impl)
-### WS6 — Week and day states — NOT STARTED
+### WS5b — session-mode you-are-here + saved-session reach — MERGED, verifying
+- PR: #74 → squash `911ada9`; PR CI 49090603121 green on b10d610; main CI 49091309663 in progress at handoff
+- Tests: unit 2128/2128; e2e log, session-phases, session-timer, session-ux, last-score, late-note, mark-done, muted-audio (193 pass; 2 Done-test failures from a paused clock, fixed, 42/42 re-run)
+- Decisions: kicker `<weekdayShort> · <session title>` caption/muted, step title now text-primary 600; Finish = shared quiet Button every step (button before Save, link to Today after); Button `.quiet:disabled` opacity 0.5; saved footer = reserved reason line, primary Done → /, quiet Add a note + Undo; nextLabel carries lb on every loaded label; rest bar `--space-1` height, spans the digits; `250ms linear` kept with why comment.
+- Leftover: Today/desktop set lines ("3 × 5 at 90") have no unit — different formatter → WS10.
+### WS6 — Week and day states — IN PROGRESS (ws6-impl)
 ### WS7 — desktop plan — NOT STARTED
 ### WS8 — Progress — NOT STARTED
 ### WS9 — run-logging fields — NOT STARTED
