@@ -8,6 +8,7 @@ export interface GridDay {
 	hard: boolean;
 	test: string | undefined;
 	label: string | undefined;
+	short: string | undefined;
 	holiday: string | undefined;
 }
 
@@ -22,6 +23,12 @@ export interface GridWeek {
 const weekdayIndex = (date: string) => (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
 
 export const testLabel = (session: PlanSession) => (session.tests ? (session.label ?? session.title) : undefined);
+
+// why: the column header already names the day's focus, so a cell drops a leading "<focus> + " and shows what is particular to the day
+export function shortTitle(session: PlanSession, focus: string | undefined): string {
+	const prefix = `${focus} + `;
+	return focus !== undefined && session.title.startsWith(prefix) ? session.title.slice(prefix.length) : session.title;
+}
 
 export const testIds = (session: PlanSession): string[] => session.tests ?? [];
 
@@ -59,6 +66,7 @@ export function planGrid(plan: readonly PlanSession[]): GridWeek[] {
 				hard: session ? isHardSession(session) : false,
 				test,
 				label: session?.label ?? holiday,
+				short: session ? shortTitle(session, dayFocus[d]) : undefined,
 				holiday
 			};
 		});
@@ -132,8 +140,4 @@ export function trainingMaxByWeek(plan: readonly PlanSession[], lift: string): {
 		const found = percentSets(plan.filter((s) => s.week === week)).find((p) => p.lift === lift);
 		return found ? [{ week, value: found.trainingMax }] : [];
 	});
-}
-
-export function loggedDates(records: readonly { sessionDate: string }[]): Set<string> {
-	return new Set(records.map((r) => r.sessionDate));
 }

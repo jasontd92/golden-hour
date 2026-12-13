@@ -2,11 +2,16 @@
 	import { dateRange } from '#lib/domain/calendar.ts';
 	import type { MainLift } from '#lib/domain/evolution.ts';
 	import type { PlanSession } from '#lib/domain/plan.ts';
+	import type { DayState } from '#lib/domain/time-off.ts';
 	import { weekSummary } from '#lib/domain/plan-grid.ts';
 	import ScreenHeader from '#lib/ui/ScreenHeader.svelte';
 
-	let { plan, week, logged, today }: { plan: PlanSession[]; week: number; logged: ReadonlySet<string>; today: string } =
-		$props();
+	let {
+		plan,
+		week,
+		today,
+		stateOf
+	}: { plan: PlanSession[]; week: number; today: string; stateOf: (date: string, session: PlanSession | undefined) => DayState } = $props();
 
 	const liftNames: Record<MainLift, string> = { back_squat: 'Squat TM', shoulder_press: 'Press TM', deadlift: 'Deadlift TM' };
 
@@ -20,8 +25,8 @@
 		if (summary.longRunMinutes !== undefined) facts.push(['Long run', `${summary.longRunMinutes} min`]);
 		if (!summary.scheme && summary.tests > 0) facts.push(['Tests', String(summary.tests)]);
 		if (summary.monday <= today) {
-			const done = sessions.filter((s) => logged.has(s.date)).length;
-			facts.push(['Logged', `${done} of ${summary.planned}`]);
+			const done = sessions.filter((s) => stateOf(s.date, s).kind === 'done').length;
+			facts.push(['Done', `${done} of ${summary.planned}`]);
 		}
 		return facts;
 	});

@@ -3,10 +3,10 @@
 	import { addDays, dateRange, monthDay, weekdayName, weekdayShort } from '#lib/domain/calendar.ts';
 	import { planWeeks, type PlanSession } from '#lib/domain/plan.ts';
 	import { columnNames, planGrid, type GridDay } from '#lib/domain/plan-grid.ts';
-	import { stateLabel, type DayState } from '#lib/domain/time-off.ts';
+	import { stateLabel, type DayState, type TimeOffReason } from '#lib/domain/time-off.ts';
 	import { focusDate, pickToday } from '#lib/domain/schedule.ts';
 	import Button from '#lib/ui/Button.svelte';
-	import Mark, { todayOutline } from '#lib/ui/Mark.svelte';
+	import Mark, { todayOutline, type MarkKind } from '#lib/ui/Mark.svelte';
 	import ScreenHeader from '#lib/ui/ScreenHeader.svelte';
 	import { viewport } from '#lib/ui/viewport.svelte.ts';
 	import WeekSummary from './WeekSummary.svelte';
@@ -15,7 +15,6 @@
 		plan,
 		picked,
 		today,
-		logged,
 		stateOf,
 		session,
 		actions
@@ -23,7 +22,6 @@
 		plan: PlanSession[];
 		picked?: string | undefined;
 		today: string;
-		logged: ReadonlySet<string>;
 		stateOf: (date: string, session: PlanSession | undefined) => DayState;
 		actions: Snippet<[date: string, session: PlanSession | undefined]>;
 		session: Snippet<[session: PlanSession, dayLabel: string, status: string | undefined]>;
@@ -51,9 +49,31 @@
 
 	const isSelectedDay = (day: GridDay) => selection?.kind === 'day' && selection.date === day.date;
 
+	const markKinds: Partial<Record<DayState['kind'], MarkKind>> = { done: 'done', inProgress: 'partial', notLogged: 'open', off: 'off' };
+	type CellMark = { kind: MarkKind; reason: TimeOffReason | undefined; word: string };
+
+	const states = $derived(new Map(grid.flatMap((w) => w.days).map((day) => [day.date, stateOf(day.date, day.session)])));
+
+	function markOf(date: string): CellMark | undefined {
+		const state = states.get(date);
+		const kind = state && markKinds[state.kind];
+		if (!state || !kind) return undefined;
+		return { kind, reason: state.kind === 'off' ? state.timeOff.reason : undefined, word: stateLabel(state) ?? '' };
+	}
+
+	// why: DESIGN.md §4, the key names only the marks the grid draws right now, in the grid's order
+	const markId = (mark: CellMark) => `${mark.kind}:${mark.reason ?? ''}`;
+	const key = $derived.by(() => {
+		const hard: CellMark[] = grid.some((w) => w.days.some((d) => d.hard)) ? [{ kind: 'hard', reason: undefined, word: 'Hard' }] : [];
+		const drawn = [...states.keys()].flatMap((date) => markOf(date) ?? []);
+		const order: MarkKind[] = ['done', 'partial', 'open', 'off'];
+		const unique = drawn.filter((mark, i) => drawn.findIndex((m) => markId(m) === markId(mark)) === i);
+		return [...hard, ...unique.toSorted((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind))];
+	});
+
 	function status(date: string): string | undefined {
-		if (logged.has(date)) return 'Logged';
-		return stateLabel(stateOf(date, plan.find((s) => s.date === date)));
+		const state = states.get(date) ?? stateOf(date, plan.find((s) => s.date === date));
+		return stateLabel(state);
 	}
 
 	function dayAria(day: GridDay): string {
@@ -107,13 +127,12 @@
 	<section aria-label="Plan calendar">
 		<ScreenHeader inset={false} kicker="Evolution 5 · {span}">
 			{#snippet title()}Week {homeWeek} <span class="of">of {planWeeks}</span>{/snippet}
-			{#snippet trailing()}
-				<div class="key" aria-hidden="true">
-					<span><Mark kind="hard" />Hard</span>
-					<span><i class="swatch"></i>Logged</span>
-				</div>
-			{/snippet}
 		</ScreenHeader>
+		<div class="key" aria-hidden="true">
+			{#each key as mark (markId(mark))}
+				<span><Mark kind={mark.kind} reason={mark.reason} />{mark.word}</span>
+			{/each}
+		</div>
 		<div role="grid" aria-label="Weeks and days" tabindex="-1" onkeydown={onGridKey}>
 			<div role="row" class="row columns">
 				<span role="columnheader"><span class="visually-hidden">Phase</span></span>
@@ -145,26 +164,30 @@
 					</span>
 					{#each week.days as day, d (day.date)}
 						{@const col = d + 1}
+						{@const mark = markOf(day.date)}
+						{@const text = day.label ?? day.short}
 						<span role="gridcell">
 							<button
 								type="button"
 								class="cell day {day.date === today ? todayOutline : ''}"
-								class:logged={logged.has(day.date)}
 								class:today={day.date === today}
 								class:selected={isSelectedDay(day)}
 								aria-label={dayAria(day)}
-								title={day.label ? `${day.label}\n${dayAria(day)}` : dayAria(day)}
+								title={dayAria(day)}
 								aria-pressed={isSelectedDay(day)}
 								tabindex={tabStop.row === row && tabStop.col === col ? 0 : -1}
 								bind:this={() => cells[row]?.[col], (el) => ((cells[row] ??= [])[col] = el)}
 								onclick={() => select(row, col)}
 							>
-								{#if day.hard}<Mark kind="hard" />{/if}
-								{#if stateOf(day.date, day.session).kind === 'off'}
-									<span class="trunc muted off">{status(day.date)}</span>
-								{:else if day.label}
-									<span class="trunc" class:muted={!day.test}>{day.label}</span>
-								{/if}
+								<span class="flow">
+									{#if day.hard || mark}
+										<span class="marks">
+											{#if day.hard}<Mark kind="hard" />{/if}
+											{#if mark}<Mark kind={mark.kind} reason={mark.reason} />{/if}
+										</span>
+									{/if}
+									{#if text}<span class="label" class:muted={!day.test || mark?.kind === 'off'}>{text}</span>{/if}
+								</span>
 							</button>
 						</span>
 					{/each}
@@ -180,7 +203,7 @@
 			{/if}
 			<div class="pane">
 				{#if selection.kind === 'week'}
-					<WeekSummary {plan} week={selection.week} {logged} {today} />
+					<WeekSummary {plan} week={selection.week} {today} {stateOf} />
 				{:else if selectedDay}
 					{@const label = `${weekdayName(selectedDay.date)}, ${monthDay(selectedDay.date)}${selectedDay.holiday ? ` · ${selectedDay.holiday}` : ''}`}
 					{#if selectedDay.session && viewport.hydrated}
@@ -198,10 +221,6 @@
 </div>
 
 <style>
-	.off {
-		font-style: italic;
-	}
-
 	.plan {
 		flex: 1;
 		min-height: 0;
@@ -210,6 +229,7 @@
 		--cell-pad: clamp(6px, 2.5vw - 26px, 10px);
 		padding: 0 var(--gutter) 36px;
 		display: grid;
+		grid-template-rows: minmax(0, 1fr);
 		grid-template-columns: minmax(0, 1fr) clamp(264px, 75vw - 680px, 400px);
 		gap: var(--pane-gap);
 		font-variant-numeric: tabular-nums;
@@ -223,6 +243,13 @@
 		display: flex;
 		flex-direction: column;
 		min-width: 0;
+		min-height: 0;
+	}
+
+	/* why: the grid scrolls inside its region when it outgrows the viewport, so the header and pane stay put */
+	[role='grid'] {
+		min-height: 0;
+		overflow-y: auto;
 	}
 
 	.of {
@@ -232,9 +259,10 @@
 
 	.key {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: 18px;
-		padding-bottom: var(--space-1);
+		gap: var(--space-1) var(--space-4);
+		padding-bottom: var(--space-2);
 		font-size: var(--type-caption);
 		color: var(--text-muted);
 	}
@@ -242,26 +270,23 @@
 	.key span {
 		display: flex;
 		align-items: center;
-		gap: 6px;
+		gap: var(--space-1);
 	}
-
-	.swatch {
-		width: 20px;
-		height: 12px;
-		border-radius: var(--radius-pill);
-		background: var(--bg-glass);
-	}
-
 
 	.row {
 		display: grid;
 		grid-template-columns: clamp(60px, 4vw + 19px, 76px) clamp(88px, 2vw + 67.2px, 96px) repeat(6, minmax(0, 1fr));
 		column-gap: var(--space-1);
-		height: 34px;
-		align-items: center;
+		min-height: 34px;
+		align-items: stretch;
 	}
 
 	.row.columns {
+		position: sticky;
+		top: 0;
+		z-index: 1;
+		background: var(--bg-base);
+		align-items: center;
 		height: 40px;
 		font-size: var(--type-caption);
 	}
@@ -279,6 +304,7 @@
 	}
 
 	.phase {
+		align-self: center;
 		font-size: var(--type-caption);
 		color: var(--text-muted);
 	}
@@ -291,11 +317,12 @@
 		position: relative;
 		isolation: isolate;
 		width: 100%;
-		height: 30px;
+		height: 100%;
+		min-height: 30px;
 		min-width: 0;
 		border: 0;
 		border-radius: var(--radius-md);
-		padding: 0 var(--cell-pad);
+		padding: var(--space-1) var(--cell-pad);
 		display: flex;
 		align-items: center;
 		gap: var(--space-1);
@@ -306,7 +333,21 @@
 		cursor: pointer;
 	}
 
-	.day .trunc {
+	/* why: marks and label flow as one line of text, so a long label wraps under its marks rather than truncating, and the row grows (two-line cells at 1024) */
+	.flow {
+		min-width: 0;
+		line-height: 1.25;
+	}
+
+	.marks {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1);
+		margin-right: var(--space-1);
+		vertical-align: -1px;
+	}
+
+	.label {
 		letter-spacing: -0.04em;
 	}
 
@@ -332,10 +373,6 @@
 
 	.week .muted {
 		white-space: nowrap;
-	}
-
-	.day.logged {
-		background: var(--bg-glass);
 	}
 
 	.cell.selected {
