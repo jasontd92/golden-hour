@@ -11,7 +11,7 @@
 - **Open PRs**: none
 - **Live worktrees**: none
 - **Merged + verified**: none
-- **Live subagents**: ws3-impl, ws4-impl, ws5-impl, ws2-verify
+- **Live subagents**: ws3-impl, ws4-impl, ws5-impl
 - **Next chunk**: WS6 after WS4; WS8 when a lane frees
 
 ## §2 CEO directives (durable — read every iteration)
@@ -102,12 +102,13 @@ Explicitly cut: oracle sessions, mutation testing, new property tests for UI. Do
 - Left on purpose: 75 off-grid spacing literals (6, 10, 18, 20, 28, 36 px…) — snapping would change layout; check does not cover spacing. WS2+ snap them inside what they rebuild.
 - **VERIFIER VERDICT**: PASS WITH FINDINGS — 6/6 met; main CI 49068506207 success. [Low] ProgressDesk row number 15 px vs 17 px label (§6) → sent to ws2-impl for Row; else WS8. HUMAN: amber vs teal judged distinct, incl. deutan/protan simulation (`verify-01/cvd-*.png`).
 - Gotchas: created the `screenshots` label (CI keys on it). Spec criterion 2's grep needs `--include='*.svelte'` quoted under zsh, else it passes vacuously.
-### WS2 — shared components and marks — MERGED (verifier running)
+### WS2 — shared components and marks — VERIFIED
 - PRs: #69 (Mark, Button, Segmented, visually-hidden) → `470dfc4`, main CI 49071224792 success; #70 (Row, Disclosure, ScreenHeader, Sheet) → `7a37384`, main CI 49071999318 in progress at handoff
 - Tests: unit 2124/2124; full e2e on (a) 279 pass; (b) 12 failures fixed (Row whitespace; hydration closing an early-opened disclosure)
 - Decisions: `today` is a container class `.mark-today`, not a Mark kind; done check is `--text-primary`; marks carry `data-mark`; DayActions accent-text actions → `secondary`, LogSet transparent actions → `quiet`; Segmented selected = accent fill everywhere; Row trailing value mono `--type-body`; Disclosure renders `open` only when true (hydration-safe); Week rows keep 64 px via Row `tall`.
 - Not adopted (later chunks): WeekSummary `<dl>`, LogSet session top bar.
 - Spec errors: `today` listed as a Mark kind; `.strong`/LogSet `.secondary` matched no §7 variant.
+- **VERIFIER VERDICT**: PASS WITH FINDINGS — 6/6 met; #70 main CI 49071999318 success. [Low] Rules disclosure chevrons sit after the label, elsewhere at the right edge (§7) → WS10. [Low] Row press `scale(0.98)` vs §8 0.97 → WS10.
 ### WS3 — navigation and search — NOT STARTED
 ### WS4 — Today, day view and day actions — NOT STARTED
 ### WS5 — logging flow — NOT STARTED

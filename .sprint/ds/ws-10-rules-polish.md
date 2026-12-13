@@ -9,6 +9,10 @@ Audit items 34, 35, 37 (36 dropped after correction). DESIGN.md §1.5, §7, §9.
 - **768–1023 px (item 37).** No change; confirm the centred column renders cleanly at 820 × 1180 and note it in the PR.
 - **Sweep.** Run DESIGN.md §10 across every screen at the three sizes and fix Low/Medium findings that belong to no other chunk. List what you fixed and what you left.
 
+## Carried in from verifiers
+- WS2 [Low]: Rules disclosure chevrons sit right after the label; block/Today disclosures put them at the right edge. One position everywhere (right edge).
+- WS2 [Low]: `Row` press is `scale(0.98)`; §8 says 0.97.
+
 ## Acceptance criteria
 1. `/rules?for=sick` at 390 opens with the checklist for sick first; screenshot. Rule words are byte-identical to the source (plan-check / coach check green).
 2. Sync page shows its state and uses shared components; screenshot with a pending entry.

@@ -16,3 +16,6 @@ Found during the sprint. Each one sharpens a rule; none relaxes one. Proposed to
 | 10 | WS2 | §7 Button | primary / secondary / quiet | State that an emphasised non-primary action is `secondary`; there is no accent-text variant. | DayActions had several accent-text actions on one screen. |
 | 11 | WS2 | §7 Screen header | title-1 / nested title-2 | Name a `detail` size (h1 at title-2) for long pushed-screen titles, or require title-1. | Rules' long title. |
 | 12 | WS2 | §7 Row | rows only | Say whether `<dl>` fact lists (WeekSummary) are Rows. | Left undecided. |
+| 13 | WS2 verify | §1.6, §5 | "At most one accent-filled button" | "A selected segment is not a button; it does not count against the one primary." | A sheet with a selected span + Done shows two accent fills. |
+| 14 | WS2 verify | §7 Disclosure | (silent) | "The chevron sits at the right edge of the summary." | Two positions were in use. |
+| 15 | WS2 verify | §5 | "the selected choice" | Say whether a selected list row (desktop Progress) is glass or accent. | Desktop list uses glass; Segmented uses accent. |
