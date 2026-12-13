@@ -22,3 +22,6 @@ Audit items 6, 26, 28, 29. DESIGN.md §3 (desktop), §4, §5.
 
 ## Risks
 - Depends on WS6's state definitions; start after WS6 merges.
+
+## Carried in from verifiers
+- (WS3 verify, Medium) The desktop nav bar and its search field span the full width on / and /progress but sit inside the centred 430 px column on /week, /day, /rules, /sync and progress detail/list pages, so search moves (§1.8, §3 "same place on every screen"). On desktop, the nav and search stay full-width at the same position on every page; only page content may use the centred column.
