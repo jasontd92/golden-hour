@@ -426,3 +426,98 @@ describe('guard hook (stdin JSON, exit 2 blocks with the reason on stderr)', () 
 		});
 	});
 });
+
+describe('the design-sprint exemption', () => {
+	const sprint = 'Design-sprint: ds-2026-12';
+	const active = { trailer: sprint, until: '2027-01-31', reason: 'CEO lifted the oracle rule for this sprint' };
+
+	describe('judgeCommit', () => {
+		it('allows a test path with the trailer while the exemption is active, and refuses it without one; rules out the trailer working alone or the file alone', () => {
+			expect(judgeCommit(`git commit -m "test: today" -m "${sprint}"`, ['e2e/today.e2e.ts'], undefined, active)).toEqual({ allow: true });
+			expect(judgeCommit(`git commit -m "test: today" -m "${sprint}"`, ['e2e/today.e2e.ts'], undefined)).toMatchObject({ allow: false });
+			const refused = judgeCommit('git commit -m "test: today"', ['e2e/today.e2e.ts'], undefined, active);
+			expect(refused.allow).toBe(false);
+			if (!refused.allow) expect(refused.reason).toContain(sprint);
+		});
+
+		it.each([
+			['quoted mid-sentence', `git commit -m "test: no ${sprint} here"`],
+			['another sprint', 'git commit -m "test: x" -m "Design-sprint: ds-2027-01"'],
+			['lowercase key', 'git commit -m "test: x" -m "design-sprint: ds-2026-12"']
+		])('refuses the trailer %s; rules out a substring match', (_, command) => {
+			expect(judgeCommit(command, ['e2e/today.e2e.ts'], undefined, active).allow).toBe(false);
+		});
+
+		it('still refuses a *.local.spec.ts and the oracle trailer with the sprint trailer; rules out the exemption widening anything but test paths', () => {
+			expect(judgeCommit(`git commit -m "test: x" -m "${sprint}"`, ['scripts/a.spec.ts', 'scripts/a.local.spec.ts'], undefined, active).allow).toBe(false);
+			expect(judgeCommit(`git commit -m "test: x" -m "${sprint}" -m "${trailer}"`, ['scripts/a.spec.ts'], undefined, active).allow).toBe(false);
+		});
+	});
+
+	describe('hook on stdin, exemption read from the working tree of the input cwd', () => {
+		const dir = mkdtempSync(path.join(tmpdir(), 'guard-sprint-'));
+		afterAll(() => rmSync(dir, { recursive: true, force: true }));
+		const git = (...args: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args], { cwd: dir, encoding: 'utf8' });
+		const file = path.join(dir, '.sprint/ds/exemption.json');
+		const exemption = (until: string) => writeFileSync(file, JSON.stringify({ ...active, until }));
+		const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+		const hook = (command: string) => {
+			const { ROLE: _role, ...env } = process.env;
+			return spawnSync('node', [path.resolve('scripts/hooks/guard.ts')], { input: JSON.stringify({ cwd: dir, tool_input: { command } }), encoding: 'utf8', env });
+		};
+		execFileSync('mkdir', ['-p', path.join(dir, 'e2e'), path.join(dir, '.sprint/ds')]);
+		writeFileSync(path.join(dir, 'e2e/today.e2e.ts'), 'x\n');
+		git('init', '-q');
+		git('add', '-A');
+		git('commit', '-q', '-m', 'init');
+		writeFileSync(path.join(dir, 'e2e/today.e2e.ts'), 'redesigned\n');
+		git('add', 'e2e/today.e2e.ts');
+		writeFileSync(path.join(dir, 'msg.txt'), `test: today, redesigned\n\n${sprint}\n`);
+
+		it.each([
+			['-m', `git commit -m "test: today" -m "${sprint}"`],
+			['--trailer key=value', 'git commit -m "test: today" --trailer Design-sprint=ds-2026-12'],
+			['-F file', 'git commit -F msg.txt'],
+			['heredoc', `git commit -F - <<'EOF'\ntest: today\n\n${sprint}\nEOF`]
+		])('criterion 5: allows a staged test with the trailer via %s while the exemption is active, exit 0', (_, command) => {
+			exemption(day(30));
+			expect(hook(command).status).toBe(0);
+		});
+
+		it('criterion 5: refuses the staged test without the trailer, exit 2 naming the file and the trailer', () => {
+			exemption(day(30));
+			const blocked = hook('git commit -m "test: today"');
+			expect(blocked.status).toBe(2);
+			expect(blocked.stderr).toContain('e2e/today.e2e.ts');
+			expect(blocked.stderr).toContain(sprint);
+		});
+
+		it('criterion 4: refuses the trailer once `until` is yesterday, and holds through today', () => {
+			exemption(day(-1));
+			expect(hook(`git commit -m "test: today" -m "${sprint}"`).status).toBe(2);
+			exemption(day(0));
+			expect(hook(`git commit -m "test: today" -m "${sprint}"`).status).toBe(0);
+		});
+
+		it('criterion 1 (guard side): refuses the trailer once the file is deleted', () => {
+			rmSync(file, { force: true });
+			const blocked = hook(`git commit -m "test: today" -m "${sprint}"`);
+			expect(blocked.status).toBe(2);
+			expect(blocked.stderr).not.toContain(sprint);
+		});
+
+		it('criterion 3: refuses a staged *.local.spec.ts with the trailer while the exemption is active', () => {
+			exemption(day(30));
+			writeFileSync(path.join(dir, 'e2e/mine.local.spec.ts'), 'x\n');
+			git('add', '-f', 'e2e/mine.local.spec.ts');
+			try {
+				const blocked = hook(`git commit -m "test: x" -m "${sprint}"`);
+				expect(blocked.status).toBe(2);
+				expect(blocked.stderr).toContain('e2e/mine.local.spec.ts');
+			} finally {
+				git('rm', '-q', '--cached', '-f', 'e2e/mine.local.spec.ts');
+				rmSync(path.join(dir, 'e2e/mine.local.spec.ts'));
+			}
+		});
+	});
+});

@@ -239,3 +239,125 @@ describe('provenance CLI', () => {
 		expect(cli(`${base}..${clean}`).status).toBe(0);
 	});
 });
+
+describe('provenanceProblems: the design-sprint exemption', () => {
+	const sprint = 'Design-sprint: ds-2026-12';
+	const file = (until: string) => JSON.stringify({ trailer: sprint, until, reason: 'CEO lifted the oracle rule for this sprint' });
+	const during = new Date('2026-12-20T12:00:00Z');
+	const exempt = (over: Partial<Commit> = {}) => commit({ files: ['e2e/today.e2e.ts'], message: `test: today, redesigned\n\n${sprint}\n`, exemption: file('2027-01-31'), ...over });
+
+	it('passes a trailer commit changing e2e/today.e2e.ts while the file is in its tree, and flags the same commit once the file is gone; rules out an exemption that outlives its file', () => {
+		expect(provenanceProblems([exempt()], during)).toEqual([]);
+		const { exemption: _gone, ...withoutFile } = exempt();
+		expect(provenanceProblems([withoutFile], during)).toHaveLength(1);
+	});
+
+	it.each([
+		['no trailer', 'test: today, redesigned\n'],
+		['trailer quoted mid-line', `test: carries no ${sprint} line\n`],
+		['other sprint', 'test: x\n\nDesign-sprint: ds-2027-01\n'],
+		['lowercase key', 'test: x\n\ndesign-sprint: ds-2026-12\n']
+	])('flags %s even while the exemption is active, naming both accepted trailers; rules out a loose match or the file alone excusing tests', (_, message) => {
+		const problems = provenanceProblems([exempt({ message })], during);
+		expect(problems).toHaveLength(1);
+		expect(problems[0]).toContain('e2e/today.e2e.ts');
+		expect(problems[0]).toContain(sprint);
+	});
+
+	it('flags a committed *.local.spec.ts with the trailer, but not the ordinary spec beside it; rules out the exemption covering local checks', () => {
+		const problems = provenanceProblems([exempt({ files: ['scripts/a.spec.ts', 'scripts/a.local.spec.ts'] })], during);
+		expect(problems).toHaveLength(1);
+		expect(problems[0]).toContain('scripts/a.local.spec.ts');
+	});
+
+	it('holds through the whole `until` day (UTC) and refuses from the next; rules out an exemption with no end', () => {
+		expect(provenanceProblems([exempt()], new Date('2027-01-31T23:59:59Z'))).toEqual([]);
+		expect(provenanceProblems([exempt()], new Date('2027-02-01T00:00:00Z'))).toHaveLength(1);
+		expect(provenanceProblems([exempt({ exemption: file('2026-12-19') })], during)).toHaveLength(1);
+	});
+
+	it.each([
+		['not JSON', '{'],
+		['no until', JSON.stringify({ trailer: sprint, reason: 'r' })],
+		['bad until', JSON.stringify({ trailer: sprint, until: 'forever', reason: 'r' })],
+		['no reason', JSON.stringify({ trailer: sprint, until: '2027-01-31' })],
+		['trailer not a design-sprint trailer', JSON.stringify({ trailer: 'Reviewed-by: me', until: '2027-01-31', reason: 'r' })]
+	])('treats a malformed file (%s) as no exemption; rules out a broken file opening the gate', (_, text) => {
+		expect(provenanceProblems([exempt({ exemption: text, message: `test: x\n\n${sprint}\nReviewed-by: me\n` })], during)).toHaveLength(1);
+	});
+
+	it('still accepts the oracle trailer with no exemption file; rules out the sprint replacing the oracle path', () => {
+		expect(provenanceProblems([commit({ files: ['e2e/today.e2e.ts'], message: `test: x\n\n${trailer}\n` })], during)).toEqual([]);
+	});
+});
+
+describe('provenance CLI: the design-sprint exemption, read from each commit\'s tree', () => {
+	const sprint = 'Design-sprint: ds-2026-12';
+	const dir = mkdtempSync(path.join(tmpdir(), 'provenance-sprint-'));
+	afterAll(() => rmSync(dir, { recursive: true, force: true }));
+	const git = (...args: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args], { cwd: dir, encoding: 'utf8' }).trim();
+	const write = (file: string, text = `${Math.random()}\n`) => {
+		mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+		writeFileSync(path.join(dir, file), text);
+	};
+	const commitAll = (message: string) => {
+		git('add', '-A', '-f');
+		git('commit', '-q', '--allow-empty', '-m', message);
+		return git('rev-parse', 'HEAD');
+	};
+	const cli = (range: string) => spawnSync('node', [path.resolve('scripts/provenance.ts'), range], { cwd: dir, encoding: 'utf8' });
+	const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+	const exemption = (until: string) => write('.sprint/ds/exemption.json', JSON.stringify({ trailer: sprint, until, reason: 'CEO lifted the oracle rule for this sprint' }));
+	const testChange = (message: string) => {
+		write('e2e/today.e2e.ts');
+		return commitAll(message);
+	};
+
+	git('init', '-q', '-b', 'main');
+	write('e2e/today.e2e.ts');
+	const init = commitAll('init');
+	exemption(day(30));
+	commitAll('chore: open the sprint exemption');
+	const withTrailer = testChange(`test: today, redesigned\n\n${sprint}\n`);
+	const withoutTrailer = testChange('test: today, redesigned\n');
+	write('scripts/a.local.spec.ts');
+	const localWithTrailer = commitAll(`test: my own check\n\n${sprint}\n`);
+	exemption(day(-1));
+	commitAll('chore: expire the exemption');
+	const expired = testChange(`test: after expiry\n\n${sprint}\n`);
+	rmSync(path.join(dir, '.sprint/ds/exemption.json'));
+	commitAll('chore: close the sprint exemption');
+	const closed = testChange(`test: after close\n\n${sprint}\n`);
+
+	it('criterion 1: exits 0 on a trailer commit changing e2e/today.e2e.ts while the file is in its tree, and 1 on the same change once the file is deleted', () => {
+		expect(cli(`${withTrailer}^!`).status).toBe(0);
+		const result = cli(`${closed}^!`);
+		expect(result.status).toBe(1);
+		expect(result.stderr).toContain('e2e/today.e2e.ts');
+	});
+
+	it('criterion 2: exits 1 on the same change without the trailer, while the exemption is active', () => {
+		const result = cli(`${withoutTrailer}^!`);
+		expect(result.status).toBe(1);
+		expect(result.stderr).toContain(withoutTrailer.slice(0, 7));
+	});
+
+	it('criterion 3: exits 1 on a committed *.local.spec.ts even with the trailer', () => {
+		const result = cli(`${localWithTrailer}^!`);
+		expect(result.status).toBe(1);
+		expect(result.stderr).toContain('scripts/a.local.spec.ts');
+	});
+
+	it('criterion 4: exits 1 on a trailer commit once `until` is yesterday', () => {
+		const result = cli(`${expired}^!`);
+		expect(result.status).toBe(1);
+		expect(result.stderr).toContain(expired.slice(0, 7));
+	});
+
+	it('judges a whole range commit by commit: only the commits without a valid exemption are reported', () => {
+		const result = cli(`${init}..HEAD`);
+		expect(result.status).toBe(1);
+		const reported = new Set(result.stderr.split('\n').filter(Boolean).map((line) => line.slice(0, 7)));
+		expect(reported).toEqual(new Set([withoutTrailer, localWithTrailer, expired, closed].map((sha) => sha.slice(0, 7))));
+	});
+});
