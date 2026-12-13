@@ -55,6 +55,12 @@ describe('claim 1: only a change to the rendered text needs a re-sign', () => {
 		expect(sb.unsigned()).toStrictEqual([`${tempo}|first`]);
 	});
 
+	it('the signed sandbox has every unit signed and none deferred, even when committed data holds deferrals (rules out trusting check, which passes deferred units)', slow, () => {
+		const sb = fresh();
+		expect(sb.coach('status').stdout).toMatch(/^\d+ signed, 0 unsigned, 0 deferred$/m);
+		expect((JSON.parse(sb.read('team/evo5/signatures.json')) as { deferred: object }).deferred).toStrictEqual({});
+	});
+
 	it('defer refuses a coach who does not own the unit (rules out a silent deferral for anyone)', slow, () => {
 		const sb = fresh();
 		sb.edit(week3, 'relaxed pick-ups', 'loose pick-ups');
