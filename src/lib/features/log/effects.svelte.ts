@@ -129,8 +129,16 @@ export const logSync = {
 	},
 	get notSynced() {
 		return pending > 0 && (!hasToken || rejected);
+	},
+	// why: DESIGN.md §4 Sync, synced draws nothing; offline and pending are muted; a set that cannot leave the device (no token, or the token refused) needs the athlete
+	get state(): SyncState {
+		if (!online) return 'offline';
+		if (this.notSynced) return 'failed';
+		return pending > 0 ? 'pending' : 'synced';
 	}
 };
+
+export type SyncState = 'synced' | 'pending' | 'offline' | 'failed';
 
 async function countPending(): Promise<void> {
 	pending = await (await localLog()).pendingCount();

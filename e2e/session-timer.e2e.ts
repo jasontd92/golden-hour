@@ -32,7 +32,7 @@ async function sessionStep(page: Page, date: string): Promise<void> {
 	await page.goto(`/log/${date}`);
 	// why: re-prescribed for session phases: a session-only day opens on the timer (no Done), and Finish early is in the header, not behind Add a note
 	await expect(page.locator('footer button').first()).toBeVisible();
-	if ((await stepTitle(page).textContent()) !== 'Session') await page.getByRole('button', { name: 'Finish early' }).click();
+	if ((await stepTitle(page).textContent()) !== 'Session') await page.getByRole('button', { name: 'Finish', exact: true }).click();
 	await expect(stepTitle(page)).toHaveText('Session');
 	await page.clock.pauseAt(new Date(`${date}T09:30:00`));
 }
@@ -41,7 +41,7 @@ async function sessionStep(page: Page, date: string): Promise<void> {
 async function sessionStepAfterSets(page: Page, date: string): Promise<void> {
 	await page.clock.install({ time: new Date(`${date}T09:00:00`) });
 	await page.goto(`/log/${date}`);
-	const next = page.getByRole('button', { name: /^Next: / });
+	const next = page.getByRole('button', { name: 'Next', exact: true });
 	await expect(page.getByRole('button', { name: 'Done', exact: true }).or(next)).toBeVisible();
 	for (let set = 0; set < 60 && (await stepTitle(page).textContent()) !== 'Session'; set++) {
 		if (!(await next.isVisible())) await page.getByRole('button', { name: 'Done', exact: true }).click();
@@ -301,7 +301,7 @@ test('PR #56 claim 1: on Jan 12 the shoulder press rests 2:00 but a pull-up set,
 	await expect(stepTitle(page)).toHaveText('Shoulder press · 1 of 4');
 	await page.clock.pauseAt(new Date('2027-01-12T09:30:00'));
 	const done = page.getByRole('button', { name: 'Done', exact: true });
-	const next = page.getByRole('button', { name: /^Next: / });
+	const next = page.getByRole('button', { name: 'Next', exact: true });
 	const rest = page.getByRole('timer');
 	await done.click();
 	await expect(rest).toHaveText('2:00');

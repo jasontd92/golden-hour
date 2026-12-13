@@ -94,8 +94,8 @@ test.describe('claim: a note can be added to a session after it is saved', () =>
 		const dec1 = '2026-12-01';
 		await openOn(page, dec2, `/log/${dec1}`);
 		await page.getByRole('button', { name: 'Done', exact: true }).click();
-		await page.getByRole('button', { name: /^Next: / }).click();
-		await page.locator('header').getByRole('button', { name: 'Finish early', exact: true }).click();
+		await page.getByRole('button', { name: 'Next', exact: true }).click();
+		await page.locator('header').getByRole('button', { name: 'Finish', exact: true }).click();
 		await expect(page.locator('header .title')).toHaveText('Session');
 		await page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: /^7(, planned)?$/ }).click();
 		await page.getByRole('button', { name: 'Save', exact: true }).click();

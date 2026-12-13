@@ -49,7 +49,7 @@
 		<Button variant="quiet" onclick={reset}>Reset</Button>
 	{:else if at.phase}
 		{@const phase = at.phase}
-		<div class="big num" class:rest={phase.kind === 'rest'} role="timer">
+		<div class="big num" role="timer">
 			{phase.open || phase.seconds === undefined ? clock(at.elapsed) : clock(at.left ?? 0)}
 		</div>
 		<div class="what">
@@ -80,7 +80,6 @@
 		color: var(--accent);
 	}
 
-	.big.rest,
 	.big.done {
 		color: var(--text-primary);
 	}

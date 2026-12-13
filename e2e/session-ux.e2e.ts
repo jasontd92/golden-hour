@@ -10,7 +10,7 @@ const accent = 'rgb(47, 216, 198)';
 
 const startLink = (page: Page) => page.getByRole('link', { name: /^(Start|Continue|Review)$/ });
 const doneButton = (page: Page) => page.getByRole('button', { name: 'Done', exact: true });
-const nextButton = (page: Page) => page.getByRole('button', { name: /^Next: / });
+const nextButton = (page: Page) => page.getByRole('button', { name: 'Next', exact: true });
 const stepTitle = (page: Page) => page.locator('header .title');
 const target = (page: Page) => page.locator('main .target');
 const weightButton = (page: Page, load: number) => page.locator('main').getByRole('button', { name: new RegExp(`^${load}\\b`) });
@@ -38,7 +38,7 @@ async function saveSessionEarly(page: Page, date: string): Promise<void> {
 	await expect(doneButton(page).or(nextButton(page))).toBeVisible();
 	if (await nextButton(page).isVisible()) await nextButton(page).click();
 	// why: re-prescribed for session phases: Finish early is in the header (not behind Add a note) whatever the sync state, so no token is saved first; the Session step saves with Save and asks "Whole-day RPE"
-	await page.getByRole('button', { name: 'Finish early' }).click();
+	await page.getByRole('button', { name: 'Finish', exact: true }).click();
 	await expect(stepTitle(page)).toHaveText('Session');
 	await page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: /^6(, planned)?$/ }).click();
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
@@ -215,7 +215,8 @@ test.describe('the set screen after Done (Jan 25 back squat 165 / 190 / 210 × 3
 	});
 });
 
-test('bodyweight sets: the rep stepper is the hero with no "Bodyweight" label, and after Done the hero is the logged reps (Dec 1 pull-ups; rules out a small stepper under a label, or the plan reps after Done)', async ({ page }, testInfo) => {
+// why: re-prescribed for DESIGN.md §8: once a set is saved its running rest timer is the largest thing on screen, so the logged reps step down from hero; they still show the logged count, not the plan's
+test('bodyweight sets: the rep stepper is the hero with no "Bodyweight" label, and after Done the logged reps show under a larger running rest (Dec 1 pull-ups; rules out a small stepper under a label, the plan reps after Done, or the rest smaller than the record)', async ({ page }, testInfo) => {
 	await openOn(page, pressDay, `/log/${pressDay}`);
 	const heroSize = await fontSize(weightButton(page, 90));
 	await logSets(page, pressDay, 6);
@@ -232,7 +233,7 @@ test('bodyweight sets: the rep stepper is the hero with no "Bodyweight" label, a
 	await expect(page.getByRole('button', { name: 'One fewer rep' })).toHaveCount(0);
 	const logged = target(page).getByText('4', { exact: true });
 	await expect(logged).toBeVisible();
-	expect(await fontSize(logged)).toBeGreaterThanOrEqual(heroSize);
+	expect(await fontSize(page.getByRole('timer'))).toBeGreaterThan(await fontSize(logged));
 	await expect(target(page).locator('s')).toHaveText(['5']);
 	await expect(page.getByText(/bodyweight/i)).toHaveCount(0);
 });

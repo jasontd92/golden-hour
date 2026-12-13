@@ -35,7 +35,7 @@ const hasHistory = (id: string) => results.some((r) => r.workout === id && r.dat
 async function finishEarly(page: Page): Promise<void> {
 	await expect(page.locator('footer button').first()).toBeVisible();
 	// why: a test-only day (the mile) opens on the Session step, with nothing to finish early
-	if ((await stepTitle(page).textContent()) !== 'Session') await page.getByRole('button', { name: 'Finish early' }).click();
+	if ((await stepTitle(page).textContent()) !== 'Session') await page.getByRole('button', { name: 'Finish', exact: true }).click();
 	await expect(stepTitle(page)).toHaveText('Session');
 	const enterScore = page.getByRole('button', { name: 'Enter score', exact: true });
 	if ((await enterScore.count()) > 0) await enterScore.click();

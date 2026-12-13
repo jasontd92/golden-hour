@@ -32,7 +32,7 @@ const doneButton = (page: Page) => page.getByRole('button', { name: 'Done', exac
 // why: re-prescribed for session phases: the Session step saves with Save, and its RPE group is "Whole-day RPE"
 const saveButton = (page: Page) => page.getByRole('button', { name: 'Save', exact: true });
 const wholeDayRpe = (page: Page, value: number) => page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: new RegExp(`^${value}(, planned)?$`) });
-const nextButton = (page: Page) => page.getByRole('button', { name: /^Next: / });
+const nextButton = (page: Page) => page.getByRole('button', { name: 'Next', exact: true });
 const stepTitle = (page: Page) => page.locator('header .title');
 
 async function openBlock(page: Page, name: RegExp): Promise<{ summary: Locator; block: Locator }> {
