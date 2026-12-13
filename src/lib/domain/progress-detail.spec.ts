@@ -22,6 +22,7 @@ describe('benchmarkDetail', () => {
 		expect(fran).toMatchObject({ name: 'Fran', unit: 'time', better: 'lower', best: '4:43', latest: '6:34', target: undefined });
 		expect(fran.observations.map((o) => o.date)).toEqual(['2023-05-11', '2025-08-15']);
 		expect(fran.history).toHaveLength(2);
+		expect(fran).toMatchObject({ bestUnit: 'min', bestOn: '2023-05-11', latestUnit: 'min', latestOn: '2025-08-15' });
 	});
 
 	it('gives the CrossFit Total its best and latest, with no target (rules out the 17-week plan’s +50)', () => {
@@ -33,5 +34,7 @@ describe('liftDetail', () => {
 	it('uses dated one-rep maxes for latest, with no target', () => {
 		const squat = liftDetail('back-squat', lifts['back-squat'] ?? [], firstMonday);
 		expect(squat).toMatchObject({ name: 'Back squat', unit: 'pounds', best: '295', latest: '255', target: undefined, targets: [] });
+		expect(squat).toMatchObject({ bestUnit: 'lb', latestUnit: 'lb', latestOn: '2026-11-16' });
+		expect(squat.bestOn).toBe(squat.observations.find((o) => o.value === 295)?.date);
 	});
 });

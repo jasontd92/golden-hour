@@ -45,6 +45,7 @@
 
 <style>
 	figure {
+		flex: none;
 		position: relative;
 		margin: var(--space-4) 0 0;
 		height: 236px;

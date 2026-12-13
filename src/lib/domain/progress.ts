@@ -1,18 +1,25 @@
 import { batteryRank } from './battery.ts';
-import type { LiftEvidence, LiftsFile, Result, Workout } from './history.ts';
+import type { LiftEvidence, LiftsFile, Result, ScoreType, Workout } from './history.ts';
 import { formatScore } from './score.ts';
 
 export interface ProgressRow {
 	id: string;
 	name: string;
 	best: string;
+	unit: string;
+	setOn: string | undefined;
+	better: Better;
+	trend: number[];
 	conflicted: boolean;
 }
 
 export interface HistoryRow {
 	date: string;
-	score: string;
+	score: string | undefined;
+	unit: string;
+	reps?: number;
 	source: string;
+	best: boolean;
 	conflict?: string;
 }
 
@@ -22,6 +29,60 @@ export interface BestResult {
 }
 
 type Better = 'lower' | 'higher';
+
+const unitSymbols: Record<ScoreType, string> = {
+	time: 'min',
+	load_lb: 'lb',
+	rounds_reps: 'rounds',
+	reps: 'reps',
+	seconds: 's',
+	points: 'pts',
+	text: '',
+	checkbox: ''
+};
+
+export const unitSymbol = (type: ScoreType): string => unitSymbols[type];
+
+// why: a hand-typed display like "11 r + 5" already names its unit, and a second one would read twice
+export const unitFor = (score: string, type: ScoreType): string => (/[a-z]/i.test(score) ? '' : unitSymbols[type]);
+
+export const trendLength = 8;
+
+export type TrendDirection = 'better' | 'worse' | 'level';
+
+export function trendDirection(values: readonly number[], better: Better): TrendDirection | undefined {
+	const first = values[0];
+	const last = values.at(-1);
+	if (values.length < 2 || first === undefined || last === undefined) return undefined;
+	if (first === last) return 'level';
+	return (last > first) === (better === 'higher') ? 'better' : 'worse';
+}
+
+const isoDate = (date: string) => (date.length === 7 ? `${date}-15` : date);
+
+function benchmarkTrend(workout: Workout, results: readonly Result[]): number[] {
+	return results
+		.filter((r): r is Scored => r.workout === workout.id && isScored(r) && r.date !== undefined && r.conflict === undefined)
+		.map((r) => ({ date: isoDate(r.date ?? ''), value: r.value }))
+		.toSorted((a, b) => a.date.localeCompare(b.date))
+		.slice(-trendLength)
+		.map((o) => o.value);
+}
+
+function liftTrend(evidence: readonly LiftEvidence[]): number[] {
+	return evidence
+		.filter((e) => e.reps === 1 && e.date !== null)
+		.toSorted((a, b) => (a.date ?? '').localeCompare(b.date ?? ''))
+		.slice(-trendLength)
+		.map((e) => e.load);
+}
+
+function bestLiftDate(evidence: readonly LiftEvidence[], best: number): string | undefined {
+	return evidence
+		.filter((e) => e.reps === 1 && e.load === best && e.date !== null)
+		.map((e) => e.date ?? '')
+		.toSorted()[0];
+}
 type Scored = Result & { value: number };
 
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -104,7 +165,19 @@ export function benchmarkRows(workouts: readonly Workout[], results: readonly Re
 	return benchmarkWorkouts(workouts, results).flatMap((workout) => {
 		const { result, conflicted } = bestResult(workout, results);
 		if (!result) return [];
-		return [{ id: workout.id, name: workout.name, best: displayScore(result, workout), conflicted }];
+		const best = displayScore(result, workout);
+		return [
+			{
+				id: workout.id,
+				name: workout.name,
+				best,
+				unit: unitFor(best, workout.score.type),
+				setOn: result.date,
+				better: workout.score.better ?? 'higher',
+				trend: benchmarkTrend(workout, results),
+				conflicted
+			}
+		];
 	});
 }
 
@@ -130,7 +203,16 @@ export function liftRows(lifts: LiftsFile): ProgressRow[] {
 			return best === undefined ? [] : [{ id, name: liftName(id), load: best }];
 		})
 		.sort((a, b) => b.load - a.load || a.name.localeCompare(b.name))
-		.map(({ id, name, load }) => ({ id, name, best: String(load), conflicted: false }));
+		.map(({ id, name, load }) => ({
+			id,
+			name,
+			best: String(load),
+			unit: 'lb',
+			setOn: bestLiftDate(lifts[id] ?? [], load),
+			better: 'higher' as const,
+			trend: liftTrend(lifts[id] ?? []),
+			conflicted: false
+		}));
 }
 
 export const mainLifts: readonly string[] = ['back-squat', 'shoulder-press', 'deadlift', 'bench-press'];
@@ -176,8 +258,8 @@ export function dateLabel(result: Pick<Result, 'date' | 'date_precision' | 'date
 const sourcePrefixes: [prefix: string, label: string][] = [
 	['sugarwod-snapshot', 'SugarWOD profile'],
 	['sugarwod', 'SugarWOD'],
-	['google-sheet', 'Sheet'],
-	['apple-notes', 'Notes']
+	['google-sheet', 'Google Sheet'],
+	['apple-notes', 'Apple Notes']
 ];
 
 export function sourceLabel(source: string): string {
@@ -191,21 +273,33 @@ function byDateDescending(a: { date?: string | null }, b: { date?: string | null
 }
 
 export function resultHistory(workout: Workout, results: readonly Result[]): HistoryRow[] {
+	const best = bestResult(workout, results).result;
 	return results
 		.filter((r) => r.workout === workout.id)
 		.sort(byDateDescending)
-		.map((r) => ({
-			date: dateLabel(r),
-			score: displayScore(r, workout),
-			source: sourceLabel(r.source),
-			...(r.conflict === undefined ? {} : { conflict: r.conflict })
-		}));
+		.map((r) => {
+			const shown = displayScore(r, workout);
+			const score = shown === '—' ? undefined : shown;
+			return {
+				date: dateLabel(r),
+				score,
+				unit: score === undefined ? '' : unitFor(score, workout.score.type),
+				source: sourceLabel(r.source),
+				best: r === best,
+				...(r.conflict === undefined ? {} : { conflict: r.conflict })
+			};
+		});
 }
 
 export function liftHistory(evidence: readonly LiftEvidence[]): HistoryRow[] {
+	const best = bestOneRepMax(evidence);
+	const bestDate = best === undefined ? undefined : bestLiftDate(evidence, best);
 	return [...evidence].sort(byDateDescending).map((e) => ({
 		date: e.date ? dayLabel(e.date) : 'Undated',
-		score: e.reps === null ? String(e.load) : `${e.load} × ${e.reps}`,
-		source: sourceLabel(e.source)
+		score: String(e.load),
+		unit: 'lb',
+		...(e.reps === null ? {} : { reps: e.reps }),
+		source: sourceLabel(e.source),
+		best: e.reps === 1 && e.load === best && (e.date ?? undefined) === bestDate
 	}));
 }

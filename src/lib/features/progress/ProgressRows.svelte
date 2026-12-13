@@ -1,8 +1,11 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import type { ProgressRow } from '#lib/domain/progress.ts';
+	import { clock } from '#lib/ui/clock.svelte.ts';
 	import Mark from '#lib/ui/Mark.svelte';
 	import Row from '#lib/ui/Row.svelte';
+	import Recorded from './Recorded.svelte';
+	import Trend from './Trend.svelte';
 
 	let {
 		rows,
@@ -17,15 +20,15 @@
 		<li>
 			<Row href={kind === 'lifts' ? resolve('/progress/lifts/[id]', { id: row.id }) : resolve('/progress/benchmarks/[id]', { id: row.id })}>
 				{row.name}
-				{#snippet marks()}{#if row.conflicted}<Mark kind="conflict" />{/if}{/snippet}
-				{#snippet value()}{row.best}{/snippet}
+				{#snippet marks()}{#if row.conflicted}<Mark kind="conflict" />{/if}<Trend values={row.trend} better={row.better} />{/snippet}
+				{#snippet value()}<Recorded score={row.best} unit={row.unit} on={row.setOn} recency today={clock.today} />{/snippet}
 			</Row>
 		</li>
 	{/each}
 	{#if allCount !== undefined}
 		<li>
-			<Row muted href={kind === 'lifts' ? resolve('/progress/lifts') : resolve('/progress/benchmarks')}>
-				<span>All <span class="visually-hidden">{kind}</span></span>
+			<Row href={kind === 'lifts' ? resolve('/progress/lifts') : resolve('/progress/benchmarks')}>
+				All {kind}
 				{#snippet value()}{allCount}{/snippet}
 			</Row>
 		</li>

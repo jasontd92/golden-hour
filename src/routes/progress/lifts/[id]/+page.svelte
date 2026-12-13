@@ -10,4 +10,4 @@
 	<title>{data.detail.name} · Golden Hour</title>
 </svelte:head>
 
-<History detail={data.detail} today={clock.today} />
+<History detail={data.detail} evolution={data.evolution} today={clock.today} />

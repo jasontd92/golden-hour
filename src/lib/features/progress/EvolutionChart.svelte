@@ -1,21 +1,19 @@
 <script lang="ts">
 	import { chartX, chartY, evolutionChart, type WeekValue } from '#lib/domain/evolution-chart.ts';
-	import { planWeeks, type PlanSession } from '#lib/domain/plan.ts';
-	import { trainingMaxByWeek } from '#lib/domain/plan-grid.ts';
+	import { planWeeks } from '#lib/domain/plan.ts';
 	import type { ProgressDetail } from '#lib/domain/progress-detail.ts';
 	import { formatScore } from '#lib/domain/score.ts';
 
 	let {
 		detail,
-		plan,
+		trainingMaxes,
 		firstMonday,
 		today
-	}: { detail: ProgressDetail; plan: PlanSession[]; firstMonday: string; today: string } = $props();
+	}: { detail: ProgressDetail; trainingMaxes: readonly WeekValue[]; firstMonday: string; today: string } = $props();
 
 	const height = 168;
 	let width = $state(820);
 
-	const trainingMaxes = $derived(detail.kind === 'lift' ? trainingMaxByWeek(plan, detail.id.replaceAll('-', '_')) : []);
 	const chart = $derived(
 		evolutionChart({
 			better: detail.better,
@@ -93,6 +91,7 @@
 
 <style>
 	figure {
+		flex: none;
 		position: relative;
 		margin: var(--space-8) 0 0;
 		height: 236px;
