@@ -11,7 +11,7 @@
 - **Open PRs**: none
 - **Live worktrees**: none
 - **Merged + verified**: WS0, WS1, WS2, WS4, WS3, WS5+WS5b, WS8
-- **Live subagents**: ws6-impl, ws10-impl, ws9-verify
+- **Live subagents**: ws6-impl, ws9-verify (ws10-impl parked on #78)
 - **Next chunk**: WS6 after WS4; WS9 when a lane frees
 
 ## §2 CEO directives (durable — read every iteration)
@@ -153,5 +153,10 @@ Explicitly cut: oracle sessions, mutation testing, new property tests for UI. Do
 - Decisions: run fields on sessions with a conditioning block and no scored prescription; both optional (RPE stays the only required field); distance mi ≤2 decimals; "Duration" (not "Time", which labels the for-time score); pace computed, min/mi, on a reserved line; invalid → Save disabled with reason, `--attention` border; `SessionLog.run?: {distanceMi?, seconds?}`; migration 0004 = two nullable ADD COLUMNs; saved summary "6.5 mi · 1:04:21 · 9:54 min/mi"; fixed "RPE 8·" spacing.
 - Follow-ups: logged 10k not auto-counted as a benchmark; Day view meta shows only RPE.
 
-### WS10 — Rules, Sync and polish — IN PROGRESS (ws10-impl)
+### WS10 — Rules, Sync and polish — BLOCKED on CEO (bundle budget)
+- PR: #79 open, head 56a3e8d on c204272; CI 49120336178: all green except bundle-budget 97,301 / 97,000 (+402 bytes, ~378 in the layout: Rules/Sync entries, header sync glyph, hash-change back label). Lazy-loading made it worse. Waiting on ceo-review PR #78 (→ 100,000). EM remaining steps: rebase, push, CI, merge 79, teardown.
+- Decisions: Rules titled "Coming back"; ?for=<reason> shows "When can I train hard again?" built from whole sentences cut from plan/rules.json (hardAgain()); Sync page shows mark + pending count, failed/offline lines, labelled token field; sync glyph in every non-session header when not synced; quiet Rules + Sync links on Plan (phone /week, desktop nav end); trail records hash changes; one global press rule (0.97).
+- Sweep fixed: disclosure chevrons right edge; Row press 0.97; off-day "Since …" own line; pre-plan strip days "Before the plan"; Progress value column 112 px; WS3 back label, reachability, grid spacing; session back "Back to Today".
+- HALT surfaced: adding "lb" to Today/desktop set lines ("3 × 5 at 90") changes coach-signed rendered text (scripts/coach/units.ts signs blockLines()) → reverted; needs a coach round. → morning report.
+
 ### WS-close — NOT STARTED
