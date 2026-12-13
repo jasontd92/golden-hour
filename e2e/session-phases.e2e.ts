@@ -223,6 +223,10 @@ test(`a session without a timer opens straight on Whole day and Save (${untimed.
 	await expect(stepTitle(page)).toHaveText('Session');
 	await expect(wholeDay(page).getByRole('button', { name: `${untimed.rpe}, planned`, exact: true })).toBeVisible();
 	await expect(save(page)).toBeDisabled();
+	// why: DESIGN.md §7, a disabled primary is a glass fill with muted text, never a dimmed accent
+	await expect(save(page)).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.05)');
+	await expect(save(page)).toHaveCSS('color', 'rgb(147, 163, 161)');
+	await expect(save(page)).toHaveCSS('opacity', '1');
 	await expect(timerBox(page)).toHaveCount(0);
 	await expect(page.getByRole('button', { name: /^(Timer|Enter score|Skip timer)$/ })).toHaveCount(0);
 	await captureEvidence(page, testInfo, 'phases-no-timer');
@@ -233,6 +237,10 @@ test.describe(`per-set effort only where the plan asks for it (${rated.date})`, 
 		await openOn(page, rated.date, `/log/${rated.date}`);
 		await expect(stepTitle(page)).toHaveText('Shoulder press · 1 of 3');
 		await expect(setRpe(page).getByRole('button')).toHaveText(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
+		const boxes = await Promise.all((await setRpe(page).getByRole('button').all()).map(async (button) => (await button.boundingBox())!));
+		for (const box of boxes) expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+		expect(new Set(boxes.map((box) => Math.round(box.y))).size).toBe(2);
+		expect(boxes.slice(0, 5).every((box) => Math.round(box.y) === Math.round(boxes[0]!.y))).toBe(true);
 		await expect(page.getByText('Effort', { exact: true })).toBeVisible();
 		await expect(setRpe(page).getByRole('button', { pressed: true })).toHaveCount(0);
 		await captureEvidence(page, testInfo, 'phases-set-effort');
