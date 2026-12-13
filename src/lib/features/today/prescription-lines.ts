@@ -58,11 +58,11 @@ const indexes = (count: number) => Array.from({ length: count }, (_, i) => i);
 function percentSetLines(trainingMax: number, sets: PercentSet[], prescriptionIndex: number): Line[] {
 	const [first] = sets;
 	if (first && sets.length > 1 && !first.amrap && sets.every((set) => sameSet(set, first))) {
-		const text = `${sets.length} × ${first.reps} at ${wendlerSet(trainingMax, first.pct)}`;
+		const text = `${sets.length} × ${first.reps} at ${wendlerSet(trainingMax, first.pct)} lb`;
 		return [{ ...plain(text), at: { prescriptionIndex, setIndexes: indexes(sets.length) } }];
 	}
 	return sets.map((set, setIndex) => {
-		const text = `${wendlerSet(trainingMax, set.pct)} × ${set.reps}`;
+		const text = `${wendlerSet(trainingMax, set.pct)} lb × ${set.reps}`;
 		const at = { prescriptionIndex, setIndexes: [setIndex] };
 		return set.amrap ? { text: `${text}+`, tone: 'strong', at } : { ...plain(text), at };
 	});
@@ -89,7 +89,7 @@ function prescriptionLines(p: Prescription, blockName: string, prescriptionIndex
 		case 'percentSets':
 			return percentSetLines(p.trainingMax, p.sets, prescriptionIndex);
 		case 'fixedSets': {
-			const load = p.load === undefined ? '' : ` at ${p.load}`;
+			const load = p.load === undefined ? '' : ` at ${p.load} lb`;
 			const name = p.name ?? capitalize(label(p.movement, p.reps));
 			const reps = p.repsTo === undefined ? p.reps : `${p.reps}-${p.repsTo}`;
 			const caption = p.caption === undefined ? '' : ` · ${p.caption}`;

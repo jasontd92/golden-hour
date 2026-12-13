@@ -22,10 +22,10 @@ const work = (name: string, prescriptions: Prescription[], notes?: string): Bloc
 describe('blockLines', () => {
 	it('loads percent sets from the training max and collapses a uniform group', () => {
 		expect(linesOf(blockNamed('02', '2026-12-07', 'Back squat'))).toEqual([
-			{ text: '140 × 5', tone: 'plain' },
-			{ text: '160 × 5', tone: 'plain' },
-			{ text: '185 × 5', tone: 'plain' },
-			{ text: '3 × 5 at 140', tone: 'plain' },
+			{ text: '140 lb × 5', tone: 'plain' },
+			{ text: '160 lb × 5', tone: 'plain' },
+			{ text: '185 lb × 5', tone: 'plain' },
+			{ text: '3 × 5 at 140 lb', tone: 'plain' },
 			{ text: 'Log every set as clean or not. One missed or ugly rep: the next training max does not rise.', tone: 'quiet' }
 		]);
 	});
@@ -37,7 +37,7 @@ describe('blockLines', () => {
 			['2027-01-15', 'Deadlift', 290]
 		] as const) {
 			const lines = linesOf(blockNamed('07', date, name));
-			expect(lines[3], name).toEqual({ text: `${load} × 5`, tone: 'plain' });
+			expect(lines[3], name).toEqual({ text: `${load} lb × 5`, tone: 'plain' });
 			expect(lines.filter((l) => l.text.includes('+')), name).toEqual([]);
 			expect(lines.at(-1), name).toEqual({ text: 'Last set: for reps, stop at 5', tone: 'quiet' });
 		}
@@ -45,15 +45,15 @@ describe('blockLines', () => {
 
 	it('renders a PR set strong and the lines around it quiet', () => {
 		expect(linesOf(blockNamed('09', '2027-01-25', 'Back squat'))).toEqual([
-			{ text: '165 × 3', tone: 'plain' },
-			{ text: '190 × 3', tone: 'plain' },
-			{ text: '210 × 3+', tone: 'strong' },
+			{ text: '165 lb × 3', tone: 'plain' },
+			{ text: '190 lb × 3', tone: 'plain' },
+			{ text: '210 lb × 3+', tone: 'strong' },
 			{ text: 'Last set: at least 3, stop at 7, or sooner with one rep left in the tank. The target is a stopping point, not a requirement. Log load and reps.', tone: 'quiet' },
 			{
 				text: 'Projected: assumes the Week 7 test passes. Test missed or no result entered: do not lift these loads; the training max stays until it is entered.',
 				tone: 'quiet'
 			},
-			{ text: '3 × 5 at 165', tone: 'plain' }
+			{ text: '3 × 5 at 165 lb', tone: 'plain' }
 		]);
 	});
 
