@@ -56,6 +56,8 @@ test('a day opened from Plan goes back to Plan, and one opened from search goes 
 	await expect(page.getByRole('heading', { level: 1, name: 'Week 2 of 13' })).toBeVisible();
 
 	await tab(page, 'Today').click();
+	await expect(page).toHaveURL(/\/$/);
+	await expect(tab(page, 'Today')).toHaveAttribute('aria-current', 'page');
 	await page.getByRole('searchbox', { name: 'Search this evolution' }).fill('Deadlift + Fran');
 	await expect(page.getByRole('list', { name: 'Search results' }).getByRole('link').first()).toContainText('Deadlift + Fran');
 	await page.getByRole('searchbox', { name: 'Search this evolution' }).press('Enter');

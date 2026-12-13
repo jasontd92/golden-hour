@@ -12,7 +12,7 @@
 <nav aria-label="Main">
 	{#each tabs as tab (tab)}
 		{@const current = tab === active}
-		<a href={resolve(tabHome(tab, 'desk'))} aria-current={current ? 'page' : undefined}><Icon name={tab} filled={current} size={20} />{tabLabels[tab]}</a>
+		<a href={resolve(tabHome(tab, 'desk'))} aria-current={current ? 'page' : undefined}><Icon name={tab} filled={current} />{tabLabels[tab]}</a>
 	{/each}
 	{#if children}<div class="end">{@render children()}</div>{/if}
 </nav>
@@ -33,6 +33,7 @@
 	}
 
 	a {
+		--icon-size: 20px;
 		height: 44px;
 		padding: 0 var(--space-4) 0 var(--space-3);
 		display: flex;

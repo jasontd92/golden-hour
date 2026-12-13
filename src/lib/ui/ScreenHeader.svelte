@@ -1,12 +1,10 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import BackLink from './BackLink.svelte';
 
 	let {
 		kicker,
 		title,
 		meta,
-		back,
 		trailing,
 		nested = false,
 		detail = false,
@@ -15,7 +13,6 @@
 		kicker?: string | Snippet | undefined;
 		title: string | Snippet;
 		meta?: Snippet | undefined;
-		back?: { href: string; label: string } | undefined;
 		trailing?: Snippet | undefined;
 		nested?: boolean;
 		detail?: boolean;
@@ -27,7 +24,6 @@
 
 <header class:nested class:detail class:inset>
 	<div class="titles">
-		{#if back}<BackLink href={back.href} label={back.label} />{/if}
 		{#if kicker}<p class="kicker">{@render text(kicker)}</p>{/if}
 		<svelte:element this={nested ? 'h2' : 'h1'} class="title">{@render text(title)}</svelte:element>
 		{#if meta}<div class="meta">{@render meta()}</div>{/if}

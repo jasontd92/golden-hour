@@ -11,10 +11,11 @@
 </script>
 
 <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- callers pass an href already built with resolve() -->
-<a class="back" {href} {onclick} aria-label="Back to {label}"><Icon name="back" size={22} /><span>{label}</span></a>
+<a class="back" {href} {onclick} aria-label="Back to {label}"><Icon name="back" /><span>{label}</span></a>
 
 <style>
 	.back {
+		--icon-size: 22px;
 		align-self: flex-start;
 		min-width: 44px;
 		min-height: 44px;

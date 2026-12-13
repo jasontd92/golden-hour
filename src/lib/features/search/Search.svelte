@@ -60,7 +60,7 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div class="search" role="search" bind:this={root} {onkeydown} {onfocusout}>
-	<span class="glass"><Icon name="search" size={18} /></span>
+	<span class="glass"><Icon name="search" /></span>
 	<input
 		type="search"
 		aria-label={label}
@@ -91,6 +91,7 @@
 	}
 
 	.glass {
+		--icon-size: 18px;
 		position: absolute;
 		top: 13px;
 		left: var(--space-3);
