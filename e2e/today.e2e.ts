@@ -195,7 +195,7 @@ test("today's date picks the session, and a day without one is rest", async ({ p
 	// why: re-pointed from Thu Dec 10 (week 2) to Thu Dec 3 (week 1) when the head coach replaced week 2; week 1 is behind the athlete
 	await openOn(page, '2026-12-03');
 	await expect(page.getByRole('heading', { level: 1, name: 'Easy run + Skill practice' })).toBeVisible();
-	await expect(page.getByText('Thursday', { exact: true })).toBeVisible();
+	await expect(page.getByText('Thursday · Week 1 · Leader', { exact: true })).toBeVisible();
 
 	for (const restDay of ['2026-12-13', '2027-02-16', '2027-02-24']) {
 		await openOn(page, restDay);
