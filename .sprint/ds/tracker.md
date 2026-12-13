@@ -11,7 +11,7 @@
 - **Open PRs**: none
 - **Live worktrees**: none
 - **Merged + verified**: WS0, WS1, WS2, WS4, WS3, WS5+WS5b, WS6, WS7, WS8, WS9
-- **Live subagents**: ws10-verify
+- **Live subagents**: ws10b-impl
 - **Next chunk**: WS6 after WS4; WS9 when a lane frees
 
 ## §2 CEO directives (durable — read every iteration)
@@ -166,10 +166,15 @@ Explicitly cut: oracle sessions, mutation testing, new property tests for UI. Do
 - Follow-ups: logged 10k not auto-counted as a benchmark; Day view meta shows only RPE.
 - **VERIFIER VERDICT**: PASS WITH FINDINGS (Low only) — 6/6 met; data path checked directly: migration 0004 nullable ADDs only, pre-0004 rows read back strictly equal, 4-record sync round-trip non-vacuous; `pnpm check` 2180/2180 + plan/coach checks; main CI 49120077827 success. [Low] field errors show on the reserved line above Save, not beside the field (§1.9; same as "Fix the score") → refinement #40. [Low] "mi" unit aria-hidden, input name lacks the unit → follow-up (WS10 if it reopens, else post-sprint). [Low, pre-existing] Mile/10k text asks for splits, no field (§1.10; coach text frozen) → morning report.
 
-### WS10 — Rules, Sync and polish — MERGED, verifying
+### WS10 — Rules, Sync and polish — VERIFIER FAIL → fix chunk WS10b
 - PR: #79 → squash `843c553`; PR CI 49152977200 green on 9eb015f (bundle 97,854/100,000, after CEO merged #78); main CI 49153939710 in progress at handoff
 - Tests: last local e2e:local 220/220 before the WS6/WS7 rebases; two later local runs hung at `docker run` (stopped, lock released); post-rebase evidence is CI full e2e (green on f067f39 and 9eb015f)
 - Decisions: Rules titled "Coming back"; ?for=<reason> leads with "When can I train hard again?" built from whole sentences of plan/rules.json (hardAgain(), never retyped); Sync page mark + pending count, failed/offline lines, labelled token field (presentation only); sync glyph in every non-session header only when not synced (phone top slot, desktop nav end); quiet Rules + Sync links on Plan; trail records hash changes; one global `.pressable` rule (0.97); "Back to Today"; Distance accessible name "Distance in miles".
 - Sweep fixed: chevrons right edge; Row press 0.97; off-day "Since …" own line; pre-plan strip "Before the plan"; Progress value column 112 px; WS3 grid spacing; back label after hash change; Rules/Sync reachable both devices.
 - HALT surfaced: "lb" on Today/desktop set lines changes coach-signed rendered text → reverted; needs a coach round (morning report).
-### WS-close — NOT STARTED
+- **VERIFIER VERDICT**: FAIL — 5/6 met; AC3 NOT MET (Week.svelte:119 keeps its own scale(0.97) from WS6, survived the rebase). [Medium] "Coming back" vs "Rules" for one destination (§3). [Low] default-look disclosures keep the chevron after the label; Search padding 10px and Recorded gap 2px off-grid; desktop Rules/Sync nav-end links vanish on Progress; Rules lead dividers misaligned with disclosure borders. [HUMAN] the lead's ladder line omits the rest of the coach sentence ("A metcon … becomes 20-25 min easy") — still in "Hard days" → morning report. Non-401 server error (503) shows as pending, not failed (WS5 sync logic) → refinement #47.
+- PM rulings (designer): destination name is **Rules** everywhere (DESIGN.md §3); chevron at the right edge on every disclosure; desktop nav-end links on every page. → **WS10b** (ws10b-impl).
+### WS10b — WS10 fixes — IN PROGRESS (ws10b-impl)
+### WS-close — IN PROGRESS
+- Guard fix: PR #81 (`chore/guard-trailer-parse`, ceo-review, NOT merged by agents): trailer counts only as a line of the message the commit will record; fails closed when unknown. CI green. Before/after reproduced by the EM. The exemption must stay until #81 is merged or closed (its spec change rides the trailer).
+- DESIGN.md refinements PR: drafted in worktree design-ref; opens after WS10b.
