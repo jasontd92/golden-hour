@@ -80,7 +80,7 @@
 	}
 </script>
 
-<Sheet title={timeOff ? timeOffLabels[timeOff.reason] : title} {onclose}>
+<Sheet title={step === 'activity' ? 'What did you do?' : timeOff ? `${timeOffLabels[timeOff.reason]}, for how long?` : title} {onclose}>
 		{#if step === 'reason'}
 			<div class="rows">
 				{#each timeOffReasons as reason (reason)}

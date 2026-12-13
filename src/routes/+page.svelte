@@ -2,7 +2,7 @@
 	import { dayRecords, loggedSessions, trackLoggedSessions } from '#lib/features/log/effects.svelte.ts';
 	import { page } from '$app/state';
 	import DayActions from '#lib/features/log/DayActions.svelte';
-	import NotLogged from '#lib/features/log/NotLogged.svelte';
+	import RecentDays from '#lib/features/log/RecentDays.svelte';
 	import Plan from '#lib/features/plan/Plan.svelte';
 	import SessionView from '#lib/features/today/SessionView.svelte';
 	import Today from '#lib/features/today/Today.svelte';
@@ -23,28 +23,27 @@
 </svelte:head>
 
 <Viewport only="phone" page>
-	<NotLogged plan={data.plan} today={clock.today} />
-	<Today plan={data.plan} today={clock.today} startable={data.startEnabled} logOn={(date) => loggedSessions.on(date)} lastOn={(session) => loggedSessions.lastScores(session, data.lastScores)} markDone={(session, i) => dayRecords.markDone(session, i)} undoMark={(ids) => dayRecords.unmark(ids)}>
-		{#snippet day(date, session)}
-			<div class="phone-day"><DayActions {date} {session} today={clock.today} /></div>
+	<Today plan={data.plan} today={clock.today} stateOn={(date, session) => loggedSessions.state(date, session, clock.today)} logOn={(date) => loggedSessions.on(date)} lastOn={(session) => loggedSessions.lastScores(session, data.lastScores)} markDone={(session, i) => dayRecords.markDone(session, i)} undoMark={(ids) => dayRecords.unmark(ids)}>
+		{#snippet under(date, session)}
+			<DayActions {date} {session} today={clock.today} part="secondary" />
+			<RecentDays plan={data.plan} today={clock.today} />
+		{/snippet}
+		{#snippet dock(date, session)}
+			<DayActions {date} {session} today={clock.today} part="primary" start={data.startEnabled} />
 		{/snippet}
 	</Today>
 </Viewport>
 <Viewport only="desk" page>
 	{#key found}
 	<Plan picked={found.split('~')[0]} plan={data.plan} today={clock.today} logged={loggedSessions.dates} stateOf={(date, session) => loggedSessions.state(date, session, clock.today)}>
-		{#snippet session(session, dayLabel, status)}
-			<SessionView {session} {dayLabel} {status} nested log={loggedSessions.on(session.date)} last={loggedSessions.lastScores(session, data.lastScores)} today={clock.today} markDone={(i) => dayRecords.markDone(session, i)} undoMark={(ids) => dayRecords.unmark(ids)} />
+		{#snippet session(session, dayLabel)}
+			<SessionView {session} {dayLabel} state={loggedSessions.state(session.date, session, clock.today)} nested log={loggedSessions.on(session.date)} last={loggedSessions.lastScores(session, data.lastScores)} today={clock.today} markDone={(i) => dayRecords.markDone(session, i)} undoMark={(ids) => dayRecords.unmark(ids)}>
+				{#snippet under()}<DayActions date={session.date} {session} today={clock.today} />{/snippet}
+			</SessionView>
 		{/snippet}
 		{#snippet actions(date, session)}
-			<DayActions {date} {session} today={clock.today} />
+			{#if !session}<DayActions {date} today={clock.today} />{/if}
 		{/snippet}
 	</Plan>
 	{/key}
 </Viewport>
-
-<style>
-	.phone-day {
-		padding: 0 var(--space-4);
-	}
-</style>

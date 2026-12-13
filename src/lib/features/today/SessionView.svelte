@@ -5,41 +5,59 @@
 	import type { DayLog } from '#lib/domain/log.ts';
 	import { coachNames, sessionMinutes, type PlanSession } from '#lib/domain/plan.ts';
 	import { blockProgress, unloggedRecordable } from '#lib/domain/block-progress.ts';
-	import Button from '#lib/ui/Button.svelte';
+	import { stateLabel, type DayState, type TimeOffReason } from '#lib/domain/time-off.ts';
 	import Disclosure from '#lib/ui/Disclosure.svelte';
+	import Mark, { type MarkKind } from '#lib/ui/Mark.svelte';
 	import ScreenHeader from '#lib/ui/ScreenHeader.svelte';
 	import BlockRow from './BlockRow.svelte';
 
 	let {
 		session,
 		dayLabel,
-		startable = false,
 		nested = false,
-		status,
+		state,
 		log,
 		last = [],
 		today,
-		actions,
+		under,
+		dock,
 		markDone,
 		undoMark
 	}: {
 		session: PlanSession;
 		dayLabel: string;
-		startable?: boolean;
 		nested?: boolean;
-		status?: string;
+		state?: DayState | undefined;
 		log?: DayLog;
 		last?: LastScore[];
 		today?: string;
-		actions?: Snippet;
+		under?: Snippet;
+		dock?: Snippet;
 		markDone?: (blockIndex: number) => Promise<string[]>;
 		undoMark?: (ids: string[]) => Promise<void>;
 	} = $props();
 
-	const rpe = $derived(log?.session ? ` · RPE ${log.session.rpe}` : '');
 	const progress = $derived(log ? blockProgress(session, log) : undefined);
 	const started = $derived(log !== undefined && (log.session !== undefined || log.sets.length > 0));
-	const startLabel = $derived(log?.session ? 'Review' : started ? 'Continue' : 'Start');
+	// why: a started session today has no state of its own yet (dayState reads it as planned), so the header shows it in progress from the log
+	const shown = $derived.by((): { mark: MarkKind; label: string; reason?: TimeOffReason } | undefined => {
+		const label = state && stateLabel(state);
+		switch (state?.kind) {
+			case 'planned':
+				return started ? { mark: 'partial', label: 'In progress' } : undefined;
+			case 'off':
+				return { mark: 'off', label: label ?? '', reason: state.timeOff.reason };
+			case 'done':
+				return { mark: 'done', label: label ?? '' };
+			case 'partly':
+				return { mark: 'partial', label: label ?? '' };
+			case 'notLogged':
+				return { mark: 'open', label: label ?? '' };
+			default:
+				return undefined;
+		}
+	});
+	const hard = $derived(session.blocks.some((b) => b.hard));
 	function markOf(i: number): string | undefined {
 		const p = progress?.[i];
 		if (!p || !started) return undefined;
@@ -56,13 +74,14 @@
 <div class="screen" class:nested>
 	<ScreenHeader kicker={dayLabel} title={session.title} {nested}>
 		{#snippet meta()}
-			<p><span class="num">{sessionMinutes(session)}</span> min{status ? ` · ${status}` : ''}{rpe}</p>
+			<p><span class="num">{sessionMinutes(session)}</span> min{#if shown}{' · '}<span class="state-mark" aria-hidden="true"><Mark kind={shown.mark} reason={shown.reason} /></span>{shown.label}{/if}{#if log?.session}{' · '}RPE <span class="num">{log.session.rpe}</span>{/if}</p>
 			{#each last as score (score.workout)}
 				{@const text = `${(session.tests?.length ?? 0) > 1 ? `${score.name} ` : 'Last '}${score.score} · ${today ? ago(score.date, today) : score.date}`}
 				{#if score.linked}<a class="last" href={resolve('/progress/benchmarks/[id]', { id: score.workout })}>{text}</a>{:else}<p>{text}</p>{/if}
 			{/each}
 		{/snippet}
 	</ScreenHeader>
+	{#if under}<div class="under">{@render under()}</div>{/if}
 	<svelte:element this={nested ? 'div' : 'main'} class="blocks">
 		{#each session.blocks as block, i (i)}
 			<BlockRow {block} blockIndex={i} {log} mark={markOf(i)} group="{uid}-blocks" canMark={canMark(i)} {markDone} {undoMark} />
@@ -74,13 +93,9 @@
 			{#each session.check?.split('\n') ?? [] as line, i (i)}<p class="why-text">{line}</p>{/each}
 			{#if session.signedBy.length > 0}<p class="signed">Signed, {session.signedBy.map((coach) => coachNames[coach]).join(', ')}</p>{/if}
 		</Disclosure>
+		{#if hard && !nested}<p class="key"><span aria-hidden="true"><Mark kind="hard" /></span>Hard effort</p>{/if}
 	</svelte:element>
-	{#if startable}
-		<div class="start">
-			<Button variant="primary" href={resolve('/log/[date]', { date: session.date })}>{startLabel}</Button>
-		</div>
-	{/if}
-	{@render actions?.()}
+	{#if dock}<div class="dock">{@render dock()}</div>{/if}
 </div>
 
 <style>
@@ -135,10 +150,38 @@
 		color: var(--text-primary);
 	}
 
+	.state-mark {
+		margin-right: var(--space-1);
+		display: inline-flex;
+		vertical-align: -2px;
+	}
 
-	.start {
-		padding: var(--space-3) var(--space-4);
+	.under {
+		padding: 0 var(--space-4) var(--space-3);
 		display: flex;
 		flex-direction: column;
+		gap: var(--space-3);
+	}
+
+	.nested .under {
+		padding-inline: 0;
+	}
+
+	.key {
+		margin-top: auto;
+		padding: var(--space-6) var(--space-2) 0;
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		font-size: var(--type-caption);
+	}
+
+	.dock {
+		position: sticky;
+		bottom: calc(var(--tab-bar-height, 0px) + 4px + max(var(--safe-bottom, 0px), 8px));
+		padding: var(--space-3) var(--space-4) 0;
+		display: flex;
+		flex-direction: column;
+		background: linear-gradient(to bottom, transparent, var(--bg-base) var(--space-3));
 	}
 </style>

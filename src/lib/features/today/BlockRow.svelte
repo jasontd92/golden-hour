@@ -27,6 +27,7 @@
 		undoMark?: (ids: string[]) => Promise<void>;
 	} = $props();
 	let marked = $state<string[]>();
+	let markedOutside = $state(false);
 	let busy = false;
 	async function act(work: () => Promise<void>): Promise<void> {
 		if (busy) return;
@@ -37,18 +38,33 @@
 			busy = false;
 		}
 	}
-	const markIt = () => act(async () => {
-		if (markDone) marked = await markDone(blockIndex);
+	const markIt = (outside: boolean) => act(async () => {
+		if (!markDone) return;
+		marked = await markDone(blockIndex);
+		markedOutside = outside;
 	});
 	const undoIt = () => act(async () => {
 		if (marked && undoMark) await undoMark(marked);
 		marked = undefined;
 	});
+	// why: a partly logged block offers Mark done without being opened (DESIGN.md §1.1); Undo stays where the tap was
+	const partial = $derived(mark !== undefined && mark !== 'done');
+	const undoable = $derived(marked !== undefined && marked.length > 0 && undoMark !== undefined);
+	const outside = $derived(undoable ? markedOutside : partial);
 	const lines = $derived(blockLines(block));
 	const ifs = $derived(contingencies(block));
 	const backOffStart = $derived(lines.findIndex((line) => line.at !== undefined && backOffAt(block, line.at.prescriptionIndex)));
 </script>
 
+{#snippet markAction(here: boolean)}
+	{#if undoable}
+		<span class="action"><Button variant="quiet" flush onclick={undoIt}>Undo</Button></span>
+	{:else if canMark && markDone}
+		<span class="action"><Button variant="quiet" flush onclick={() => markIt(here)}>Mark done</Button></span>
+	{/if}
+{/snippet}
+
+<div class="block-row">
 <Disclosure look="row" class="block" name={group}>
 	{#snippet summary()}
 		<span class="name">{block.name}</span>
@@ -83,15 +99,18 @@
 				</div>
 			</Disclosure>
 		{/if}
-		{#if marked?.length && undoMark}
-			<span class="action"><Button variant="quiet" flush onclick={undoIt}>Undo</Button></span>
-		{:else if canMark && markDone}
-			<span class="action"><Button variant="quiet" flush onclick={markIt}>Mark done</Button></span>
-		{/if}
+		{#if !outside}{@render markAction(false)}{/if}
 	</div>
 </Disclosure>
+{#if outside}<div class="outside">{@render markAction(true)}</div>{/if}
+</div>
 
 <style>
+	.outside {
+		padding: 0 var(--space-2);
+		display: flex;
+	}
+
 	.action {
 		align-self: flex-start;
 	}
