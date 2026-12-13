@@ -13,7 +13,8 @@ for (const [path, active] of [
 ] as const) {
 	test(`desktop nav reads Plan and Progress and marks ${active} on ${path}`, async ({ page }) => {
 		await openOn(page, '2026-12-07', path);
-		await expect(nav(page).getByRole('link')).toHaveText(['Plan', 'Progress']);
+		// why: Rules and Sync sit in the nav's end slot as quiet links, not tabs; the tabs are the nav's own links
+		await expect(nav(page).locator(':scope > a')).toHaveText(['Plan', 'Progress']);
 		await expect(nav(page).getByRole('link', { name: active, exact: true })).toHaveAttribute('aria-current', 'page');
 		await expect(nav(page).getByRole('link', { name: active, exact: true }).locator('svg.filled')).toHaveCount(1);
 		await expect(nav(page).locator('svg.filled')).toHaveCount(1);
@@ -37,4 +38,16 @@ test('a pushed screen on desktop has a back control that returns to where it cam
 	await expect(page).toHaveURL(/\/progress\/lifts\/back-squat$/);
 	await page.getByRole('link', { name: 'Back to Lifts' }).click();
 	await expect(page).toHaveURL(/\/progress\/lifts$/);
+});
+
+test('desktop Plan reaches Rules and Sync from quiet links in the nav; Progress does not show Rules (rules out a destination with no path on desktop)', async ({ page }) => {
+	await openOn(page, '2026-12-07', '/');
+	await nav(page).getByRole('link', { name: 'Rules', exact: true }).click();
+	await expect(page).toHaveURL(/\/rules$/);
+	await expect(page.getByRole('heading', { level: 1, name: 'Coming back' })).toBeVisible();
+	await openOn(page, '2026-12-07', '/');
+	await nav(page).getByRole('link', { name: 'Sync', exact: true }).click();
+	await expect(page).toHaveURL(/\/sync$/);
+	await openOn(page, '2026-12-07', '/progress');
+	await expect(nav(page).getByRole('link', { name: 'Rules', exact: true })).toHaveCount(0);
 });

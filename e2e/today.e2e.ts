@@ -241,6 +241,22 @@ test('the Rules page alone lists every section of plan/rules.json, with no All r
 	await captureEvidence(page, testInfo, 'rules');
 });
 
+test('/rules?for=sick opens with "When can I train hard again?" and its conditions in the coach\'s words, above the rule sections, all closed (rules out the prose first, a reworded condition, or a section left open over the answer)', async ({ page }, testInfo) => {
+	await openOn(page, '2026-12-08', '/rules?for=sick');
+	await expect(page.getByRole('heading', { level: 1, name: 'Coming back' })).toBeVisible();
+	const answer = page.getByRole('region', { name: 'When can I train hard again?' });
+	await expect(answer).toBeInViewport();
+	await expect(answer.locator(':scope > ol > li')).toHaveCount(2);
+	await expect(answer.locator(':scope > ol > li').first()).toHaveText('Sick: 24 h with no fever and no symptoms first.');
+	await expect(answer.locator('ol ol > li')).toHaveText(['1-2 days off: the next planned one.', '3-6: day 2.', '7-13: day 4.', '14 or more: day 8.']);
+	const coachText = rules.flatMap((s) => s.lines).join('\n');
+	for (const text of await answer.locator('li').allInnerTexts()) for (const line of text.split('\n')) expect(coachText).toContain(line.trim());
+	const firstSection = page.locator('main details').first();
+	expect((await answer.boundingBox())!.y).toBeLessThan((await firstSection.boundingBox())!.y);
+	await expect(page.locator('main details[open]')).toHaveCount(0);
+	await captureEvidence(page, testInfo, 'rules-for-sick');
+});
+
 for (const [label, reason, runs] of [
 	['Sick', 'sick', ['Runs: sick']],
 	['Hurt', 'hurt', ['Runs: hurt']],

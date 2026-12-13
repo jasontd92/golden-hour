@@ -90,6 +90,11 @@ test('a bad distance holds Save with its reason, and a run saves on RPE alone (r
 	expect(stored?.record).not.toHaveProperty('run');
 });
 
+test('the Distance field names its unit to assistive tech: "Distance in miles" (rules out a unit only drawn beside the field)', async ({ page }) => {
+	await openOn(page, longRun, `/log/${longRun}`);
+	await expect(distance(page)).toHaveAccessibleName('Distance in miles');
+});
+
 test('a day without a run block shows no run fields (rules out distance and time on a lifting day)', async ({ page }) => {
 	await openOn(page, '2026-12-01', '/log/2026-12-01');
 	await expect(page.getByRole('button', { name: 'Done' })).toBeVisible();

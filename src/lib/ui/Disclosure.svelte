@@ -70,6 +70,10 @@
 		gap: var(--space-3);
 	}
 
+	.row > summary > .chevron {
+		margin-left: auto;
+	}
+
 	.quiet > summary {
 		width: fit-content;
 		min-height: 44px;

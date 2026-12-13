@@ -100,7 +100,7 @@
 <div class="screen">
 	<header>
 		<span class="lead">
-			<a class="back" href={resolve('/')} aria-label="Back to today">
+			<a class="back" href={resolve('/')} aria-label="Back to Today">
 				<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"></path></svg>
 			</a>
 			{#if sync}<a class="sync" href={resolve('/sync')}><Mark kind="sync" label={sync.label} failed={sync.failed} /></a>{/if}
@@ -147,7 +147,7 @@
 						{#if flow.asksForRun}
 							<div class="run-fields" data-testid="run-fields">
 								<div class="field">
-									<label for="run-distance">Distance</label>
+									<label for="run-distance">Distance<span class="visually-hidden"> in miles</span></label>
 									<span class="with-unit">
 										<input
 											id="run-distance"

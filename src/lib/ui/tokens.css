@@ -95,6 +95,13 @@ summary,
 [role='tab'] {
 	font: inherit;
 	color: inherit;
+}
+
+button,
+summary,
+[role='button'],
+[role='tab'],
+.pressable {
 	user-select: none;
 	-webkit-user-select: none;
 	touch-action: manipulation;
@@ -104,7 +111,8 @@ summary,
 button:active,
 summary:active,
 [role='button']:active,
-[role='tab']:active {
+[role='tab']:active,
+.pressable:active {
 	transform: scale(0.97);
 }
 

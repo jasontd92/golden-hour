@@ -92,8 +92,10 @@
 	.glass {
 		--icon-size: 18px;
 		position: absolute;
-		top: 13px;
-		left: var(--space-3);
+		top: 0;
+		bottom: 0;
+		left: var(--space-2);
+		margin: auto 0;
 		color: var(--text-muted);
 		pointer-events: none;
 	}
@@ -101,7 +103,7 @@
 	input {
 		width: 132px;
 		height: 44px;
-		padding: 0 var(--space-3) 0 36px;
+		padding: 0 var(--space-3) 0 var(--space-8);
 		border: 1px solid var(--border-glass);
 		border-radius: var(--radius-md);
 		background: var(--bg-glass);
