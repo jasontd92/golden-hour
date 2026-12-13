@@ -35,3 +35,6 @@ Found during the sprint. Each one sharpens a rule; none relaxes one. Proposed to
 | 29 | WS8 | §4 / §7 | (no trend component) | Add Trend: sparkline, up = better, latest point dotted, text alternative names the direction; a chart, not a state mark. | So later screens reuse it rather than invent arrows or colour. |
 | 30 | WS8 | §9 | relative time for the recent past | "A value with no known date shows 'Undated' where its recency would be." | Most lift bests have no date. |
 | 31 | WS8 verify | §7 Row | "Rows that navigate show a chevron on phone" | "On desktop, a Row that leaves the page (vs selecting into the pane) also shows a chevron." | Desktop All rows looked like pane-select rows. |
+| 32 | WS3 | §3 rules (back) | "a back control at its top left that returns to where it came from" | "…a chevron followed by the name of the screen it returns to. Opened from outside the app, it returns to its parent tab." | Names the target (principle 3) and defines cold loads. |
+| 33 | WS3 | §3 rules (search) | "Search sits in the same place on every screen" | "…a fixed slot: top right of the phone header bar; the end of the desktop nav bar." | States where "the same place" is. |
+| 34 | WS3 | §3 table (Sync) | "pushed from the sync mark" | "Its parent tab is the tab it was opened from." | The glyph can appear on any screen. |

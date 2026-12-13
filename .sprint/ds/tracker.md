@@ -11,7 +11,7 @@
 - **Open PRs**: none
 - **Live worktrees**: none
 - **Merged + verified**: WS0, WS1, WS2, WS4, WS5+WS5b, WS8
-- **Live subagents**: ws3-impl, ws6-impl, ws9-impl
+- **Live subagents**: ws6-impl, ws9-impl, ws10-impl, ws3-verify
 - **Next chunk**: WS6 after WS4; WS9 when a lane frees
 
 ## §2 CEO directives (durable — read every iteration)
@@ -109,7 +109,13 @@ Explicitly cut: oracle sessions, mutation testing, new property tests for UI. Do
 - Not adopted (later chunks): WeekSummary `<dl>`, LogSet session top bar.
 - Spec errors: `today` listed as a Mark kind; `.strong`/LogSet `.secondary` matched no §7 variant.
 - **VERIFIER VERDICT**: PASS WITH FINDINGS — 6/6 met; #70 main CI 49071999318 success. [Low] Rules disclosure chevrons sit after the label, elsewhere at the right edge (§7) → WS10. [Low] Row press `scale(0.98)` vs §8 0.97 → WS10.
-### WS3 — navigation and search — NOT STARTED
+### WS3 — navigation and search — MERGED, verifying
+- PR: #72 → squash `7041cd3`; PR CI 49116885216 green on f3dd8f9; main CI 49117807608 in progress at handoff
+- Tests: unit 2153/2153; full e2e:local 366 pass / 4 skip; new navigation(.desktop).e2e.ts; flaky search-back test fixed by waiting for results (6/6)
+- Decisions: phone route stays /week, tab label Plan; one TabBar (`view` phone|desk), filled icon + indicator pill; inline SVG sprite in app.html; layout owns one fixed top slot (back on pushed screens, search field on tab roots; desktop search at end of nav); back = history-aware via trail.svelte.ts, labelled with the previous page's title, cold load → parent tab; Sync highlights the tab it came from; ScreenHeader `back` prop removed.
+- Spec errors: search in ScreenHeader trailing slot squeezed titles → layout-level slot; Today had no search before.
+- Gotcha: bundle-budget (first-load JS 97,000 gzip) went red twice; trimmed to ~96.8 kB in CI, ~190 bytes headroom. PM opened ceo-review PR #78 (→ 100,000) for the CEO; EMs told not to touch the budget.
+
 ### WS4 — Today, day view and day actions — VERIFIED
 - PR: #73 → squash `0896dd0`; PR CI 49088428187 green on ba75e05; main CI 49089099711 in progress at handoff
 - Tests: unit 2128/2128; e2e day-state (new), today, mark-done, log, session-ux, late-note, plan.desktop, mark-done.desktop, week (81/81 on re-run of the 3 failing specs)
@@ -141,5 +147,5 @@ Explicitly cut: oracle sessions, mutation testing, new property tests for UI. Do
 - **VERIFIER VERDICT**: PASS WITH FINDINGS — 5/5 met; main CI 49115864994 success. No-trend on lifts confirmed honest (data/normalized/lifts.json). [Low] sparklines shift with value width, no fixed column → WS10. [Low] desktop All rows look like pane-select rows but leave the page → refinement #31. Out of scope → WS3: phone detail lacks back control; tabs Today/Week/Progress vs desktop Plan/Progress; bare-word Search. Target never shows: `evolutionTargets` is empty (pre-existing, data).
 
 ### WS9 — run-logging fields — IN PROGRESS (ws9-impl)
-### WS10 — Rules, Sync and polish — NOT STARTED
+### WS10 — Rules, Sync and polish — IN PROGRESS (ws10-impl)
 ### WS-close — NOT STARTED
