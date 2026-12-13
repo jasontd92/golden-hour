@@ -1,0 +1,6 @@
+{
+	"at": "2026-12-13T23:42:43.120Z",
+	"by": "guard",
+	"result": "blocked",
+	"detail": "only the oracle session (ROLE=oracle) may write the \"Verified-by: oracle\" trailer"
+}
