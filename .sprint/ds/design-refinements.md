@@ -5,7 +5,7 @@ Found during the sprint. Each one sharpens a rule; none relaxes one. Proposed to
 | # | Found in | DESIGN.md section | Today it says | Proposed | Why |
 |---|---|---|---|---|---|
 | 1 | Stage 0 | §3 rules | "Phone tabs and desktop nav use identical labels." | "Destinations both devices have use identical labels. Desktop has no Today tab: Today is Plan's default selection." | The destinations table already puts Today inside Plan on desktop; the rule contradicted it. |
-| 2 | Stage 0 | §4 Day | done = "session saved" | (pending WS6) | Code defines done as every planned set logged; the two must agree. |
+| 2 | Stage 0 / WS6 | §4 Day | done = "session saved" | done: "session saved, on any date; a saved session with blocks unlogged is still done and its blocks show n/total." in progress: "any set logged and no session save, on any date; there is no separate partly-done state." In-progress secondary: "Mark done, per block (no Time off or Add activity)." | Code defined done as every planned set logged; WS6 adopted saved. |
 | 3 | WS1 | §6 Type | `16 px inputs` as a bullet | Add `--type-input` (16) as a row in the type table. | It is a named token like the others. |
 | 4 | WS1 | §6 Spacing | "a 4 px grid (4, 8, …)" | Name the tokens (`--space-N`, N = px ÷ 4) and state that off-grid spacing is a defect; extend the token check to padding/margin/gap once the sweep is done. | 75 off-grid literals remain with no rule either way. |
 | 5 | WS1 | §6 Radius | "A radius never exceeds half its shape's height." | "…except `--radius-pill`, which is the full-round shape." | Pills exceed half the height by definition. |
@@ -44,3 +44,4 @@ Found during the sprint. Each one sharpens a rule; none relaxes one. Proposed to
 | 38 | WS10 | §3 table | destination "Rules" | Name it once: either the destination is "Coming back" everywhere, or the page and link read "Rules". | The page and time-off link say "Coming back"; Plan's entry and desktop nav say "Rules". |
 | 39 | WS10 | §4 Sync | "one sync glyph in the current screen's header" | "…in the layout's top slot on phone and the nav's end on desktop." | Most screen headers have no trailing slot. |
 | 40 | WS9 verify | §1.9 vs §7 Button | errors "beside the thing that failed"; disabled primary "says why" | Either: "In Session mode a field's error shows on the primary's reserved reason line, with the field bordered in `--attention`", or require the message beside the field. | "Fix the score/distance/duration" all use the reason line above Save. |
+| 41 | WS6 | §3 Plan (phone) | "step through weeks" | "‹ Week N-1 · This week · Week N+1 › under the header; URL /week?w=N; an unavailable step is absent but keeps its slot." | Records the control pattern and its §1.2/§1.8 reconciliation. |

@@ -11,7 +11,7 @@
 - **Open PRs**: none
 - **Live worktrees**: none
 - **Merged + verified**: WS0, WS1, WS2, WS4, WS3, WS5+WS5b, WS8, WS9
-- **Live subagents**: ws6-impl (ws10-impl parked on #78)
+- **Live subagents**: ws7-impl, ws6-verify (ws10-impl parked on #78)
 - **Next chunk**: WS6 after WS4; WS9 when a lane frees
 
 ## §2 CEO directives (durable — read every iteration)
@@ -138,8 +138,12 @@ Explicitly cut: oracle sessions, mutation testing, new property tests for UI. Do
 - Decisions: kicker `<weekdayShort> · <session title>` caption/muted, step title now text-primary 600; Finish = shared quiet Button every step (button before Save, link to Today after); Button `.quiet:disabled` opacity 0.5; saved footer = reserved reason line, primary Done → /, quiet Add a note + Undo; nextLabel carries lb on every loaded label; rest bar `--space-1` height, spans the digits; `250ms linear` kept with why comment.
 - Leftover: Today/desktop set lines ("3 × 5 at 90") have no unit — different formatter → WS10.
 - **VERIFIER VERDICT**: PASS WITH FINDINGS — 6/6 met, WS5 criteria still hold; main CI 49091309663 success. [Low] saved-session meta "RPE 8· 5:10" missing a space → WS10. [Medium] run step coach text asks for miles/minutes/pace the screen can't take (§1.10) → WS9 (already planned). Undo hover colour at desktop = fine-pointer hover, not a defect.
-### WS6 — Week and day states — IN PROGRESS (ws6-impl)
-### WS7 — desktop plan — NOT STARTED
+### WS6 — Week and day states — MERGED, verifying
+- PR: #76 → squash `4144276`; PR CI 49122602780 green on 970928a; main CI 49123556121 in progress at handoff
+- Tests: unit 2164/2164; e2e week, day-state, today, log, plan.desktop, mark-done(.desktop), pwa 174 pass
+- Decisions: done = session saved (any date, even with blocks unlogged); in progress = ≥1 set, no save, any date ("partly" merged into `inProgress`: one mark, one word); all sets logged but unsaved = in progress; in-progress offers no Time off/Add activity; WS4 SessionView override removed; Week rows draw Mark (done/partial/open/off glyph, no reason word; aria-label carries it); today gets the accent outline; stepping row `‹ Week N-1 · This week · Week N+1 ›` under the header, links to /week?w=N, absent control keeps its slot; ?w read after hydration (prerendered), clamped; kicker "<range> · <phase>".
+
+### WS7 — desktop plan — IN PROGRESS (ws7-impl)
 ### WS8 — Progress — VERIFIED
 - PR: #75 → squash `df1a61e`; PR CI green on 2cfc17d; main CI 49115864994 in progress at handoff
 - Tests: unit 2139/2139; e2e progress (24/24 second run), plan.desktop, fixed-ui, last-score (+desktop)
