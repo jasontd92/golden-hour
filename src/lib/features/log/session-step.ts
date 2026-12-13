@@ -1,4 +1,4 @@
-import { maxRunMiles, maxRunSeconds, type RunLog, type SessionScore } from '#lib/domain/log.ts';
+import { maxRunMiles, maxRunSeconds, maxSplitSeconds, type RunLog, type SessionScore, type Splits } from '#lib/domain/log.ts';
 import { isContingency, type PlanSession } from '#lib/domain/plan.ts';
 import { formatScore, parseScore } from '#lib/domain/score.ts';
 
@@ -110,3 +110,31 @@ export function readRun(distance: string, time: string): RunLog | undefined | 'i
 	if (distanceMi === undefined && seconds === undefined) return undefined;
 	return { ...(distanceMi === undefined ? {} : { distanceMi }), ...(seconds === undefined ? {} : { seconds }) };
 }
+
+// why: the Mile and 10k tests ask for each split (DESIGN.md §1.10): every 400 of the mile, every whole mile of the 10k
+const splitLabels: Record<string, string[]> = {
+	'mile-time-trial': ['Lap 1', 'Lap 2', 'Lap 3', 'Lap 4'],
+	'run-10k': ['Mile 1', 'Mile 2', 'Mile 3', 'Mile 4', 'Mile 5', 'Mile 6']
+};
+
+export const splitsFor = (session: PlanSession): string[] => session.tests?.flatMap((test) => splitLabels[test] ?? []) ?? [];
+
+const split = /^(\d{1,2}):([0-5]\d)$/;
+
+export function readSplit(text: string): number | undefined | 'invalid' {
+	const trimmed = text.trim();
+	if (!trimmed) return undefined;
+	const match = split.exec(trimmed);
+	if (!match) return 'invalid';
+	const total = Number(match[1]) * 60 + Number(match[2]);
+	return total > 0 && total <= maxSplitSeconds ? total : 'invalid';
+}
+
+export function readSplits(texts: readonly string[]): Splits | undefined | 'invalid' {
+	const splits = texts.map(readSplit);
+	if (splits.includes('invalid')) return 'invalid';
+	const times = splits.map((s) => (s === undefined || s === 'invalid' ? null : s));
+	return times.some((s) => s !== null) ? times : undefined;
+}
+
+export const splitsText = (splits: Splits): string[] => splits.map((s) => (s === null ? '' : durationText(s)));

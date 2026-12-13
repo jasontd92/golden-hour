@@ -2,7 +2,7 @@ import type { LogRecord, RunLog, SessionRecord } from '#lib/domain/log.ts';
 import type { PlanSession, SessionId } from '#lib/domain/plan.ts';
 import { newLogEntry, newSessionLog } from './entry.ts';
 import { wallClock, type Rest } from './rest.ts';
-import { asksForRun, durationText, readDistance, readDuration, readRun, readScore, scoredPrescription, scoreText, type ScoredPrescription } from './session-step.ts';
+import { asksForRun, durationText, readDistance, readDuration, readRun, readScore, readSplit, readSplits, scoredPrescription, scoreText, splitsFor, splitsText, type ScoredPrescription } from './session-step.ts';
 import { canSkip, loggedAt, logSteps, nextLabel, passedOver, type LogStep } from './steps.ts';
 import type { LogStore } from './store.ts';
 
@@ -32,6 +32,7 @@ export class LogFlow {
 	score = $state('');
 	distance = $state('');
 	duration = $state('');
+	splits = $state<string[]>([]);
 	savedSession = $state<SessionRecord | undefined>();
 	ready = $state(false);
 	readonly sessionDate: string;
@@ -39,6 +40,7 @@ export class LogFlow {
 	readonly steps: readonly LogStep[];
 	readonly #scored: ScoredPrescription | undefined;
 	readonly asksForRun: boolean;
+	readonly splitLabels: string[];
 	capped = $state(false);
 	readonly #deps: FlowDeps;
 	#busy = false;
@@ -50,6 +52,8 @@ export class LogFlow {
 		this.steps = logSteps(session);
 		this.#scored = scoredPrescription(session);
 		this.asksForRun = asksForRun(session);
+		this.splitLabels = splitsFor(session);
+		this.splits = this.splitLabels.map(() => '');
 		this.#deps = deps;
 		this.#show(0);
 	}
@@ -95,6 +99,14 @@ export class LogFlow {
 		return this.asksForRun && readDistance(this.distance) === 'invalid';
 	}
 
+	splitInvalid(index: number): boolean {
+		return readSplit(this.splits[index] ?? '') === 'invalid';
+	}
+
+	get splitsInvalid(): boolean {
+		return readSplits(this.splits) === 'invalid';
+	}
+
 	get durationInvalid(): boolean {
 		return this.asksForRun && readDuration(this.duration) === 'invalid';
 	}
@@ -115,6 +127,7 @@ export class LogFlow {
 		this.score = '';
 		this.distance = '';
 		this.duration = '';
+		this.splits = this.splitLabels.map(() => '');
 	}
 
 	#showSession(existing = this.#existing): void {
@@ -125,6 +138,7 @@ export class LogFlow {
 		this.score = existing?.score ? scoreText(existing.score) : '';
 		this.distance = existing?.run?.distanceMi === undefined ? '' : String(existing.run.distanceMi);
 		this.duration = existing?.run?.seconds === undefined ? '' : durationText(existing.run.seconds);
+		this.splits = this.splitLabels.map((_, i) => (existing?.splits ? (splitsText(existing.splits)[i] ?? '') : ''));
 		this.note = existing?.note ?? '';
 	}
 
@@ -236,7 +250,8 @@ export class LogFlow {
 		const score = this.scored ? readScore(this.score, this.scored) : undefined;
 		const rpe = this.sessionRpe;
 		const run = this.run;
-		if (this.savedSession || score === 'invalid' || run === 'invalid' || rpe === undefined) return;
+		const splits = readSplits(this.splits);
+		if (this.savedSession || score === 'invalid' || run === 'invalid' || splits === 'invalid' || rpe === undefined) return;
 		await this.#guarded(async () => {
 			const note = this.note.trim();
 			const sessionLog = newSessionLog(
@@ -246,6 +261,7 @@ export class LogFlow {
 					rpe,
 					...(score ? { score } : {}),
 					...(run ? { run } : {}),
+					...(splits ? { splits } : {}),
 					...(note ? { note } : {})
 				},
 				this.#deps.deviceId(),

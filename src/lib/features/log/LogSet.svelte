@@ -17,7 +17,7 @@
 	import { LogFlow, sessionStepLabel } from './flow.svelte.ts';
 	import { localLog } from './local.ts';
 	import { formatRest, rememberedRest, rememberRest } from './rest.ts';
-	import { clockDigits, durationDigits, durationText, paceText, rpeScale, runLines, scoreField, scoreText } from './session-step.ts';
+	import { clockDigits, durationDigits, durationText, paceText, rpeScale, runLines, scoreField, scoreText, splitsText } from './session-step.ts';
 	import { canSkip, offTarget, repRange, stepTitle } from './steps.ts';
 
 	let { session, last = [], today }: { session: PlanSession; last?: LastScore[]; today: string } = $props();
@@ -70,7 +70,7 @@
 	});
 	// why: DESIGN.md §7, a disabled primary says why when the reason is not obvious
 	const sessionWhy = $derived(
-		flow.scoreInvalid ? 'Fix the score' : flow.distanceInvalid ? 'Fix the distance' : flow.durationInvalid ? 'Fix the duration' : flow.sessionRpe === undefined ? 'Pick an RPE' : undefined
+		flow.scoreInvalid ? 'Fix the score' : flow.distanceInvalid ? 'Fix the distance' : flow.durationInvalid ? 'Fix the duration' : flow.splitsInvalid ? 'Fix the splits' : flow.sessionRpe === undefined ? 'Pick an RPE' : undefined
 	);
 	const pace = $derived.by(() => {
 		const run = flow.run;
@@ -88,6 +88,12 @@
 		const input = event.currentTarget;
 		input.value = durationDigits(input.value);
 		flow.duration = input.value;
+	}
+
+	function typeSplit(index: number, event: Event & { currentTarget: HTMLInputElement }) {
+		const input = event.currentTarget;
+		input.value = clockDigits(input.value);
+		flow.splits[index] = input.value;
 	}
 
 	async function done() {
@@ -130,6 +136,11 @@
 				<div class="swap saved" data-testid="saved">
 					<div class="saved-reps">Session saved</div>
 					<div class="estimate">RPE <span class="num">{saved.rpe}</span>{#if saved.score}&nbsp;·&nbsp;<span class="num">{scoreText(saved.score)}</span>{/if}</div>
+					{#if saved.splits}
+						<div class="estimate split-summary" data-testid="split-summary" aria-label="Splits">
+							{#each splitsText(saved.splits) as time, i (i)}{#if i > 0}&nbsp;·&nbsp;{/if}<span class="num">{time || '–'}</span>{/each}
+						</div>
+					{/if}
 					{#if saved.run}
 						<div class="estimate run-summary" data-testid="run-summary">
 							{#if saved.run.distanceMi !== undefined}<span class="num">{saved.run.distanceMi}</span>&nbsp;mi{/if}{#if saved.run.distanceMi !== undefined && saved.run.seconds !== undefined}&nbsp;·&nbsp;{/if}{#if saved.run.seconds !== undefined}<span class="num">{durationText(saved.run.seconds)}</span>{/if}{#if savedPace}&nbsp;·&nbsp;<span class="num">{savedPace}</span>&nbsp;min/mi{/if}
@@ -200,6 +211,27 @@
 							{#if flow.scoreInvalid}<p class="hint" id="score-hint">{field.hint}</p>{/if}
 							{#if session.tests?.length === 1 && last[0] && !flow.capped}<p class="hint last">Last {last[0].score} · {ago(last[0].date, today)}</p>{/if}
 							{#if flow.canCap}<Button variant="quiet" aria-pressed={flow.capped} onclick={() => flow.toggleCap()}>{flow.capped ? 'Finished' : 'Hit the cap'}</Button>{/if}
+						{/if}
+						{#if flow.splitLabels.length > 0}
+							<fieldset class="splits" data-testid="splits" style:--columns={flow.splitLabels.length <= 4 ? flow.splitLabels.length : 3}>
+								<legend>Splits</legend>
+								{#each flow.splitLabels as name, i (name)}
+									<label class="field">
+										<span>{name}</span>
+										<input
+											class="num"
+											type="text"
+											inputmode="numeric"
+											autocomplete="off"
+											placeholder="0:00"
+											value={flow.splits[i]}
+											aria-invalid={flow.splitInvalid(i)}
+											aria-describedby={flow.splitInvalid(i) ? 'save-why' : undefined}
+											oninput={(event) => typeSplit(i, event)}
+										/>
+									</label>
+								{/each}
+							</fieldset>
 						{/if}
 						{#if askRpe}
 							<div class="whole-day">
@@ -543,6 +575,30 @@
 		display: flex;
 		align-items: baseline;
 		gap: var(--space-1);
+	}
+
+	.splits {
+		display: grid;
+		grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+		gap: var(--space-3);
+		width: 100%;
+		max-width: 400px;
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+
+	.splits legend {
+		width: 100%;
+		margin-bottom: var(--space-2);
+		padding: 0;
+		text-align: center;
+		font-size: var(--type-caption);
+		color: var(--text-muted);
+	}
+
+	.splits input {
+		width: 100%;
 	}
 
 	.field input,
