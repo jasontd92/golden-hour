@@ -2,6 +2,7 @@
 	import type { DayLog } from '#lib/domain/log.ts';
 	import type { Block } from '#lib/domain/plan.ts';
 	import Button from '#lib/ui/Button.svelte';
+	import Disclosure from '#lib/ui/Disclosure.svelte';
 	import Mark from '#lib/ui/Mark.svelte';
 	import { backOffAt } from '#lib/domain/block-progress.ts';
 	import { blockLines, contingencies, loggedText } from './prescription-lines.ts';
@@ -48,8 +49,8 @@
 	const backOffStart = $derived(lines.findIndex((line) => line.at !== undefined && backOffAt(block, line.at.prescriptionIndex)));
 </script>
 
-<details class="block" name={group}>
-	<summary>
+<Disclosure look="row" class="block" name={group}>
+	{#snippet summary()}
 		<span class="name">{block.name}</span>
 		{#if block.hard}<Mark kind="hard" />{/if}
 		{#if mark === 'done'}
@@ -59,7 +60,7 @@
 		{:else}
 			<span class="minutes num">{block.minutes}</span>
 		{/if}
-	</summary>
+	{/snippet}
 	<div class="lines">
 		{#each lines as line, i (i)}
 			{#if i === backOffStart}<p class="group-label">Back-off</p>{/if}
@@ -74,13 +75,13 @@
 			{/if}
 		{/each}
 		{#if block.detail?.length || ifs.length}
-			<details class="more">
-				<summary>More</summary>
+			<Disclosure class="more" flush>
+				{#snippet summary()}More{/snippet}
 				<div class="parts">
 					{#each ifs as text, i (i)}<p class="quiet">{text}</p>{/each}
 					{#each block.detail ?? [] as part, i (i)}<p class="quiet"><strong>{part.label}.</strong> {part.text}</p>{/each}
 				</div>
-			</details>
+			</Disclosure>
 		{/if}
 		{#if marked?.length && undoMark}
 			<span class="action"><Button variant="quiet" flush onclick={undoIt}>Undo</Button></span>
@@ -88,19 +89,9 @@
 			<span class="action"><Button variant="quiet" flush onclick={markIt}>Mark done</Button></span>
 		{/if}
 	</div>
-</details>
+</Disclosure>
 
 <style>
-	.more summary {
-		min-height: 44px;
-		padding: 0;
-		display: flex;
-		align-items: center;
-		border: 0;
-		color: var(--text-muted);
-		font-size: var(--type-secondary);
-	}
-
 	.action {
 		align-self: flex-start;
 	}
@@ -108,37 +99,16 @@
 	.parts {
 		display: flex;
 		flex-direction: column;
-		gap: 10px;
+		gap: var(--space-3);
 	}
 
 	.parts p {
 		font-size: var(--type-secondary);
 	}
 
-	.more strong {
+	.parts strong {
 		font-weight: 500;
 		color: var(--text-primary);
-	}
-
-	.block {
-		border-top: 1px solid var(--border-glass);
-	}
-
-	summary {
-		min-height: 60px;
-		padding: 0 var(--space-2);
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		background: transparent;
-		border: 0;
-		list-style: none;
-		font-size: var(--type-body);
-		text-align: left;
-	}
-
-	summary::-webkit-details-marker {
-		display: none;
 	}
 
 	.name {
@@ -158,21 +128,10 @@
 	}
 
 	.lines {
-		padding: 0 8px 18px;
+		padding: 0 var(--space-2) var(--space-4);
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
-	}
-
-	[open] .lines {
-		animation: reveal 200ms var(--ease-out);
-	}
-
-	@keyframes reveal {
-		from {
-			opacity: 0;
-			translate: 0 -4px;
-		}
 	}
 
 	p {
@@ -202,11 +161,5 @@
 
 	.strong {
 		font-weight: 600;
-	}
-
-	@media (hover: hover) and (pointer: fine) {
-		summary:hover {
-			background: var(--bg-glass);
-		}
 	}
 </style>

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { ProgressRow } from '#lib/domain/progress.ts';
+	import ScreenHeader from '#lib/ui/ScreenHeader.svelte';
 	import ProgressRows from './ProgressRows.svelte';
 
 	let {
@@ -10,9 +11,7 @@
 	}: { benchmarks: ProgressRow[]; lifts: ProgressRow[]; benchmarkCount: number; liftCount: number } = $props();
 </script>
 
-<header>
-	<h1>Progress</h1>
-</header>
+<ScreenHeader title="Progress" />
 <main>
 	<section aria-label="Benchmarks">
 		<h2>Benchmarks</h2>
@@ -25,15 +24,6 @@
 </main>
 
 <style>
-	header {
-		padding: 24px 24px 20px;
-	}
-
-	h1 {
-		font-size: var(--type-title-1);
-		line-height: 1.08;
-	}
-
 	main {
 		display: flex;
 		flex-direction: column;

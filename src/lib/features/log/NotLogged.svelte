@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { addDays, monthDay, weekdayShort } from '#lib/domain/calendar.ts';
 	import type { PlanSession } from '#lib/domain/plan.ts';
+	import Disclosure from '#lib/ui/Disclosure.svelte';
 	import DayActions from './DayActions.svelte';
 	import { loggedSessions } from './effects.svelte.ts';
 
@@ -15,32 +16,22 @@
 </script>
 
 {#if loggedSessions.loaded && open.length > 0}
-	<details>
-		<summary>{days} not logged</summary>
-		{#each open as session (session.date)}
-			<p>{weekdayShort(session.date)} {monthDay(session.date)} · {session.title}</p>
-			<DayActions date={session.date} {session} {today} />
-		{/each}
-	</details>
+	<div class="not-logged">
+		<Disclosure>
+			{#snippet summary()}{days} not logged{/snippet}
+			{#each open as session (session.date)}
+				<p>{weekdayShort(session.date)} {monthDay(session.date)} · {session.title}</p>
+				<DayActions date={session.date} {session} {today} />
+			{/each}
+		</Disclosure>
+	</div>
 {/if}
 
 <style>
-	details {
+	.not-logged {
 		padding: var(--space-3) var(--space-4) 0;
 		font-size: var(--type-secondary);
 		color: var(--text-muted);
-	}
-
-	summary {
-		padding: 0 var(--space-2);
-		min-height: 44px;
-		display: flex;
-		align-items: center;
-		list-style: none;
-	}
-
-	summary::-webkit-details-marker {
-		display: none;
 	}
 
 	p {

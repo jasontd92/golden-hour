@@ -5,6 +5,7 @@
 	import type { DayLog } from '#lib/domain/log.ts';
 	import type { PlanSession } from '#lib/domain/plan.ts';
 	import { pickToday } from '#lib/domain/schedule.ts';
+	import ScreenHeader from '#lib/ui/ScreenHeader.svelte';
 	import SessionView from './SessionView.svelte';
 
 	let {
@@ -47,29 +48,7 @@
 		</SessionView>
 	{/key}
 {:else}
-	<header>
-		<p>{weekdayName(pick.date)}</p>
-		<h1>Rest</h1>
-	</header>
+	<ScreenHeader kicker={weekdayName(pick.date)} title="Rest" />
 	{@render day?.(pick.date, undefined)}
 {/if}
 
-<style>
-	header {
-		padding: 24px 24px 28px;
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-	}
-
-	p {
-		margin: 0;
-		font-size: var(--type-secondary);
-		color: var(--text-muted);
-	}
-
-	h1 {
-		font-size: var(--type-title-1);
-		line-height: 1.08;
-	}
-</style>

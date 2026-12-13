@@ -4,6 +4,8 @@
 	import { isHardSession, planWeeks, type PlanSession } from '#lib/domain/plan.ts';
 	import { weekView } from '#lib/domain/schedule.ts';
 	import Mark from '#lib/ui/Mark.svelte';
+	import Row from '#lib/ui/Row.svelte';
+	import ScreenHeader from '#lib/ui/ScreenHeader.svelte';
 
 	let {
 		plan,
@@ -15,26 +17,28 @@
 </script>
 
 {#if view}
-	<header>
-		<p>{dateRange(view.days[0]?.date ?? '', view.days.at(-1)?.date ?? '')}</p>
-		<h1>Week {view.week} <span>of {planWeeks}</span></h1>
-	</header>
+	<ScreenHeader kicker={dateRange(view.days[0]?.date ?? '', view.days.at(-1)?.date ?? '')}>
+		{#snippet title()}Week {view.week} <span class="of">of {planWeeks}</span>{/snippet}
+	</ScreenHeader>
 	<main>
 		{#each view.days as day (day.date)}
 			{@const current = day.date === highlighted}
 			{@const state = mark?.(day.date, day.session)}
 			{#if day.session}
-				<a class="row" class:current href={current ? resolve('/') : resolve('/day/[date]', { date: day.date })} aria-current={current ? 'date' : undefined}>
-					<span class="day">{weekdayShort(day.date)}</span>
-					<span class="title">{day.session.title}</span>
-					{#if state}<span class="state">{state}</span>{/if}
-					{#if isHardSession(day.session)}<Mark kind="hard" />{/if}
-				</a>
+				{@const session = day.session}
+				<Row tall href={current ? resolve('/') : resolve('/day/[date]', { date: day.date })} current={current ? 'date' : undefined}>
+					<span class="day" class:current>{weekdayShort(day.date)}</span>
+					<span class="title" class:current>{session.title}</span>
+					{#snippet marks()}
+						{#if state}<span class="state">{state}</span>{/if}
+						{#if isHardSession(session)}<Mark kind="hard" />{/if}
+					{/snippet}
+				</Row>
 			{:else}
-				<div class="row rest" class:current aria-current={current ? 'date' : undefined}>
-					<span class="day">{weekdayShort(day.date)}</span>
-					<span class="title">Rest</span>
-				</div>
+				<Row tall muted current={current ? 'date' : undefined}>
+					<span class="day" class:current>{weekdayShort(day.date)}</span>
+					<span class="title" class:current>Rest</span>
+				</Row>
 			{/if}
 		{/each}
 	</main>
@@ -46,25 +50,7 @@
 		color: var(--text-muted);
 	}
 
-	header {
-		padding: 24px 24px 28px;
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-	}
-
-	header p {
-		margin: 0;
-		font-size: var(--type-secondary);
-		color: var(--text-muted);
-	}
-
-	h1 {
-		font-size: var(--type-title-1);
-		line-height: 1.08;
-	}
-
-	h1 span {
+	.of {
 		color: var(--text-muted);
 		font-weight: 600;
 	}
@@ -75,30 +61,8 @@
 		flex-direction: column;
 	}
 
-	.row {
-		display: flex;
-		align-items: center;
-		gap: 14px;
-		min-height: 64px;
-		padding: 0 var(--space-2);
-		border-top: 1px solid var(--border-glass);
-		color: inherit;
-		text-decoration: none;
-	}
-
-	.row:last-child {
+	main > :global(.row:last-child) {
 		border-bottom: 1px solid var(--border-glass);
-	}
-
-	a.row {
-		user-select: none;
-		-webkit-user-select: none;
-		touch-action: manipulation;
-		transition: transform var(--press-duration) var(--ease-out);
-	}
-
-	a.row:active {
-		transform: scale(0.98);
 	}
 
 	.day {
@@ -112,22 +76,12 @@
 		font-size: var(--type-body);
 	}
 
-	.current .day {
+	.day.current {
 		color: var(--accent);
 		font-weight: 600;
 	}
 
-	.current .title {
+	.title.current {
 		font-weight: 600;
-	}
-
-	.rest .title {
-		color: var(--text-muted);
-	}
-
-	@media (hover: hover) and (pointer: fine) {
-		a.row:hover {
-			background: var(--bg-glass);
-		}
 	}
 </style>

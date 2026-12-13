@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Button from '#lib/ui/Button.svelte';
+	import ScreenHeader from '#lib/ui/ScreenHeader.svelte';
 	import { logSync, useSyncToken } from './effects.svelte.ts';
 
 	let token = $state('');
@@ -13,10 +14,9 @@
 </script>
 
 <div class="screen">
-	<header>
-		<h1>Sync</h1>
-		<p><span class="num">{logSync.pending}</span> {logSync.pending === 1 ? 'entry' : 'entries'} waiting to sync</p>
-	</header>
+	<ScreenHeader title="Sync">
+		{#snippet meta()}<span><span class="num">{logSync.pending}</span> {logSync.pending === 1 ? 'entry' : 'entries'} waiting to sync</span>{/snippet}
+	</ScreenHeader>
 	<form onsubmit={save}>
 		<input
 			type="password"
@@ -33,24 +33,6 @@
 	.screen {
 		display: flex;
 		flex-direction: column;
-	}
-
-	header {
-		padding: 24px 24px 28px;
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-	}
-
-	h1 {
-		font-size: var(--type-title-1);
-		line-height: 1.08;
-	}
-
-	p {
-		margin: 0;
-		font-size: var(--type-secondary);
-		color: var(--text-muted);
 	}
 
 	form {
