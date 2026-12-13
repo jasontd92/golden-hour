@@ -46,7 +46,7 @@
 	const comingBack = $derived(timeOff !== undefined && (!timeOff.to || timeOff.to >= today));
 	const untold = $derived(timeOff?.reason === 'other_activity' && activities.length === 0 && date <= today);
 	const offersTimeOff = $derived(day.kind === 'planned' || day.kind === 'notLogged' || day.kind === 'rest');
-	const offersActivity = $derived((day.kind === 'rest' || day.kind === 'done' || day.kind === 'partly') && date <= today);
+	const offersActivity = $derived((day.kind === 'rest' || day.kind === 'done') && date <= today);
 	const sheetTitle = $derived(date < today && session ? `Why no session, ${weekdayShort(date)} ${monthDay(date)}?` : `Taking ${weekdayShort(date)} ${monthDay(date)} off?`);
 
 	async function back(record: TimeOffRecord): Promise<void> {

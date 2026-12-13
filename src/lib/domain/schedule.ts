@@ -46,3 +46,26 @@ export function weekView(plan: readonly PlanSession[], date: string): WeekView |
 	const week = days.find((d) => d.session)?.session?.week ?? plan.findLast((s) => s.date <= clamped)?.week ?? first.week;
 	return { week, days };
 }
+
+export function planWeekRange(plan: readonly PlanSession[]): { first: number; last: number } | undefined {
+	const first = plan[0];
+	const last = plan.at(-1);
+	return first && last ? { first: first.week, last: last.week } : undefined;
+}
+
+export function clampWeek(plan: readonly PlanSession[], week: number): number | undefined {
+	const range = planWeekRange(plan);
+	if (!range) return undefined;
+	return Math.min(Math.max(Math.trunc(week), range.first), range.last);
+}
+
+export function weekViewOf(plan: readonly PlanSession[], week: number): WeekView | undefined {
+	const target = clampWeek(plan, week);
+	const session = plan.find((s) => s.week === target) ?? plan.findLast((s) => target !== undefined && s.week < target);
+	return session ? weekView(plan, session.date) : undefined;
+}
+
+export function requestedWeek(param: string | null): number | undefined {
+	if (param === null || !/^\d{1,2}$/.test(param)) return undefined;
+	return Number(param);
+}

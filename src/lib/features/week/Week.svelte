@@ -1,43 +1,87 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { dateRange, weekdayShort } from '#lib/domain/calendar.ts';
+	import { phaseName } from '#lib/domain/evolution.ts';
 	import { isHardSession, planWeeks, type PlanSession } from '#lib/domain/plan.ts';
-	import { weekView } from '#lib/domain/schedule.ts';
-	import Mark from '#lib/ui/Mark.svelte';
+	import { planWeekRange, weekView, weekViewOf } from '#lib/domain/schedule.ts';
+	import type { DayState } from '#lib/domain/time-off.ts';
+	import Mark, { todayOutline, type MarkKind } from '#lib/ui/Mark.svelte';
 	import Row from '#lib/ui/Row.svelte';
 	import ScreenHeader from '#lib/ui/ScreenHeader.svelte';
 
 	let {
 		plan,
 		highlighted,
-		mark
-	}: { plan: PlanSession[]; highlighted: string; mark?: (date: string, session: PlanSession | undefined) => string | undefined } = $props();
+		today,
+		week,
+		stateOf
+	}: {
+		plan: PlanSession[];
+		highlighted: string;
+		today: string;
+		week?: number | undefined;
+		stateOf?: (date: string, session: PlanSession | undefined) => DayState;
+	} = $props();
 
-	const view = $derived(weekView(plan, highlighted));
+	const markKinds: Partial<Record<DayState['kind'], MarkKind>> = { done: 'done', inProgress: 'partial', notLogged: 'open', off: 'off' };
+
+	const current = $derived(weekView(plan, highlighted));
+	const view = $derived(week === undefined ? current : weekViewOf(plan, week));
+	const range = $derived(planWeekRange(plan));
+	const away = $derived(view !== undefined && current !== undefined && view.week !== current.week);
+	const weekHref = (n: number) => `${resolve('/week')}?w=${n}`;
 </script>
 
-{#if view}
-	<ScreenHeader kicker={dateRange(view.days[0]?.date ?? '', view.days.at(-1)?.date ?? '')}>
+{#snippet chevron(path: string)}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={path}></path></svg>{/snippet}
+
+{#snippet stateMark(state: DayState | undefined)}
+	{@const kind = state && markKinds[state.kind]}
+	<span class="slot">{#if kind}<Mark {kind} reason={state?.kind === 'off' ? state.timeOff.reason : undefined} />{/if}</span>
+{/snippet}
+
+{#if view && range}
+	<ScreenHeader kicker="{dateRange(view.days[0]?.date ?? '', view.days.at(-1)?.date ?? '')} · {phaseName(view.week)}">
 		{#snippet title()}Week {view.week} <span class="of">of {planWeeks}</span>{/snippet}
 	</ScreenHeader>
+	<!-- why: each control keeps its slot while unavailable (DESIGN.md §1.8), and is absent rather than dimmed (§1.2) -->
+	<nav class="steps" aria-label="Weeks">
+		{#if view.week > range.first}
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- weekHref builds on resolve() -->
+			<a class="step" href={weekHref(view.week - 1)} aria-label="Previous week, week {view.week - 1}">{@render chevron('M15 6l-6 6 6 6')}Week <span class="num">{view.week - 1}</span></a>
+		{:else}
+			<span class="step" aria-hidden="true"></span>
+		{/if}
+		{#if away}
+			<a class="step here" href={resolve('/week')}>This week</a>
+		{:else}
+			<span class="step here" aria-hidden="true"></span>
+		{/if}
+		{#if view.week < range.last}
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- weekHref builds on resolve() -->
+			<a class="step next" href={weekHref(view.week + 1)} aria-label="Next week, week {view.week + 1}">Week <span class="num">{view.week + 1}</span>{@render chevron('M9 6l6 6-6 6')}</a>
+		{:else}
+			<span class="step next" aria-hidden="true"></span>
+		{/if}
+	</nav>
 	<main>
 		{#each view.days as day (day.date)}
-			{@const current = day.date === highlighted}
-			{@const state = mark?.(day.date, day.session)}
+			{@const isCurrent = day.date === highlighted}
+			{@const state = stateOf?.(day.date, day.session)}
 			{#if day.session}
 				{@const session = day.session}
-				<Row tall href={current ? resolve('/') : resolve('/day/[date]', { date: day.date })} current={current ? 'date' : undefined}>
-					<span class="day" class:current>{weekdayShort(day.date)}</span>
-					<span class="title" class:current>{session.title}</span>
+				<Row tall href={isCurrent ? resolve('/') : resolve('/day/[date]', { date: day.date })} current={isCurrent ? 'date' : undefined}>
+					<span class="day {day.date === today ? todayOutline : ''}" class:current={isCurrent}>{weekdayShort(day.date)}</span>
+					<span class="title" class:current={isCurrent}>{session.title}</span>
 					{#snippet marks()}
-						{#if state}<span class="state">{state}</span>{/if}
 						{#if isHardSession(session)}<Mark kind="hard" />{/if}
+						{@render stateMark(state)}
 					{/snippet}
 				</Row>
 			{:else}
-				<Row tall muted current={current ? 'date' : undefined}>
-					<span class="day" class:current>{weekdayShort(day.date)}</span>
-					<span class="title" class:current>Rest</span>
+				<Row tall muted current={isCurrent ? 'date' : undefined}>
+					<span class="day {day.date === today ? todayOutline : ''}" class:current={isCurrent}>{weekdayShort(day.date)}</span>
+					<span class="title" class:current={isCurrent}>Rest</span>
+					{#snippet marks()}{#if state?.kind === 'off'}{@render stateMark(state)}{/if}{/snippet}
 				</Row>
 			{/if}
 		{/each}
@@ -45,14 +89,47 @@
 {/if}
 
 <style>
-	.state {
-		font-size: var(--type-caption);
-		color: var(--text-muted);
-	}
-
 	.of {
 		color: var(--text-muted);
 		font-weight: 600;
+	}
+
+	.steps {
+		padding: 0 var(--space-4) var(--space-2);
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		align-items: center;
+	}
+
+	.step {
+		min-width: 44px;
+		min-height: 44px;
+		padding: 0 var(--space-2);
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1);
+		color: var(--text-muted);
+		font-size: var(--type-secondary);
+		text-decoration: none;
+		touch-action: manipulation;
+		transition: transform var(--press-duration) var(--ease-out);
+	}
+
+	a.step:active {
+		transform: scale(0.97);
+	}
+
+	.here {
+		justify-self: center;
+	}
+
+	.next {
+		justify-self: end;
+	}
+
+	.num {
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
 	}
 
 	main {
@@ -66,7 +143,10 @@
 	}
 
 	.day {
-		width: 36px;
+		width: 44px;
+		padding: var(--space-1) 0;
+		border-radius: var(--radius-sm);
+		text-align: center;
 		font-size: var(--type-secondary);
 		color: var(--text-muted);
 	}
@@ -83,5 +163,17 @@
 
 	.title.current {
 		font-weight: 600;
+	}
+
+	.slot {
+		width: 18px;
+		display: inline-flex;
+		justify-content: center;
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		a.step:hover {
+			color: var(--text-primary);
+		}
 	}
 </style>

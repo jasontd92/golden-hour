@@ -8,7 +8,7 @@
 
 	let { plan, today }: { plan: PlanSession[]; today: string } = $props();
 
-	const markKinds: Partial<Record<DayState['kind'], MarkKind>> = { done: 'done', partly: 'partial', notLogged: 'open', off: 'off' };
+	const markKinds: Partial<Record<DayState['kind'], MarkKind>> = { done: 'done', inProgress: 'partial', notLogged: 'open', off: 'off' };
 
 	const days = $derived(
 		Array.from({ length: 7 }, (_, i) => {
