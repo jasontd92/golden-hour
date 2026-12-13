@@ -38,7 +38,7 @@ Each principle is a question a reviewer asks of every screen. The sources are Ni
 | **Plan** | tab (week view; step through weeks) | tab (13-week grid and pane) | days, weeks, phases, time off, locations |
 | **Progress** | tab | tab | benchmarks, lifts, history, charts |
 | **Day** | pushed from Plan or search | pane selection | one session, its log, its day actions |
-| **Session** (logging) | full-screen mode | not offered | the guided log flow |
+| **Session** (logging) | full-screen mode | the same mode in a centred phone column | the guided log flow |
 | **Rules** | pushed, linked from every time-off state and from Plan | same | return rules |
 | **Sync** | pushed from the sync mark | same | token and pending count |
 
