@@ -27,3 +27,4 @@ Audit items 34, 35, 37 (36 dropped after correction). DESIGN.md §1.5, §7, §9.
 - (WS4 verify, Low) RecentDays strip: days before the plan starts are labelled "…, Rest" for assistive tech. Label them as outside the plan (refinement #25).
 - (WS5b, Low) Today and desktop plan set lines ("3 × 5 at 90") carry no unit (§9); a different formatter from LogSet's nextLabel. Add lb.
 - (WS5b verify, Low) Saved-session meta reads "RPE 8· 5:10": missing space before the separator.
+- (WS8 verify, Low) Progress rows: the trend sparkline sits just left of the value and shifts with value width; give it a fixed column so sparklines align.

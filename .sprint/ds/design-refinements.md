@@ -34,3 +34,4 @@ Found during the sprint. Each one sharpens a rule; none relaxes one. Proposed to
 | 28 | WS8 | §9 | "Every number that has a unit shows it" | "A clock time (m:ss) shows min." | Unclear whether 4:43 needed a unit. |
 | 29 | WS8 | §4 / §7 | (no trend component) | Add Trend: sparkline, up = better, latest point dotted, text alternative names the direction; a chart, not a state mark. | So later screens reuse it rather than invent arrows or colour. |
 | 30 | WS8 | §9 | relative time for the recent past | "A value with no known date shows 'Undated' where its recency would be." | Most lift bests have no date. |
+| 31 | WS8 verify | §7 Row | "Rows that navigate show a chevron on phone" | "On desktop, a Row that leaves the page (vs selecting into the pane) also shows a chevron." | Desktop All rows looked like pane-select rows. |
