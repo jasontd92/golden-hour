@@ -33,7 +33,7 @@ test('after the first load, Today, Week and a Rules page never opened before ren
 	await context.setOffline(true);
 	await page.reload();
 	await expect(page.getByRole('heading', { level: 1, name: 'Press + Pull-ups' })).toBeVisible();
-	await page.getByRole('link', { name: 'Week' }).click();
+	await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Plan' }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Week 1 of 13' })).toBeVisible();
 	await page.getByRole('link', { name: /Long run/ }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Long run' })).toBeVisible();

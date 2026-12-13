@@ -14,7 +14,7 @@
 </script>
 
 <svelte:head>
-	<title>Week · Golden Hour</title>
+	<title>Plan · Golden Hour</title>
 </svelte:head>
 
 <Week plan={data.plan} {highlighted} mark={(date, session) => stateLabel(loggedSessions.state(date, session, clock.today))} />

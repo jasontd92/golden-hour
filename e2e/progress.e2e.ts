@@ -140,7 +140,7 @@ test('back squat history starts with the 2026-11-16 CrossFit Total', async ({ pa
 	await expect(rows.nth(0)).toContainText('255 lb × 1');
 	await expect(rows.nth(0)).toContainText('Google Sheet');
 	await captureEvidence(page, testInfo, 'back-squat-history');
-	await page.locator('header').getByRole('link', { name: 'Progress' }).tap();
+	await page.getByRole('link', { name: 'Back to Progress' }).tap();
 	await expect(page).toHaveURL(/\/progress$/);
 });
 
