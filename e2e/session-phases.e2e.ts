@@ -49,7 +49,7 @@ async function sessionStep(page: Page, date: string): Promise<void> {
 	await page.clock.install({ time: new Date(`${date}T09:00:00`) });
 	await page.goto(`/log/${date}`);
 	await expect(page.locator('footer button').first()).toBeVisible();
-	if ((await stepTitle(page).textContent()) !== 'Session') await page.getByRole('button', { name: 'Finish early' }).click();
+	if ((await stepTitle(page).textContent()) !== 'Session') await page.getByRole('button', { name: 'Finish', exact: true }).click();
 	await expect(stepTitle(page)).toHaveText('Session');
 	await page.clock.pauseAt(new Date(`${date}T09:30:00`));
 }
@@ -264,7 +264,7 @@ test.describe(`per-set effort only where the plan asks for it (${rated.date})`, 
 		await openOn(page, rated.date, `/log/${rated.date}`);
 		for (let set = 0; set < 3; set++) {
 			await page.getByRole('button', { name: 'Done', exact: true }).click();
-			await page.getByRole('button', { name: /^Next: / }).click();
+			await page.getByRole('button', { name: 'Next', exact: true }).click();
 		}
 		await expect(stepTitle(page)).toHaveText('Shoulder press · 1 of 5');
 		await expect(setRpe(page)).toHaveCount(0);
@@ -286,46 +286,110 @@ test('Today, Jan 12 Easy run: the pain contingency is not on the open block\'s f
 	await captureEvidence(page, testInfo, 'phases-contingency-more');
 });
 
-test.describe('Finish early is a header button on set steps', () => {
-	test(`on the first set of ${fran.date}, it shows in the header without opening the note, and takes the athlete to the Session step (rules out it behind "Add a note")`, async ({ page }) => {
+// why: DESIGN.md §3, Finish holds the top right of the session mode from the first set to the saved screen; before Save it ends the sets early, after Save it returns to Today
+test.describe('Finish stays top right through the session', () => {
+	const finishButton = (page: Page) => page.locator('header').getByRole('button', { name: 'Finish', exact: true });
+	const finishLink = (page: Page) => page.locator('header').getByRole('link', { name: 'Finish', exact: true });
+	const spot = async (page: Page) => {
+		const box = (await page.locator('header .end').boundingBox())!;
+		return [Math.round(box.x + box.width), Math.round(box.y)];
+	};
+
+	test(`set step, saved set with rest, session step and saved session (${fran.date}) keep Finish in one place; on a set it goes to Session, on the session step it waits, after Save it returns to Today (rules out Finish vanishing between steps, or a Finish that saves nothing)`, async ({ page }, testInfo) => {
 		await openOn(page, fran.date, `/log/${fran.date}`);
 		await expect(stepTitle(page)).toHaveText('Back squat · 1 of 3');
-		const finish = page.locator('header').getByRole('button', { name: 'Finish early', exact: true });
-		await expect(finish).toBeVisible();
-		await expect(page.getByRole('textbox', { name: 'Note' })).toHaveCount(0);
-		await finish.click();
+		await expect(finishButton(page)).toBeEnabled();
+		const first = await spot(page);
+		await captureEvidence(page, testInfo, 'finish-set');
+
+		await page.getByRole('button', { name: 'Done', exact: true }).click();
+		await expect(page.getByRole('timer')).toBeVisible();
+		await expect(finishButton(page)).toBeEnabled();
+		expect(await spot(page)).toEqual(first);
+		await captureEvidence(page, testInfo, 'finish-rest');
+
+		await finishButton(page).click();
 		await expect(stepTitle(page)).toHaveText('Session');
-		await expect(page.getByRole('button', { name: 'Finish early', exact: true })).toHaveCount(0);
+		await expect(finishButton(page)).toBeDisabled();
+		expect(await spot(page)).toEqual(first);
+		await captureEvidence(page, testInfo, 'finish-session-timer');
+
+		await page.getByRole('button', { name: 'Enter score', exact: true }).click();
+		await timeBox(page).fill('5:10');
+		await expect(finishButton(page)).toBeDisabled();
+		expect(await spot(page)).toEqual(first);
+		await captureEvidence(page, testInfo, 'finish-session-score');
+
+		await wholeDay(page).getByRole('button', { name: '8', exact: true }).click();
+		await save(page).click();
+		await expect(page.getByTestId('saved')).toContainText('Session saved');
+		await expect(finishButton(page)).toHaveCount(0);
+		await expect(finishLink(page)).toBeVisible();
+		await expect(page.locator('footer').getByRole('link', { name: 'Finish' })).toHaveCount(0);
+		expect(await spot(page)).toEqual(first);
+		await captureEvidence(page, testInfo, 'finish-saved');
+
+		await finishLink(page).click();
+		await expect(page).toHaveURL(/\/$/);
 	});
 
-	// why: re-prescribed: the old rule (Offline hides Finish early) left an offline or unsynced athlete with no way to end a session early; the sync link now sits under the title
-	test('offline, the header shows the "Offline" link under the step title and a working Finish early, and the title reads the step alone (rules out the sync state hiding Finish early, or the link folded into the title text)', async ({ page, context }) => {
+	test(`the session step names the step once in the header and does not repeat the session title in the body (${fran.date}) (rules out the title shown twice)`, async ({ page }) => {
+		await sessionStep(page, fran.date);
+		await expect(page.locator('header .title')).toHaveText('Session');
+		await expect(page.locator('main').getByText(fran.title, { exact: true })).toHaveCount(0);
+	});
+
+	// why: DESIGN.md §4 Sync, pending or offline is one muted glyph in the header linking to Sync, never a word
+	test('offline, the header shows the sync glyph (no word) linking to Sync, beside a working Finish (rules out "Offline" text, or the sync state hiding Finish)', async ({ page, context }, testInfo) => {
 		await openOn(page, fran.date, `/log/${fran.date}`);
 		await expect(stepTitle(page)).toHaveText('Back squat · 1 of 3');
 		await context.setOffline(true);
-		const offline = page.locator('header .middle > .sync');
-		await expect(offline).toHaveText('Offline');
-		await expect(page.locator('header').getByRole('link', { name: 'Offline' })).toBeVisible();
+		const glyph = page.locator('header').getByRole('link', { name: 'Offline' });
+		await expect(glyph).toBeVisible();
+		await expect(glyph).toHaveAttribute('href', '/sync');
+		await expect(glyph).toHaveText('');
+		await expect(glyph.locator('[data-mark="sync"]')).toHaveCSS('color', 'rgb(147, 163, 161)');
+		await expect(page.locator('header').getByText('Offline')).toHaveCount(0);
 		await expect(stepTitle(page)).toHaveText('Back squat · 1 of 3');
-		const finish = page.locator('header').getByRole('button', { name: 'Finish early', exact: true });
-		await expect(finish).toBeVisible();
-		await finish.click();
+		await captureEvidence(page, testInfo, 'sync-offline');
+		await finishButton(page).click();
 		await expect(stepTitle(page)).toHaveText('Session');
-		await expect(offline).toHaveText('Offline');
-		await expect(page.getByRole('button', { name: 'Finish early', exact: true })).toHaveCount(0);
+		await expect(glyph).toBeVisible();
 		await context.setOffline(false);
+		await expect(glyph).toHaveCount(0);
 	});
 
-	test('with a set waiting as "Not synced" (no token), the second set\'s header shows the link under the title and a working Finish early (rules out Not synced hiding Finish early)', async ({ page }) => {
+	test('with a set waiting and no token, the glyph turns --attention and opens Sync (rules out a failed sync drawn like a pending one)', async ({ page }, testInfo) => {
 		await openOn(page, fran.date, `/log/${fran.date}`);
 		await page.getByRole('button', { name: 'Done', exact: true }).click();
-		await page.getByRole('button', { name: /^Next: / }).click();
-		await expect(stepTitle(page)).toHaveText('Back squat · 2 of 3');
-		await expect(page.locator('header .middle > .sync')).toHaveText('Not synced');
-		const finish = page.locator('header').getByRole('button', { name: 'Finish early', exact: true });
-		await expect(finish).toBeVisible();
-		await finish.click();
-		await expect(stepTitle(page)).toHaveText('Session');
-		await expect(page.locator('header').getByRole('link', { name: 'Not synced' })).toBeVisible();
+		const glyph = page.locator('header').getByRole('link', { name: 'Not synced' });
+		await expect(glyph).toBeVisible();
+		await expect(glyph.locator('[data-mark="sync"]')).toHaveCSS('color', 'rgb(242, 119, 122)');
+		await expect(finishButton(page)).toBeEnabled();
+		await captureEvidence(page, testInfo, 'sync-failed');
+		await glyph.click();
+		await expect(page).toHaveURL(/\/sync$/);
 	});
+});
+
+test(`a saved set shows the rest counting down with a progress bar and the next set's load under it (${fran.date}) (rules out a bare number, or the next load only in the button)`, async ({ page }) => {
+	await openOn(page, fran.date, `/log/${fran.date}`);
+	await page.getByRole('button', { name: 'Done', exact: true }).click();
+	const bar = page.getByRole('progressbar', { name: 'Rest' });
+	await expect(bar).toBeVisible();
+	await expect(bar).toHaveAttribute('aria-valuenow', '100');
+	await expect(page.locator('#next-up')).toBeVisible();
+	await expect(page.locator('#next-up .num')).toHaveText(/^\d+ × \d+\+?$/);
+	await expect(page.getByRole('button', { name: 'Next', exact: true })).toHaveAttribute('aria-describedby', 'next-up');
+});
+
+test(`a disabled Save says why: "Pick an RPE" until an effort is chosen (${untimed.date}) (rules out a disabled button with no reason)`, async ({ page }) => {
+	await sessionStep(page, untimed.date);
+	const why = page.locator('#save-why');
+	await expect(save(page)).toBeDisabled();
+	await expect(why).toHaveText('Pick an RPE');
+	await expect(save(page)).toHaveAttribute('aria-describedby', 'save-why');
+	await wholeDay(page).getByRole('button', { name: '6', exact: true }).click();
+	await expect(save(page)).toBeEnabled();
+	await expect(why).toHaveText('');
 });

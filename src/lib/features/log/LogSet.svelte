@@ -4,6 +4,7 @@
 	import type { PlanSession } from '#lib/domain/plan.ts';
 	import { unlockAudio } from '#lib/ui/beep.ts';
 	import Button from '#lib/ui/Button.svelte';
+	import Mark from '#lib/ui/Mark.svelte';
 	import Segmented from '#lib/ui/Segmented.svelte';
 	import { clock, isTimed } from '#lib/domain/interval-timer.ts';
 	import { ago, type LastScore } from '#lib/domain/last-score.ts';
@@ -60,7 +61,15 @@
 	let noteOpen = $state(false);
 	let changingAt = $state<number>();
 	const changingLoad = $derived(changingAt === flow.index);
-	const status = $derived(!logSync.online ? 'Offline' : logSync.notSynced ? 'Not synced' : undefined);
+	const syncLabels = { offline: 'Offline', pending: 'Waiting to sync', failed: 'Not synced' } as const;
+	const sync = $derived(logSync.state === 'synced' ? undefined : { label: syncLabels[logSync.state], failed: logSync.state === 'failed' });
+	const restFraction = $derived.by(() => {
+		const total = flow.step?.restSeconds;
+		return total && rest.left !== undefined ? Math.min(1, rest.left / total) : undefined;
+	});
+	// why: DESIGN.md §7, a disabled primary says why when the reason is not obvious
+	const sessionWhy = $derived(flow.scoreInvalid ? 'Fix the score' : flow.sessionRpe === undefined ? 'Pick an RPE' : undefined);
+	const setWhy = $derived(flow.loadMissing ? 'Enter a weight' : undefined);
 
 	function typeScore(event: Event & { currentTarget: HTMLInputElement }) {
 		const input = event.currentTarget;
@@ -77,15 +86,19 @@
 
 <div class="screen">
 	<header>
-		<a class="back" href={resolve('/')} aria-label="Back to today">
-			<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"></path></svg>
-		</a>
-		<span class="middle">
-			<span class="title">{flow.step ? stepTitle(flow.step) : flow.onSession ? sessionStepLabel : session.title}</span>
-			{#if status}<a class="sync" href={resolve('/sync')}>{status}</a>{/if}
+		<span class="lead">
+			<a class="back" href={resolve('/')} aria-label="Back to today">
+				<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"></path></svg>
+			</a>
+			{#if sync}<a class="sync" href={resolve('/sync')}><Mark kind="sync" label={sync.label} failed={sync.failed} /></a>{/if}
 		</span>
-		<span class="status">
-			{#if flow.ready && flow.step && !flow.saved}<button type="button" class="end" onclick={() => ((noteOpen = false), flow.finishEarly())}>Finish early</button>{/if}
+		<span class="title">{flow.step ? stepTitle(flow.step) : flow.onSession ? sessionStepLabel : session.title}</span>
+		<span class="end">
+			{#if flow.savedSession}
+				<a class="finish now" href={resolve('/')}>Finish</a>
+			{:else}
+				<button type="button" class="finish" disabled={!flow.ready || flow.onSession} onclick={() => ((noteOpen = false), flow.finishEarly())}>Finish</button>
+			{/if}
 		</span>
 	</header>
 	{#if flow.ready && flow.onSession}
@@ -95,9 +108,6 @@
 					{#each runText as line, i (i)}<p>{line}</p>{/each}
 				</div>
 			{/if}
-			<div class="target">
-				<div class="load session-title">{session.title}</div>
-			</div>
 			{#if flow.savedSession}
 				{@const saved = flow.savedSession}
 				<div class="swap saved" data-testid="saved">
@@ -152,10 +162,10 @@
 				{#if onTimer}
 					<Button variant="quiet" onclick={() => (timerDone = true)}>{flow.scored ? 'Enter score' : 'Skip timer'}</Button>
 				{:else}
-					<Button variant="primary" disabled={flow.scoreInvalid || flow.sessionRpe === undefined} onclick={done}>Save</Button>
+					<p class="why" id="save-why">{sessionWhy ?? ''}</p>
+					<Button variant="primary" disabled={sessionWhy !== undefined} aria-describedby={sessionWhy ? 'save-why' : undefined} onclick={done}>Save</Button>
 				{/if}
 			{:else}
-				<Button variant="primary" href={resolve('/')}>Finish</Button>
 				<Button variant="quiet" aria-expanded={noteOpen} aria-controls="note" onclick={() => (noteOpen = !noteOpen)}
 					>{noteOpen ? 'Hide note' : flow.savedSession.note ? 'Edit note' : 'Add a note'}</Button
 				>
@@ -171,17 +181,16 @@
 			<div class="target">
 				{#if step.backOff}<div class="group">Back-off</div>{/if}
 				{#if step.enterLoad && !saved}
-					<div class="load session-title">{stepTitle(step).split(' · ')[0]}</div>
 					<div class="sub">{step.caption}</div>
 				{:else if load !== undefined}
 					<div class="load-change">
 						{#if changingLoad && !saved}<button type="button" class="step small" aria-label="Lighter" onclick={() => flow.lighter()}>−</button>{/if}
-						<button type="button" class="load num load-button" aria-label="{load} lb, change weight" disabled={saved !== undefined || step.enterLoad === true} onclick={() => (changingAt = changingLoad ? undefined : flow.index)}>{load}</button>
+						<button type="button" class="load num load-button" class:logged={saved !== undefined && flow.restEndsAt !== undefined} aria-label="{load} lb, change weight" disabled={saved !== undefined || step.enterLoad === true} onclick={() => (changingAt = changingLoad ? undefined : flow.index)}>{load}</button>
 						{#if changingLoad && !saved}<button type="button" class="step small" aria-label="Heavier" onclick={() => flow.heavier()}>+</button>{/if}
 					</div>
 					<div class="sub">{#if load !== step.load && step.load !== undefined}<s class="num">{step.load}</s>&nbsp;{/if}lb{#if reps !== undefined && (saved || step.amrap)}&nbsp;·&nbsp;<span class="num">{reps}</span>{#if step.amrap}<span class="plus">+</span>{/if}&nbsp;{reps === 1 ? 'rep' : 'reps'}{#if offTarget(step, reps)}&nbsp;<s class="num">{step.repsTo === undefined ? step.reps : `${step.reps}-${step.repsTo}`}</s>{/if}{/if}</div>
 				{:else if saved || reps === undefined}
-					<div class="load num">{reps ?? 'Max'}</div>
+					<div class="load num" class:logged={saved !== undefined && flow.restEndsAt !== undefined}>{reps ?? 'Max'}</div>
 					<div class="sub">{#if reps !== undefined}{reps === 1 ? 'rep' : 'reps'}{#if offTarget(step, reps)}&nbsp;<s class="num">{step.repsTo === undefined ? step.reps : `${step.reps}-${step.repsTo}`}</s>{/if}{/if}</div>
 				{:else if step.repsTo !== undefined}
 					<div class="sub">{repRange(step)}</div>
@@ -199,11 +208,16 @@
 					{/if}
 					{#if rest.over !== undefined}
 						<div class="rest num over" role="timer">+{formatRest(rest.over)}</div>
-						<div class="rest-label">rest</div>
 					{:else if rest.left !== undefined}
 						<div class="rest num" role="timer">{formatRest(rest.left)}</div>
+					{/if}
+					{#if restFraction !== undefined}
+						<div class="rest-bar" role="progressbar" aria-label="Rest" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round((restFraction ?? 0) * 100)}>
+							<span style:transform="scaleX({restFraction ?? 0})"></span>
+						</div>
 						<div class="rest-label">rest</div>
 					{/if}
+					{#if flow.next}<div class="next" id="next-up"><span class="count-label">Next</span> <span class="num">{flow.next}</span></div>{/if}
 				</div>
 			{:else if step.enterLoad}
 				<div class="swap stepper">
@@ -238,11 +252,12 @@
 		{/if}
 		<footer>
 			{#if !flow.saved}
-				<Button variant="primary" disabled={flow.loadMissing} onclick={done}>Done</Button>
+				<p class="why" id="done-why">{setWhy ?? ''}</p>
+				<Button variant="primary" disabled={setWhy !== undefined} aria-describedby={setWhy ? 'done-why' : undefined} onclick={done}>Done</Button>
 				{#if canSkip(step)}<Button variant="quiet" onclick={() => flow.skip()}>Skip</Button>{/if}
 				<Button variant="quiet" aria-expanded={noteOpen} aria-controls="note" onclick={() => (noteOpen = !noteOpen)}>{noteOpen ? 'Hide note' : 'Add a note'}</Button>
 			{:else}
-				<Button variant="primary" onclick={() => flow.advance()}>Next: {flow.next}</Button>
+				<Button variant="primary" aria-describedby="next-up" onclick={() => flow.advance()}>Next</Button>
 				<Button variant="quiet" onclick={() => flow.undo()}>Undo</Button>
 			{/if}
 		</footer>
@@ -259,13 +274,19 @@
 	}
 
 	header {
-		padding: 10px 8px 0;
+		padding: var(--space-2) var(--space-2) 0;
 		display: grid;
 		grid-template-columns: 88px 1fr 88px;
 		align-items: center;
 	}
 
-	.back {
+	.lead {
+		display: flex;
+		align-items: center;
+	}
+
+	.back,
+	.sync {
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -274,40 +295,46 @@
 		color: var(--text-primary);
 	}
 
-	.middle {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-	}
-
 	.title {
 		text-align: center;
 		font-size: var(--type-secondary);
 		color: var(--text-muted);
 	}
 
-	.middle .sync {
-		font-size: var(--type-caption);
-		color: var(--text-muted);
-		text-decoration: none;
-	}
-
-	.status {
+	.end {
 		justify-self: end;
-		font-size: var(--type-caption);
 	}
 
-	.status .end {
+	.finish {
+		display: flex;
+		align-items: center;
+		min-width: 44px;
 		min-height: 44px;
 		padding: 0 var(--space-2);
 		border: 0;
 		background: none;
 		font: inherit;
-		font-size: var(--type-caption);
-		color: var(--text-muted);
+		font-size: var(--type-secondary);
+		font-weight: 600;
+		color: var(--text-primary);
+		text-decoration: none;
 		cursor: pointer;
+		transition: transform var(--press-duration) var(--ease-out);
 	}
 
+	.finish:active:not(:disabled) {
+		transform: scale(0.97);
+	}
+
+	.finish:disabled {
+		color: var(--text-muted);
+		font-weight: 400;
+		cursor: default;
+	}
+
+	.finish.now {
+		color: var(--accent);
+	}
 
 	main {
 		flex: 1;
@@ -408,13 +435,6 @@
 		border-color: var(--accent);
 	}
 
-	.session-title {
-		font-size: var(--type-title-1);
-		line-height: 1.08;
-		letter-spacing: -0.02em;
-		text-align: center;
-	}
-
 	.whole-day {
 		display: flex;
 		flex-direction: column;
@@ -436,7 +456,6 @@
 		align-items: center;
 		gap: 28px;
 	}
-
 
 	.score {
 		display: flex;
@@ -570,10 +589,53 @@
 	}
 
 	.rest {
-		margin-top: 18px;
+		margin-top: var(--space-4);
 		font-size: var(--type-metric);
 		font-weight: 600;
 		color: var(--accent);
+	}
+
+	.load.logged {
+		font-size: var(--type-title-1);
+	}
+
+	.rest-bar {
+		width: 160px;
+		height: 4px;
+		margin-top: var(--space-2);
+		border-radius: var(--radius-pill);
+		background: var(--border-glass);
+		overflow: hidden;
+	}
+
+	.rest-bar span {
+		display: block;
+		height: 100%;
+		background: var(--accent);
+		transform-origin: left;
+		transition: transform 250ms linear;
+	}
+
+	.next {
+		margin-top: var(--space-4);
+		display: flex;
+		align-items: baseline;
+		gap: var(--space-2);
+		font-size: var(--type-body);
+	}
+
+	.why {
+		margin: 0;
+		min-height: 1lh;
+		text-align: center;
+		font-size: var(--type-caption);
+		color: var(--text-muted);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.rest-bar span {
+			transition: none;
+		}
 	}
 
 	.note {
@@ -582,9 +644,6 @@
 		flex-direction: column;
 		gap: var(--space-2);
 	}
-
-
-
 
 	.note textarea {
 		padding: var(--space-3);

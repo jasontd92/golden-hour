@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import { timeOffLabels, type TimeOffReason } from '#lib/domain/time-off.ts';
 
-	export type MarkKind = 'hard' | 'done' | 'partial' | 'open' | 'off' | 'away' | 'conflict';
+	export type MarkKind = 'hard' | 'done' | 'partial' | 'open' | 'off' | 'away' | 'conflict' | 'sync';
 
 	// why: today is an outline a container draws around itself (a date, a cell), not a glyph of its own
 	export const todayOutline = 'mark-today';
@@ -12,7 +12,8 @@
 		partial: 'In progress',
 		open: 'Not logged',
 		away: 'Away',
-		conflict: 'Sources disagree'
+		conflict: 'Sources disagree',
+		sync: 'Not synced'
 	};
 
 	const titles: Partial<Record<MarkKind, string>> = { conflict: 'Sources disagree on a result' };
@@ -27,18 +28,25 @@
 </script>
 
 <script lang="ts">
-	let { kind, reason, label }: { kind: MarkKind; reason?: TimeOffReason | undefined; label?: string | undefined } = $props();
+	let {
+		kind,
+		reason,
+		label,
+		failed = false
+	}: { kind: MarkKind; reason?: TimeOffReason | undefined; label?: string | undefined; failed?: boolean } = $props();
 
 	const name = $derived(label ?? (kind === 'off' ? (reason ? timeOffLabels[reason] : 'Time off') : labels[kind]));
 </script>
 
-<span class="mark {kind}" data-mark={kind} role="img" aria-label={name} title={titles[kind]}>
+<span class="mark {kind}" class:failed data-mark={kind} role="img" aria-label={name} title={titles[kind]}>
 	{#if kind === 'done'}
 		<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
 	{:else if kind === 'off'}
 		<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={offGlyphs[reason ?? 'unavailable']}></path></svg>
 	{:else if kind === 'away'}
 		<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"></path><circle cx="12" cy="10" r="2.2"></circle></svg>
+	{:else if kind === 'sync'}
+		<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.5-4.5M4 13a8 8 0 0 0 14.5 4.5"></path><path d="M5 3v4h4M19 21v-4h-4"></path></svg>
 	{/if}
 </span>
 
@@ -75,8 +83,13 @@
 	}
 
 	.off,
-	.away {
+	.away,
+	.sync {
 		color: var(--text-muted);
+	}
+
+	.sync.failed {
+		color: var(--attention);
 	}
 
 	.conflict {

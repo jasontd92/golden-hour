@@ -95,13 +95,15 @@ test('three sets logged offline survive a reload and reach the API once online',
 	await settled(saved);
 	await captureEvidence(page, testInfo, 'saved-rest');
 
-	await page.getByRole('button', { name: 'Next: 190 × 3' }).click();
+	await expect(nextUp(page)).toHaveText('190 × 3');
+	await page.getByRole('button', { name: 'Next', exact: true }).click();
 	await expect(page.getByText('Back squat · 2 of 3')).toBeVisible();
 	await page.getByRole('button', { name: 'Done' }).click();
 	await expect(target).toContainText('190');
 	await expect(page.getByText(/estimated max/i)).toHaveCount(0);
 
-	await page.getByRole('button', { name: 'Next: 210 × 3+' }).click();
+	await expect(nextUp(page)).toHaveText('210 × 3+');
+	await page.getByRole('button', { name: 'Next', exact: true }).click();
 	await expect(page.getByText('Back squat · 3 of 3')).toBeVisible();
 	await expect(target).toContainText(/3\s*\+\s*reps/);
 	// why: re-prescribed for session phases: the note panel has no RPE select, and this back squat is not rated (no rateEffort), so the set saves no rpe
@@ -113,7 +115,8 @@ test('three sets logged offline survive a reload and reach the API once online',
 	await captureEvidence(page, testInfo, 'note-open');
 	await page.getByRole('button', { name: 'Done' }).click();
 	await expect(saved.getByText(`Estimated max ${estimatedOneRm(210, 3)} lb`)).toBeVisible();
-	await expect(page.getByRole('button', { name: 'Next: 3 × 5 at 165' })).toBeVisible();
+	await expect(nextUp(page)).toHaveText('3 × 5 at 165');
+	await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeVisible();
 
 	const logged = await localRecords(page);
 	expect(logged.map((r) => [r.record.setIndex, r.record.reps, r.pending])).toEqual([
@@ -153,6 +156,7 @@ test('three sets logged offline survive a reload and reach the API once online',
 
 const planWeekDays = Array.from({ length: 6 }, (_, i) => new Date(Date.parse(`${logDate}T00:00:00Z`) + i * 86_400_000).toISOString().slice(0, 10));
 const stepTitle = (page: Page) => page.locator('header .title');
+const nextUp = (page: Page) => page.locator('#next-up .num');
 // why: re-prescribed for session phases: the session step's RPE group is "Whole-day RPE" (a planned value is labelled "<n>, planned"), its button is Save, and a timed session opens on the timer
 const wholeDay = (page: Page) => page.getByRole('group', { name: 'Whole-day RPE' });
 const efforts = (page: Page) => wholeDay(page).getByRole('button');
@@ -178,12 +182,12 @@ async function logDays(page: Page): Promise<{ date: string; sets: boolean }[]> {
 }
 
 async function throughTheSets(page: Page): Promise<string> {
-	const next = page.getByRole('button', { name: /^Next: / });
+	const next = page.getByRole('button', { name: 'Next', exact: true });
 	let lastNext = '';
 	for (let set = 0; set < 60 && (await stepTitle(page).textContent()) !== 'Session'; set++) {
 		await page.getByRole('button', { name: 'Done' }).click();
 		await expect(next).toBeVisible();
-		lastNext = (await next.textContent()) ?? '';
+		lastNext = (await nextUp(page).textContent()) ?? '';
 		await next.click();
 	}
 	await expect(stepTitle(page)).toHaveText('Session');
@@ -323,7 +327,7 @@ test('a session with sets ends with one Session step after the last set', async 
 	await page.clock.setFixedTime(new Date(`${day!.date}T09:00:00`));
 	await page.goto(`/log/${day!.date}`);
 
-	expect(await throughTheSets(page)).toBe('Next: Session');
+	expect(await throughTheSets(page)).toBe('Session');
 	await expect(page.getByRole('button', { name: 'Undo' })).toHaveCount(0);
 	// why: re-prescribed for session phases: Add a note comes after Save, not before
 	await expect(page.getByRole('button', { name: 'Add a note' })).toHaveCount(0);
@@ -443,8 +447,8 @@ test.describe('the Friday clean and jerk single', () => {
 		await page.reload();
 		await expect(stepTitle(page)).toHaveText('Deadlift · 1 of 3');
 		await expect(page.getByTestId('saved')).toBeVisible();
-		await page.getByRole('button', { name: /^Next: / }).click();
-		await expect(await throughTheSets(page)).toBe('Next: Session');
+		await page.getByRole('button', { name: 'Next', exact: true }).click();
+		await expect(await throughTheSets(page)).toBe('Session');
 		await expect(skipButton(page)).toHaveCount(0);
 		await effort(page, 6).click();
 		await saveButton(page).click();
@@ -460,7 +464,7 @@ test.describe('the Friday clean and jerk single', () => {
 		await openSingle(page);
 		await weight(page).fill('132.5');
 		await doneButton(page).click();
-		await page.getByRole('button', { name: /^Next: / }).click();
+		await page.getByRole('button', { name: 'Next', exact: true }).click();
 		await doneButton(page).click();
 		await expect(page.getByTestId('saved')).toBeVisible();
 		await page.goto(`/day/${friday}`);
@@ -527,7 +531,7 @@ test('the third CrossFit Total squat is captioned Attempt 3, starts empty and ca
 		await expect(page.getByRole('button', { name: 'Done' })).toBeVisible();
 		await expect(skip).toHaveCount(0);
 		await page.getByRole('button', { name: 'Done' }).click();
-		await page.getByRole('button', { name: /^Next: / }).click();
+		await page.getByRole('button', { name: 'Next', exact: true }).click();
 	}
 	await expect(page.getByText('Attempt 3', { exact: true })).toBeVisible();
 	await expect(page.getByText('Last sound single')).toHaveCount(0);
