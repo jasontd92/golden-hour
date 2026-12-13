@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { hasOracleTrailer } from '../provenance.ts';
-import { commitMessageSources, judgeCommit, judgeMerge, mergeTarget } from './guard.ts';
+import { commitMessageSources, committedMessage, judgeCommit, judgeMerge, mergeTarget } from './guard.ts';
 
 const trailer = 'Verified-by: oracle';
 const fixture = (name: string) => JSON.parse(readFileSync(new URL(`../fixtures/oracle/${name}`, import.meta.url), 'utf8')) as { name: string; bucket: string }[];
@@ -429,13 +429,23 @@ describe('guard hook (stdin JSON, exit 2 blocks with the reason on stderr)', () 
 
 describe('the design-sprint exemption', () => {
 	const sprint = 'Design-sprint: ds-2026-12';
+	const noReads = {
+		file: () => {
+			throw new Error('unexpected file read');
+		},
+		commit: () => {
+			throw new Error('unexpected commit read');
+		}
+	};
 	const active = { trailer: sprint, until: '2027-01-31', reason: 'CEO lifted the oracle rule for this sprint' };
 
 	describe('judgeCommit', () => {
+		const judge = (command: string, files: string[], exemption?: typeof active) => judgeCommit(command, files, undefined, exemption, committedMessage(command, noReads));
+
 		it('allows a test path with the trailer while the exemption is active, and refuses it without one; rules out the trailer working alone or the file alone', () => {
-			expect(judgeCommit(`git commit -m "test: today" -m "${sprint}"`, ['e2e/today.e2e.ts'], undefined, active)).toEqual({ allow: true });
-			expect(judgeCommit(`git commit -m "test: today" -m "${sprint}"`, ['e2e/today.e2e.ts'], undefined)).toMatchObject({ allow: false });
-			const refused = judgeCommit('git commit -m "test: today"', ['e2e/today.e2e.ts'], undefined, active);
+			expect(judge(`git commit -m "test: today" -m "${sprint}"`, ['e2e/today.e2e.ts'], active)).toEqual({ allow: true });
+			expect(judge(`git commit -m "test: today" -m "${sprint}"`, ['e2e/today.e2e.ts'])).toMatchObject({ allow: false });
+			const refused = judge('git commit -m "test: today"', ['e2e/today.e2e.ts'], active);
 			expect(refused.allow).toBe(false);
 			if (!refused.allow) expect(refused.reason).toContain(sprint);
 		});
@@ -443,14 +453,50 @@ describe('the design-sprint exemption', () => {
 		it.each([
 			['quoted mid-sentence', `git commit -m "test: no ${sprint} here"`],
 			['another sprint', 'git commit -m "test: x" -m "Design-sprint: ds-2027-01"'],
-			['lowercase key', 'git commit -m "test: x" -m "design-sprint: ds-2026-12"']
-		])('refuses the trailer %s; rules out a substring match', (_, command) => {
-			expect(judgeCommit(command, ['e2e/today.e2e.ts'], undefined, active).allow).toBe(false);
+			['lowercase key', 'git commit -m "test: x" -m "design-sprint: ds-2026-12"'],
+			['only in a preceding echo', `echo "${sprint}" && git commit -m "test: x"`],
+			['only in a following echo', `git commit -m "test: x" && echo "${sprint}"`],
+			['only in another command named commit', `echo commit -m "${sprint}"; git commit -m "test: x"`]
+		])('refuses the trailer %s; rules out a substring match, or a match anywhere in the command', (_, command) => {
+			expect(judge(command, ['e2e/today.e2e.ts'], active).allow).toBe(false);
+		});
+
+		it('refuses the trailer in the command when no committed message is given; rules out falling back to the raw command text', () => {
+			expect(judgeCommit(`git commit -m "test: x" -m "${sprint}"`, ['e2e/today.e2e.ts'], undefined, active).allow).toBe(false);
 		});
 
 		it('still refuses a *.local.spec.ts and the oracle trailer with the sprint trailer; rules out the exemption widening anything but test paths', () => {
-			expect(judgeCommit(`git commit -m "test: x" -m "${sprint}"`, ['scripts/a.spec.ts', 'scripts/a.local.spec.ts'], undefined, active).allow).toBe(false);
-			expect(judgeCommit(`git commit -m "test: x" -m "${sprint}" -m "${trailer}"`, ['scripts/a.spec.ts'], undefined, active).allow).toBe(false);
+			expect(judge(`git commit -m "test: x" -m "${sprint}"`, ['scripts/a.spec.ts', 'scripts/a.local.spec.ts'], active).allow).toBe(false);
+			expect(judge(`git commit -m "test: x" -m "${sprint}" -m "${trailer}"`, ['scripts/a.spec.ts'], active).allow).toBe(false);
+		});
+	});
+
+	describe('committedMessage', () => {
+		const reads = { file: (file: string) => `from ${file}\n`, commit: (ref: string) => `from ${ref}\n` };
+
+		it.each([
+			['-m twice', `git commit -m "test: x" -m "${sprint}"`, `test: x\n\n${sprint}`],
+			['--message=', `git commit --message="test: x" --message "${sprint}"`, `test: x\n\n${sprint}`],
+			['-am', `git add e2e && git commit -am "test: x"`, 'test: x'],
+			['-m with --trailer', 'git commit -m "test: x" --trailer Design-sprint=ds-2026-12', `test: x\n\n${sprint}`],
+			['-F file', 'git commit -F msg.txt', 'from msg.txt\n'],
+			['-C commit', 'git commit -C abc123', 'from abc123\n'],
+			['--amend --no-edit', 'git commit --amend --no-edit', 'from HEAD\n'],
+			['-F - with a heredoc', `git commit -F - <<'EOF'\ntest: x\n\n${sprint}\nEOF`, `test: x\n\n${sprint}`]
+		])('reads the message %s produces; rules out missing a way the message is given', (_, command, message) => {
+			expect(committedMessage(command, reads)).toBe(message);
+		});
+
+		it.each([
+			['an editor', 'git commit'],
+			['-e', `git commit -m "${sprint}" -e`],
+			['-c (reedit)', 'git commit -c abc123'],
+			['stdin from a pipe', `printf '${sprint}' | git commit -F -`],
+			['a heredoc for another command', `git commit -F - && cat <<'EOF'\n${sprint}\nEOF`],
+			['two commits', `git commit -m "${sprint}" && git commit -m "test: x"`],
+			['no commit', `echo "${sprint}"`]
+		])('is undefined for %s, where the message is not fixed by the command; rules out guessing', (_, command) => {
+			expect(committedMessage(command, reads)).toBeUndefined();
 		});
 	});
 
@@ -482,6 +528,15 @@ describe('the design-sprint exemption', () => {
 		])('criterion 5: allows a staged test with the trailer via %s while the exemption is active, exit 0', (_, command) => {
 			exemption(day(30));
 			expect(hook(command).status).toBe(0);
+		});
+
+		it.each([
+			['a preceding echo', `echo "${sprint}" && git commit -m "test: today"`],
+			['a preceding printf with a trailer line', `printf 'x\n${sprint}\n' > /dev/null; git commit -m "test: today"`],
+			['an editor-opened commit', `git commit -m "test: today" -m "${sprint}" --edit`]
+		])('refuses a staged test when the trailer is only in %s, exit 2; rules out matching the trailer anywhere in the command', (_, command) => {
+			exemption(day(30));
+			expect(hook(command).status).toBe(2);
 		});
 
 		it('criterion 5: refuses the staged test without the trailer, exit 2 naming the file and the trailer', () => {

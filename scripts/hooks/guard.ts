@@ -15,14 +15,15 @@ export type Verdict = { allow: true } | { allow: false; reason: string };
 // why: a Claude Code PreToolUse hook; the harness runs it, so a session can't talk its way past it. CI's provenance step is the backstop.
 // why: `files` is every change the commit could contain and `message` every message text it could carry (from -m, -F, --trailer, -C or --amend), so neither depends on how the commit is spelled.
 // why: `exemption` is the sprint exemption active in the working tree, if any; its trailer lets tests through but never a local check or the oracle trailer
-export function judgeCommit(message: string, files: string[], role: string | undefined, exemption?: Exemption): Verdict {
+// why: `committed` is the message the commit will actually carry (see committedMessage); only a trailer line there counts, never one elsewhere in the command
+export function judgeCommit(message: string, files: string[], role: string | undefined, exemption?: Exemption, committed?: string): Verdict {
 	const local = files.filter(isLocalCheck);
 	if (local.length > 0) return { allow: false, reason: `${local.join(', ')}: *.local.spec.ts checks are never committed` };
 	if (role === 'oracle') return { allow: true };
 	if (message.includes(oracleTrailer) || hasOracleTrailer(message)) return { allow: false, reason: `only the oracle session (ROLE=oracle) may write the "${oracleTrailer}" trailer` };
 	const tests = files.filter(isTestPath);
 	if (tests.length === 0) return { allow: true };
-	if (exemption && carriesTrailer(message, exemption.trailer)) return { allow: true };
+	if (exemption && committed !== undefined && hasTrailerLine(committed, exemption.trailer)) return { allow: true };
 	return {
 		allow: false,
 		reason: `${tests.join(', ')}: committed tests, their fixtures and test config come from the oracle (pnpm oracle "<brief>"). Keep your own checks as *.local.spec.ts, which git ignores.${exemption ? ` Until ${exemption.until}, a commit with the trailer line "${exemption.trailer}" may change them (${exemptionFile}).` : ''}`
@@ -30,10 +31,60 @@ export function judgeCommit(message: string, files: string[], role: string | und
 }
 
 // why: flags are read only before any heredoc, whose body is message text, and quoted values stay one word
-const shellWords = (command: string) => (command.split('<<')[0]!.match(/"[^"]*"|'[^']*'|\S+/g) ?? []).map((word) => word.replace(/^(["'])([\s\S]*)\1$/, '$2'));
+const shellWords = (command: string) => (command.split('<<')[0]!.match(/(?:"[^"]*"|'[^']*'|[^\s"'])+/g) ?? []).map((word) => word.replace(/"([^"]*)"|'([^']*)'/g, '$1$2'));
 
-// why: the message text holds the raw command, so a trailer passed as `-m "<trailer>"` is one quoted word rather than a line of its own
-const carriesTrailer = (message: string, trailer: string) => hasTrailerLine(message, trailer) || shellWords(message).includes(trailer);
+const separator = (word: string) => /^[|;&]/.test(word);
+
+// why: the one `git ... commit` the command runs; two commits, or none, and the hook can't tell which message the staged files get
+function commitIndex(words: string[]): number | undefined {
+	const found: number[] = [];
+	let git = false;
+	words.forEach((word, index) => {
+		if (separator(word)) git = false;
+		else if (/(^|\/)git$/.test(word)) git = true;
+		else if (git && word === 'commit') found.push(index);
+	});
+	return found.length === 1 ? found[0] : undefined;
+}
+
+// why: the exact message the commit will carry, built only from -m, -F (a file, or `-F -` fed by the command's heredoc), -C, --trailer and --amend; undefined when an editor, a pipe or anything else could change it, so the sprint exemption fails closed
+export function committedMessage(command: string, read: { file: (path: string) => string; commit: (ref: string) => string }): string | undefined {
+	const words = shellWords(command);
+	const start = commitIndex(words);
+	if (start === undefined) return undefined;
+	const parts: string[] = [];
+	const trailers: string[] = [];
+	let reachesHeredoc = true;
+	let stdin = false;
+	for (let index = start + 1; index < words.length; index++) {
+		const word = words[index]!;
+		if (separator(word)) {
+			reachesHeredoc = false;
+			break;
+		}
+		if (/^(-e|--edit|-c[\s\S]*|--reedit-message(=[\s\S]*)?|-t[\s\S]*|--template(=[\s\S]*)?)$/.test(word) || /^-[ansqv]*e[ansqv]*$/.test(word)) return undefined;
+		const long = /^--(message|file|reuse-message|trailer)(?:=([\s\S]*))?$/.exec(word);
+		const short = /^-[ansqv]*([mFC])([\s\S]*)$/.exec(word);
+		const kind = long ? long[1] : short ? { m: 'message', F: 'file', C: 'reuse-message' }[short[1] as 'm' | 'F' | 'C'] : undefined;
+		if (!kind) continue;
+		const value = (long ? long[2] : short![2] || undefined) ?? words[++index] ?? '';
+		if (kind === 'message') parts.push(value);
+		else if (kind === 'trailer') trailers.push(value.replace(/^([^=:]+?)\s*[=:]\s*/, '$1: '));
+		else if (kind === 'reuse-message') parts.push(read.commit(value));
+		else if (value === '-') stdin = true;
+		else parts.push(read.file(value));
+	}
+	if (stdin) {
+		const heredoc = reachesHeredoc ? /<<-?\s*(['"]?)(\w+)\1[^\n]*\n([\s\S]*?)\n\s*\2\s*(?:\n|$)/.exec(command) : null;
+		if (!heredoc) return undefined;
+		parts.push(heredoc[3]!);
+	}
+	if (parts.length === 0) {
+		if (!/\s--amend\b/.test(command)) return undefined;
+		parts.push(read.commit('HEAD'));
+	}
+	return [...parts, ...trailers].join('\n\n');
+}
 
 // why: the places git commit reads message text from; a trailer written as `Verified-by=oracle` becomes the real trailer
 export function commitMessageSources(command: string): { files: string[]; commits: string[]; text: string } {
@@ -98,7 +149,8 @@ if (import.meta.main) {
 				...(amend ? [run('git', ['show', '-s', '--format=%B', 'HEAD'])] : [])
 			].join('\n');
 			const exemption = activeExemption(exemptionInWorkingTree(run('git', ['rev-parse', '--show-toplevel']).trim()), new Date());
-			verdict = judgeCommit(message, [...new Set(files)], process.env.ROLE, exemption);
+			const committed = exemption ? committedMessage(command, { file: (file) => readFileSync(path.resolve(input.cwd ?? '.', file), 'utf8'), commit: (ref) => run('git', ['show', '-s', '--format=%B', ref]) }) : undefined;
+			verdict = judgeCommit(message, [...new Set(files)], process.env.ROLE, exemption, committed);
 		} else if (/\bgh\s+pr\s+merge\b/.test(command)) {
 			const { pr, repo } = mergeTarget(command);
 			const checks = JSON.parse(run('gh', ['pr', 'checks', ...(pr ? [pr] : []), ...(repo ? ['--repo', repo] : []), '--json', 'name,bucket'])) as { name: string; bucket: string }[];
