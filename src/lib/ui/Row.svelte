@@ -28,9 +28,9 @@
 
 {#if href !== undefined}
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- callers pass an href already built with resolve() -->
-	<a class="row tappable" class:tall class:muted {href} aria-current={current}>{@render body()}</a>
+	<a class="row tappable pressable" class:tall class:muted {href} aria-current={current}>{@render body()}</a>
 {:else if onclick}
-	<button type="button" class="row tappable" class:tall class:muted class:selected={pressed} aria-pressed={pressed} {onclick}>{@render body()}</button>
+	<button type="button" class="row tappable pressable" class:tall class:muted class:selected={pressed} aria-pressed={pressed} {onclick}>{@render body()}</button>
 {:else}
 	<div class="row" class:tall class:muted aria-current={current}>{@render body()}</div>
 {/if}
@@ -65,14 +65,6 @@
 
 	.tappable {
 		cursor: pointer;
-		user-select: none;
-		-webkit-user-select: none;
-		touch-action: manipulation;
-		transition: transform var(--press-duration) var(--ease-out);
-	}
-
-	.tappable:active {
-		transform: scale(0.98);
 	}
 
 	.selected {

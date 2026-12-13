@@ -108,3 +108,45 @@ test.describe('at 320 px', () => {
 		});
 	}
 });
+
+test('a Progress search result opened by hash goes back to Progress, and Back is labelled Progress (rules out a label naming Today while Back returns to Progress)', async ({ page }) => {
+	await openOn(page, '2026-12-07', '/');
+	await tab(page, 'Progress').click();
+	await expect(page).toHaveURL(/\/progress$/);
+	const field = page.getByRole('searchbox', { name: 'Search your history' });
+	await field.fill('Fran');
+	await expect(page.getByRole('list', { name: 'Search results' }).getByRole('link').first()).toContainText('Fran');
+	await field.press('Enter');
+	await expect(page).toHaveURL(/\/progress#/);
+	const back = page.getByRole('link', { name: /^Back to / });
+	await expect(back).toHaveAccessibleName('Back to Progress');
+	await back.click();
+	await expect(page).toHaveURL(/\/progress$/);
+	await expect(page.getByRole('link', { name: /^Back to / })).toHaveCount(0);
+});
+
+test('Plan reaches Rules and Sync from quiet links at its top; Today does not show them (rules out Rules reachable only through time off, or Sync only mid-session)', async ({ page }, testInfo) => {
+	await openOn(page, '2026-12-07', '/week');
+	await captureEvidence(page, testInfo, 'plan-entries');
+	await page.getByRole('link', { name: 'Rules', exact: true }).click();
+	await expect(page).toHaveURL(/\/rules$/);
+	await page.getByRole('link', { name: 'Back to Plan' }).click();
+	await page.getByRole('link', { name: 'Sync', exact: true }).click();
+	await expect(page).toHaveURL(/\/sync$/);
+	await openOn(page, '2026-12-07', '/');
+	await expect(page.getByRole('link', { name: 'Rules', exact: true })).toHaveCount(0);
+	await expect(page.getByRole('link', { name: 'Sync', exact: true })).toHaveCount(0);
+});
+
+test('a set waiting without a token puts the sync glyph in the header of Today and Plan, linking to Sync (rules out the glyph only in session mode)', async ({ page }) => {
+	await openOn(page, '2026-12-07', '/log/2026-12-07');
+	await page.getByRole('button', { name: 'Done' }).first().click();
+	await expect(page.getByTestId('saved').or(page.getByRole('img', { name: /sets done/ })).first()).toBeVisible();
+	for (const path of ['/', '/week', '/progress']) {
+		await openOn(page, '2026-12-07', path);
+		await expect(page.getByRole('link', { name: 'Not synced' }), path).toBeVisible();
+	}
+	await page.getByRole('link', { name: 'Not synced' }).click();
+	await expect(page).toHaveURL(/\/sync$/);
+	await expect(page.getByText('Not synced: enter your sync token.')).toBeVisible();
+});

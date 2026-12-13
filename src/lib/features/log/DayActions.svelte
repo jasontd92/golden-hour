@@ -77,8 +77,8 @@
 			{/each}
 			{#if timeOff}
 				{@const record = timeOff}
+				{#if span}<p class="span">{span[0]?.toUpperCase()}{span.slice(1)}</p>{/if}
 				<p>
-					{#if span}<span>{span[0]?.toUpperCase()}{span.slice(1)}</span>{/if}
 					<Button variant="quiet" onclick={() => (sheet = { step: 'length', timeOff: record })}>Change</Button>
 					{#if comingBack}<Button variant="quiet" href="{resolve('/rules')}?for={record.reason}">Coming back</Button>{/if}
 					{#if untold}<Button variant="quiet" onclick={() => (sheet = { step: 'activity' })}>Add what you did</Button>{/if}
@@ -128,7 +128,12 @@
 		gap: 0 var(--space-2);
 	}
 
-	p > span {
+	p > span,
+	.span {
 		padding-inline: var(--space-2);
+	}
+
+	.span {
+		color: var(--text-primary);
 	}
 </style>

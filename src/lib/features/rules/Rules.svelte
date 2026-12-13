@@ -1,18 +1,36 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { returnRules, type RulesPage } from '#lib/domain/rules.ts';
+	import { hardAgain, returnRules, type RulesPage } from '#lib/domain/rules.ts';
 	import { timeOffLabels, type TimeOffReason } from '#lib/domain/time-off.ts';
 	import Disclosure from '#lib/ui/Disclosure.svelte';
 	import ScreenHeader from '#lib/ui/ScreenHeader.svelte';
 
 	let { sections, reason }: RulesPage & { reason?: TimeOffReason | undefined } = $props();
 	const shown = $derived(reason ? sections.filter((section) => returnRules[reason].includes(section.title)) : sections);
+	const conditions = $derived(reason ? hardAgain({ sections }, reason) : []);
 </script>
 
-<ScreenHeader detail title={reason ? timeOffLabels[reason] : 'Missed days, sick, hurt or skied'} />
+<ScreenHeader detail kicker={reason ? timeOffLabels[reason] : undefined} title="Coming back" />
 <main>
+	{#if reason}
+		<section aria-labelledby="hard-again">
+			<h2 id="hard-again">When can I train hard again?</h2>
+			<ol class="conditions">
+				{#each conditions as condition (condition.text)}
+					<li>
+						{condition.text}
+						{#if condition.steps.length}
+							<ol class="steps">
+								{#each condition.steps as step (step)}<li>{step}</li>{/each}
+							</ol>
+						{/if}
+					</li>
+				{/each}
+			</ol>
+		</section>
+	{/if}
 	{#each shown as section, i (section.title)}
-		<Disclosure look="row" open={i === 0}>
+		<Disclosure look="row" open={!reason && i === 0}>
 			{#snippet summary()}{section.title}{/snippet}
 			<div class="lines">
 				{#each section.lines as line, n (n)}<p>{line}</p>{/each}
@@ -26,6 +44,41 @@
 	main {
 		padding: 0 var(--space-4) var(--space-6);
 		max-width: 680px;
+	}
+
+	section {
+		padding: 0 var(--space-2) var(--space-6);
+	}
+
+	h2 {
+		margin: 0 0 var(--space-3);
+		font-size: var(--type-title-3);
+		font-weight: 650;
+	}
+
+	ol {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.conditions > li {
+		padding: var(--space-3) 0;
+		border-top: 1px solid var(--border-glass);
+		font-size: var(--type-body);
+		line-height: 1.4;
+	}
+
+	.steps {
+		margin-top: var(--space-2);
+		display: grid;
+		gap: var(--space-1);
+	}
+
+	.steps > li {
+		padding-left: var(--space-3);
+		border-left: 2px solid var(--border-glass);
+		color: var(--text-muted);
 	}
 
 	.all {
@@ -43,7 +96,7 @@
 		padding: 0 var(--space-2) var(--space-4);
 		display: flex;
 		flex-direction: column;
-		gap: 10px;
+		gap: var(--space-3);
 	}
 
 	p {

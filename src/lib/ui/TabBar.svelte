@@ -12,7 +12,7 @@
 <nav aria-label="Main" class={view}>
 	{#each tabs as tab (tab)}
 		{@const current = tab === active}
-		<a href={resolve(tabHome(tab, view))} aria-current={current ? 'page' : undefined}>
+		<a class="pressable" href={resolve(tabHome(tab, view))} aria-current={current ? 'page' : undefined}>
 			<span class="indicator"><svg class="icon" class:filled={current} aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-{tab}"></use></svg></span>
 			<span>{tabLabels[tab]}</span>
 		</a>
@@ -26,14 +26,6 @@
 		align-items: center;
 		color: var(--text-muted);
 		text-decoration: none;
-		user-select: none;
-		-webkit-user-select: none;
-		touch-action: manipulation;
-		transition: transform var(--press-duration) var(--ease-out);
-	}
-
-	a:active {
-		transform: scale(0.97);
 	}
 
 	.indicator {
@@ -65,7 +57,7 @@
 		min-height: var(--tab-bar-height);
 		flex-direction: column;
 		justify-content: center;
-		gap: 2px;
+		gap: var(--space-1);
 		font-size: var(--type-caption);
 		line-height: 1.15;
 	}
@@ -104,6 +96,9 @@
 
 	.end {
 		margin-left: auto;
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
 	}
 
 	@media (hover: hover) and (pointer: fine) {

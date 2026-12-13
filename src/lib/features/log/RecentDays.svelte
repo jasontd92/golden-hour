@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { addDays, monthDay, weekdayName, weekdayShort } from '#lib/domain/calendar.ts';
+	import { addDays, mondayOf, monthDay, weekdayName, weekdayShort } from '#lib/domain/calendar.ts';
 	import type { PlanSession } from '#lib/domain/plan.ts';
 	import { stateLabel, type DayState } from '#lib/domain/time-off.ts';
 	import Mark, { type MarkKind } from '#lib/ui/Mark.svelte';
@@ -18,16 +18,17 @@
 			return { date, session, state, mark: markKinds[state.kind] };
 		})
 	);
+	const first = $derived(plan[0] ? mondayOf(plan[0].date) : '');
 	const open = $derived(days.some((d) => d.state.kind === 'notLogged'));
 </script>
 
 {#if loggedSessions.loaded && open}
 	<ol class="recent" aria-label="Last 7 days">
 		{#each days as day (day.date)}
-			{@const label = [`${weekdayShort(day.date)} ${monthDay(day.date)}`, day.session?.title ?? 'Rest', stateLabel(day.state)?.toLowerCase()].filter(Boolean).join(', ')}
+			{@const label = [`${weekdayShort(day.date)} ${monthDay(day.date)}`, day.session?.title ?? (day.date < first ? 'Before the plan' : 'Rest'), stateLabel(day.state)?.toLowerCase()].filter(Boolean).join(', ')}
 			<li>
 				{#if day.session}
-					<a href={resolve('/day/[date]', { date: day.date })} aria-label={label} class:open={day.state.kind === 'notLogged'}>
+					<a class="pressable" href={resolve('/day/[date]', { date: day.date })} aria-label={label} class:open={day.state.kind === 'notLogged'}>
 						<span class="letter" aria-hidden="true">{weekdayName(day.date)[0]}</span>
 						<span class="slot" aria-hidden="true">{#if day.mark}<Mark kind={day.mark} reason={day.state.kind === 'off' ? day.state.timeOff.reason : undefined} />{/if}</span>
 					</a>
@@ -63,12 +64,6 @@
 		color: var(--text-muted);
 		font-size: var(--type-caption);
 		text-decoration: none;
-		touch-action: manipulation;
-		transition: transform var(--press-duration) var(--ease-out);
-	}
-
-	a:active {
-		transform: scale(0.97);
 	}
 
 	.open {

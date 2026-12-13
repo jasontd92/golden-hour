@@ -2,8 +2,10 @@
 	import '@fontsource-variable/geist';
 	import '@fontsource-variable/geist-mono';
 	import '#lib/ui/tokens.css';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { keepSyncing } from '#lib/features/log/effects.svelte.ts';
+	import { keepSyncing, logSync } from '#lib/features/log/effects.svelte.ts';
+	import Mark from '#lib/ui/Mark.svelte';
 	import { trackToday } from '#lib/ui/clock.svelte.ts';
 	import { appUpdate, watchServiceWorker } from '#lib/ui/service-worker.svelte.ts';
 	import { activeTab, isPushed, tabRoots, type Place } from '#lib/ui/navigation.ts';
@@ -27,6 +29,7 @@
 	const phoneSearch = $derived(tabRoots.includes(page.route.id) && !isPushed(place, 'phone'));
 	const searching = import('#lib/features/search/HeaderSearch.svelte');
 	const midSession = $derived(page.url.pathname.startsWith('/log'));
+	const syncLabels = { offline: 'Offline', pending: 'Waiting to sync', failed: 'Not synced' } as const;
 
 	function goBack(event: MouseEvent, inApp: boolean): void {
 		if (!inApp) return;
@@ -41,21 +44,27 @@
 	{/await}
 {/snippet}
 
+{#snippet places(plan: boolean)}
+	{#if plan}<a class="quiet pressable" href={resolve('/rules')}>Rules</a>{/if}
+	{#if logSync.state !== 'synced' && page.route.id !== '/sync'}<a class="quiet pressable" href={resolve('/sync')}><Mark kind="sync" label={syncLabels[logSync.state]} failed={logSync.state === 'failed'} /></a>{:else if plan}<a class="quiet pressable" href={resolve('/sync')}>Sync</a>{/if}
+{/snippet}
+
 {#snippet back(view: View)}
 	{@const target = trail.back(place, view)}
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- trail.back builds its href with resolve() or from the visited URL -->
-	<a class="back" href={target.href} onclick={(event) => goBack(event, target.inApp)} aria-label="Back to {target.label}"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-back"></use></svg><span>{target.label}</span></a>
+	<a class="back pressable" href={target.href} onclick={(event) => goBack(event, target.inApp)} aria-label="Back to {target.label}"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-back"></use></svg><span>{target.label}</span></a>
 {/snippet}
 
 <div class="shell" class:mid-session={midSession}>
 	{#if !midSession}
 		<Viewport only="desk">
-			<TabBar view="desk" active={activeTab(place, 'desk', trail.lastTab)}>{@render headerSearch(false)}</TabBar>
+			<TabBar view="desk" active={activeTab(place, 'desk', trail.lastTab)}>{@render places(activeTab(place, 'desk', trail.lastTab) === 'plan')}{@render headerSearch(false)}</TabBar>
 			{#if isPushed(place, 'desk')}<div class="top">{@render back('desk')}</div>{/if}
 		</Viewport>
 		<Viewport only="phone">
 			<div class="top">
-				{#if isPushed(place, 'phone')}{@render back('phone')}{:else if phoneSearch}<div class="search">{@render headerSearch(true)}</div>{/if}
+				{#if isPushed(place, 'phone')}{@render back('phone')}{/if}
+				<div class="end">{@render places(page.route.id === '/week')}{#if phoneSearch}{@render headerSearch(true)}{/if}</div>
 			</div>
 		</Viewport>
 	{/if}
@@ -88,8 +97,22 @@
 		align-items: center;
 	}
 
-	.search {
+	.end {
 		margin-left: auto;
+		display: flex;
+		align-items: center;
+	}
+
+	.quiet {
+		min-width: 44px;
+		min-height: 44px;
+		padding: 0 var(--space-2);
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		color: var(--text-muted);
+		font-size: var(--type-secondary);
+		text-decoration: none;
 	}
 
 	/* why: on desktop the nav and search span the window on every page; only page content takes the centred column (DESIGN.md §1.8, §3) */
@@ -119,12 +142,6 @@
 		color: var(--text-primary);
 		font-size: var(--type-body);
 		text-decoration: none;
-		touch-action: manipulation;
-		transition: transform var(--press-duration) var(--ease-out);
-	}
-
-	.back:active {
-		transform: scale(0.97);
 	}
 
 	.back span {

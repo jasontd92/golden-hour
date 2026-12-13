@@ -14,9 +14,9 @@
 </script>
 
 {#if rest.href !== undefined}
-	<a class="button {variant}" class:flush {...rest as HTMLAnchorAttributes}>{@render children()}</a>
+	<a class="button pressable {variant}" class:flush {...rest as HTMLAnchorAttributes}>{@render children()}</a>
 {:else}
-	<button type="button" class="button {variant}" class:flush {...rest as HTMLButtonAttributes}>{@render children()}</button>
+	<button type="button" class="button pressable {variant}" class:flush {...rest as HTMLButtonAttributes}>{@render children()}</button>
 {/if}
 
 <style>
@@ -28,16 +28,9 @@
 		font: inherit;
 		text-decoration: none;
 		cursor: pointer;
-		user-select: none;
-		-webkit-user-select: none;
-		touch-action: manipulation;
 		transition:
 			transform var(--press-duration) var(--ease-out),
 			color 100ms ease;
-	}
-
-	.button:active {
-		transform: scale(0.97);
 	}
 
 	.primary {

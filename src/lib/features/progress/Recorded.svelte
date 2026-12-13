@@ -37,6 +37,10 @@
 		line-height: 1.15;
 	}
 
+	.row {
+		min-width: 112px;
+	}
+
 	.start {
 		align-items: flex-start;
 	}
