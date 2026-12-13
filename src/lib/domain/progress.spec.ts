@@ -13,7 +13,10 @@ import {
 	mainLiftRows,
 	resultHistory,
 	sourceLabel,
-	topBenchmarkRows
+	topBenchmarkRows,
+	trendDirection,
+	trendLength,
+	unitFor
 } from './progress.ts';
 import { testBattery } from './battery.ts';
 
@@ -59,8 +62,47 @@ describe('bestResult on the normalized data', () => {
 
 	it('the 2026-11 CrossFit Total is in the history but is not the best', () => {
 		const history = resultHistory(workout('crossfit-total'), results);
-		expect(history[0]).toEqual({ date: 'Nov 16, 2026', score: '750', source: 'Sheet' });
+		expect(history[0]).toEqual({ date: 'Nov 16, 2026', score: '750', unit: 'lb', source: 'Google Sheet', best: false });
 		expect(history.filter((row) => row.conflict !== undefined)).toHaveLength(1);
+		expect(history.filter((row) => row.best).map((row) => [row.date, row.score])).toEqual([['Oct 30, 2023', '845']]);
+	});
+
+	it('a result with no score has no score or unit, and keeps its conflict for the row to explain', () => {
+		const history = resultHistory(workout('turkey-trot-triple'), results);
+		const split = history.find((row) => row.conflict === 'run split 18:58 vs 18:56');
+		expect(split).toMatchObject({ score: undefined, unit: '', source: 'Apple Notes', best: false });
+	});
+});
+
+describe('units, recency and trend on a row', () => {
+	const rows = benchmarkRows(workouts, results);
+	const row = (id: string) => rows.find((r) => r.id === id);
+
+	it('names each score type by its short unit, and leaves a display that already names one alone', () => {
+		expect(['time', 'load_lb', 'reps', 'seconds', 'rounds_reps'].map((t) => unitFor('12', t as Workout['score']['type']))).toEqual(['min', 'lb', 'reps', 's', 'rounds']);
+		expect(unitFor('11 r + 5', 'rounds_reps')).toBe('');
+	});
+
+	it('Fran carries its unit, the date its best was set, and its dated results oldest first', () => {
+		expect(row('fran')).toMatchObject({ best: '4:43', unit: 'min', setOn: '2023-05-11', better: 'lower', trend: [283, 394] });
+	});
+
+	it('back squat carries pounds, the first date it hit its best single, and only dated singles in its trend', () => {
+		const squat = liftRows(lifts).find((r) => r.id === 'back-squat');
+		const singles = (lifts['back-squat'] ?? []).filter((e) => e.reps === 1 && e.date !== null);
+		expect(squat).toMatchObject({ best: '295', unit: 'lb', better: 'higher' });
+		expect(squat?.setOn).toBe(singles.filter((e) => e.load === 295).map((e) => e.date).toSorted()[0]);
+		expect(squat?.trend).toHaveLength(Math.min(singles.length, trendLength));
+		expect(squat?.trend.at(-1)).toBe(255);
+	});
+
+	it('reads direction against what better means for the item', () => {
+		expect(trendDirection([283, 394], 'lower')).toBe('worse');
+		expect(trendDirection([394, 283], 'lower')).toBe('better');
+		expect(trendDirection([255, 295], 'higher')).toBe('better');
+		expect(trendDirection([295, 255], 'higher')).toBe('worse');
+		expect(trendDirection([300, 250, 300], 'higher')).toBe('level');
+		expect(trendDirection([300], 'higher')).toBeUndefined();
 	});
 });
 
@@ -162,10 +204,11 @@ describe('lifts', () => {
 	it('lists every piece of evidence, newest first', () => {
 		const history = liftHistory(lifts['back-squat'] ?? []);
 		expect(history).toHaveLength(12);
-		expect(history[0]).toEqual({ date: 'Nov 16, 2026', score: '255 × 1', source: 'Sheet' });
-		expect(history[1]).toEqual({ date: 'Nov 6, 2024', score: '235', source: 'SugarWOD' });
+		expect(history[0]).toEqual({ date: 'Nov 16, 2026', score: '255', unit: 'lb', reps: 1, source: 'Google Sheet', best: false });
+		expect(history[1]).toEqual({ date: 'Nov 6, 2024', score: '235', unit: 'lb', source: 'SugarWOD', best: false });
 		expect(history.at(-1)?.date).toBe('Undated');
-		expect(history.map((h) => h.score)).toContain('275 × 3');
+		expect(history.map((h) => [h.score, h.reps])).toContainEqual(['275', 3]);
+		expect(history.filter((h) => h.best).map((h) => h.score)).toEqual(['295']);
 	});
 
 	it('the 2026-11-16 CrossFit Total adds 1RM evidence without changing the bests', () => {
@@ -234,8 +277,8 @@ describe('dates and sources', () => {
 	it.each([
 		['sugarwod#row12', 'SugarWOD'],
 		['sugarwod-snapshot-2026-11-17', 'SugarWOD profile'],
-		['google-sheet/tests+evo1', 'Sheet'],
-		['apple-notes/fran', 'Notes'],
+		['google-sheet/tests+evo1', 'Google Sheet'],
+		['apple-notes/fran', 'Apple Notes'],
 		['somewhere-new', 'somewhere-new']
 	])('%s → %s', (source, label) => expect(sourceLabel(source)).toBe(label));
 });

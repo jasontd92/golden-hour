@@ -7,6 +7,7 @@ import {
 	liftHistory,
 	liftName,
 	resultHistory,
+	unitFor,
 	type HistoryRow
 } from './progress.ts';
 import { formatScore } from './score.ts';
@@ -20,8 +21,13 @@ export interface ProgressDetail {
 	scoreType: ScoreType;
 	better: 'lower' | 'higher';
 	best: string | undefined;
+	bestUnit: string;
+	bestOn: string | undefined;
 	latest: string | undefined;
+	latestUnit: string;
+	latestOn: string | undefined;
 	target: string | undefined;
+	targetUnit: string;
 	observations: Observation[];
 	targets: TargetPoint[];
 	history: HistoryRow[];
@@ -67,6 +73,10 @@ export function benchmarkDetail(
 	const targets = baseline ? targetPoints('benchmark', workout.id, baseline.value) : [];
 	const format = (value: number) => formatScore(value, workout.score.type);
 	const about = aboutWorkout(workout);
+	const bestShown = best ? displayScore(best, workout) : undefined;
+	const latestShown = latest ? format(latest.value) : undefined;
+	const targetShown = targets.at(-1) ? format(targets.at(-1)?.value ?? 0) : undefined;
+	const unitOf = (shown: string | undefined) => (shown === undefined ? '' : unitFor(shown, workout.score.type));
 	return {
 		kind: 'benchmark',
 		id: workout.id,
@@ -74,9 +84,14 @@ export function benchmarkDetail(
 		unit: unitNames[workout.score.type],
 		scoreType: workout.score.type,
 		better,
-		best: best ? displayScore(best, workout) : undefined,
-		latest: latest ? format(latest.value) : undefined,
-		target: targets.at(-1) ? format(targets.at(-1)?.value ?? 0) : undefined,
+		best: bestShown,
+		bestUnit: unitOf(bestShown),
+		bestOn: best?.date,
+		latest: latestShown,
+		latestUnit: unitOf(latestShown),
+		latestOn: latest?.date,
+		target: targetShown,
+		targetUnit: unitOf(targetShown),
 		observations,
 		targets,
 		history: resultHistory(workout, results),
@@ -101,8 +116,13 @@ export function liftDetail(id: string, evidence: readonly LiftEvidence[], firstM
 		scoreType: 'load_lb',
 		better: 'higher',
 		best: best === undefined ? undefined : String(best),
+		bestUnit: 'lb',
+		bestOn: best === undefined ? undefined : observations.find((o) => o.value === best)?.date,
 		latest: latest ? String(latest.value) : undefined,
+		latestUnit: 'lb',
+		latestOn: latest?.date,
 		target: targets.at(-1) ? String(targets.at(-1)?.value) : undefined,
+		targetUnit: 'lb',
 		observations,
 		targets,
 		history: liftHistory(evidence)

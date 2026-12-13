@@ -1,39 +1,41 @@
 <script lang="ts">
 	import type { ProgressDetail } from '#lib/domain/progress-detail.ts';
-	import { chartRanges, type ChartRange } from '#lib/domain/range-chart.ts';
+	import { defaultRange, progressRanges, type EvolutionContext, type ProgressRange } from '#lib/domain/progress-evolution.ts';
 	import About from './About.svelte';
 	import DetailHeader from './DetailHeader.svelte';
+	import EvolutionChart from './EvolutionChart.svelte';
+	import HistoryList from './HistoryList.svelte';
 	import RangeChart from './RangeChart.svelte';
-	import Mark from '#lib/ui/Mark.svelte';
+	import Stats from './Stats.svelte';
 	import Segmented from '#lib/ui/Segmented.svelte';
 
-	let { detail, today }: { detail: ProgressDetail; today: string } = $props();
+	let {
+		detail,
+		today,
+		evolution
+	}: { detail: ProgressDetail; today: string; evolution?: EvolutionContext | undefined } = $props();
 
-	let range = $state<ChartRange>('All');
+	const ranges = $derived(progressRanges(evolution));
+	let chosen = $state<ProgressRange | undefined>();
+	const range = $derived(chosen && ranges.includes(chosen) ? chosen : defaultRange(evolution));
 	const name = $derived(detail.name);
+	const charted = $derived(evolution !== undefined || detail.observations.length > 1);
 </script>
 
-<DetailHeader title={name} />
+<DetailHeader title={name}>
+	{#snippet meta()}<Stats {detail} {today} />{/snippet}
+</DetailHeader>
 <main>
 	{#if detail.about}<div class="what"><About lines={detail.about} /></div>{/if}
-	{#if detail.observations.length > 1}
-		<Segmented choices={chartRanges} bind:value={() => range, (next) => (range = next ?? 'All')} label="Chart range" />
-		<RangeChart {detail} {range} {today} />
+	{#if charted}
+		<Segmented choices={ranges} bind:value={() => range, (next) => (chosen = next)} label="Chart range" />
+		{#if range === 'Evolution' && evolution}
+			<EvolutionChart {detail} trainingMaxes={evolution.trainingMaxes} firstMonday={evolution.firstMonday} {today} />
+		{:else if range !== 'Evolution'}
+			<RangeChart {detail} {range} {today} />
+		{/if}
 	{/if}
-	<ol aria-label="{name} results">
-		{#each detail.history as row, index (index)}
-			<li>
-				<div class="when">
-					<span class="date">{row.date}</span>
-					<span class="source">{row.source}</span>
-				</div>
-				<span class="score num">{row.score}</span>
-				{#if row.conflict}
-					<p class="conflict"><Mark kind="conflict" />{row.conflict}</p>
-				{/if}
-			</li>
-		{/each}
-	</ol>
+	<div class:charted><HistoryList rows={detail.history} label="{name} results" /></div>
 </main>
 
 <style>
@@ -41,51 +43,11 @@
 		padding: 0 var(--space-4) var(--space-8);
 	}
 
+	.charted {
+		margin-top: var(--space-6);
+	}
+
 	.what {
 		padding: 0 var(--space-2) var(--space-3);
-	}
-
-	ol {
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	li {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 4px 10px;
-		padding: var(--space-3) var(--space-2);
-		border-top: 1px solid var(--border-glass);
-	}
-
-	.when {
-		flex: 1;
-		display: flex;
-		flex-direction: column;
-		gap: 2px;
-	}
-
-	.date {
-		font-size: var(--type-body);
-	}
-
-	.source,
-	.conflict {
-		font-size: var(--type-caption);
-		color: var(--text-muted);
-	}
-
-	.score {
-		font-size: var(--type-body);
-		font-weight: 500;
-	}
-
-	.conflict {
-		flex-basis: 100%;
-		display: flex;
-		gap: var(--space-2);
-		margin: 0;
 	}
 </style>
