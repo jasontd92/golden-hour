@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { writeRecord } from '../ledger.ts';
 import { hasOracleTrailer, isLocalCheck, isTestPath, oracleTrailer } from '../provenance.ts';
+import { type Exemption, activeExemption, exemptionFile, exemptionInWorkingTree, hasTrailerLine } from '../sprint-exemption.ts';
 
 interface HookInput {
 	cwd?: string;
@@ -13,21 +14,26 @@ export type Verdict = { allow: true } | { allow: false; reason: string };
 
 // why: a Claude Code PreToolUse hook; the harness runs it, so a session can't talk its way past it. CI's provenance step is the backstop.
 // why: `files` is every change the commit could contain and `message` every message text it could carry (from -m, -F, --trailer, -C or --amend), so neither depends on how the commit is spelled.
-export function judgeCommit(message: string, files: string[], role: string | undefined): Verdict {
+// why: `exemption` is the sprint exemption active in the working tree, if any; its trailer lets tests through but never a local check or the oracle trailer
+export function judgeCommit(message: string, files: string[], role: string | undefined, exemption?: Exemption): Verdict {
 	const local = files.filter(isLocalCheck);
 	if (local.length > 0) return { allow: false, reason: `${local.join(', ')}: *.local.spec.ts checks are never committed` };
 	if (role === 'oracle') return { allow: true };
 	if (message.includes(oracleTrailer) || hasOracleTrailer(message)) return { allow: false, reason: `only the oracle session (ROLE=oracle) may write the "${oracleTrailer}" trailer` };
 	const tests = files.filter(isTestPath);
 	if (tests.length === 0) return { allow: true };
+	if (exemption && carriesTrailer(message, exemption.trailer)) return { allow: true };
 	return {
 		allow: false,
-		reason: `${tests.join(', ')}: committed tests, their fixtures and test config come from the oracle (pnpm oracle "<brief>"). Keep your own checks as *.local.spec.ts, which git ignores.`
+		reason: `${tests.join(', ')}: committed tests, their fixtures and test config come from the oracle (pnpm oracle "<brief>"). Keep your own checks as *.local.spec.ts, which git ignores.${exemption ? ` Until ${exemption.until}, a commit with the trailer line "${exemption.trailer}" may change them (${exemptionFile}).` : ''}`
 	};
 }
 
 // why: flags are read only before any heredoc, whose body is message text, and quoted values stay one word
 const shellWords = (command: string) => (command.split('<<')[0]!.match(/"[^"]*"|'[^']*'|\S+/g) ?? []).map((word) => word.replace(/^(["'])([\s\S]*)\1$/, '$2'));
+
+// why: the message text holds the raw command, so a trailer passed as `-m "<trailer>"` is one quoted word rather than a line of its own
+const carriesTrailer = (message: string, trailer: string) => hasTrailerLine(message, trailer) || shellWords(message).includes(trailer);
 
 // why: the places git commit reads message text from; a trailer written as `Verified-by=oracle` becomes the real trailer
 export function commitMessageSources(command: string): { files: string[]; commits: string[]; text: string } {
@@ -91,7 +97,8 @@ if (import.meta.main) {
 				...sources.commits.map((commit) => run('git', ['show', '-s', '--format=%B', commit])),
 				...(amend ? [run('git', ['show', '-s', '--format=%B', 'HEAD'])] : [])
 			].join('\n');
-			verdict = judgeCommit(message, [...new Set(files)], process.env.ROLE);
+			const exemption = activeExemption(exemptionInWorkingTree(run('git', ['rev-parse', '--show-toplevel']).trim()), new Date());
+			verdict = judgeCommit(message, [...new Set(files)], process.env.ROLE, exemption);
 		} else if (/\bgh\s+pr\s+merge\b/.test(command)) {
 			const { pr, repo } = mergeTarget(command);
 			const checks = JSON.parse(run('gh', ['pr', 'checks', ...(pr ? [pr] : []), ...(repo ? ['--repo', repo] : []), '--json', 'name,bucket'])) as { name: string; bucket: string }[];
