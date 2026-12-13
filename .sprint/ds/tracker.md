@@ -10,8 +10,8 @@
 - **Base health**: green (ci on #65)
 - **Open PRs**: none
 - **Live worktrees**: none
-- **Merged + verified**: WS0, WS1, WS2, WS4, WS3, WS5+WS5b, WS8
-- **Live subagents**: ws6-impl, ws9-verify (ws10-impl parked on #78)
+- **Merged + verified**: WS0, WS1, WS2, WS4, WS3, WS5+WS5b, WS8, WS9
+- **Live subagents**: ws6-impl (ws10-impl parked on #78)
 - **Next chunk**: WS6 after WS4; WS9 when a lane frees
 
 ## §2 CEO directives (durable — read every iteration)
@@ -147,11 +147,12 @@ Explicitly cut: oracle sessions, mutation testing, new property tests for UI. Do
 - Spec errors: lifts have ≤1 dated 1RM so no trend line on lift rows; "time" unit rendered as min.
 - **VERIFIER VERDICT**: PASS WITH FINDINGS — 5/5 met; main CI 49115864994 success. No-trend on lifts confirmed honest (data/normalized/lifts.json). [Low] sparklines shift with value width, no fixed column → WS10. [Low] desktop All rows look like pane-select rows but leave the page → refinement #31. Out of scope → WS3: phone detail lacks back control; tabs Today/Week/Progress vs desktop Plan/Progress; bare-word Search. Target never shows: `evolutionTargets` is empty (pre-existing, data).
 
-### WS9 — run-logging fields — MERGED, verifying
+### WS9 — run-logging fields — VERIFIED
 - PR: #77 → squash `c204272`; PR CI 49119253568 green on ddc1c62 (bundle 96,899/97,000); main CI 49120077827 in progress at handoff
 - Tests: unit 2180/2180; e2e run-fields (new) 6/6; full e2e:local 328 pass / 4 skip; sync property test extended with run; migrate.spec proves pre-0004 rows read back unchanged
 - Decisions: run fields on sessions with a conditioning block and no scored prescription; both optional (RPE stays the only required field); distance mi ≤2 decimals; "Duration" (not "Time", which labels the for-time score); pace computed, min/mi, on a reserved line; invalid → Save disabled with reason, `--attention` border; `SessionLog.run?: {distanceMi?, seconds?}`; migration 0004 = two nullable ADD COLUMNs; saved summary "6.5 mi · 1:04:21 · 9:54 min/mi"; fixed "RPE 8·" spacing.
 - Follow-ups: logged 10k not auto-counted as a benchmark; Day view meta shows only RPE.
+- **VERIFIER VERDICT**: PASS WITH FINDINGS (Low only) — 6/6 met; data path checked directly: migration 0004 nullable ADDs only, pre-0004 rows read back strictly equal, 4-record sync round-trip non-vacuous; `pnpm check` 2180/2180 + plan/coach checks; main CI 49120077827 success. [Low] field errors show on the reserved line above Save, not beside the field (§1.9; same as "Fix the score") → refinement #40. [Low] "mi" unit aria-hidden, input name lacks the unit → follow-up (WS10 if it reopens, else post-sprint). [Low, pre-existing] Mile/10k text asks for splits, no field (§1.10; coach text frozen) → morning report.
 
 ### WS10 — Rules, Sync and polish — BLOCKED on CEO (bundle budget)
 - PR: #79 open, head 56a3e8d on c204272; CI 49120336178: all green except bundle-budget 97,301 / 97,000 (+402 bytes, ~378 in the layout: Rules/Sync entries, header sync glyph, hash-change back label). Lazy-loading made it worse. Waiting on ceo-review PR #78 (→ 100,000). EM remaining steps: rebase, push, CI, merge 79, teardown.
