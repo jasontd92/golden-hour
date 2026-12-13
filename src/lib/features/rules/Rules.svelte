@@ -10,7 +10,7 @@
 	const conditions = $derived(reason ? hardAgain({ sections }, reason) : []);
 </script>
 
-<ScreenHeader detail kicker={reason ? timeOffLabels[reason] : undefined} title="Coming back" />
+<ScreenHeader detail kicker={reason ? timeOffLabels[reason] : undefined} title="Rules" />
 <main>
 	{#if reason}
 		<section aria-labelledby="hard-again">
@@ -46,12 +46,14 @@
 		max-width: 680px;
 	}
 
+	/* why: the lead's dividers span the same width as the disclosure rows' borders below; text keeps the rows' inset */
 	section {
-		padding: 0 var(--space-2) var(--space-6);
+		padding: 0 0 var(--space-6);
 	}
 
 	h2 {
 		margin: 0 0 var(--space-3);
+		padding-inline: var(--space-2);
 		font-size: var(--type-title-3);
 		font-weight: 650;
 	}
@@ -63,7 +65,7 @@
 	}
 
 	.conditions > li {
-		padding: var(--space-3) 0;
+		padding: var(--space-3) var(--space-2);
 		border-top: 1px solid var(--border-glass);
 		font-size: var(--type-body);
 		line-height: 1.4;

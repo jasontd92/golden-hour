@@ -10,7 +10,7 @@
 </script>
 
 <svelte:head>
-	<title>Coming back · Golden Hour</title>
+	<title>Rules · Golden Hour</title>
 </svelte:head>
 
 <Rules sections={data.sections} {reason} />

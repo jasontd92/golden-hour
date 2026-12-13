@@ -58,7 +58,7 @@
 <div class="shell" class:mid-session={midSession}>
 	{#if !midSession}
 		<Viewport only="desk">
-			<TabBar view="desk" active={activeTab(place, 'desk', trail.lastTab)}>{@render places(activeTab(place, 'desk', trail.lastTab) === 'plan')}{@render headerSearch(false)}</TabBar>
+			<TabBar view="desk" active={activeTab(place, 'desk', trail.lastTab)}>{@render places(true)}{@render headerSearch(false)}</TabBar>
 			{#if isPushed(place, 'desk')}<div class="top">{@render back('desk')}</div>{/if}
 		</Viewport>
 		<Viewport only="phone">

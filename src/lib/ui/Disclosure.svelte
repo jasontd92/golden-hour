@@ -40,6 +40,7 @@
 
 	.chevron {
 		flex: none;
+		margin-left: auto;
 		color: var(--text-muted);
 		transition: rotate 200ms var(--ease-out);
 	}
@@ -70,12 +71,7 @@
 		gap: var(--space-3);
 	}
 
-	.row > summary > .chevron {
-		margin-left: auto;
-	}
-
 	.quiet > summary {
-		width: fit-content;
 		min-height: 44px;
 		padding: 0 var(--space-2);
 		color: var(--text-muted);

@@ -147,7 +147,7 @@
 	li :global(a),
 	.none {
 		min-height: 44px;
-		padding: 0 10px;
+		padding: 0 var(--space-3);
 		display: flex;
 		align-items: center;
 		gap: var(--space-3);
