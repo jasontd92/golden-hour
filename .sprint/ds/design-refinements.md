@@ -19,3 +19,7 @@ Found during the sprint. Each one sharpens a rule; none relaxes one. Proposed to
 | 13 | WS2 verify | §1.6, §5 | "At most one accent-filled button" | "A selected segment is not a button; it does not count against the one primary." | A sheet with a selected span + Done shows two accent fills. |
 | 14 | WS2 verify | §7 Disclosure | (silent) | "The chevron sits at the right edge of the summary." | Two positions were in use. |
 | 15 | WS2 verify | §5 | "the selected choice" | Say whether a selected list row (desktop Progress) is glass or accent. | Desktop list uses glass; Segmented uses accent. |
+| 16 | WS5 | §7 Mark | kind list | Add `sync` (muted; `--attention` when failed). | It is now a Mark kind. |
+| 17 | WS5 | §6 / §8 | metric rest timer; "running timer is the largest thing" | "While rest runs, the logged value steps down below the timer." | The hero logged load outranked the metric timer. |
+| 18 | WS5 | §3 Session | "Finish is always at the top right" | "Before Save on the session step Finish is shown but unavailable; after Save it returns to Today." | Behaviour before Save was undefined. |
+| 19 | WS5 | §4 Sync | "Failed" | "Failed = sets waiting that cannot leave the device (no token, or the token refused)." | Whether a missing token counts was undefined. |

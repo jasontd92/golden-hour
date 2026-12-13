@@ -6,13 +6,13 @@
 ## §1 Active state
 - **Shape**: INDEPENDENT PRs to `main`. Each chunk leaves `main` coherent; dependencies are serialised in §3 order.
 - **Ground truth**: GitHub PR state, not this file.
-- **Base**: `origin/main` @ `7a37384` (WS2 merged)
+- **Base**: `origin/main` @ `20cc6c2` (WS5 merged)
 - **Base health**: green (ci on #65)
 - **Open PRs**: none
 - **Live worktrees**: none
 - **Merged + verified**: none
-- **Live subagents**: ws3-impl, ws4-impl, ws5-impl
-- **Next chunk**: WS6 after WS4; WS8 when a lane frees
+- **Live subagents**: ws3-impl, ws4-impl, ws8-impl, ws5-verify
+- **Next chunk**: WS6 after WS4; WS9 when a lane frees
 
 ## §2 CEO directives (durable — read every iteration)
 
@@ -111,7 +111,12 @@ Explicitly cut: oracle sessions, mutation testing, new property tests for UI. Do
 - **VERIFIER VERDICT**: PASS WITH FINDINGS — 6/6 met; #70 main CI 49071999318 success. [Low] Rules disclosure chevrons sit after the label, elsewhere at the right edge (§7) → WS10. [Low] Row press `scale(0.98)` vs §8 0.97 → WS10.
 ### WS3 — navigation and search — NOT STARTED
 ### WS4 — Today, day view and day actions — NOT STARTED
-### WS5 — logging flow — NOT STARTED
+### WS5 — logging flow — MERGED (verifier running)
+- PR: #71 → squash `20cc6c2`; PR CI 49073184316 green; main CI 49087531873 in progress at handoff
+- Tests: unit 2124/2124; e2e log, session-phases, session-timer, session-ux, last-score, late-note, mark-done (re-run 62/62 after re-prescribing the bodyweight hero test)
+- Decisions: Finish top right in every step (set: finish early; unsaved session step: disabled; after Save: link to Today); disabled-primary reason on a reserved line ("Pick an RPE", "Fix the score", "Enter a weight"); sync = `Mark kind="sync"` (muted, `--attention` when failed = sets waiting with no/refused token) in the header's left cell; rest = accent progress bar + "Next <load × reps>", primary reads "Next", logged value drops to title-1 during rest; running interval phases stay accent.
+- Spec conflict: header "Session" + "title once" → session name no longer shown on the session step (verifier asked to judge against §1.3).
+- Gotchas: usage-limit stop mid-chunk; resumed cleanly. First commit attempt carried a Co-Authored-By trailer; blocked and redone.
 ### WS6 — Week and day states — NOT STARTED
 ### WS7 — desktop plan — NOT STARTED
 ### WS8 — Progress — NOT STARTED
