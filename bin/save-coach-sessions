@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Copy every coach agent's raw transcript on this machine into coach-sessions/ (git-ignored)."""
+import json, pathlib, re, shutil
+
+here = pathlib.Path(__file__).resolve().parent.parent
+out = here / "coach-sessions"
+projects = pathlib.Path.home() / ".claude" / "projects"
+coaches = "wendler|hinshaw|seiler|first|bare|glassman"
+brief = re.compile(rf"You are (?:the )?(?:coach|agent)\W+({coaches})\b|the agent named\W+({coaches})\b|You are\W+({coaches})\b", re.I)
+
+
+def opening(path):
+    with open(path, errors="replace") as lines:
+        for line in lines:
+            try:
+                entry = json.loads(line)
+            except ValueError:
+                continue
+            if entry.get("type") != "user":
+                continue
+            content = entry.get("message", {}).get("content", "")
+            if not isinstance(content, str):
+                content = " ".join(b.get("text", "") for b in content if isinstance(b, dict))
+            return content[:2000], entry.get("timestamp", "")[:10]
+    return "", ""
+
+
+index = []
+for path in sorted(projects.glob("-Users-*-Documents*/**/*.jsonl")):
+    text, day = opening(path)
+    if "golden-hour" not in text.lower() and "golden hour" not in text.lower():
+        continue
+    found = brief.search(text)
+    verifier = "independent verifier, not a coach" in text
+    if not found and not verifier:
+        continue
+    who = next(g for g in found.groups() if g).lower() if found else "verifier"
+    target = out / f"{day}-{who}-{path.stem.removeprefix('agent-')}.jsonl"
+    out.mkdir(exist_ok=True)
+    if not target.exists() or target.stat().st_mtime < path.stat().st_mtime:
+        shutil.copy2(path, target)
+    meta = path.with_suffix(".meta.json")
+    if meta.exists():
+        shutil.copy2(meta, target.with_suffix(".meta.json"))
+    index.append({"file": target.name, "coach": who, "date": day, "bytes": path.stat().st_size, "source": str(path)})
+if index:
+    (out / "index.json").write_text(json.dumps(index, indent="\t") + "\n")
+print(f"{len(index)} coach transcripts in {out}")

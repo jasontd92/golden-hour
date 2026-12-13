@@ -89,3 +89,9 @@ He is the program's voice for building and keeping muscle (bodybuilding-style hy
 11. The Nick Bare Podcast, ep. 185 "Answering Your Nutrition and Training Questions." https://podscripts.co/podcasts/the-nick-bare-podcast/185-answering-your-nutrition-and-training-questions (transcript failed to load; snippet only)
 12. Playbook program pages (paywalled, HTTP 403): Hybrid Athlete 1.0 https://my.playbookapp.io/nick-bare/programs/hybrid-athlete-10/953 ; 2.0 https://my.playbookapp.io/nick-bare/programs/hybrid-athlete-20/2050
 13. *Go One More*, BenBella Books, 2025; quotes via Goodreads https://www.goodreads.com/work/quotes/220415242 and Substack https://restoringthehumanexperience.substack.com/p/the-library-006-go-one-more (secondary)
+
+## Athlete direction (from the athlete, not from Bare)
+Decided 2026-11-30. It overrides this profile wherever they conflict, and is not Nick Bare's view: keep speaking from the profile, and program within this.
+- "i don't ever want to islation train legs. They should be quality focused for heavy compound lifts, metcons, and running. I'm not concerned with leg bodybuilding."
+- Nutrition is the athlete's own: no deficit, surplus or intake advice.
+- No flat bench at home. Rec center only when necessary.

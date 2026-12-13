@@ -35,6 +35,7 @@
 - Wants to avoid the CrossFit trap of constantly randomized WODs that hamper progression, while still building the diverse fitness CrossFit aims for. Wants TRUE CrossFit methodology (CrossFit Journal / L1), not gym folklore.
 - Reusing past WODs occasionally is welcome (reference points across years), but not a priority. Training quality and methodology fit come first.
 - Body composition matters and is tracked in MacroFactor. It is a secondary goal.
+- **No leg isolation, ever.** The athlete's direction (2026-11-30), for every coach: "i don't ever want to islation train legs. They should be quality focused for heavy compound lifts, metcons, and running. I'm not concerned with leg bodybuilding." Legs are trained by heavy compound lifts, metcons and running only.
 
 ## Structure of past evolutions (Ev1–Ev4, 2023–2025)
 - 5/3/1 on squat, deadlift and press, 3 lifts/week. Original 4-week format with a week-4 deload. Training max = 90% of the tested 1RM (verified).
