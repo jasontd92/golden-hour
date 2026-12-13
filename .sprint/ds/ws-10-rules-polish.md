@@ -26,3 +26,4 @@ Audit items 34, 35, 37 (36 dropped after correction). DESIGN.md §1.5, §7, §9.
 - (WS4 verify, Low) Today, off: the plain "Since Sat Dec 12" sits in the row with the quiet buttons "Change" and "Coming back" in the same muted style and reads like a third control (§1.2, §7). Move it into the header meta or give it a distinct non-control treatment.
 - (WS4 verify, Low) RecentDays strip: days before the plan starts are labelled "…, Rest" for assistive tech. Label them as outside the plan (refinement #25).
 - (WS5b, Low) Today and desktop plan set lines ("3 × 5 at 90") carry no unit (§9); a different formatter from LogSet's nextLabel. Add lb.
+- (WS5b verify, Low) Saved-session meta reads "RPE 8· 5:10": missing space before the separator.
