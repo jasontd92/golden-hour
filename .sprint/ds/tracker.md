@@ -6,13 +6,13 @@
 ## §1 Active state
 - **Shape**: INDEPENDENT PRs to `main`. Each chunk leaves `main` coherent; dependencies are serialised in §3 order.
 - **Ground truth**: GitHub PR state, not this file.
-- **Base**: `origin/main` @ `bd7d503` (2026-12-13, #65 merged)
+- **Base**: `origin/main` @ `c20a637` (WS0 merged)
 - **Base health**: green (ci on #65)
 - **Open PRs**: none
 - **Live worktrees**: none
-- **Live subagents**: none
 - **Merged + verified**: none
-- **Next chunk**: WS0
+- **Live subagents**: ws1-impl (WS1), ws0-verify
+- **Next chunk**: WS2 after WS1
 
 ## §2 CEO directives (durable — read every iteration)
 
@@ -86,7 +86,13 @@ Explicitly cut: oracle sessions, mutation testing, new property tests for UI. Do
 | 6 | WS10 Rules, Sync and polish | WS3 | any |
 | 7 | WS-close: restore hooks, refinements PR, program close | all | serial |
 
-### WS0 — sprint exemption — NOT STARTED
+### WS0 — sprint exemption — MERGED (verifier running)
+- PR: #66 → squash `c20a637`
+- Tests at merge: unit 2099/2099; CI provenance step printed `provenance: ok (8535222..43d13d5)` (run 49066269419)
+- Base after merge: ci on `c20a637` in progress at handoff
+- Decisions: shared helper `scripts/sprint-exemption.ts` (fails closed on a malformed file); trailer value read from `.sprint/ds/exemption.json`; exemption read from each commit's own tree; exempted commits found with `git log --grep 'Design-sprint: ds-2026-12'`.
+- Gotchas: the main checkout (`/Users/jason/Documents/golden-hour`) is on the old branch `docs/benchmarks-nov20`, which has no `.claude/settings.json`, so **the PreToolUse guard does not run in this session at all**. CEO should know; it is pre-existing, not caused by the sprint.
+- Spec errors: criterion 1's "fails once deleted" is per-commit (tested by re-committing after deletion).
 ### WS1 — tokens, scale and lint — NOT STARTED
 ### WS2 — shared components and marks — NOT STARTED
 ### WS3 — navigation and search — NOT STARTED
