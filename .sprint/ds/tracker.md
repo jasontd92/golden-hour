@@ -11,7 +11,7 @@
 - **Open PRs**: none
 - **Live worktrees**: none
 - **Merged + verified**: WS0, WS1, WS2, WS4, WS3, WS5+WS5b, WS8, WS9
-- **Live subagents**: ws7-impl, ws6-verify (ws10-impl parked on #78)
+- **Live subagents**: ws7-impl, ws10-impl, ws6-verify
 - **Next chunk**: WS6 after WS4; WS9 when a lane frees
 
 ## §2 CEO directives (durable — read every iteration)
@@ -158,7 +158,7 @@ Explicitly cut: oracle sessions, mutation testing, new property tests for UI. Do
 - Follow-ups: logged 10k not auto-counted as a benchmark; Day view meta shows only RPE.
 - **VERIFIER VERDICT**: PASS WITH FINDINGS (Low only) — 6/6 met; data path checked directly: migration 0004 nullable ADDs only, pre-0004 rows read back strictly equal, 4-record sync round-trip non-vacuous; `pnpm check` 2180/2180 + plan/coach checks; main CI 49120077827 success. [Low] field errors show on the reserved line above Save, not beside the field (§1.9; same as "Fix the score") → refinement #40. [Low] "mi" unit aria-hidden, input name lacks the unit → follow-up (WS10 if it reopens, else post-sprint). [Low, pre-existing] Mile/10k text asks for splits, no field (§1.10; coach text frozen) → morning report.
 
-### WS10 — Rules, Sync and polish — BLOCKED on CEO (bundle budget)
+### WS10 — Rules, Sync and polish — UNBLOCKED (CEO merged #78, budget 100,000), finishing
 - PR: #79 open, head 56a3e8d on c204272; CI 49120336178: all green except bundle-budget 97,301 / 97,000 (+402 bytes, ~378 in the layout: Rules/Sync entries, header sync glyph, hash-change back label). Lazy-loading made it worse. Waiting on ceo-review PR #78 (→ 100,000). EM remaining steps: rebase, push, CI, merge 79, teardown.
 - Decisions: Rules titled "Coming back"; ?for=<reason> shows "When can I train hard again?" built from whole sentences cut from plan/rules.json (hardAgain()); Sync page shows mark + pending count, failed/offline lines, labelled token field; sync glyph in every non-session header when not synced; quiet Rules + Sync links on Plan (phone /week, desktop nav end); trail records hash changes; one global press rule (0.97).
 - Sweep fixed: disclosure chevrons right edge; Row press 0.97; off-day "Since …" own line; pre-plan strip days "Before the plan"; Progress value column 112 px; WS3 back label, reachability, grid spacing; session back "Back to Today".
