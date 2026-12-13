@@ -27,7 +27,6 @@
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		padding: var(--space-1) calc(var(--safe-right) + var(--space-2)) max(var(--safe-bottom), var(--space-2)) calc(var(--safe-left) + var(--space-2));
-		border-top: 1px solid var(--border-glass);
 		background: color-mix(in srgb, var(--bg-base) 72%, transparent);
 		backdrop-filter: blur(var(--blur)) saturate(180%);
 		-webkit-backdrop-filter: blur(var(--blur)) saturate(180%);

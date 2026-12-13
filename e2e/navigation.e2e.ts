@@ -57,6 +57,7 @@ test('a day opened from Plan goes back to Plan, and one opened from search goes 
 
 	await tab(page, 'Today').click();
 	await page.getByRole('searchbox', { name: 'Search this evolution' }).fill('Deadlift + Fran');
+	await expect(page.getByRole('list', { name: 'Search results' }).getByRole('link').first()).toContainText('Deadlift + Fran');
 	await page.getByRole('searchbox', { name: 'Search this evolution' }).press('Enter');
 	await expect(page).toHaveURL(/\/day\/2027-02-12$/);
 	await page.getByRole('link', { name: 'Back to Today' }).click();
