@@ -158,7 +158,7 @@ describe('LogFlow', () => {
 		await flow.resume();
 		flow.less();
 		await flow.done();
-		expect(flow.next).toBe('175 × 5');
+		expect(flow.next).toBe('175 lb × 5');
 		flow.advance();
 		expect(flow.index).toBe(1);
 		expect(flow.saved).toBeUndefined();

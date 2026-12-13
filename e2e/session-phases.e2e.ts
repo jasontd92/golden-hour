@@ -3,6 +3,7 @@ import { expect, openDisclosure, test } from './test.ts';
 import { openOn } from './clock.ts';
 import { captureEvidence } from './evidence.ts';
 import { servedSession } from './served-plan.ts';
+import { weekdayShort } from '../src/lib/domain/calendar.ts';
 import { ago } from '../src/lib/domain/last-score.ts';
 
 // why: real served sessions (week 2 Fran, its 5 x 800 m, its rated press day, a day with no timed work), found in the served plan so a coach rewrite re-points or fails loudly
@@ -13,6 +14,19 @@ const untimed = servedSession('a day with no sets and no timed work, with a plan
 const franLast = `Last 6:34 · ${ago('2025-08', fran.date)}`;
 
 const stepTitle = (page: Page) => page.locator('header .title');
+const kicker = (page: Page) => page.locator('header .kicker');
+const here = (session: { date: string; title: string }) => `${weekdayShort(session.date)} · ${session.title}`;
+const muted = 'rgb(147, 163, 161)';
+// why: DESIGN.md §1.6, at most one accent-filled control on screen; counts every visible button or link whose fill is --accent
+const accentFilled = (page: Page) =>
+	page.evaluate(() => {
+		const probe = document.createElement('span');
+		probe.style.color = 'var(--accent)';
+		document.body.append(probe);
+		const accent = getComputedStyle(probe).color;
+		probe.remove();
+		return [...document.querySelectorAll('a, button')].filter((el) => (el as HTMLElement).offsetParent !== null && getComputedStyle(el).backgroundColor === accent).map((el) => el.textContent?.trim());
+	});
 const timerBox = (page: Page) => page.getByRole('region', { name: 'Timer' });
 const shown = (page: Page) => timerBox(page).getByRole('timer');
 const wholeDay = (page: Page) => page.getByRole('group', { name: 'Whole-day RPE' });
@@ -298,18 +312,22 @@ test.describe('Finish stays top right through the session', () => {
 	test(`set step, saved set with rest, session step and saved session (${fran.date}) keep Finish in one place; on a set it goes to Session, on the session step it waits, after Save it returns to Today (rules out Finish vanishing between steps, or a Finish that saves nothing)`, async ({ page }, testInfo) => {
 		await openOn(page, fran.date, `/log/${fran.date}`);
 		await expect(stepTitle(page)).toHaveText('Back squat · 1 of 3');
+		await expect(kicker(page)).toHaveText(here(fran));
 		await expect(finishButton(page)).toBeEnabled();
+		await expect(finishButton(page)).toHaveCSS('color', muted);
 		const first = await spot(page);
 		await captureEvidence(page, testInfo, 'finish-set');
 
 		await page.getByRole('button', { name: 'Done', exact: true }).click();
 		await expect(page.getByRole('timer')).toBeVisible();
 		await expect(finishButton(page)).toBeEnabled();
+		await expect(kicker(page)).toHaveText(here(fran));
 		expect(await spot(page)).toEqual(first);
 		await captureEvidence(page, testInfo, 'finish-rest');
 
 		await finishButton(page).click();
 		await expect(stepTitle(page)).toHaveText('Session');
+		await expect(kicker(page)).toHaveText(here(fran));
 		await expect(finishButton(page)).toBeDisabled();
 		expect(await spot(page)).toEqual(first);
 		await captureEvidence(page, testInfo, 'finish-session-timer');
@@ -325,6 +343,8 @@ test.describe('Finish stays top right through the session', () => {
 		await expect(page.getByTestId('saved')).toContainText('Session saved');
 		await expect(finishButton(page)).toHaveCount(0);
 		await expect(finishLink(page)).toBeVisible();
+		await expect(finishLink(page)).toHaveCSS('color', muted);
+		await expect(kicker(page)).toHaveText(here(fran));
 		await expect(page.locator('footer').getByRole('link', { name: 'Finish' })).toHaveCount(0);
 		expect(await spot(page)).toEqual(first);
 		await captureEvidence(page, testInfo, 'finish-saved');
@@ -333,10 +353,42 @@ test.describe('Finish stays top right through the session', () => {
 		await expect(page).toHaveURL(/\/$/);
 	});
 
-	test(`the session step names the step once in the header and does not repeat the session title in the body (${fran.date}) (rules out the title shown twice)`, async ({ page }) => {
+	// why: DESIGN.md §1.3, every Session-mode step names its day and session in a kicker above the step title
+	test(`the session step's header reads "${here(fran)}" over "Session", and the body does not repeat the session title (${fran.date}) (rules out a screen that cannot say which day it logs, or the title shown twice)`, async ({ page }) => {
 		await sessionStep(page, fran.date);
-		await expect(page.locator('header .title')).toHaveText('Session');
+		await expect(kicker(page)).toHaveText(here(fran));
+		await expect(stepTitle(page)).toHaveText('Session');
+		const [k, t] = [(await kicker(page).boundingBox())!, (await stepTitle(page).boundingBox())!];
+		expect(k.y + k.height).toBeLessThanOrEqual(t.y + 1);
 		await expect(page.locator('main').getByText(fran.title, { exact: true })).toHaveCount(0);
+	});
+
+	test(`on a run day's session step the kicker names the run (${untimed.date}) (rules out a kicker only on set days)`, async ({ page }, testInfo) => {
+		await sessionStep(page, untimed.date);
+		await expect(kicker(page)).toHaveText(here(untimed));
+		await captureEvidence(page, testInfo, 'kicker-run-rpe');
+	});
+
+	// why: DESIGN.md §8 Reach and §1.6, the saved session's one primary is a bottom "Done" back to Today; Finish stays top right but quiet
+	test(`the saved session has one accent-filled control, a bottom "Done" that returns to Today, with Add a note and Undo quiet beside it (${untimed.date}) (rules out the only way on being the small top-right link, or two accent buttons)`, async ({ page }, testInfo) => {
+		await sessionStep(page, untimed.date);
+		await wholeDay(page).getByRole('button', { name: '6', exact: true }).click();
+		await save(page).click();
+		await expect(page.getByTestId('saved')).toContainText('Session saved');
+		await expect(kicker(page)).toHaveText(here(untimed));
+		const done = page.locator('footer').getByRole('link', { name: 'Done', exact: true });
+		await expect(done).toBeVisible();
+		expect(await accentFilled(page)).toEqual(['Done']);
+		const box = (await done.boundingBox())!;
+		const height = page.viewportSize()!.height;
+		expect(box.y).toBeGreaterThan((height * 2) / 3);
+		for (const quiet of ['Add a note', 'Undo']) await expect(page.locator('footer').getByRole('button', { name: quiet, exact: true })).toHaveCSS('color', muted);
+		await captureEvidence(page, testInfo, 'saved-session-done');
+		await expect(done).toHaveAttribute('href', '/');
+		// why: sessionStep pauses the clock, and the client-side navigation waits on timers
+		await page.clock.resume();
+		await done.click();
+		await expect(page).toHaveURL(/\/$/);
 	});
 
 	// why: DESIGN.md §4 Sync, pending or offline is one muted glyph in the header linking to Sync, never a word
@@ -379,7 +431,7 @@ test(`a saved set shows the rest counting down with a progress bar and the next 
 	await expect(bar).toBeVisible();
 	await expect(bar).toHaveAttribute('aria-valuenow', '100');
 	await expect(page.locator('#next-up')).toBeVisible();
-	await expect(page.locator('#next-up .num')).toHaveText(/^\d+ × \d+\+?$/);
+	await expect(page.locator('#next-up .num')).toHaveText(/^\d+ lb × \d+\+?$/);
 	await expect(page.getByRole('button', { name: 'Next', exact: true })).toHaveAttribute('aria-describedby', 'next-up');
 });
 

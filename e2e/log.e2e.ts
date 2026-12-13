@@ -95,14 +95,14 @@ test('three sets logged offline survive a reload and reach the API once online',
 	await settled(saved);
 	await captureEvidence(page, testInfo, 'saved-rest');
 
-	await expect(nextUp(page)).toHaveText('190 × 3');
+	await expect(nextUp(page)).toHaveText('190 lb × 3');
 	await page.getByRole('button', { name: 'Next', exact: true }).click();
 	await expect(page.getByText('Back squat · 2 of 3')).toBeVisible();
 	await page.getByRole('button', { name: 'Done' }).click();
 	await expect(target).toContainText('190');
 	await expect(page.getByText(/estimated max/i)).toHaveCount(0);
 
-	await expect(nextUp(page)).toHaveText('210 × 3+');
+	await expect(nextUp(page)).toHaveText('210 lb × 3+');
 	await page.getByRole('button', { name: 'Next', exact: true }).click();
 	await expect(page.getByText('Back squat · 3 of 3')).toBeVisible();
 	await expect(target).toContainText(/3\s*\+\s*reps/);
@@ -115,7 +115,7 @@ test('three sets logged offline survive a reload and reach the API once online',
 	await captureEvidence(page, testInfo, 'note-open');
 	await page.getByRole('button', { name: 'Done' }).click();
 	await expect(saved.getByText(`Estimated max ${estimatedOneRm(210, 3)} lb`)).toBeVisible();
-	await expect(nextUp(page)).toHaveText('3 × 5 at 165');
+	await expect(nextUp(page)).toHaveText('3 × 5 at 165 lb');
 	await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeVisible();
 
 	const logged = await localRecords(page);
