@@ -111,8 +111,9 @@ export function readRun(distance: string, time: string): RunLog | undefined | 'i
 	return { ...(distanceMi === undefined ? {} : { distanceMi }), ...(seconds === undefined ? {} : { seconds }) };
 }
 
-// why: the Mile and 10k tests ask for each split (DESIGN.md §1.10): every 400 of the mile, every whole mile of the 10k
+// why: the run tests ask for their splits (DESIGN.md §1.10): the 400's first 200, every 400 of the mile, every whole mile of the 10k
 const splitLabels: Record<string, string[]> = {
+	'run-400m': ['First 200'],
 	'mile-time-trial': ['Lap 1', 'Lap 2', 'Lap 3', 'Lap 4'],
 	'run-10k': ['Mile 1', 'Mile 2', 'Mile 3', 'Mile 4', 'Mile 5', 'Mile 6']
 };

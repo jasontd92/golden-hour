@@ -250,7 +250,7 @@ export class LogFlow {
 		const score = this.scored ? readScore(this.score, this.scored) : undefined;
 		const rpe = this.sessionRpe;
 		const run = this.run;
-		const splits = readSplits(this.splits);
+		const splits = this.splitLabels.length > 0 ? readSplits(this.splits) : undefined;
 		if (this.savedSession || score === 'invalid' || run === 'invalid' || splits === 'invalid' || rpe === undefined) return;
 		await this.#guarded(async () => {
 			const note = this.note.trim();
