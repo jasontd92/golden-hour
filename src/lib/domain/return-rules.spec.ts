@@ -32,10 +32,11 @@ describe('When can I train hard again: conditions cut from the coach text', () =
 
 	it('sick: 24 h with no fever first, then the earliest hard day by days off (rules out the hurt walk test, or a retyped day ladder)', () => {
 		expect(hardAgain(page, 'sick')).toEqual([
-			{ text: 'Sick: 24 h with no fever and no symptoms first.', steps: [] },
+			{ text: 'Sick: 24 h with no fever and no symptoms first.', steps: [], then: [] },
 			{
 				text: 'Earliest hard session, counting the day you return as day 1.',
-				steps: ['1-2 days off: the next planned one.', '3-6: day 2.', '7-13: day 4.', '14 or more: day 8.']
+				steps: ['1-2 days off: the next planned one.', '3-6: day 2.', '7-13: day 4.', '14 or more: day 8.'],
+				then: ['A metcon, Wednesday quality run or test before that is dropped and becomes 20-25 min easy; lifts follow Lifting.']
 			}
 		]);
 	});
@@ -51,7 +52,7 @@ describe('When can I train hard again: conditions cut from the coach text', () =
 
 	it('every condition and step is a byte-identical piece of plan/rules.json for every reason (rules out a reworded condition)', () => {
 		for (const reason of timeOffReasons)
-			for (const condition of hardAgain(page, reason)) for (const text of [condition.text, ...condition.steps]) expect(coachText, `${reason}: ${text}`).toContain(text);
+			for (const condition of hardAgain(page, reason)) for (const text of [condition.text, ...condition.steps, ...condition.then]) expect(coachText, `${reason}: ${text}`).toContain(text);
 	});
 
 	it('splitting a line into sentences loses no character (rules out dropped or doubled text)', () => {

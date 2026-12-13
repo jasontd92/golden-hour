@@ -24,6 +24,7 @@
 								{#each condition.steps as step (step)}<li>{step}</li>{/each}
 							</ol>
 						{/if}
+						{#each condition.then as after (after)}<p class="then">{after}</p>{/each}
 					</li>
 				{/each}
 			</ol>
@@ -81,6 +82,10 @@
 		padding-left: var(--space-3);
 		border-left: 2px solid var(--border-glass);
 		color: var(--text-muted);
+	}
+
+	.then {
+		margin: var(--space-2) 0 0;
 	}
 
 	.all {
