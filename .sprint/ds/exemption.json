@@ -1,0 +1,5 @@
+{
+	"trailer": "Design-sprint: ds-2026-12",
+	"until": "2027-01-31",
+	"reason": "CEO, 2026-12-12: \"these test were formed against a broken design system, so i authorize the commit hook to be lifted for the duration of this sprint - i want you as the designer to have full liberty.\" Commits carrying the trailer may change tests without the oracle; delete this file at sprint close to restore the rule."
+}
