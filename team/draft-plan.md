@@ -4,6 +4,15 @@ Synthesized by the moderator from the final POSITIONs in `team/positions/`. Labe
 - **[MOD]**: the moderator's own synthesis, not a coach's source.
 - **[INF-x]**: an inference flagged by coach x.
 
+## Revision 2026-11-20 (athlete decisions)
+These supersede items 1, 2 and 6 of the Nov 18 revision.
+1. **Battery:** Kong is King is replaced by **Home FGB**, a Fight Gone Bad variant that can be done at home (definition in §A1). Jason Cunningham is not added: it is a different stimulus from Kong. The 30-min submax is dropped. Grace stays for its history.
+2. **Goal:** the battery measures holistic fitness first. Apples-to-apples comparison with history is secondary.
+3. **Spacing relaxed** to match past test rounds: no two all-out runs on one day, and Girls ≥24h apart. The ≥48h rules are gone.
+4. **This round** is re-sequenced from Fri 11/20 (§A2). The Turkey Trot Triple is skipped if it conflicts with a test.
+5. **Retest, weeks 16–17:** 10 test days plus 2 rest days, in this round's order (§A3).
+6. **Checkpoints:** the submax checkpoint goes with the submax (§G, §H9).
+
 ## Revision 2026-11-18 (overnight, pending athlete review)
 Made by the moderator under the CEO's overnight delegation. Coaches were represented from their profiles and positions only. Each change can be reversed on its own.
 1. **Battery:** Kong is King is replaced by Jason Cunningham, and Launchpad is dropped with no replacement. Every other test stays. The coverage matrix and reasons are in §A1 [MOD].
@@ -23,7 +32,7 @@ Athlete decisions (Nov 16):
 
 ## A. Benchmark battery and test windows
 
-### A1. Battery and coverage (revised 2026-11-18)
+### A1. Battery and coverage (revised 2026-11-20)
 The columns use the coaches' own taxonomies:
 - **Run, Bike, Row, G, W:** Glassman's M/G/W modalities (§5, Template Table 2). Run, bike and row stay separate because "every movement is unique" (Hinshaw §3).
 - **Str:** the CFT lifts (Wendler §6).
@@ -39,7 +48,7 @@ History is the number of rows in `data/normalized/results.jsonl` (some are one t
 | Strict pull-ups | 7; 2026-11 | | | | ● | | | | | | | | | | Keep |
 | Max L-sit | 5; 2025-08 | | | | ● | | | | | | | | | | Keep |
 | Max ring dips | new 11/17 | | | | ● | | | | | | | | | | Keep (Glassman ladder) |
-| 30-min submax run | new 11/17 | ● | | | | | | | | ● | ● | | | | Keep (Seiler) |
+| 30-min submax run | none | ● | | | | | | | | ● | ● | | | | **Drop** (athlete, Nov 20) |
 | 400 m | 4; 2024-02 | ● | | | | | | | ● | | | | | ● | Keep |
 | Mile TT | new | ● | | | | | | | | | | | ● | ● | Keep (athlete, Nov 16) |
 | 10k | 5; 2025-08 | ● | | | | | | | | ● | | ● | | | Keep |
@@ -50,68 +59,71 @@ History is the number of rows in `data/normalized/results.jsonl` (some are one t
 | Diane | 4; 2024-02 | | | | ● | ● | | | ● | | | | | | Keep |
 | Amanda | 2; 2024-02 | | | | ● | ● | | | ● | | | | | | Keep (rec center) |
 | Cindy | 5; 2023-08 | | | | ● | | | | | ● | | | | | Keep |
-| Kong is King | 1; definition lost | ? | ? | ? | ? | ? | | | | ● | | | | | **Replace** with Cunningham |
-| Jason Cunningham | 2; 2023-08 | ● | | | ● | ● | | | | ● | | | | | **Add** in Kong's place |
+| Kong is King | 1; definition lost | ? | ? | ? | ? | ? | | | | ● | | | | | **Replace** with Home FGB |
+| Home FGB | new 11/20; FGB 354, 368 for reference | | | | ● | ● | | | | ● | | | | | **Add** in Kong's place (athlete, Nov 20) |
+| Jason Cunningham | 2; 2023-08 | ● | | | ● | ● | | | | ● | | | | | Not added (different stimulus) |
 | Launchpad | 3; not comparable | | | | ● | | | | ● | | | | | | **Drop** |
 | Body comp | new 11/17 | | | | | | | | | | | | | | Keep (Bare §4.11; a measure, not a modality) |
 
-After the change, every column still has at least one test.
-- **Zones:** the zone marks for max-effort tests are [MOD], read from their duration. Two have a source: the 10k's last-20-min HR is the threshold proxy (Seiler #benchmarks, [INFERENCE]), and the submax is Z1 (Seiler).
+After the change, every column but Z1 still has at least one test. Z1 was covered only by the submax, which the athlete dropped; no max-effort test measures it.
+- **Zones:** the zone marks for max-effort tests are [MOD], read from their duration. One has a source: the 10k's last-20-min HR is the threshold proxy (Seiler #benchmarks, [INFERENCE]).
 - **400 m:** Glassman's #benchmarks list puts the 400 under phosphagen. At ~65 s it is glycolytic by his own §4.4 durations, so the matrix follows §4.4 [MOD]. Phosphagen therefore rests on the CFT alone.
-- **Kong is King → Jason Cunningham** [MOD].
+- **Kong is King → Home FGB** (athlete, Nov 20; Glassman consult).
   - Kong's definition is lost (REPORT, 2026-11-17).
-  - Oxidative is still covered by the 10k, row 5k and Cindy. Without Kong, though, no test puts load (W) at the long end of the curve. Glassman defines fitness as work capacity "across broad time and modal domains" and says to "blur distinctions between 'cardio' and strength training" (Glassman §4.1, §4.11). The reading that this needs a long loaded test is [MOD].
-  - Cunningham has a full definition and two results (38:00 → 36:40, 2023). It can be done at home, and it was already done inside the Aug 2023 test window (08-11).
-  - Cost: a hero WOD the athlete does once a year becomes twice a year. If that's unwanted, the fallback is Benchmark Anaerobic (6 results, 45-min AMRAP) with its 800 m on the treadmill, so the course is fixed.
+  - The gap is mixed-modal work with light-to-moderate load in the 15–30 min range. Glassman defines fitness as work capacity "across broad time and modal domains" (Glassman §4.1). Fight Gone Bad fits, but the rec center's rower is away from the other stations, so the test moves home.
+  - **Definition:** 3 rounds of five 1-min stations, then 1 min rest (17 min). Score is total reps.
+    1. Dumbbell thrusters, a pair of 20 lb (for 20 lb wall balls)
+    2. Sumo deadlift high pull, 75 lb barbell
+    3. Box jumps, 20 in (tuck jumps if no box)
+    4. Push press, 75 lb barbell
+    5. Burpees (for row calories)
+  - Use the same substitutions at every retest. The two standard FGB scores (354 in 2022, 368 in 2023) are a rough reference, not a comparison.
+  - **Considered and rejected:** Jason Cunningham (different stimulus from Kong), Helen (overlaps pull-ups and the 400), Kelly (almost all legs), The Chief (repeats Grace's 135 lb clean, no monostructural piece), Benchmark Anaerobic (different stimulus).
+- **30-min submax dropped** (athlete, Nov 20). The 10k's last-20-min HR remains the aerobic marker.
 - **Launchpad dropped, not replaced** [MOD].
   - Its version was never fixed, and REPORT says its three results aren't comparable, so it has no usable history.
   - Its cell (bodyweight G, glycolytic) is covered by Cindy, Fran and Amanda.
   - Nothing comparable is lost, and dropping it frees the day the retest needs (§A3).
 - **Not added:** Bare's own test, a half-marathon TT in his 16-week plan (Bare §6, [SECONDARY]). His position asks only to keep the battery and add body comp, and the 10k already covers long running with five results.
 
-### A2. This round (Nov 16–30, 2026)
-Spacing rules applied:
-- ≥48h between the 400, mile, 10k and row 5k
-- 400 and mile on separate days; mile ≥48h before the 10k
-- Girls ≥48h apart
-- Diane not adjacent to the 10k or bike test
-- 10k and Cunningham ≥2 days after the CFT
-- submax test first and fresh
+### A2. This round (Nov 16 – Dec 1, 2026; re-sequenced 2026-11-20)
+Spacing rules (relaxed 2026-11-20 to match past test rounds):
+- no two all-out runs on one day
+- Girls ≥24h apart
 - Thanksgiving (Thu Nov 26) is a rest day
 - session RPE logged every test day
 
 | Date | Tests |
 |---|---|
 | Mon 11/16 | CFT ✓ (255/160/335 = 750), strict pull-ups ✓ (13) |
-| Tue 11/17 | AM body comp (fasted weight + tape); 30-min submax treadmill @ P10(Aug-25)+75 s/mi, 1% grade, avg HR + RPE; max L-sit; max ring dips |
-| Wed 11/18 | 400 m (track/treadmill, same surface as before; record peak HR) → ≥20 min → Grace |
-| Thu 11/19 | 2-mile assault bike (peak HR) |
-| Fri 11/20 | 1-mile TT (peak HR) → ≥20 min → Cindy |
-| Sat 11/21 | Jason Cunningham, 115 lb (replaces Kong is King) |
-| Mon 11/23 | 10k (avg HR of last 20 min = threshold-HR proxy) |
-| Tue 11/24 | Rec center: Amanda |
+| Wed 11/18 | 10k ✓ (avg HR of last 20 min = threshold-HR proxy) |
+| Thu 11/19 | Rest ✓ |
+| Fri 11/20 | AM body comp if fasted (weight + tape); Home FGB (at home) |
+| Sat 11/21 | 400 m (same surface as before; record peak HR) → ≥20 min → Grace; max L-sit; max ring dips |
+| Mon 11/23 | 1-mile TT (peak HR) → ≥20 min → Cindy |
+| Tue 11/24 | 2-mile assault bike (peak HR) |
 | Wed 11/25 | Rec center: Row 5k |
 | Thu 11/26 | REST (Thanksgiving) |
-| Fri 11/27 | Fran |
-| Sat 11/28 | REST (Launchpad dropped) |
-| Mon 11/30 | Diane |
+| Fri 11/27 or Sat 11/28 | Rec center: Amanda |
+| Next day after Amanda (Sat 11/28 or Mon 11/30) | Fran |
+| Next day after Fran (Mon 11/30 or Tue 12/1) | Diane |
 
-Week 0 (Dec 1–5): 4 Z1 runs, ~135 min total, plus mobility (see §C). **Week 1 starts Mon Dec 7.** Holiday weeks 3 and 4: see §C.
+- The Turkey Trot Triple (Sat 11/28) is skipped if it lands on a test day.
+- Until Week 1 (Mon Dec 7): easy Z1 runs plus mobility (see §C). Holiday weeks 3 and 4: see §C.
 
 ### A3. Retest (weeks 16–17, Mar 22 – Apr 3, 2027)
-Same tests, same spacing rules and same order as §A2 [MOD]. §A2 runs over 15 calendar days because Thanksgiving falls inside it. Weeks 16–17 have 12 training days, which hold the 11 test days plus 1 rest day.
+Same tests and spacing rules as §A2, in the same order [MOD]. Weeks 16–17 have 12 training days, which hold 10 test days plus 2 rest days.
 
 | Day | Week 16 | Week 17 |
 |---|---|---|
-| Mon | CFT + strict pull-ups | 10k |
-| Tue | Body comp; submax; max L-sit; max ring dips | Rec center: Amanda |
-| Wed | 400 m → ≥20 min → Grace | Rec center: Row 5k |
-| Thu | 2-mile assault bike | Fran |
-| Fri | Mile TT → ≥20 min → Cindy | REST |
-| Sat | Jason Cunningham | Diane |
+| Mon | CFT + strict pull-ups | 2-mile assault bike |
+| Tue | REST (AM body comp) | Rec center: Row 5k |
+| Wed | 10k | Rec center: Amanda |
+| Thu | Home FGB | Fran |
+| Fri | 400 m → ≥20 min → Grace; max L-sit; max ring dips | REST |
+| Sat | Mile TT → ≥20 min → Cindy | Diane |
 
-- Week 17 moves the rest day from Thursday to Friday. That keeps Fran and Diane ≥48h apart, since Sunday is never a training day.
-- Two tests change context: Fran comes the day after the row 5k instead of after a rest day, and Diane moves from Monday to Saturday. Read those two comparisons with that in mind.
+- Fran falls the day after Amanda, and Diane two days after Fran. Both are ≥24h apart.
 - The §C hard-session cap doesn't apply in test windows. The spacing rules above govern them [MOD].
 
 ## B. Derived inputs (live formulas in the sheet)
@@ -226,7 +238,6 @@ Four-week cycle; exercises vary within each family; home equipment only.
 
 ## G. Checkpoints (end of weeks 4, 8, 12)
 - **Mile TT** → FF_run (Hinshaw).
-- **Submax test**: Tuesday's Z1 run becomes the 30-min submax at the same fixed pace; lower HR = aerobic gain (Seiler).
 - **Strength**: e1RM from Anchor PR sets (wt × reps × 0.0333 + wt) in weeks 8–10 and 12–14 (Wendler).
 - **Gymnastics**: max strict pull-ups (weekly AMRAP), max ring dips, max L-sit, max push-ups, against the ladders (Glassman).
 - **Body comp**: monthly in weeks 1/5/9/13, plus the MacroFactor trend (Bare).
@@ -246,5 +257,5 @@ Four-week cycle; exercises vary within each family; home equipment only.
 6. 4×8: if rep-1 pace can't be held through rep 4, start the next 4×8 5 s/mi slower [MOD]. Mirror: if rep 4 is at or faster than rep 1, average HR ≤ ~90% HRmax and session RPE ≤8, start the next 4×8 5 s/mi faster; 3×10 likewise while HR ≤90% HRmax [INF-seiler].
 7. HR vs RPE disagree on an easy run: take the slower of the two. Wrist HR lags, so RPE rules short efforts [MOD].
 8. The pull-up set size updates each week from Thursday's AMRAP.
-9. The submax checkpoint is run under identical conditions each time: treadmill, 1% grade, the 11/17 fixed pace, similar time of day (Seiler).
-10. The week-1 long run passes Frandsen's 30-day rule only because the 11/23 10k falls inside that window; if the retest moves, recheck it (FIRST).
+9. (Removed 2026-11-20: the submax checkpoint was dropped with the submax test.)
+10. The week-1 long run passes Frandsen's 30-day rule only because the 11/18 10k falls inside that window; if the retest moves, recheck it (FIRST).

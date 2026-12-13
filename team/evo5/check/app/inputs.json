@@ -1,0 +1,18 @@
+{
+	"firstMonday": "2026-11-30",
+	"maxes": { "squat": 255, "press": 160, "dl": 335 },
+	"run10kSeconds": 3183,
+	"run400Seconds": 70,
+	"mileSeconds": null,
+	"pullUps": 13,
+	"graceSeconds": 377,
+	"bike2MileSeconds": 316,
+	"fightGoneBad": 236,
+	"cleanAndJerk": null,
+	"handstandPushUps": null,
+	"ringDips": null,
+	"lSitSeconds": null,
+	"missedRepInCycle1": { "squat": false, "press": false, "dl": false },
+	"missedRepInCycle2": { "squat": false, "press": false, "dl": false },
+	"testReps": { "squat": null, "press": null, "dl": null }
+}
