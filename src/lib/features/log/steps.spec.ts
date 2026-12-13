@@ -39,10 +39,10 @@ describe('logSteps', () => {
 		expect(stepTitle(pressDay[6]!)).toBe('Pull-up · 1 of 5');
 	});
 
-	it('labels the next set: a new group by its summary, the same group by its set', () => {
-		expect(nextLabel(steps, 0)).toBe('190 × 3');
-		expect(nextLabel(steps, 1)).toBe('210 × 3+');
-		expect(nextLabel(steps, 2)).toBe('3 × 5 at 165');
+	it('labels the next set: a new group by its summary, the same group by its set, each load with its unit (rules out "190 × 3" with no lb, or lb on a bodyweight set)', () => {
+		expect(nextLabel(steps, 0)).toBe('190 lb × 3');
+		expect(nextLabel(steps, 1)).toBe('210 lb × 3+');
+		expect(nextLabel(steps, 2)).toBe('3 × 5 at 165 lb');
 		expect(nextLabel(pressDay, 5)).toBe('Pull-ups 5 × 5');
 		expect(nextLabel(pressDay, 6)).toBe('5 pull-ups');
 		expect(nextLabel(steps, steps.length - 1)).toBeUndefined();
@@ -74,7 +74,7 @@ describe('the Friday clean and jerk single', () => {
 
 	it('is announced and titled as a single (rules out it taking the deadlift title or label)', () => {
 		expect(stepTitle(steps[0]!)).toBe('Clean and jerk · 1 of 1');
-		expect(nextLabel(steps, 0)).toBe('180 × 5');
+		expect(nextLabel(steps, 0)).toBe('180 lb × 5');
 	});
 });
 

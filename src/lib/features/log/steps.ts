@@ -30,14 +30,14 @@ type SetPosition = Pick<LogRecord, 'blockIndex' | 'prescriptionIndex' | 'setInde
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const repsLabel = (movement: MovementId, reps: number) => movementLabels[movement][reps === 1 ? 0 : 1];
-const loadedSet = (load: number, reps: number, amrap: boolean) => `${load} × ${reps}${amrap ? '+' : ''}`;
+const loadedSet = (load: number, reps: number, amrap: boolean) => `${load} lb × ${reps}${amrap ? '+' : ''}`;
 
 function percentSummary(trainingMax: number, sets: PercentSet[]): string {
 	const [first] = sets;
 	if (!first) return '';
 	const uniform = sets.length > 1 && !first.amrap && sets.every((s) => s.pct === first.pct && s.reps === first.reps && !s.amrap);
 	const load = wendlerSet(trainingMax, first.pct);
-	return uniform ? `${sets.length} × ${first.reps} at ${load}` : loadedSet(load, first.reps, first.amrap);
+	return uniform ? `${sets.length} × ${first.reps} at ${load} lb` : loadedSet(load, first.reps, first.amrap);
 }
 
 function prescriptionSteps(p: Prescription, blockIndex: number, prescriptionIndex: number): LogStep[] {
@@ -57,7 +57,7 @@ function prescriptionSteps(p: Prescription, blockIndex: number, prescriptionInde
 			}));
 		}
 		case 'fixedSets': {
-			const load = p.load === undefined ? '' : ` at ${p.load}`;
+			const load = p.load === undefined ? '' : ` at ${p.load} lb`;
 			const reps = p.repsTo === undefined ? p.reps : `${p.reps}-${p.repsTo}`;
 			const groupSummary = `${p.name ?? capitalize(repsLabel(p.movement, p.reps))} ${p.sets} × ${reps}${load}`;
 			return Array.from({ length: p.sets }, (_, setIndex) => ({

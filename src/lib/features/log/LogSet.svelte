@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { resolve } from '$app/paths';
+	import { weekdayShort } from '#lib/domain/calendar.ts';
 	import type { PlanSession } from '#lib/domain/plan.ts';
 	import { unlockAudio } from '#lib/ui/beep.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -92,12 +93,15 @@
 			</a>
 			{#if sync}<a class="sync" href={resolve('/sync')}><Mark kind="sync" label={sync.label} failed={sync.failed} /></a>{/if}
 		</span>
-		<span class="title">{flow.step ? stepTitle(flow.step) : flow.onSession ? sessionStepLabel : session.title}</span>
+		<span class="where">
+			<span class="kicker">{weekdayShort(session.date)} · {session.title}</span>
+			<span class="title">{flow.step ? stepTitle(flow.step) : flow.onSession ? sessionStepLabel : '\u00a0'}</span>
+		</span>
 		<span class="end">
 			{#if flow.savedSession}
-				<a class="finish now" href={resolve('/')}>Finish</a>
+				<Button variant="quiet" href={resolve('/')}>Finish</Button>
 			{:else}
-				<button type="button" class="finish" disabled={!flow.ready || flow.onSession} onclick={() => ((noteOpen = false), flow.finishEarly())}>Finish</button>
+				<Button variant="quiet" disabled={!flow.ready || flow.onSession} onclick={() => ((noteOpen = false), flow.finishEarly())}>Finish</Button>
 			{/if}
 		</span>
 	</header>
@@ -166,6 +170,8 @@
 					<Button variant="primary" disabled={sessionWhy !== undefined} aria-describedby={sessionWhy ? 'save-why' : undefined} onclick={done}>Save</Button>
 				{/if}
 			{:else}
+				<p class="why" aria-hidden="true"></p>
+				<Button variant="primary" href={resolve('/')}>Done</Button>
 				<Button variant="quiet" aria-expanded={noteOpen} aria-controls="note" onclick={() => (noteOpen = !noteOpen)}
 					>{noteOpen ? 'Hide note' : flow.savedSession.note ? 'Edit note' : 'Add a note'}</Button
 				>
@@ -206,17 +212,19 @@
 					{#if saved.load !== undefined && step.amrap}
 						<div class="estimate">Estimated max <span class="num">{estimatedOneRm(saved.load, saved.reps)}</span> lb</div>
 					{/if}
-					{#if rest.over !== undefined}
-						<div class="rest num over" role="timer">+{formatRest(rest.over)}</div>
-					{:else if rest.left !== undefined}
-						<div class="rest num" role="timer">{formatRest(rest.left)}</div>
-					{/if}
-					{#if restFraction !== undefined}
-						<div class="rest-bar" role="progressbar" aria-label="Rest" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round((restFraction ?? 0) * 100)}>
-							<span style:transform="scaleX({restFraction ?? 0})"></span>
-						</div>
-						<div class="rest-label">rest</div>
-					{/if}
+					<div class="rest-group">
+						{#if rest.over !== undefined}
+							<div class="rest num over" role="timer">+{formatRest(rest.over)}</div>
+						{:else if rest.left !== undefined}
+							<div class="rest num" role="timer">{formatRest(rest.left)}</div>
+						{/if}
+						{#if restFraction !== undefined}
+							<div class="rest-bar" role="progressbar" aria-label="Rest" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round((restFraction ?? 0) * 100)}>
+								<span style:transform="scaleX({restFraction ?? 0})"></span>
+							</div>
+							<div class="rest-label">rest</div>
+						{/if}
+					</div>
 					{#if flow.next}<div class="next" id="next-up"><span class="count-label">Next</span> <span class="num">{flow.next}</span></div>{/if}
 				</div>
 			{:else if step.enterLoad}
@@ -295,45 +303,34 @@
 		color: var(--text-primary);
 	}
 
+	.where {
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+
+	.kicker,
 	.title {
-		text-align: center;
-		font-size: var(--type-secondary);
+		max-width: 100%;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.kicker {
+		font-size: var(--type-caption);
 		color: var(--text-muted);
+	}
+
+	.title {
+		font-size: var(--type-secondary);
+		font-weight: 600;
+		color: var(--text-primary);
 	}
 
 	.end {
 		justify-self: end;
-	}
-
-	.finish {
-		display: flex;
-		align-items: center;
-		min-width: 44px;
-		min-height: 44px;
-		padding: 0 var(--space-2);
-		border: 0;
-		background: none;
-		font: inherit;
-		font-size: var(--type-secondary);
-		font-weight: 600;
-		color: var(--text-primary);
-		text-decoration: none;
-		cursor: pointer;
-		transition: transform var(--press-duration) var(--ease-out);
-	}
-
-	.finish:active:not(:disabled) {
-		transform: scale(0.97);
-	}
-
-	.finish:disabled {
-		color: var(--text-muted);
-		font-weight: 400;
-		cursor: default;
-	}
-
-	.finish.now {
-		color: var(--accent);
 	}
 
 	main {
@@ -599,9 +596,15 @@
 		font-size: var(--type-title-1);
 	}
 
+	.rest-group {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		text-align: center;
+	}
+
 	.rest-bar {
-		width: 160px;
-		height: 4px;
+		height: var(--space-1);
 		margin-top: var(--space-2);
 		border-radius: var(--radius-pill);
 		background: var(--border-glass);
@@ -613,6 +616,7 @@
 		height: 100%;
 		background: var(--accent);
 		transform-origin: left;
+		/* why: the countdown ticks every 250 ms, so a linear 250 ms slide makes the bar move continuously instead of in steps */
 		transition: transform 250ms linear;
 	}
 

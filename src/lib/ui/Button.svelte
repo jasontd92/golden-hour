@@ -75,6 +75,11 @@
 		font-size: var(--type-secondary);
 	}
 
+	.quiet:disabled {
+		opacity: 0.5;
+		cursor: default;
+	}
+
 	.flush {
 		padding-inline: 0;
 	}
@@ -84,7 +89,7 @@
 	}
 
 	@media (hover: hover) and (pointer: fine) {
-		.quiet:hover {
+		.quiet:hover:not(:disabled) {
 			color: var(--text-primary);
 		}
 	}

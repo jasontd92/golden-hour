@@ -258,7 +258,7 @@ describe('claim 5: the next-step label names the lift, and its target, when the 
 		expect(nextLabel(steps7, rowOne)).toBe('Floor press · 2 of 2 · 8 reps');
 	});
 
-	it('a loaded set shows load × reps, ahead of the range: press at 50 and row at 95, row 1 → "DB floor press · 2 of 3 · 50 × 8", press 2 → "Barbell row · 2 of 3 · 95 × 8" (rules out the rep range, or no load, on a loaded switch)', () => {
+	it('a loaded set shows load × reps, ahead of the range: press at 50 and row at 95, row 1 → "DB floor press · 2 of 3 · 50 lb × 8", press 2 → "Barbell row · 2 of 3 · 95 lb × 8" (rules out the rep range, a load with no unit, or no load, on a loaded switch)', () => {
 		const loaded = PlanSession.parse({
 			...week1,
 			blocks: week1.blocks.map((b, i) =>
@@ -267,8 +267,9 @@ describe('claim 5: the next-step label names the lift, and its target, when the 
 		});
 		const loadedSteps = logSteps(loaded);
 		const at = loadedSteps.findIndex((s) => s.blockIndex === acc1);
-		expect(nextLabel(loadedSteps, at + 1)).toBe('DB floor press · 2 of 3 · 50 × 8');
-		expect(nextLabel(loadedSteps, at + 2)).toBe('Barbell row · 2 of 3 · 95 × 8');
+		expect(nextLabel(loadedSteps, at - 1)).toBe('DB floor press 3 × 8-10 at 50 lb');
+		expect(nextLabel(loadedSteps, at + 1)).toBe('DB floor press · 2 of 3 · 50 lb × 8');
+		expect(nextLabel(loadedSteps, at + 2)).toBe('Barbell row · 2 of 3 · 95 lb × 8');
 	});
 
 	it('a set followed by the same lift keeps its short label: unmarked week 1 press 1 → "8-10 reps" (rules out naming the lift on every set)', () => {
