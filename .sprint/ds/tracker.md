@@ -11,7 +11,7 @@
 - **Open PRs**: none
 - **Live worktrees**: none
 - **Merged + verified**: none
-- **Live subagents**: ws2-impl (WS2), ws1-verify
+- **Live subagents**: ws2-impl (WS2)
 - **Next chunk**: WS3, WS4, WS5 in parallel after WS2
 
 ## §2 CEO directives (durable — read every iteration)
@@ -95,11 +95,12 @@ Explicitly cut: oracle sessions, mutation testing, new property tests for UI. Do
 - Spec errors: criterion 1's "fails once deleted" is per-commit (tested by re-committing after deletion).
 - **VERIFIER VERDICT**: PASS WITH FINDINGS — 6/6 criteria met. [Low] the guard's `carriesTrailer` accepts the trailer anywhere in the raw command (e.g. `echo "<trailer>" && git commit -m x`), not only in the message; CI provenance still refuses such a commit. → fix at WS-close.
 - Main checkout moved to `main` on 2026-12-13 at CEO request; its uncommitted work is PR #67 (draft) + archive branch `wip/main-checkout-2026-12-12`. The guard hook now runs in sessions started there.
-### WS1 — tokens, scale and lint — MERGED (verifier running)
+### WS1 — tokens, scale and lint — VERIFIED
 - PR: #68 → squash `31a8801`; base at merge `44b5c19` (rebased)
 - Tests: unit 2119/2119; full e2e via `pnpm e2e:local` 279 pass / 4 skipped; PR CI 49067835998 all green; main CI 49068506207 in progress at handoff
 - Decisions: `--effort #f5b54a` (11.02:1; ΔE vs accent 68.8 deutan / 59.5 protan), `--attention #f2777a` (7.32:1, unused yet), `--scrim #000000aa`; `--space-1/2/3/4/6/8/12` (px ÷ 4); `--radius` → `--radius-lg` (alias dropped); grid cell radius 12; sizes remapped by role (table in #68); zero `token-exempt`.
 - Left on purpose: 75 off-grid spacing literals (6, 10, 18, 20, 28, 36 px…) — snapping would change layout; check does not cover spacing. WS2+ snap them inside what they rebuild.
+- **VERIFIER VERDICT**: PASS WITH FINDINGS — 6/6 met; main CI 49068506207 success. [Low] ProgressDesk row number 15 px vs 17 px label (§6) → sent to ws2-impl for Row; else WS8. HUMAN: amber vs teal judged distinct, incl. deutan/protan simulation (`verify-01/cvd-*.png`).
 - Gotchas: created the `screenshots` label (CI keys on it). Spec criterion 2's grep needs `--include='*.svelte'` quoted under zsh, else it passes vacuously.
 ### WS2 — shared components and marks — NOT STARTED
 ### WS3 — navigation and search — NOT STARTED
