@@ -24,14 +24,7 @@
 	} = $props();
 </script>
 
-{#snippet body()}
-	<span class="leading">{@render children()}</span>
-	{#if marks}{@render marks()}{/if}
-	{#if value}<span class="value">{@render value()}</span>{/if}
-	{#if href !== undefined}
-		<svg class="chevron" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
-	{/if}
-{/snippet}
+{#snippet body()}<span class="leading">{@render children()}</span>{#if marks}{@render marks()}{/if}{#if value}<span class="value">{@render value()}</span>{/if}{#if href !== undefined}<svg class="chevron" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>{/if}{/snippet}
 
 {#if href !== undefined}
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- callers pass an href already built with resolve() -->
