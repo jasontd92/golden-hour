@@ -12,3 +12,7 @@ Found during the sprint. Each one sharpens a rule; none relaxes one. Proposed to
 | 6 | WS1 | §5 Colour | (no backdrop role) | Add `--scrim`: the modal backdrop, nothing else. | A surface role with one meaning, now a token. |
 | 7 | WS1 verify | §6 Type | "Numbers … are the largest thing in their row." | Add: "A trailing number in a row is at least the row label's size (`--type-body` by default)." | ProgressDesk had a 15 px number beside a 17 px label; the rule set no token. |
 | 8 | WS1 verify | §5 Colour | "never only colour" | Add: "Under protan simulation `--accent` approaches `--text-primary`; the today outline and the running timer also differ by shape or position." | Makes the shape rule concrete for the accent's two hardest cases. |
+| 9 | WS2 | §7 Mark | kind list includes `today` | "Today is an outline a container applies (`.mark-today`), not a Mark kind." | Matches §4's "outline on the date". |
+| 10 | WS2 | §7 Button | primary / secondary / quiet | State that an emphasised non-primary action is `secondary`; there is no accent-text variant. | DayActions had several accent-text actions on one screen. |
+| 11 | WS2 | §7 Screen header | title-1 / nested title-2 | Name a `detail` size (h1 at title-2) for long pushed-screen titles, or require title-1. | Rules' long title. |
+| 12 | WS2 | §7 Row | rows only | Say whether `<dl>` fact lists (WeekSummary) are Rows. | Left undecided. |
