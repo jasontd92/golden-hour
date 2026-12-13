@@ -147,7 +147,7 @@
 						{#if flow.asksForRun}
 							<div class="run-fields" data-testid="run-fields">
 								<div class="field">
-									<label for="run-distance">Distance</label>
+									<label for="run-distance">Distance<span class="visually-hidden"> in miles</span></label>
 									<span class="with-unit">
 										<input
 											id="run-distance"
