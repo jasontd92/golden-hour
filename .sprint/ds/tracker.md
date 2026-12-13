@@ -10,8 +10,8 @@
 - **Base health**: green (ci on #65)
 - **Open PRs**: none
 - **Live worktrees**: none
-- **Merged + verified**: WS0, WS1, WS2, WS4, WS3, WS5+WS5b, WS6, WS7, WS8, WS9
-- **Live subagents**: ws10b-verify
+- **Merged + verified**: WS0, WS1, WS2, WS4, WS3, WS5+WS5b, WS6, WS7, WS8, WS9, WS10+WS10b (all chunks)
+- **Live subagents**: none
 - **Next chunk**: WS6 after WS4; WS9 when a lane frees
 
 ## §2 CEO directives (durable — read every iteration)
@@ -174,10 +174,13 @@ Explicitly cut: oracle sessions, mutation testing, new property tests for UI. Do
 - HALT surfaced: "lb" on Today/desktop set lines changes coach-signed rendered text → reverted; needs a coach round (morning report).
 - **VERIFIER VERDICT**: FAIL — 5/6 met; AC3 NOT MET (Week.svelte:119 keeps its own scale(0.97) from WS6, survived the rebase). [Medium] "Coming back" vs "Rules" for one destination (§3). [Low] default-look disclosures keep the chevron after the label; Search padding 10px and Recorded gap 2px off-grid; desktop Rules/Sync nav-end links vanish on Progress; Rules lead dividers misaligned with disclosure borders. [HUMAN] the lead's ladder line omits the rest of the coach sentence ("A metcon … becomes 20-25 min easy") — still in "Hard days" → morning report. Non-401 server error (503) shows as pending, not failed (WS5 sync logic) → refinement #47.
 - PM rulings (designer): destination name is **Rules** everywhere (DESIGN.md §3); chevron at the right edge on every disclosure; desktop nav-end links on every page. → **WS10b** (ws10b-impl).
-### WS10b — WS10 fixes — MERGED, verifying
+### WS10b — WS10 fixes — VERIFIED (closes WS10)
 - PR: #82 → squash `2fa1b0c`; PR CI 49156283370 green on 736781c; main CI 49157383926 in progress at handoff
 - Tests: unit 2197/2197; host Playwright 202/202 (Docker hung again)
+- **VERIFIER VERDICT**: PASS WITH FINDINGS — 8/8 met; main CI 49157383926 success. [Low] desktop nav-end Rules link shifts 5 px on /sync while pending (glyph → word "Sync"); follow-up: fixed-width sync slot.
 - Done: Week step links use `.pressable`; "Coming back" → "Rules" everywhere (H1, tab title, time-off link, back labels); Disclosure chevron margin-left:auto for every look, quiet summary spans the row; desktop nav-end Rules/Sync on every page; Search padding --space-3, Recorded gap --space-1; Rules lead shares the row inset.
 ### WS-close — IN PROGRESS
 - Guard fix: PR #81 (`chore/guard-trailer-parse`, ceo-review, NOT merged by agents): trailer counts only as a line of the message the commit will record; fails closed when unknown. CI green. Before/after reproduced by the EM. The exemption must stay until #81 is merged or closed (its spec change rides the trailer).
-- DESIGN.md refinements PR: drafted in worktree design-ref; opens after WS10b.
+- DESIGN.md refinements PR: #83 (ceo-review, held for the CEO): 41 refinements applied, 6 open questions with recommendations.
+- Ledger: 13 design-verifier records (catches = findings that led to fix commits) in the close PR.
+- Remaining after the CEO acts on #81: delete `.sprint/ds/` (removes exemption.json, restoring the oracle rule) and the sprint memory note.
