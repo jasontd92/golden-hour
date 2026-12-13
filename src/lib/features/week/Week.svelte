@@ -47,18 +47,18 @@
 	<nav class="steps" aria-label="Weeks">
 		{#if view.week > range.first}
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- weekHref builds on resolve() -->
-			<a class="step" href={weekHref(view.week - 1)} aria-label="Previous week, week {view.week - 1}">{@render chevron('M15 6l-6 6 6 6')}Week <span class="num">{view.week - 1}</span></a>
+			<a class="step pressable" href={weekHref(view.week - 1)} aria-label="Previous week, week {view.week - 1}">{@render chevron('M15 6l-6 6 6 6')}Week <span class="num">{view.week - 1}</span></a>
 		{:else}
 			<span class="step" aria-hidden="true"></span>
 		{/if}
 		{#if away}
-			<a class="step here" href={resolve('/week')}>This week</a>
+			<a class="step here pressable" href={resolve('/week')}>This week</a>
 		{:else}
 			<span class="step here" aria-hidden="true"></span>
 		{/if}
 		{#if view.week < range.last}
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- weekHref builds on resolve() -->
-			<a class="step next" href={weekHref(view.week + 1)} aria-label="Next week, week {view.week + 1}">Week <span class="num">{view.week + 1}</span>{@render chevron('M9 6l6 6-6 6')}</a>
+			<a class="step next pressable" href={weekHref(view.week + 1)} aria-label="Next week, week {view.week + 1}">Week <span class="num">{view.week + 1}</span>{@render chevron('M9 6l6 6-6 6')}</a>
 		{:else}
 			<span class="step next" aria-hidden="true"></span>
 		{/if}
@@ -111,12 +111,6 @@
 		color: var(--text-muted);
 		font-size: var(--type-secondary);
 		text-decoration: none;
-		touch-action: manipulation;
-		transition: transform var(--press-duration) var(--ease-out);
-	}
-
-	a.step:active {
-		transform: scale(0.97);
 	}
 
 	.here {

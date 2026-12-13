@@ -33,7 +33,7 @@
 		display: inline-flex;
 		flex-direction: column;
 		align-items: flex-end;
-		gap: 2px;
+		gap: var(--space-1);
 		line-height: 1.15;
 	}
 

@@ -14,7 +14,7 @@ const expected: Record<TimeOffReason, string[]> = {
 	other_activity: [...every, 'Runs: travel or other', 'Ski days']
 };
 
-describe('Coming back: the rules shown for each reason', () => {
+describe('Rules: the rules shown for each reason', () => {
 	for (const reason of timeOffReasons) {
 		it(`${reason}: Start here, Runs: every reason, its own Runs section, Hard days, Lifting, Metcons and skills, Tests${reason === 'other_activity' ? ', Ski days' : ''} (rules out another reason's Runs section, or every section)`, () => {
 			expect(returnRules[reason].toSorted()).toEqual(expected[reason].toSorted());

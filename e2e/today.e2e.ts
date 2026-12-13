@@ -224,7 +224,7 @@ test('no session shows the always-on pain line or a "Read this first" link, and 
 		await expect(page.locator('h1').filter({ visible: true }), date).toBeVisible();
 		await expect(page.getByText('Pain: stop that exercise and log it.'), date).toHaveCount(0);
 		await expect(page.getByText(/Read this first/), date).toHaveCount(0);
-		await expect(page.getByRole('link', { name: 'Coming back' }), date).toHaveCount(0);
+		await expect(page.getByRole('link', { name: 'Rules', exact: true }), date).toHaveCount(0);
 	}
 });
 
@@ -243,7 +243,7 @@ test('the Rules page alone lists every section of plan/rules.json, with no All r
 
 test('/rules?for=sick opens with "When can I train hard again?" and its conditions in the coach\'s words, above the rule sections, all closed (rules out the prose first, a reworded condition, or a section left open over the answer)', async ({ page }, testInfo) => {
 	await openOn(page, '2026-12-08', '/rules?for=sick');
-	await expect(page.getByRole('heading', { level: 1, name: 'Coming back' })).toBeVisible();
+	await expect(page.getByRole('heading', { level: 1, name: 'Rules', exact: true })).toBeVisible();
 	const answer = page.getByRole('region', { name: 'When can I train hard again?' });
 	await expect(answer).toBeInViewport();
 	await expect(answer.locator(':scope > ol > li')).toHaveCount(2);
@@ -263,9 +263,9 @@ for (const [label, reason, runs] of [
 	['Traveling', 'travel', ['Runs: travel or other']],
 	['Couldn’t make it', 'unavailable', ['Runs: travel or other']]
 ] as const) {
-	test(`a day off, ${label}, shows a Coming back link to its own rules, and no return paragraph; a planned day does not (rules out sick days only, every day, or one link for every reason)`, async ({ page }, testInfo) => {
+	test(`a day off, ${label}, shows a Rules link to its own rules, and no return paragraph; a planned day does not (rules out sick days only, every day, or one link for every reason)`, async ({ page }, testInfo) => {
 		await openOn(page, '2026-12-08');
-		const link = page.getByRole('link', { name: 'Coming back' });
+		const link = page.getByRole('link', { name: 'Rules', exact: true });
 		const skip = page.getByRole('button', { name: 'Time off', exact: true });
 		await expect(skip).toBeVisible();
 		await expect(link).toHaveCount(0);
@@ -285,7 +285,7 @@ for (const [label, reason, runs] of [
 	});
 }
 
-test('did something else: Coming back adds Ski days and the travel-or-other runs (rules out the ski section dropped for other activity)', async ({ page }) => {
+test('did something else: Rules adds Ski days and the travel-or-other runs (rules out the ski section dropped for other activity)', async ({ page }) => {
 	await openOn(page, '2026-12-08');
 	await page.getByRole('button', { name: 'Time off', exact: true }).click();
 	await page.getByRole('button', { name: 'Did something else', exact: true }).click();
@@ -293,27 +293,27 @@ test('did something else: Coming back adds Ski days and the travel-or-other runs
 	await page.getByRole('spinbutton', { name: 'Minutes' }).fill('120');
 	await page.getByRole('group', { name: 'Effort' }).getByRole('button', { name: '6', exact: true }).click();
 	await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
-	const link = page.getByRole('link', { name: 'Coming back' });
+	const link = page.getByRole('link', { name: 'Rules', exact: true });
 	await expect(link).toHaveAttribute('href', '/rules?for=other_activity');
 	await link.click();
 	await expect(page.locator('main details > summary')).toHaveText(returnTitles(['Runs: travel or other', 'Ski days']));
 });
 
-test('a one-day sick day already behind you shows no Coming back link; one left open (Not sure yet) still does (rules out the link on every past day off, or only on today)', async ({ page }) => {
+test('a one-day sick day already behind you shows no Rules link; one left open (Not sure yet) still does (rules out the link on every past day off, or only on today)', async ({ page }) => {
 	await openOn(page, '2026-12-08');
 	await page.getByRole('button', { name: 'Time off', exact: true }).click();
 	await page.getByRole('button', { name: 'Sick', exact: true }).click();
 	await page.getByRole('dialog').getByRole('button', { name: 'Done', exact: true }).click();
-	await expect(page.getByRole('link', { name: 'Coming back' })).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Rules', exact: true })).toBeVisible();
 
 	await openOn(page, '2026-12-10', '/day/2026-12-08');
 	await expect(page.getByRole('button', { name: 'Change' })).toBeVisible();
-	await expect(page.getByRole('link', { name: 'Coming back' })).toHaveCount(0);
+	await expect(page.getByRole('link', { name: 'Rules', exact: true })).toHaveCount(0);
 
 	await page.getByRole('button', { name: 'Change' }).click();
 	await page.getByRole('button', { name: 'Not sure yet' }).click();
 	await page.getByRole('dialog').getByRole('button', { name: 'Done', exact: true }).click();
-	await expect(page.getByRole('link', { name: 'Coming back' })).toHaveAttribute('href', '/rules?for=sick');
+	await expect(page.getByRole('link', { name: 'Rules', exact: true })).toHaveAttribute('href', '/rules?for=sick');
 });
 
 test('phones default to Today, not the desktop Plan', async ({ page }) => {

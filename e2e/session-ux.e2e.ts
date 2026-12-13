@@ -300,6 +300,6 @@ test.describe('the day sheet', () => {
 		await expect(page.getByRole('dialog')).toHaveCount(0);
 
 		await expect(page.getByRole('button', { name: 'Time off', exact: true })).toBeVisible();
-		await expect(page.getByRole('link', { name: 'Coming back' })).toHaveCount(0);
+		await expect(page.getByRole('link', { name: 'Rules', exact: true })).toHaveCount(0);
 	});
 });

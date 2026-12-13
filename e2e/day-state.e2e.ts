@@ -105,7 +105,7 @@ test('each day state shows exactly one primary, the one DESIGN.md §4 gives it (
 	await expect(page.locator('header').first().getByText(/min · Sick$/)).toBeVisible();
 	await expect(primaries(page)).toHaveText(['I’m back']);
 	await expect(page.getByRole('button', { name: 'Change', exact: true })).toBeVisible();
-	await expect(page.getByRole('link', { name: 'Coming back' })).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Rules', exact: true })).toBeVisible();
 	await primaries(page).click();
 	await expect(primaries(page)).toHaveText(['Start']);
 });
