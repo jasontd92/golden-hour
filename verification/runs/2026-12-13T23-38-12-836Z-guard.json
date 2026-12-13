@@ -1,0 +1,6 @@
+{
+	"at": "2026-12-13T23:38:12.836Z",
+	"by": "guard",
+	"result": "blocked",
+	"detail": "e2e/search-tap.local.e2e.ts: committed tests, their fixtures and test config come from the oracle (pnpm oracle \"<brief>\"). Keep your own checks as *.local.spec.ts, which git ignores. Until 2027-01-31, a commit with the trailer line \"Design-sprint: ds-2026-12\" may change them (.sprint/ds/exemption.json)."
+}
