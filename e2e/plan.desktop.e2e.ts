@@ -298,7 +298,8 @@ test('a logged day shows the logged reps, the session RPE and the score in the p
 	]);
 	await page.reload();
 	await cell(page, /^Fri Dec 4, .*, logged/).click();
-	await expect(pane(page).getByText(/^\d+ min · Partly done · RPE 8$/)).toBeVisible();
+	// why: DESIGN.md §4, a saved session is done even with blocks unlogged; the blocks still show their own n/total
+	await expect(pane(page).getByText(/^\d+ min · Done · RPE 8$/)).toBeVisible();
 	await openDisclosure(pane(page), /^Metcon/);
 	await expect(pane(page).getByText('✓ 6:52')).toBeVisible();
 	await openDisclosure(pane(page), /^Deadlift/);

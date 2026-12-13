@@ -75,24 +75,15 @@ export function activitiesOn(records: readonly ActivityRecord[], date: string): 
 	return records.filter((r) => !r.deletedAt && r.date === date);
 }
 
-export function plannedSets(session: PlanSession): number {
-	return session.blocks
-		.flatMap((block) => block.prescriptions)
-		.reduce((sum, p) => {
-			if (p.kind === 'percentSets') return sum + p.sets.length;
-			if (p.kind === 'fixedSets') return sum + p.sets;
-			return p.kind === 'maxReps' ? sum + 1 : sum;
-		}, 0);
-}
-
 export type DayState =
 	| { kind: 'done' }
-	| { kind: 'partly' }
+	| { kind: 'inProgress' }
 	| { kind: 'off'; timeOff: TimeOffRecord }
 	| { kind: 'notLogged' }
 	| { kind: 'planned' }
 	| { kind: 'rest' };
 
+// why: DESIGN.md §4 Day, done is a saved session (even with blocks unlogged); anything logged short of a save is in progress, on any date
 export function dayState(
 	date: string,
 	session: PlanSession | undefined,
@@ -100,19 +91,15 @@ export function dayState(
 	timeOff: readonly TimeOffRecord[],
 	today: string
 ): DayState {
-	const trained = log.session !== undefined || log.sets.length > 0;
-	if (session && trained) {
-		const everySet = new Set(log.sets.map((s) => `${s.blockIndex}-${s.prescriptionIndex}-${s.setIndex}`)).size >= plannedSets(session);
-		if (everySet) return { kind: 'done' };
-		return date < today || log.session ? { kind: 'partly' } : { kind: 'planned' };
-	}
+	if (session && log.session) return { kind: 'done' };
+	if (session && log.sets.length > 0) return { kind: 'inProgress' };
 	const off = timeOffOn(timeOff, date);
 	if (off) return { kind: 'off', timeOff: off };
 	if (!session) return { kind: 'rest' };
 	return { kind: date < today ? 'notLogged' : 'planned' };
 }
 
-const stateWords = { done: 'Done', partly: 'Partly done', notLogged: 'Not logged' } as const;
+const stateWords = { done: 'Done', inProgress: 'In progress', notLogged: 'Not logged' } as const;
 
 export function stateLabel(state: DayState): string | undefined {
 	if (state.kind === 'off') return timeOffLabels[state.timeOff.reason];

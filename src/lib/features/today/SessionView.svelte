@@ -39,20 +39,18 @@
 
 	const progress = $derived(log ? blockProgress(session, log) : undefined);
 	const started = $derived(log !== undefined && (log.session !== undefined || log.sets.length > 0));
-	// why: a started session today has no state of its own yet (dayState reads it as planned), so the header shows it in progress from the log
 	const shown = $derived.by((): { mark: MarkKind; label: string; reason?: TimeOffReason } | undefined => {
 		const label = state && stateLabel(state);
 		switch (state?.kind) {
-			case 'planned':
-				return started ? { mark: 'partial', label: 'In progress' } : undefined;
 			case 'off':
 				return { mark: 'off', label: label ?? '', reason: state.timeOff.reason };
 			case 'done':
 				return { mark: 'done', label: label ?? '' };
-			case 'partly':
+			case 'inProgress':
 				return { mark: 'partial', label: label ?? '' };
 			case 'notLogged':
 				return { mark: 'open', label: label ?? '' };
+			case 'planned':
 			case 'rest':
 			case undefined:
 				return undefined;

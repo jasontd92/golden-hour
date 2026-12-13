@@ -95,7 +95,9 @@ test('each day state shows exactly one primary, the one DESIGN.md §4 gives it (
 	const { block } = { block: (await openDisclosure(page, /^Pull-ups/)).locator('xpath=../..') };
 	await block.getByRole('button', { name: 'Mark done', exact: true }).click();
 	await expect(page.locator('header').first().getByText('In progress')).toBeVisible();
+	await expect(page.locator('header').first().locator('[data-mark="partial"]')).toHaveCount(1);
 	await expect(primaries(page)).toHaveText(['Continue']);
+	await expect(timeOff(page)).toHaveCount(0);
 	await captureEvidence(page, testInfo, 'today-in-progress');
 
 	await openOn(page, '2026-12-12');

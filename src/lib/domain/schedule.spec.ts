@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { PlanWeek, type PlanSession } from './plan.ts';
-import { focusDate, pickToday, planSessions, weekView } from './schedule.ts';
+import { clampWeek, focusDate, pickToday, planSessions, planWeekRange, requestedWeek, weekView, weekViewOf } from './schedule.ts';
 
 const week1 = PlanWeek.parse(JSON.parse(readFileSync('plan/week-01.json', 'utf8')));
 const plan = planSessions([week1]);
@@ -52,6 +52,27 @@ describe('weekView', () => {
 		expect(weekView(plan, '2026-11-17')?.days[0]?.date).toBe('2026-11-30');
 		expect(weekView(plan, '2027-06-01')?.days[0]?.date).toBe('2026-11-30');
 		expect(weekView([], '2026-12-07')).toBeUndefined();
+	});
+});
+
+describe('week stepping', () => {
+	const week2 = PlanWeek.parse(JSON.parse(readFileSync('plan/week-02.json', 'utf8')));
+	const two = planSessions([week1, week2]);
+
+	it('opens a week by its number, clamped to the plan (rules out stepping past week 1 or the last week)', () => {
+		expect(planWeekRange(two)).toEqual({ first: 1, last: 2 });
+		expect(weekViewOf(two, 2)?.week).toBe(2);
+		expect(weekViewOf(two, 2)?.days[0]?.date).toBe('2026-12-07');
+		expect(weekViewOf(two, 0)?.week).toBe(1);
+		expect(weekViewOf(two, 9)?.week).toBe(2);
+		expect(clampWeek(two, 5)).toBe(2);
+		expect(weekViewOf([], 1)).toBeUndefined();
+	});
+
+	it('reads only a plain week number from the query (rules out NaN or a date opening a week)', () => {
+		expect(requestedWeek('5')).toBe(5);
+		expect(requestedWeek('13')).toBe(13);
+		for (const bad of [null, '', 'x', '-1', '2.5', '2026-12-01', '123']) expect(requestedWeek(bad)).toBeUndefined();
 	});
 });
 
