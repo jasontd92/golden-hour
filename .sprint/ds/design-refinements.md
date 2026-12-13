@@ -47,3 +47,5 @@ Found during the sprint. Each one sharpens a rule; none relaxes one. Proposed to
 | 41 | WS6 | §3 Plan (phone) | "step through weeks" | "‹ Week N-1 · This week · Week N+1 › under the header; URL /week?w=N; an unavailable step is absent but keeps its slot." | Records the control pattern and its §1.2/§1.8 reconciliation. |
 | 42 | WS6 verify | §4 Day (off) | "reason glyph, muted" | Decide: glyph only (the Day screen names the reason), or glyph + a muted reason word on Week, or a one-line key. | §1.4 learnability: Week has no key for the off glyphs. |
 | 43 | WS6 verify | §1.3 / §1.8 | (silent) | "A URL-addressed view never renders a different view first." | /week?w=5 shows the build-date week for up to ~220 ms before switching. |
+| 44 | WS7 | §7 Mark | (silent on dense grids) | "On a dense grid, marks flow inline before the label so the label wraps under them." | Records the 1024 two-line pattern. |
+| 45 | WS7 | §4 / §1.5 | (silent) | Decide what a grid cell shows when the session title equals its column focus (Sat "Long run" repeats the header in 13 cells), e.g. the planned minutes. | The one remaining repeat on the grid. |
