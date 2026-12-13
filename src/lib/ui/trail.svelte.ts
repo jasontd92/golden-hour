@@ -3,7 +3,7 @@ import { afterNavigate } from '$app/navigation';
 import { activeTab, shownTab, tabHome, tabLabels, tabOf, type Place, type Tab } from './navigation.ts';
 import type { View } from './viewport.svelte.ts';
 
-interface Step extends Place {
+interface Step {
 	href: string;
 	title: string;
 }
@@ -23,28 +23,24 @@ export const trail = {
 	},
 	back(here: Place, view: View): BackTarget {
 		const previous = steps.at(-2);
-		if (previous) return { href: previous.href, label: previous.routeId === '/' ? tabLabels[shownTab('today', view)] : previous.title, inApp: true };
+		if (previous) return { href: previous.href, label: previous.title || tabLabels[shownTab('today', view)], inApp: true };
 		const tab = activeTab(here, view, lastTab);
 		return { href: resolve(tabHome(tab, view)), label: tabLabels[tab], inApp: false };
 	}
 };
 
-function stepOf(to: { url: URL; route: { id: string | null }; params: Record<string, string> | null }): Step {
-	return { routeId: to.route.id, params: to.params ?? {}, hash: to.url.hash.slice(1), href: to.url.pathname + to.url.search + to.url.hash, title: document.title.split(' · ')[0] ?? '' };
-}
-
-// why: mirrors the browser history so Back can name, by its page title, and return to the screen the athlete came from
+// why: mirrors the browser history so Back can name, by its page title, and return to the screen the athlete came from; Today's title is the bare app name, so it is left blank and named by its tab
 export function trackTrail(): void {
 	afterNavigate((navigation) => {
-		const { to } = navigation;
+		const { to, type } = navigation;
 		if (!to) return;
-		const step = stepOf(to);
-		const tab = tabOf(step.routeId);
+		const tab = tabOf(to.route.id);
 		if (tab) lastTab = tab;
-		if (navigation.type === 'enter') steps = [step];
-		else if (navigation.type === 'popstate' && navigation.delta < 0) {
-			const kept = steps.slice(0, Math.max(0, steps.length + navigation.delta));
-			steps = kept.at(-1)?.href === step.href ? kept : [step];
-		} else if (steps.at(-1)?.href !== step.href) steps = [...steps, step];
+		const step = { href: to.url.href, title: to.route.id === '/' ? '' : (document.title.split(' · ')[0] ?? '') };
+		const back = type === 'popstate' && navigation.delta < 0;
+		const kept = back ? steps.slice(0, navigation.delta) : steps;
+		if (type === 'enter') steps = [step];
+		else if (kept.at(-1)?.href !== step.href) steps = back ? [step] : [...kept, step];
+		else steps = kept;
 	});
 }

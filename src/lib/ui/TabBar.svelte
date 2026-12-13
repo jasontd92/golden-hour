@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import type { Snippet } from 'svelte';
-	import Icon from './Icon.svelte';
 	import { tabHome, tabLabels, type Tab } from './navigation.ts';
 	import type { View } from './viewport.svelte.ts';
 
@@ -14,7 +13,7 @@
 	{#each tabs as tab (tab)}
 		{@const current = tab === active}
 		<a href={resolve(tabHome(tab, view))} aria-current={current ? 'page' : undefined}>
-			<span class="indicator"><Icon name={tab} filled={current} /></span>
+			<span class="indicator"><svg class="icon" class:filled={current} aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-{tab}"></use></svg></span>
 			<span>{tabLabels[tab]}</span>
 		</a>
 	{/each}

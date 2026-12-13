@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { search, type SearchEntry } from '#lib/domain/search.ts';
-	import Icon from '#lib/ui/Icon.svelte';
 
 	let {
 		label,
@@ -60,7 +59,7 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div class="search" role="search" bind:this={root} {onkeydown} {onfocusout}>
-	<span class="glass"><Icon name="search" /></span>
+	<svg class="icon glass" aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-search"></use></svg>
 	<input
 		type="search"
 		aria-label={label}

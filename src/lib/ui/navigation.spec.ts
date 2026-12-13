@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { activeTab, isPushed, tabHome, tabOf, type Place } from './navigation.ts';
 
-const at = (routeId: string | null, params: Record<string, string> = {}, hash = ''): Place => ({ routeId, params, hash });
+const at = (routeId: string | null, hash = ''): Place => ({ routeId, hash });
 
 describe('tabOf', () => {
 	it('puts each screen under its parent tab', () => {
@@ -35,8 +35,8 @@ describe('isPushed', () => {
 	});
 
 	it('pushes a searched history on phone, but selects it in the pane on desktop', () => {
-		expect(isPushed(at('/progress', {}, 'lift:back-squat~1'), 'phone')).toBe(true);
-		expect(isPushed(at('/progress', {}, 'lift:back-squat~1'), 'desk')).toBe(false);
+		expect(isPushed(at('/progress', 'lift:back-squat~1'), 'phone')).toBe(true);
+		expect(isPushed(at('/progress', 'lift:back-squat~1'), 'desk')).toBe(false);
 	});
 });
 

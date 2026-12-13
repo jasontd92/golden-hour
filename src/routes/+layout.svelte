@@ -6,8 +6,7 @@
 	import { keepSyncing } from '#lib/features/log/effects.svelte.ts';
 	import { trackToday } from '#lib/ui/clock.svelte.ts';
 	import { appUpdate, watchServiceWorker } from '#lib/ui/service-worker.svelte.ts';
-	import BackLink from '#lib/ui/BackLink.svelte';
-	import { activeTab, isPushed, type Place } from '#lib/ui/navigation.ts';
+	import { activeTab, isPushed, tabRoots, type Place } from '#lib/ui/navigation.ts';
 	import TabBar from '#lib/ui/TabBar.svelte';
 	import Viewport from '#lib/ui/Viewport.svelte';
 	import { trackTrail, trail } from '#lib/ui/trail.svelte.ts';
@@ -23,12 +22,17 @@
 	keepSyncing();
 	trackTrail();
 
-	const place = $derived<Place>({ routeId: page.route.id, params: page.params, hash: viewport.hydrated ? page.url.hash.slice(1) : '' });
+	const place = $derived<Place>({ routeId: page.route.id, hash: viewport.hydrated ? page.url.hash.slice(1) : '' });
 	const scope = $derived(page.route.id?.startsWith('/progress') ? 'history' : 'plan');
-	const searchRoutes: ReadonlySet<string | null> = new Set(['/', '/week', '/progress']);
-	const phoneSearch = $derived(searchRoutes.has(page.route.id) && !isPushed(place, 'phone'));
+	const phoneSearch = $derived(tabRoots.includes(page.route.id) && !isPushed(place, 'phone'));
 	const searching = import('#lib/features/search/HeaderSearch.svelte');
 	const midSession = $derived(page.url.pathname.startsWith('/log'));
+
+	function goBack(event: MouseEvent, inApp: boolean): void {
+		if (!inApp) return;
+		event.preventDefault();
+		history.back();
+	}
 </script>
 
 {#snippet headerSearch(phone: boolean)}
@@ -39,7 +43,8 @@
 
 {#snippet back(view: View)}
 	{@const target = trail.back(place, view)}
-	<BackLink href={target.href} label={target.label} inApp={target.inApp} />
+	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- trail.back builds its href with resolve() or from the visited URL -->
+	<a class="back" href={target.href} onclick={(event) => goBack(event, target.inApp)} aria-label="Back to {target.label}"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-back"></use></svg><span>{target.label}</span></a>
 {/snippet}
 
 <div class="shell" class:mid-session={midSession}>
@@ -85,6 +90,33 @@
 
 	.search {
 		margin-left: auto;
+	}
+
+	.back {
+		--icon-size: 22px;
+		min-width: 44px;
+		min-height: 44px;
+		margin-left: calc(-1 * var(--space-2));
+		padding-right: var(--space-2);
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1);
+		color: var(--text-primary);
+		font-size: var(--type-body);
+		text-decoration: none;
+		touch-action: manipulation;
+		transition: transform var(--press-duration) var(--ease-out);
+	}
+
+	.back:active {
+		transform: scale(0.97);
+	}
+
+	.back span {
+		max-width: 16ch;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
 	.mid-session {

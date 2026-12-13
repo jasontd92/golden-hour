@@ -5,14 +5,14 @@ export type TabHome = '/' | '/week' | '/progress';
 
 export interface Place {
 	routeId: string | null;
-	params: Record<string, string>;
 	hash: string;
 }
+
+export const tabRoots: (string | null)[] = ['/', '/week', '/progress'];
 
 export const tabLabels: Record<Tab, string> = { today: 'Today', plan: 'Plan', progress: 'Progress' };
 
 const planRoutes: ReadonlySet<string | null> = new Set(['/week', '/day/[date]', '/rules']);
-const pushedRoutes: ReadonlySet<string | null> = new Set(['/day/[date]', '/rules', '/sync']);
 const isProgress = (routeId: string | null) => routeId === '/progress' || (routeId?.startsWith('/progress/') ?? false);
 
 export function tabOf(routeId: string | null): Tab | undefined {
@@ -27,7 +27,7 @@ export function shownTab(tab: Tab, view: View): Tab {
 
 export function isPushed(place: Place, view: View): boolean {
 	if (place.routeId === '/progress') return view === 'phone' && place.hash.length > 0;
-	return pushedRoutes.has(place.routeId) || isProgress(place.routeId);
+	return place.routeId !== null && !tabRoots.includes(place.routeId);
 }
 
 export function tabHome(tab: Tab, view: View): TabHome {

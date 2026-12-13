@@ -134,3 +134,20 @@ summary:active,
 .mark-today {
 	box-shadow: inset 0 0 0 1px var(--accent);
 }
+
+.icon {
+	width: var(--icon-size, 24px);
+	height: var(--icon-size, 24px);
+	flex: none;
+	display: block;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.75;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.icon.filled {
+	--icon-fill: currentColor;
+	--icon-cut: var(--bg-base);
+}
