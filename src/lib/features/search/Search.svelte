@@ -59,6 +59,7 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div class="search" role="search" bind:this={root} {onkeydown} {onfocusout}>
+	<svg class="icon glass" aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-search"></use></svg>
 	<input
 		type="search"
 		aria-label={label}
@@ -88,17 +89,25 @@
 		position: relative;
 	}
 
+	.glass {
+		--icon-size: 18px;
+		position: absolute;
+		top: 13px;
+		left: var(--space-3);
+		color: var(--text-muted);
+		pointer-events: none;
+	}
+
 	input {
-		width: 120px;
+		width: 132px;
 		height: 44px;
-		padding: 0 var(--space-3);
-		border: 0;
-		border-radius: var(--radius-lg);
-		background: transparent;
+		padding: 0 var(--space-3) 0 36px;
+		border: 1px solid var(--border-glass);
+		border-radius: var(--radius-md);
+		background: var(--bg-glass);
 		color: var(--text-primary);
 		font: inherit;
 		font-size: var(--type-input);
-		text-align: right;
 		appearance: none;
 		transition: width 200ms var(--ease-out);
 	}
@@ -108,9 +117,8 @@
 	}
 
 	input:focus {
-		width: min(220px, 45vw);
-		background: var(--bg-glass);
-		text-align: left;
+		width: min(260px, 100vw - 32px);
+		border-color: var(--text-muted);
 		outline: none;
 	}
 

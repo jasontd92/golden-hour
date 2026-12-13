@@ -18,7 +18,7 @@ test('Week lists seven days with today highlighted and Sunday as rest', async ({
 	const hard = page.getByRole('img', { name: 'Hard effort' });
 	await expect(hard).toHaveCount(2);
 	for (const dot of await hard.all()) await expect(dot).toHaveCSS('background-color', effort);
-	await expect(page.getByRole('link', { name: 'Week' })).toHaveAttribute('aria-current', 'page');
+	await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Plan' })).toHaveAttribute('aria-current', 'page');
 	await captureEvidence(page, testInfo, 'week');
 });
 
@@ -39,7 +39,7 @@ test("tapping a day opens that day's session, and today's row opens Today", asyn
 	await expect(page.getByRole('heading', { level: 1, name: 'Deadlift + Metcon' })).toBeVisible();
 	await expect(page.getByText('Friday, Dec 4')).toBeVisible();
 
-	await page.getByRole('link', { name: 'Week' }).click();
+	await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Plan' }).click();
 	await page.getByRole('link', { name: /4 x 4 min/ }).click();
 	await expect(page).toHaveURL(/\/$/);
 	await expect(page.getByRole('heading', { level: 1, name: '4 x 4 min' })).toBeVisible();

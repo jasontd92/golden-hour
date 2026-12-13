@@ -5,7 +5,6 @@
 		kicker,
 		title,
 		meta,
-		back,
 		trailing,
 		nested = false,
 		detail = false,
@@ -14,7 +13,6 @@
 		kicker?: string | Snippet | undefined;
 		title: string | Snippet;
 		meta?: Snippet | undefined;
-		back?: { href: string; label: string } | undefined;
 		trailing?: Snippet | undefined;
 		nested?: boolean;
 		detail?: boolean;
@@ -26,8 +24,6 @@
 
 <header class:nested class:detail class:inset>
 	<div class="titles">
-		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- callers pass an href already built with resolve() -->
-		{#if back}<a class="back" href={back.href}>{back.label}</a>{/if}
 		{#if kicker}<p class="kicker">{@render text(kicker)}</p>{/if}
 		<svelte:element this={nested ? 'h2' : 'h1'} class="title">{@render text(title)}</svelte:element>
 		{#if meta}<div class="meta">{@render meta()}</div>{/if}
@@ -57,17 +53,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-1);
-	}
-
-	.back {
-		align-self: flex-start;
-		min-height: 44px;
-		margin-bottom: var(--space-2);
-		display: flex;
-		align-items: center;
-		color: var(--text-muted);
-		font-size: var(--type-secondary);
-		text-decoration: none;
 	}
 
 	.kicker,
