@@ -11,7 +11,7 @@
 - **Open PRs**: none
 - **Live worktrees**: none
 - **Merged + verified**: WS0, WS1, WS2, WS4, WS5+WS5b
-- **Live subagents**: ws3-impl, ws8-impl, ws6-impl
+- **Live subagents**: ws3-impl, ws6-impl, ws9-impl, ws8-verify
 - **Next chunk**: WS6 after WS4; WS9 when a lane frees
 
 ## §2 CEO directives (durable — read every iteration)
@@ -133,7 +133,12 @@ Explicitly cut: oracle sessions, mutation testing, new property tests for UI. Do
 - **VERIFIER VERDICT**: PASS WITH FINDINGS — 6/6 met, WS5 criteria still hold; main CI 49091309663 success. [Low] saved-session meta "RPE 8· 5:10" missing a space → WS10. [Medium] run step coach text asks for miles/minutes/pace the screen can't take (§1.10) → WS9 (already planned). Undo hover colour at desktop = fine-pointer hover, not a defect.
 ### WS6 — Week and day states — IN PROGRESS (ws6-impl)
 ### WS7 — desktop plan — NOT STARTED
-### WS8 — Progress — NOT STARTED
-### WS9 — run-logging fields — NOT STARTED
+### WS8 — Progress — MERGED, verifying
+- PR: #75 → squash `df1a61e`; PR CI green on 2cfc17d; main CI 49115864994 in progress at handoff
+- Tests: unit 2139/2139; e2e progress (24/24 second run), plan.desktop, fixed-ui, last-score (+desktop)
+- Decisions: Trend = 48×20 muted sparkline of last ≤8 dated unconflicted results, up = better, latest dotted, role=img with direction label (a chart, not a Mark); units min/lb/reps/s/pts/rounds with nbsp; recency via ago(), "Undated" for undated bests; Evolution range first only for items the plan tests / has a TM / has targets, else All; EvolutionChart takes trainingMaxes; shared HistoryList/Recorded/Stats/Trend; history rows name sources, "· Best", "No score · <conflict>"; All rows visible with count and chevron, desktop reaches them; chart flex fix at 1024.
+- Spec errors: lifts have ≤1 dated 1RM so no trend line on lift rows; "time" unit rendered as min.
+
+### WS9 — run-logging fields — IN PROGRESS (ws9-impl)
 ### WS10 — Rules, Sync and polish — NOT STARTED
 ### WS-close — NOT STARTED
