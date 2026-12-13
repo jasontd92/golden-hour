@@ -30,6 +30,8 @@ export const sessionLogs = sqliteTable('session_logs', {
 	scorePrescriptionIndex: integer('score_prescription_index'),
 	scoreType: text('score_type'),
 	scoreValue: real('score_value'),
+	runDistanceMi: real('run_distance_mi'),
+	runSeconds: integer('run_seconds'),
 	note: text('note'),
 	loggedAt: text('logged_at').notNull(),
 	deviceId: text('device_id').notNull(),

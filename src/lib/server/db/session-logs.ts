@@ -8,7 +8,7 @@ const fromIncoming = Object.fromEntries(
 	Object.entries(updatable).map(([key, column]) => [key, sql.raw(`excluded.${column.name}`)])
 );
 
-export function toSessionRow({ kind, score, ...record }: SessionRecord, receivedAt: string): SessionLogRow {
+export function toSessionRow({ kind, score, run, ...record }: SessionRecord, receivedAt: string): SessionLogRow {
 	return {
 		...record,
 		sessionId: record.sessionId ?? null,
@@ -16,6 +16,8 @@ export function toSessionRow({ kind, score, ...record }: SessionRecord, received
 		scorePrescriptionIndex: score?.prescriptionIndex ?? null,
 		scoreType: score?.type ?? null,
 		scoreValue: score?.value ?? null,
+		runDistanceMi: run?.distanceMi ?? null,
+		runSeconds: run?.seconds ?? null,
 		note: record.note ?? null,
 		deletedAt: record.deletedAt ?? null,
 		receivedAt
@@ -23,12 +25,14 @@ export function toSessionRow({ kind, score, ...record }: SessionRecord, received
 }
 
 export function toSessionRecord(row: SessionLogRow): SessionRecord {
-	const { receivedAt, sessionId, scoreBlockIndex, scorePrescriptionIndex, scoreType, scoreValue, note, deletedAt, ...required } = row;
+	const { receivedAt, sessionId, scoreBlockIndex, scorePrescriptionIndex, scoreType, scoreValue, runDistanceMi, runSeconds, note, deletedAt, ...required } = row;
+	const run = { ...(runDistanceMi === null ? {} : { distanceMi: runDistanceMi }), ...(runSeconds === null ? {} : { seconds: runSeconds }) };
 	const score = scoreType === null ? {} : { score: { blockIndex: scoreBlockIndex, prescriptionIndex: scorePrescriptionIndex, type: scoreType, value: scoreValue } };
 	return SessionRecord.parse({
 		kind: 'session',
 		...required,
 		...score,
+		...(Object.keys(run).length === 0 ? {} : { run }),
 		...(sessionId === null ? {} : { sessionId }),
 		...(note === null ? {} : { note }),
 		...(deletedAt === null ? {} : { deletedAt })

@@ -17,7 +17,7 @@
 	import { LogFlow, sessionStepLabel } from './flow.svelte.ts';
 	import { localLog } from './local.ts';
 	import { formatRest, rememberedRest, rememberRest } from './rest.ts';
-	import { clockDigits, rpeScale, runLines, scoreField, scoreText } from './session-step.ts';
+	import { clockDigits, durationDigits, durationText, paceText, rpeScale, runLines, scoreField, scoreText } from './session-step.ts';
 	import { canSkip, offTarget, repRange, stepTitle } from './steps.ts';
 
 	let { session, last = [], today }: { session: PlanSession; last?: LastScore[]; today: string } = $props();
@@ -69,13 +69,25 @@
 		return total && rest.left !== undefined ? Math.min(1, rest.left / total) : undefined;
 	});
 	// why: DESIGN.md §7, a disabled primary says why when the reason is not obvious
-	const sessionWhy = $derived(flow.scoreInvalid ? 'Fix the score' : flow.sessionRpe === undefined ? 'Pick an RPE' : undefined);
+	const sessionWhy = $derived(
+		flow.scoreInvalid ? 'Fix the score' : flow.distanceInvalid ? 'Fix the distance' : flow.durationInvalid ? 'Fix the duration' : flow.sessionRpe === undefined ? 'Pick an RPE' : undefined
+	);
+	const pace = $derived.by(() => {
+		const run = flow.run;
+		return run && run !== 'invalid' ? paceText(run) : undefined;
+	});
 	const setWhy = $derived(flow.loadMissing ? 'Enter a weight' : undefined);
 
 	function typeScore(event: Event & { currentTarget: HTMLInputElement }) {
 		const input = event.currentTarget;
 		if (flow.scored?.type === 'time') input.value = clockDigits(input.value);
 		flow.score = input.value;
+	}
+
+	function typeDuration(event: Event & { currentTarget: HTMLInputElement }) {
+		const input = event.currentTarget;
+		input.value = durationDigits(input.value);
+		flow.duration = input.value;
 	}
 
 	async function done() {
@@ -114,9 +126,15 @@
 			{/if}
 			{#if flow.savedSession}
 				{@const saved = flow.savedSession}
+				{@const savedPace = saved.run ? paceText(saved.run) : undefined}
 				<div class="swap saved" data-testid="saved">
 					<div class="saved-reps">Session saved</div>
-					<div class="estimate">RPE <span class="num">{saved.rpe}</span>{#if saved.score} · <span class="num">{scoreText(saved.score)}</span>{/if}</div>
+					<div class="estimate">RPE <span class="num">{saved.rpe}</span>{#if saved.score}&nbsp;·&nbsp;<span class="num">{scoreText(saved.score)}</span>{/if}</div>
+					{#if saved.run}
+						<div class="estimate run-summary" data-testid="run-summary">
+							{#if saved.run.distanceMi !== undefined}<span class="num">{saved.run.distanceMi}</span>&nbsp;mi{/if}{#if saved.run.distanceMi !== undefined && saved.run.seconds !== undefined}&nbsp;·&nbsp;{/if}{#if saved.run.seconds !== undefined}<span class="num">{durationText(saved.run.seconds)}</span>{/if}{#if savedPace}&nbsp;·&nbsp;<span class="num">{savedPace}</span>&nbsp;min/mi{/if}
+						</div>
+					{/if}
 				</div>
 			{:else}
 				{#if showTimer && timed}
@@ -126,6 +144,43 @@
 				{/if}
 				{#if !onTimer}
 					<div class="swap session-fields">
+						{#if flow.asksForRun}
+							<div class="run-fields" data-testid="run-fields">
+								<div class="field">
+									<label for="run-distance">Distance</label>
+									<span class="with-unit">
+										<input
+											id="run-distance"
+											class="num"
+											type="text"
+											inputmode="decimal"
+											autocomplete="off"
+											placeholder="0.0"
+											bind:value={flow.distance}
+											aria-invalid={flow.distanceInvalid}
+											aria-describedby={flow.distanceInvalid ? 'save-why' : undefined}
+										/>
+										<span class="unit" aria-hidden="true">mi</span>
+									</span>
+								</div>
+								<div class="field">
+									<label for="run-duration">Duration</label>
+									<input
+										id="run-duration"
+										class="num"
+										type="text"
+										inputmode="numeric"
+										autocomplete="off"
+										placeholder="0:00"
+										value={flow.duration}
+										aria-invalid={flow.durationInvalid}
+										aria-describedby={flow.durationInvalid ? 'save-why' : undefined}
+										oninput={typeDuration}
+									/>
+								</div>
+							</div>
+							<p class="pace" data-testid="pace" aria-live="polite">{#if pace}Pace <span class="num">{pace}</span>&nbsp;min/mi{/if}</p>
+						{/if}
 						{#if flow.scored}
 							{@const field = scoreField[flow.scored.type]}
 							<label class="score">
@@ -470,8 +525,63 @@
 		text-align: center;
 	}
 
+	.run-fields {
+		display: flex;
+		gap: var(--space-4);
+	}
+
+	.field {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--space-1);
+		font-size: var(--type-caption);
+		color: var(--text-muted);
+	}
+
+	.with-unit {
+		display: flex;
+		align-items: baseline;
+		gap: var(--space-1);
+	}
+
+	.field input,
+	.score input {
+		background: var(--bg-glass);
+		border: 1px solid var(--border-glass);
+		border-radius: var(--radius-md);
+		color: var(--text-primary);
+	}
+
+	.field input {
+		width: 8ch;
+		min-height: 44px;
+		padding: 0 var(--space-3);
+		text-align: center;
+	}
+
+	#run-duration {
+		width: 11ch;
+	}
+
+	.unit {
+		font-size: var(--type-secondary);
+	}
+
+	.pace {
+		margin: calc(-1 * var(--space-4)) 0 0;
+		min-height: 1lh;
+		font-size: var(--type-secondary);
+		color: var(--text-muted);
+	}
+
+	.pace .num {
+		color: var(--text-primary);
+	}
+
+	.field input[aria-invalid='true'],
 	.score input[aria-invalid='true'] {
-		border-color: var(--text-muted);
+		border-color: var(--attention);
 	}
 
 	.hint.last {

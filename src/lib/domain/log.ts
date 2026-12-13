@@ -44,6 +44,17 @@ export const SessionScore = z.strictObject({
 });
 export type SessionScore = z.infer<typeof SessionScore>;
 
+export const maxRunMiles = 200;
+export const maxRunSeconds = 48 * 3600;
+
+export const RunLog = z
+	.strictObject({
+		distanceMi: z.number().positive().max(maxRunMiles).multipleOf(0.01).optional(),
+		seconds: z.int().positive().max(maxRunSeconds).optional()
+	})
+	.refine((run) => run.distanceMi !== undefined || run.seconds !== undefined, 'A run log needs a distance or a time.');
+export type RunLog = z.infer<typeof RunLog>;
+
 export const SessionLog = z.strictObject({
 	kind: z.literal('session'),
 	id: LogEntryId,
@@ -51,6 +62,7 @@ export const SessionLog = z.strictObject({
 	sessionDate: z.iso.date(),
 	rpe: z.int().min(1).max(10),
 	score: SessionScore.optional(),
+	run: RunLog.optional(),
 	note: note.optional(),
 	loggedAt,
 	deviceId

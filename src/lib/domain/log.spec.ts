@@ -108,6 +108,22 @@ describe('SessionRecord', () => {
 		expect(SyncRequest.safeParse({ records: [session] }).success).toBe(true);
 		expect(SyncRequest.safeParse({ records: [withoutKind] }).success).toBe(false);
 	});
+
+	it('takes an optional run of miles and seconds, and a record saved before runs existed still parses unchanged', () => {
+		const before = { kind: 'session', id: session.id, sessionDate: '2026-12-05', rpe: 4, note: 'easy', loggedAt: session.loggedAt, deviceId: 'phone-1', revision: 3 };
+		expect(SessionRecord.parse(before)).toStrictEqual(before);
+		expect(SyncRequest.safeParse({ records: [before] }).success).toBe(true);
+		const run = { ...before, run: { distanceMi: 5.5, seconds: 3270 } };
+		expect(SessionRecord.parse(run)).toStrictEqual(run);
+		expect(SyncRequest.safeParse({ records: [run] }).success).toBe(true);
+		expect(SessionRecord.parse({ ...before, run: { seconds: 3270 } }).run).toEqual({ seconds: 3270 });
+		expect(SessionRecord.parse({ ...before, run: { distanceMi: 13.11 } }).run).toEqual({ distanceMi: 13.11 });
+	});
+
+	it('refuses an empty or impossible run', () => {
+		const at = (run: object) => SessionRecord.safeParse({ ...session, run }).success;
+		expect([{}, { distanceMi: 0 }, { distanceMi: -1 }, { distanceMi: 5.555 }, { seconds: 0 }, { seconds: 61.5 }, { distanceMi: 5, pace: 600 }].map(at)).toEqual(Array(7).fill(false));
+	});
 });
 
 describe('dayLog', () => {
