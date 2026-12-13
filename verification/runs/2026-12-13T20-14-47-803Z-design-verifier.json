@@ -1,0 +1,10 @@
+{
+	"at": "2026-12-13T20:14:47.803Z",
+	"by": "design-verifier",
+	"result": "pass",
+	"caught": 5,
+	"tokens": 122816,
+	"minutes": 8,
+	"pr": 72,
+	"detail": "WS3 nav: wrong back label after search, Rules/Sync unreachable, desktop search moved (WS7), off-grid spacing, back aria-label (WS10)"
+}

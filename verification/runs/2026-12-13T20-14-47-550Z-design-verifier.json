@@ -1,0 +1,10 @@
+{
+	"at": "2026-12-13T20:14:47.550Z",
+	"by": "design-verifier",
+	"result": "pass",
+	"caught": 3,
+	"tokens": 122547,
+	"minutes": 6,
+	"pr": 73,
+	"detail": "WS4 Today: in-progress offered Time off (WS6), off-day Since line, pre-plan days announced Rest (WS10)"
+}

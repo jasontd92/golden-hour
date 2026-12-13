@@ -1,0 +1,10 @@
+{
+	"at": "2026-12-13T20:14:47.886Z",
+	"by": "design-verifier",
+	"result": "pass",
+	"caught": 1,
+	"tokens": 98041,
+	"minutes": 12,
+	"pr": 77,
+	"detail": "WS9 run fields: mi unit missing from Distance accessible name (fixed in WS10)"
+}

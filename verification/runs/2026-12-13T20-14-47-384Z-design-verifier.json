@@ -1,0 +1,10 @@
+{
+	"at": "2026-12-13T20:14:47.384Z",
+	"by": "design-verifier",
+	"result": "pass",
+	"caught": 2,
+	"tokens": 123343,
+	"minutes": 8,
+	"pr": 70,
+	"detail": "WS2 components: disclosure chevron position; Row press 0.98 (fixed in WS10/WS10b)"
+}

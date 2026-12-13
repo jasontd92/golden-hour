@@ -1,0 +1,10 @@
+{
+	"at": "2026-12-13T20:14:48.231Z",
+	"by": "design-verifier",
+	"result": "pass",
+	"caught": 0,
+	"tokens": 126396,
+	"minutes": 8,
+	"pr": 82,
+	"detail": "WS10b: 8/8; 5px nav-end shift on /sync while pending logged as follow-up"
+}
