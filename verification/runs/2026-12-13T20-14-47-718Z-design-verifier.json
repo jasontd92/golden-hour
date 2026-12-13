@@ -1,0 +1,10 @@
+{
+	"at": "2026-12-13T20:14:47.718Z",
+	"by": "design-verifier",
+	"result": "pass",
+	"caught": 1,
+	"tokens": 107137,
+	"minutes": 7,
+	"pr": 75,
+	"detail": "WS8 Progress: sparklines not in a column (fixed in WS10)"
+}

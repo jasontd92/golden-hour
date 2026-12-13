@@ -1,0 +1,10 @@
+{
+	"at": "2026-12-13T20:14:47.216Z",
+	"by": "design-verifier",
+	"result": "pass",
+	"caught": 1,
+	"tokens": 60531,
+	"minutes": 2,
+	"pr": 66,
+	"detail": "WS0 exemption: guard accepted trailer anywhere in the command (fix PR #81, held for ceo-review)"
+}

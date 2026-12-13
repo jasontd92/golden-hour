@@ -1,0 +1,10 @@
+{
+	"at": "2026-12-13T20:14:47.635Z",
+	"by": "design-verifier",
+	"result": "pass",
+	"caught": 1,
+	"tokens": 99310,
+	"minutes": 6,
+	"pr": 74,
+	"detail": "WS5b: RPE 8· spacing (fixed in WS9)"
+}

@@ -1,0 +1,10 @@
+{
+	"at": "2026-12-13T20:14:47.299Z",
+	"by": "design-verifier",
+	"result": "pass",
+	"caught": 1,
+	"tokens": 106775,
+	"minutes": 6,
+	"pr": 68,
+	"detail": "WS1 design scale: ProgressDesk 15px number beside 17px label (fixed in WS2)"
+}
