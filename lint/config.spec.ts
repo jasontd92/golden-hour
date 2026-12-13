@@ -30,7 +30,7 @@ describe('$effect placement', () => {
 		expect(await messages('src/routes/+page.svelte', effect)).toContain(effectRule);
 	});
 	it('passes in a ui primitive', async () => {
-		expect(await messages('src/lib/ui/HardDot.svelte', effect)).toEqual([]);
+		expect(await messages('src/lib/ui/Mark.svelte', effect)).toEqual([]);
 	});
 	it("passes in a feature's effects.svelte.ts", async () => {
 		const code = 'export function track(read: () => number) {\n\t$effect(() => {\n\t\tread();\n\t});\n}\n';

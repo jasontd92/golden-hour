@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import type { ProgressRow } from '#lib/domain/progress.ts';
-	import ConflictMarker from './ConflictMarker.svelte';
+	import Mark from '#lib/ui/Mark.svelte';
 
 	let {
 		rows,
@@ -19,7 +19,7 @@
 					: resolve('/progress/benchmarks/[id]', { id: row.id })}>
 				<span class="name">{row.name}</span>
 				{#if row.conflicted}
-					<ConflictMarker />
+					<Mark kind="conflict" />
 				{/if}
 				<span class="best num">{row.best}</span>
 			</a>
@@ -76,14 +76,5 @@
 
 	.all .best {
 		font-weight: 400;
-	}
-
-	.visually-hidden {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
 	}
 </style>

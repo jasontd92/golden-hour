@@ -2,6 +2,7 @@
 	import { untrack } from 'svelte';
 	import { clock, timerAt, timerPhases, type TimedPrescription, type TimerRun } from '#lib/domain/interval-timer.ts';
 	import { unlockAudio } from '#lib/ui/beep.ts';
+	import Button from '#lib/ui/Button.svelte';
 	import { movementLabels } from '#lib/ui/movement-labels.ts';
 	import { timerTicker } from './effects.svelte.ts';
 	import { saveRun, savedRun } from './timer-run.ts';
@@ -39,13 +40,13 @@
 
 <section class="timer" aria-label="Timer">
 	{#if !run || !at}
-		<button type="button" class="go" onclick={start}>Start timer</button>
+		<Button onclick={start}>Start timer</Button>
 	{:else if at.index === -1}
 		<div class="big num" role="timer">{at.left}</div>
 		<div class="what">Get ready</div>
 	{:else if at.finished}
 		<div class="big num done" role="timer">{clock(at.total)}</div>
-		<button type="button" class="quiet" onclick={reset}>Reset</button>
+		<Button variant="quiet" onclick={reset}>Reset</Button>
 	{:else if at.phase}
 		{@const phase = at.phase}
 		<div class="big num" class:rest={phase.kind === 'rest'} role="timer">
@@ -57,8 +58,8 @@
 		</div>
 		{#if next && phaseName(next)}<div class="next">{capitalize(phaseName(next) ?? '')}</div>{/if}
 		<div class="actions">
-			{#if phase.open}<button type="button" class="go" onclick={mark}>{next ? 'Next' : 'Stop'}</button>{/if}
-			<button type="button" class="quiet" onclick={reset}>Reset</button>
+			{#if phase.open}<Button onclick={mark}>{next ? 'Next' : 'Stop'}</Button>{/if}
+			<Button variant="quiet" onclick={reset}>Reset</Button>
 		</div>
 	{/if}
 </section>
@@ -101,25 +102,5 @@
 		flex-direction: column;
 		align-items: center;
 		gap: var(--space-1);
-	}
-
-	.go {
-		min-height: 48px;
-		padding: 0 28px;
-		border: 0;
-		border-radius: var(--radius-lg);
-		background: var(--bg-glass);
-		color: var(--text-primary);
-		font-size: var(--type-body);
-		font-weight: 600;
-		touch-action: manipulation;
-	}
-
-	.quiet {
-		min-height: 44px;
-		border: 0;
-		background: none;
-		color: var(--text-muted);
-		font-size: var(--type-secondary);
 	}
 </style>

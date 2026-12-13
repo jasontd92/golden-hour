@@ -3,7 +3,8 @@
 	import { resolve } from '$app/paths';
 	import type { PlanSession } from '#lib/domain/plan.ts';
 	import { unlockAudio } from '#lib/ui/beep.ts';
-	import EffortButtons from '#lib/ui/EffortButtons.svelte';
+	import Button from '#lib/ui/Button.svelte';
+	import Segmented from '#lib/ui/Segmented.svelte';
 	import { clock, isTimed } from '#lib/domain/interval-timer.ts';
 	import { ago, type LastScore } from '#lib/domain/last-score.ts';
 	import IntervalTimer from './IntervalTimer.svelte';
@@ -14,7 +15,7 @@
 	import { LogFlow, sessionStepLabel } from './flow.svelte.ts';
 	import { localLog } from './local.ts';
 	import { formatRest, rememberedRest, rememberRest } from './rest.ts';
-	import { clockDigits, maxRpe, minRpe, runLines, scoreField, scoreText } from './session-step.ts';
+	import { clockDigits, rpeScale, runLines, scoreField, scoreText } from './session-step.ts';
 	import { canSkip, offTarget, repRange, stepTitle } from './steps.ts';
 
 	let { session, last = [], today }: { session: PlanSession; last?: LastScore[]; today: string } = $props();
@@ -107,7 +108,7 @@
 				{#if showTimer && timed}
 					<IntervalTimer prescription={timed.p} runKey={timed.key} onfinish={timerFinished} />
 				{:else if timed && timerDone}
-					<button type="button" class="phase-summary" onclick={() => (timerOpen = true)}>Timer</button>
+					<Button variant="quiet" onclick={() => (timerOpen = true)}>Timer</Button>
 				{/if}
 				{#if !onTimer}
 					<div class="swap session-fields">
@@ -129,12 +130,12 @@
 							</label>
 							{#if flow.scoreInvalid}<p class="hint" id="score-hint">{field.hint}</p>{/if}
 							{#if session.tests?.length === 1 && last[0] && !flow.capped}<p class="hint last">Last {last[0].score} · {ago(last[0].date, today)}</p>{/if}
-							{#if flow.canCap}<button type="button" class="quiet-toggle" aria-pressed={flow.capped} onclick={() => flow.toggleCap()}>{flow.capped ? 'Finished' : 'Hit the cap'}</button>{/if}
+							{#if flow.canCap}<Button variant="quiet" aria-pressed={flow.capped} onclick={() => flow.toggleCap()}>{flow.capped ? 'Finished' : 'Hit the cap'}</Button>{/if}
 						{/if}
 						{#if askRpe}
 							<div class="whole-day">
 								<span class="count-label">Whole day</span>
-								<EffortButtons bind:value={flow.sessionRpe} min={minRpe} max={maxRpe} label="Whole-day RPE" planned={session.rpe} />
+								<Segmented choices={rpeScale} bind:value={flow.sessionRpe} label="Whole-day RPE" planned={session.rpe} columns={5} size="large" />
 							</div>
 						{/if}
 					</div>
@@ -149,20 +150,16 @@
 		<footer>
 			{#if !flow.savedSession}
 				{#if onTimer}
-					<button type="button" class="secondary" onclick={() => (timerDone = true)}>{flow.scored ? 'Enter score' : 'Skip timer'}</button>
+					<Button variant="quiet" onclick={() => (timerDone = true)}>{flow.scored ? 'Enter score' : 'Skip timer'}</Button>
 				{:else}
-					<button type="button" class="primary" disabled={flow.scoreInvalid || flow.sessionRpe === undefined} onclick={done}>Save</button>
+					<Button variant="primary" disabled={flow.scoreInvalid || flow.sessionRpe === undefined} onclick={done}>Save</Button>
 				{/if}
 			{:else}
-				<a class="primary" href={resolve('/')}>Finish</a>
-				<button
-					type="button"
-					class="secondary"
-					aria-expanded={noteOpen}
-					aria-controls="note"
-					onclick={() => (noteOpen = !noteOpen)}>{noteOpen ? 'Hide note' : flow.savedSession.note ? 'Edit note' : 'Add a note'}</button
+				<Button variant="primary" href={resolve('/')}>Finish</Button>
+				<Button variant="quiet" aria-expanded={noteOpen} aria-controls="note" onclick={() => (noteOpen = !noteOpen)}
+					>{noteOpen ? 'Hide note' : flow.savedSession.note ? 'Edit note' : 'Add a note'}</Button
 				>
-				<button type="button" class="secondary" onclick={() => flow.undo()}>Undo</button>
+				<Button variant="quiet" onclick={() => flow.undo()}>Undo</Button>
 			{/if}
 		</footer>
 	{:else if flow.ready && flow.step}
@@ -230,7 +227,7 @@
 			{#if step.rateEffort && !saved}
 				<div class="effort">
 					<span class="count-label">Effort</span>
-					<EffortButtons bind:value={flow.rpe} min={minRpe} max={maxRpe} label="Set RPE" compact />
+					<Segmented choices={rpeScale} bind:value={flow.rpe} label="Set RPE" columns={5} />
 				</div>
 			{/if}
 		</main>
@@ -241,18 +238,12 @@
 		{/if}
 		<footer>
 			{#if !flow.saved}
-				<button type="button" class="primary" disabled={flow.loadMissing} onclick={done}>Done</button>
-				{#if canSkip(step)}<button type="button" class="secondary" onclick={() => flow.skip()}>Skip</button>{/if}
-				<button
-					type="button"
-					class="secondary"
-					aria-expanded={noteOpen}
-					aria-controls="note"
-					onclick={() => (noteOpen = !noteOpen)}>{noteOpen ? 'Hide note' : 'Add a note'}</button
-				>
+				<Button variant="primary" disabled={flow.loadMissing} onclick={done}>Done</Button>
+				{#if canSkip(step)}<Button variant="quiet" onclick={() => flow.skip()}>Skip</Button>{/if}
+				<Button variant="quiet" aria-expanded={noteOpen} aria-controls="note" onclick={() => (noteOpen = !noteOpen)}>{noteOpen ? 'Hide note' : 'Add a note'}</Button>
 			{:else}
-				<button type="button" class="primary" onclick={() => flow.advance()}>Next: {flow.next}</button>
-				<button type="button" class="secondary" onclick={() => flow.undo()}>Undo</button>
+				<Button variant="primary" onclick={() => flow.advance()}>Next: {flow.next}</Button>
+				<Button variant="quiet" onclick={() => flow.undo()}>Undo</Button>
 			{/if}
 		</footer>
 	{/if}
@@ -424,19 +415,6 @@
 		text-align: center;
 	}
 
-	.phase-summary,
-	.quiet-toggle {
-		min-height: 44px;
-		padding: 0 var(--space-3);
-		border: 0;
-		background: none;
-		font: inherit;
-		font-size: var(--type-secondary);
-		color: var(--text-muted);
-		cursor: pointer;
-		touch-action: manipulation;
-	}
-
 	.whole-day {
 		display: flex;
 		flex-direction: column;
@@ -488,10 +466,6 @@
 		margin: -20px 0 0;
 		font-size: var(--type-caption);
 		color: var(--text-muted);
-	}
-
-	.primary:disabled {
-		opacity: 0.4;
 	}
 
 	.sub {
@@ -624,36 +598,4 @@
 		gap: var(--space-2);
 	}
 
-	.primary {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		min-height: 56px;
-		border-radius: var(--radius-lg);
-		background: var(--accent);
-		border: 0;
-		color: var(--bg-base);
-		font-weight: 600;
-		font-size: var(--type-body);
-		text-decoration: none;
-	}
-
-	a.primary {
-		user-select: none;
-		-webkit-user-select: none;
-		touch-action: manipulation;
-		transition: transform var(--press-duration) var(--ease-out);
-	}
-
-	a.primary:active {
-		transform: scale(0.97);
-	}
-
-	.secondary {
-		min-height: 44px;
-		background: transparent;
-		border: 0;
-		color: var(--text-muted);
-		font-size: var(--type-secondary);
-	}
 </style>

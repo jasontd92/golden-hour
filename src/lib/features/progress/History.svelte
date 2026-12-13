@@ -2,10 +2,10 @@
 	import type { ProgressDetail } from '#lib/domain/progress-detail.ts';
 	import { chartRanges, type ChartRange } from '#lib/domain/range-chart.ts';
 	import About from './About.svelte';
-	import ConflictMarker from './ConflictMarker.svelte';
 	import DetailHeader from './DetailHeader.svelte';
 	import RangeChart from './RangeChart.svelte';
-	import RangePicker from './RangePicker.svelte';
+	import Mark from '#lib/ui/Mark.svelte';
+	import Segmented from '#lib/ui/Segmented.svelte';
 
 	let { detail, today }: { detail: ProgressDetail; today: string } = $props();
 
@@ -17,7 +17,7 @@
 <main>
 	{#if detail.about}<div class="what"><About lines={detail.about} /></div>{/if}
 	{#if detail.observations.length > 1}
-		<RangePicker choices={chartRanges} bind:chosen={range} />
+		<Segmented choices={chartRanges} bind:value={() => range, (next) => (range = next ?? 'All')} label="Chart range" />
 		<RangeChart {detail} {range} {today} />
 	{/if}
 	<ol aria-label="{name} results">
@@ -29,7 +29,7 @@
 				</div>
 				<span class="score num">{row.score}</span>
 				{#if row.conflict}
-					<p class="conflict"><ConflictMarker />{row.conflict}</p>
+					<p class="conflict"><Mark kind="conflict" />{row.conflict}</p>
 				{/if}
 			</li>
 		{/each}

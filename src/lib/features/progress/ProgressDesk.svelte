@@ -9,7 +9,7 @@
 	import About from './About.svelte';
 	import EvolutionChart from './EvolutionChart.svelte';
 	import RangeChart from './RangeChart.svelte';
-	import RangePicker from './RangePicker.svelte';
+	import Segmented from '#lib/ui/Segmented.svelte';
 
 	const ranges = ['Evolution', ...chartRanges] as const;
 
@@ -99,7 +99,7 @@
 				</dl>
 			</div>
 			{#if selected.about}<div class="what"><About lines={selected.about} /></div>{/if}
-			<div class="ranges"><RangePicker choices={ranges} bind:chosen={range} /></div>
+			<div class="ranges"><Segmented choices={ranges} bind:value={() => range, (next) => (range = next ?? 'Evolution')} label="Chart range" /></div>
 			{#key key(selected.kind, selected.id)}
 				{#if range === 'Evolution'}
 					<EvolutionChart detail={selected} {plan} {firstMonday} {today} />
@@ -249,7 +249,7 @@
 	}
 
 	.ranges {
-		margin: 16px 0 0 -10px;
+		margin-top: var(--space-4);
 	}
 
 	.titles {

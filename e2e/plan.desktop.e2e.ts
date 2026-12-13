@@ -70,7 +70,7 @@ test('the default view at desktop width is Plan, with today open in the pane', a
 test('a week 1 or 2 hard day looks the same as a later one, and nothing says scaled (rules out a hollow dot, legend entry or label)', async ({ page }) => {
 	await openOn(page, '2026-12-01');
 	const dot = async (name: RegExp) => {
-		const mark = cell(page, name).locator('.dot');
+		const mark = cell(page, name).locator('[data-mark="hard"]');
 		await expect(mark).toHaveCount(1);
 		return mark.evaluate((el) => {
 			const { backgroundColor, borderColor, borderWidth, borderStyle, opacity, width, height } = getComputedStyle(el);
@@ -79,14 +79,13 @@ test('a week 1 or 2 hard day looks the same as a later one, and nothing says sca
 	};
 	const later = await dot(/^Wed Dec 23, Mile test, hard/);
 	expect(later.backgroundColor).toBe('rgb(245, 181, 74)');
-	expect(later.borderColor).toBe('rgb(245, 181, 74)');
 	// why: week 2's hard day is read from the served plan, since the head coach rewrites week 2
 	const weekTwoHard = servedSession('a hard day in week 2', (s) => s.week === 2 && isHard(s));
 	const weekTwo = new RegExp(`^${cellDate(weekTwoHard.date)}, ${escaped(weekTwoHard.title)}, hard$`);
 	for (const name of [/^Wed Dec 2, 4 x 4 min, hard$/, /^Fri Dec 4, Deadlift \+ Metcon, hard$/, weekTwo]) expect(await dot(name)).toEqual(later);
-	await expect(cell(page, /^Thu Dec 3, /).locator('.dot')).toHaveCount(0);
+	await expect(cell(page, /^Thu Dec 3, /).locator('[data-mark="hard"]')).toHaveCount(0);
 	await expect(page.locator('.key > span')).toHaveText(['Hard', 'Logged']);
-	await expect(page.locator('.key .dot')).toHaveCSS('background-color', 'rgb(245, 181, 74)');
+	await expect(page.locator('.key [data-mark="hard"]')).toHaveCSS('background-color', 'rgb(245, 181, 74)');
 	await expect(page.locator('.key')).not.toContainText(/scaled/i);
 	await expect(cell(page, /scaled/i)).toHaveCount(0);
 });

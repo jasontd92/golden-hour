@@ -8,8 +8,9 @@
 	import { deviceId } from './device.ts';
 	import { dayRecords } from './effects.svelte.ts';
 	import { newActivity, newTimeOff } from './entry.ts';
-	import EffortButtons from '#lib/ui/EffortButtons.svelte';
-	import { maxRpe, minRpe } from './session-step.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import Segmented from '#lib/ui/Segmented.svelte';
+	import { rpeScale } from './session-step.ts';
 
 	let {
 		date,
@@ -60,6 +61,14 @@
 		timeOff = { ...timeOff, ...next } as TimeOffRecord;
 	}
 
+	const spans = ['day', 'until', 'open'] as const;
+	const spanLabels: Record<(typeof spans)[number], string> = { day: 'One day', until: 'Until', open: 'Not sure yet' };
+
+	function pickSpan(saved: TimeOffRecord, next: (typeof spans)[number]): void {
+		until = next === 'until';
+		void change({ to: next === 'open' ? undefined : next === 'day' ? saved.from : (saved.to ?? saved.from) });
+	}
+
 	async function undo(): Promise<void> {
 		if (timeOff) await dayRecords.remove(timeOff.id);
 		onclose();
@@ -90,11 +99,7 @@
 			</div>
 		{:else if step === 'length' && timeOff}
 			{@const saved = timeOff}
-			<div class="choices" role="group" aria-label="How long">
-				<button type="button" aria-pressed={span === 'day'} onclick={() => ((until = false), change({ to: saved.from }))}>One day</button>
-				<button type="button" aria-pressed={span === 'until'} onclick={() => ((until = true), change({ to: saved.to ?? saved.from }))}>Until</button>
-				<button type="button" aria-pressed={span === 'open'} onclick={() => ((until = false), change({ to: undefined }))}>Not sure yet</button>
-			</div>
+			<Segmented choices={spans} value={span} label="How long" text={(choice) => spanLabels[choice]} stretch onselect={(choice) => pickSpan(saved, choice)} />
 			{#if span === 'until'}
 				<label class="field">
 					<span>Last day off</span>
@@ -107,27 +112,30 @@
 				</label>
 			{/if}
 			{#if saved.reason === 'travel'}
-				<div class="choices" role="group" aria-label="What you’ll have">
-					{#each gearChoices as gear (gear)}
-						<button type="button" aria-pressed={saved.gear === gear} onclick={() => change({ gear: saved.gear === gear ? undefined : gear })}>{gearLabels[gear]}</button>
-					{/each}
-				</div>
+				<Segmented
+					choices={gearChoices}
+					value={saved.gear}
+					label="What you’ll have"
+					text={(gear) => gearLabels[gear]}
+					stretch
+					onselect={(gear) => change({ gear: saved.gear === gear ? undefined : gear })}
+				/>
 			{/if}
 			<details>
 				<summary>{saved.note ? 'Note' : 'Add a note'}</summary>
 				<textarea rows="3" maxlength="500" aria-label="Note" value={saved.note ?? ''} onchange={(e) => change({ note: e.currentTarget.value.trim() || undefined })}></textarea>
 			</details>
 			<div class="end">
-				<button type="button" class="quiet" onclick={undo}>Undo</button>
-				<button type="button" class="primary" onclick={onclose}>Done</button>
+				<Button variant="quiet" onclick={undo}>Undo</Button>
+				<Button variant="primary" onclick={onclose}>Done</Button>
 			</div>
 		{:else}
 			<form onsubmit={saveActivity}>
 				<label class="field"><span>Activity</span><input type="text" maxlength="40" autocomplete="off" bind:value={name} /></label>
 				<label class="field"><span>Minutes</span><input class="num" type="number" inputmode="numeric" min="1" max="1440" bind:value={minutes} /></label>
 				<div class="field"><span>Effort</span></div>
-				<EffortButtons bind:value={rpe} min={minRpe} max={maxRpe} label="Effort" />
-				<div class="end"><button type="submit" class="primary" disabled={!ready}>Save</button></div>
+				<Segmented choices={rpeScale} bind:value={rpe} label="Effort" columns={5} size="large" />
+				<div class="end"><Button variant="primary" type="submit" disabled={!ready}>Save</Button></div>
 			</form>
 		{/if}
 	</div>
@@ -214,25 +222,6 @@
 		font-size: var(--type-body);
 	}
 
-	.choices {
-		display: flex;
-		gap: var(--space-2);
-	}
-
-	.choices button {
-		flex: 1;
-		padding: 0 var(--space-2);
-		border-radius: var(--radius-lg);
-		background: var(--bg-glass);
-		color: var(--text-muted);
-		font-size: var(--type-secondary);
-	}
-
-	.choices button[aria-pressed='true'] {
-		color: var(--text-primary);
-		box-shadow: inset 0 0 0 1px var(--accent);
-	}
-
 	.field {
 		padding: 0 var(--space-2);
 		display: flex;
@@ -283,23 +272,6 @@
 		display: flex;
 		justify-content: flex-end;
 		gap: var(--space-2);
-	}
-
-	.quiet {
-		padding: 0 var(--space-4);
-		color: var(--text-muted);
-	}
-
-	.primary {
-		padding: 0 28px;
-		border-radius: var(--radius-lg);
-		background: var(--accent);
-		color: var(--bg-base);
-		font-weight: 600;
-	}
-
-	.primary:disabled {
-		opacity: 0.4;
 	}
 
 	@media (hover: hover) and (pointer: fine) {

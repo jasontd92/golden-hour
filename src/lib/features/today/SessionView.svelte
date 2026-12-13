@@ -5,6 +5,7 @@
 	import type { DayLog } from '#lib/domain/log.ts';
 	import { coachNames, sessionMinutes, type PlanSession } from '#lib/domain/plan.ts';
 	import { blockProgress, unloggedRecordable } from '#lib/domain/block-progress.ts';
+	import Button from '#lib/ui/Button.svelte';
 	import BlockRow from './BlockRow.svelte';
 
 	let {
@@ -74,7 +75,7 @@
 	</svelte:element>
 	{#if startable}
 		<div class="start">
-			<a href={resolve('/log/[date]', { date: session.date })}>{startLabel}</a>
+			<Button variant="primary" href={resolve('/log/[date]', { date: session.date })}>{startLabel}</Button>
 		</div>
 	{/if}
 	{@render actions?.()}
@@ -191,26 +192,7 @@
 
 	.start {
 		padding: var(--space-3) var(--space-4);
-	}
-
-	.start a {
 		display: flex;
-		align-items: center;
-		justify-content: center;
-		min-height: 56px;
-		border-radius: var(--radius-lg);
-		background: var(--accent);
-		color: var(--bg-base);
-		font-weight: 600;
-		font-size: var(--type-body);
-		text-decoration: none;
-		user-select: none;
-		-webkit-user-select: none;
-		touch-action: manipulation;
-		transition: transform var(--press-duration) var(--ease-out);
-	}
-
-	.start a:active {
-		transform: scale(0.97);
+		flex-direction: column;
 	}
 </style>

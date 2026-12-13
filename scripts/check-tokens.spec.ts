@@ -92,7 +92,7 @@ describe('check-tokens', () => {
 	});
 
 	it('scans components and css, but not tokens.css', () => {
-		expect(scanned('src/lib/ui/HardDot.svelte')).toBe(true);
+		expect(scanned('src/lib/ui/Mark.svelte')).toBe(true);
 		expect(scanned('src/lib/ui/other.css')).toBe(true);
 		expect(scanned(tokensFile)).toBe(false);
 		expect(scanned('src/lib/domain/plan.ts')).toBe(false);

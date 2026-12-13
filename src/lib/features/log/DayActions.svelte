@@ -3,6 +3,7 @@
 	import { monthDay, weekdayShort } from '#lib/domain/calendar.ts';
 	import type { PlanSession } from '#lib/domain/plan.ts';
 	import { backOn, timeOffLabels, timeOffSpan, type TimeOffRecord } from '#lib/domain/time-off.ts';
+	import Button from '#lib/ui/Button.svelte';
 	import type { SheetStep } from './DaySheet.svelte';
 	import { dayRecords, loggedSessions } from './effects.svelte.ts';
 
@@ -27,7 +28,7 @@
 		{#each activities as activity (activity.id)}
 			<p>
 				<span>{activity.name} · <span class="num">{activity.minutes}</span> min · RPE <span class="num">{activity.rpe}</span></span>
-				<button type="button" class="quiet" aria-label="Remove {activity.name}" onclick={() => dayRecords.remove(activity.id)}>Remove</button>
+				<Button variant="quiet" aria-label="Remove {activity.name}" onclick={() => dayRecords.remove(activity.id)}>Remove</Button>
 			</p>
 		{/each}
 		{#if day.kind === 'off'}
@@ -35,25 +36,25 @@
 			<p>
 				<span>{timeOffLabels[timeOff.reason]} {timeOffSpan(timeOff)}</span>
 				{#if timeOff.to === undefined && date <= today}
-					<button type="button" class="strong" onclick={() => back(timeOff)}>I’m back</button>
+					<Button onclick={() => back(timeOff)}>I’m back</Button>
 				{/if}
-				<button type="button" class="quiet" onclick={() => (sheet = { step: 'length', timeOff })}>Change</button>
+				<Button variant="quiet" onclick={() => (sheet = { step: 'length', timeOff })}>Change</Button>
 			</p>
-			{#if !day.timeOff.to || day.timeOff.to >= today}<a href="{resolve('/rules')}?for={timeOff.reason}">Coming back</a>{/if}
-			{#if untold}<button type="button" class="quiet" onclick={() => (sheet = { step: 'activity' })}>Add what you did</button>{/if}
+			{#if !day.timeOff.to || day.timeOff.to >= today}<Button variant="quiet" href="{resolve('/rules')}?for={timeOff.reason}">Coming back</Button>{/if}
+			{#if untold}<Button variant="quiet" onclick={() => (sheet = { step: 'activity' })}>Add what you did</Button>{/if}
 		{:else if day.kind === 'notLogged'}
 			<p>
 				<span>Not logged</span>
-				<a class="strong" href={resolve('/log/[date]', { date })}>Did it</a>
-				<button type="button" class="quiet" onclick={() => (sheet = { step: 'reason' })}>Missed</button>
+				<Button href={resolve('/log/[date]', { date })}>Did it</Button>
+				<Button variant="quiet" onclick={() => (sheet = { step: 'reason' })}>Missed</Button>
 			</p>
 		{:else if day.kind === 'planned'}
-			<button type="button" class="quiet" onclick={() => (sheet = { step: 'reason' })}>{date === today ? 'Skip' : 'Time off'}</button>
+			<Button variant="quiet" onclick={() => (sheet = { step: 'reason' })}>{date === today ? 'Skip' : 'Time off'}</Button>
 		{:else}
 			<p class="choices">
-				{#if session && date < today}<a class="strong" href={resolve('/log/[date]', { date })}>{loggedSessions.on(date).session ? 'Review' : 'Continue'}</a>{/if}
-				{#if date <= today}<button type="button" onclick={() => (sheet = { step: 'activity' })}>Add activity</button>{/if}
-				{#if day.kind === 'rest'}<button type="button" onclick={() => (sheet = { step: 'reason' })}>Time off</button>{/if}
+				{#if session && date < today}<Button href={resolve('/log/[date]', { date })}>{loggedSessions.on(date).session ? 'Review' : 'Continue'}</Button>{/if}
+				{#if date <= today}<Button variant="quiet" onclick={() => (sheet = { step: 'activity' })}>Add activity</Button>{/if}
+				{#if day.kind === 'rest'}<Button variant="quiet" onclick={() => (sheet = { step: 'reason' })}>Time off</Button>{/if}
 			</p>
 		{/if}
 	</div>
@@ -91,28 +92,7 @@
 		gap: 0 var(--space-2);
 	}
 
-	button,
-	a {
-		min-height: 44px;
-		padding: 0 var(--space-2);
-		display: inline-flex;
-		align-items: center;
-		border: 0;
-		background: none;
-		font: inherit;
-		color: var(--text-muted);
-		text-decoration: none;
-		cursor: pointer;
-		user-select: none;
-		-webkit-user-select: none;
-		touch-action: manipulation;
-	}
-
 	.choices {
 		padding: 0;
-	}
-
-	.strong {
-		color: var(--accent);
 	}
 </style>
