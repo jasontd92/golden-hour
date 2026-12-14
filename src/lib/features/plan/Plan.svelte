@@ -168,6 +168,7 @@
 						{@const mark = markOf(day.date)}
 						{@const text = keepTogether(day.label ?? day.short ?? '')}
 						{@const [first, rest] = splitFirstWord(text)}
+						{@const muted = !day.test || mark?.kind === 'off'}
 						<span role="gridcell">
 							<button
 								type="button"
@@ -182,12 +183,12 @@
 								onclick={() => select(row, col)}
 							>
 								<span class="flow">
-									<span class="label" class:muted={!day.test || mark?.kind === 'off'}
+									<span class="label"
 										><span class="lead"
 											>{#if day.hard || mark}<span class="marks"
 													>{#if day.hard}<Mark kind="hard" />{/if}{#if mark}<Mark kind={mark.kind} reason={mark.reason} />{/if}</span
-												>{/if}{first}</span
-										>{rest}</span
+												>{/if}<span class:muted>{first}</span></span
+										><span class:muted>{rest}</span></span
 									>
 								</span>
 							</button>
