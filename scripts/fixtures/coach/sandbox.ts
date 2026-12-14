@@ -98,12 +98,23 @@ export function signEverything(sb: Sandbox, round: string): Run {
 	return sb.coach('settle');
 }
 
+// why: check passes with deferred units, but a deferral is an explicit unsigned exception; a fully signed sandbox must not inherit the committed ones, or deferred units leak into every test's rounds
+function dropDeferrals(sb: Sandbox): void {
+	const file = 'team/evo5/signatures.json';
+	const signatures = JSON.parse(sb.read(file)) as { deferred: Record<string, unknown> };
+	sb.write(file, `${JSON.stringify({ ...signatures, deferred: {} }, null, '\t')}\n`);
+}
+
 export function signedSandbox(): Sandbox {
 	const sb = sandboxOfCommittedData();
+	dropDeferrals(sb);
 	// why: the committed plan may already be signed in full (as after r1-r3); a baseline round is only needed, and only allowed, while something is unsigned
 	const steps = sb.unsigned().length === 0 ? [sb.coach('check')] : [sb.coach('open', 'baseline'), signEverything(sb, 'baseline'), sb.coach('close')];
 	const left = sb.unsigned();
-	if (left.length > 0 || steps.some((s) => s.status !== 0)) throw new Error(`baseline did not sign everything:\n${steps.map((s) => s.out).join('\n')}\n${left.join('\n')}`);
+	const status = sb.coach('status');
+	const signedInFull = /^\d+ signed, 0 unsigned, 0 deferred$/m.test(status.stdout);
+	if (left.length > 0 || !signedInFull || steps.some((s) => s.status !== 0))
+		throw new Error(`baseline did not sign everything:\n${steps.map((s) => s.out).join('\n')}\n${left.join('\n')}\n${status.out}`);
 	return sb;
 }
 

@@ -245,8 +245,8 @@ test.describe('back-off sets (Dec 1 press: 90 / 100 / 115 × 5, then 3 × 5 at 9
 		const label = page.locator('main').getByText('Back-off', { exact: true });
 		await expect(label).toHaveCount(1);
 		const y = async (el: Locator) => (await el.boundingBox())!.y;
-		expect(await y(label)).toBeGreaterThan(await y(page.getByText('115 × 5', { exact: true })));
-		expect(await y(label)).toBeLessThan(await y(page.getByText('3 × 5 at 90', { exact: true })));
+		expect(await y(label)).toBeGreaterThan(await y(page.getByText('115 lb × 5', { exact: true })));
+		expect(await y(label)).toBeLessThan(await y(page.getByText('3 × 5 at 90 lb', { exact: true })));
 		await captureEvidence(page, testInfo, 'today-back-off');
 	});
 

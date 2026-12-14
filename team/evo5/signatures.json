@@ -2736,7 +2736,505 @@
 			}
 		}
 	},
-	"deferred": {},
+	"deferred": {
+		"block:evo5-w01-tue:Shoulder press": {
+			"wendler": {
+				"hash": "9d8591abd14f1704",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w01-fri:Deadlift": {
+			"wendler": {
+				"hash": "45a7ded49db8925b",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w02-mon:Back squat": {
+			"wendler": {
+				"hash": "1d0dad87a55b53ed",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w02-tue:Shoulder press": {
+			"wendler": {
+				"hash": "0a7ff6e156a90ed2",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w02-tue:Back-off sets": {
+			"wendler": {
+				"hash": "3911747896634a9a",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w02-fri:Deadlift": {
+			"wendler": {
+				"hash": "c3b19995608c184b",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w03-mon:Back squat": {
+			"wendler": {
+				"hash": "c7992c3e9f62c361",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w03-tue:Shoulder press": {
+			"wendler": {
+				"hash": "2dc431c8d097d6fb",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w03-fri:Deadlift": {
+			"wendler": {
+				"hash": "53905eb339dc7c7b",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w04-mon:Back squat": {
+			"wendler": {
+				"hash": "9bde091c1fcafd85",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w04-tue:Shoulder press": {
+			"wendler": {
+				"hash": "9b617adf5455af44",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w04-fri:Deadlift": {
+			"wendler": {
+				"hash": "ea6a669343dcedc6",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w05-mon:Back squat": {
+			"wendler": {
+				"hash": "e3959af796faf632",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w05-tue:Shoulder press": {
+			"wendler": {
+				"hash": "0884eb56c0f0aff5",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w05-fri:Deadlift": {
+			"wendler": {
+				"hash": "cd3036aba9982f66",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w06-mon:Back squat": {
+			"wendler": {
+				"hash": "1a6069f9603ac5ba",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w06-tue:Shoulder press": {
+			"wendler": {
+				"hash": "778ce607d2f9f7a2",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w06-fri:Deadlift": {
+			"wendler": {
+				"hash": "415c2e1af4ca744a",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w07-mon:Back squat": {
+			"wendler": {
+				"hash": "71a772d84f60a79e",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w07-tue:Shoulder press": {
+			"wendler": {
+				"hash": "bc38e5fe588726c3",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w07-fri:Deadlift": {
+			"wendler": {
+				"hash": "168399f02d42f7ed",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w08-mon:Back squat": {
+			"wendler": {
+				"hash": "0f2360c3b752c4f3",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w08-tue:Shoulder press": {
+			"wendler": {
+				"hash": "941a042b5ee7ca21",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w08-fri:Deadlift": {
+			"wendler": {
+				"hash": "f38eaa3edf296c4b",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w09-mon:Back squat": {
+			"wendler": {
+				"hash": "05b9939c7e407c1c",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w09-tue:Shoulder press": {
+			"wendler": {
+				"hash": "77d77cb766c409d5",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w09-fri:Deadlift": {
+			"wendler": {
+				"hash": "9a3caed94d0e98e1",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w10-mon:Back squat": {
+			"wendler": {
+				"hash": "a6fd32e6cf1e89d1",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w10-tue:Shoulder press": {
+			"wendler": {
+				"hash": "d65d4fd298501288",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w10-fri:Deadlift": {
+			"wendler": {
+				"hash": "9f444fe81caa976a",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w11-mon:Back squat": {
+			"wendler": {
+				"hash": "5098f71e4cb150ce",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w11-tue:Shoulder press": {
+			"wendler": {
+				"hash": "9f355967aea8bb58",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w11-fri:Deadlift": {
+			"wendler": {
+				"hash": "617354d1f1377064",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"block:evo5-w12-mon:CrossFit Total": {
+			"wendler": {
+				"hash": "edb7daef0c48dc56",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"later:evo5-w04-mon:Back squat": {
+			"wendler": {
+				"hash": "56922b65d84cef8f",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"later:evo5-w04-tue:Shoulder press": {
+			"wendler": {
+				"hash": "634af7e9725221bf",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"later:evo5-w04-fri:Deadlift": {
+			"wendler": {
+				"hash": "b31a96655df528c2",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"later:evo5-w05-mon:Back squat": {
+			"wendler": {
+				"hash": "d188970361409649",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"later:evo5-w05-tue:Shoulder press": {
+			"wendler": {
+				"hash": "9c2b692efb380e0a",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"later:evo5-w05-fri:Deadlift": {
+			"wendler": {
+				"hash": "b3848a5c71ec2eeb",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"later:evo5-w06-mon:Back squat": {
+			"wendler": {
+				"hash": "a13c3baf7be7412b",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"later:evo5-w06-tue:Shoulder press": {
+			"wendler": {
+				"hash": "2d61890f0731b4d6",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"later:evo5-w06-fri:Deadlift": {
+			"wendler": {
+				"hash": "d83deaba308a3485",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"later:evo5-w07-mon:Back squat": {
+			"wendler": {
+				"hash": "0e90e18463cbe7ae",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"later:evo5-w07-tue:Shoulder press": {
+			"wendler": {
+				"hash": "239e82ef3b9f7a85",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"later:evo5-w07-fri:Deadlift": {
+			"wendler": {
+				"hash": "6aee9343392c563c",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"later:evo5-w08-mon:Back squat": {
+			"wendler": {
+				"hash": "13582dc9e85d62df",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"later:evo5-w08-tue:Shoulder press": {
+			"wendler": {
+				"hash": "7e5614e0e2f42ad7",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"later:evo5-w08-fri:Deadlift": {
+			"wendler": {
+				"hash": "6809f006482baa68",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"later:evo5-w09-mon:Back squat": {
+			"wendler": {
+				"hash": "83e804a7873c8ab7",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"later:evo5-w09-tue:Shoulder press": {
+			"wendler": {
+				"hash": "4581be167ac29a14",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"later:evo5-w09-fri:Deadlift": {
+			"wendler": {
+				"hash": "28ade35c7b8867ce",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"later:evo5-w10-mon:Back squat": {
+			"wendler": {
+				"hash": "114a317765e76745",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"later:evo5-w10-tue:Shoulder press": {
+			"wendler": {
+				"hash": "c08ebc45de8be2f0",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"later:evo5-w10-fri:Deadlift": {
+			"wendler": {
+				"hash": "4ffe707fddd27728",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"later:evo5-w11-mon:Back squat": {
+			"wendler": {
+				"hash": "3dde284faaffef9b",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"later:evo5-w11-tue:Shoulder press": {
+			"wendler": {
+				"hash": "646425bab4b633bd",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"later:evo5-w11-fri:Deadlift": {
+			"wendler": {
+				"hash": "2c897f82acc6a0ea",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"later:evo5-w12-mon:CrossFit Total": {
+			"wendler": {
+				"hash": "73ea774fd5914433",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"week:01": {
+			"glassman": {
+				"hash": "5db8aee674ca37ae",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"week:02": {
+			"glassman": {
+				"hash": "74d2dee15419d8fc",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"week:03": {
+			"glassman": {
+				"hash": "9254115e43fe13e9",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"week:04": {
+			"glassman": {
+				"hash": "095647789598a73d",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"week:05": {
+			"glassman": {
+				"hash": "95702d09038c274b",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"week:06": {
+			"glassman": {
+				"hash": "6b30009b6726f735",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"week:07": {
+			"glassman": {
+				"hash": "4833a60349f83b42",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"week:08": {
+			"glassman": {
+				"hash": "09e6988144b81a70",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"week:09": {
+			"glassman": {
+				"hash": "5f1fc4af07316c31",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"week:10": {
+			"glassman": {
+				"hash": "9a46dfe8634b7cb7",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"week:11": {
+			"glassman": {
+				"hash": "34ccdb5906e436aa",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		},
+		"week:12": {
+			"glassman": {
+				"hash": "f4f2a2399cc8650b",
+				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
+				"on": "2026-12-13"
+			}
+		}
+	},
 	"texts": {
 		"bb68d5513930fb44": "## Shoulder press | 15 min\nWORK 90 × 5\nWORK 100 × 5\nWORK 115 × 5\nWORK 3 × 5 at 90\nFACE Not back to normal: main sets only, no back-off sets · Still unwell: rest, the whole session; dropped, not made up.\nFACE Log every set as clean or not. One missed or ugly rep: the next training max does not rise.\nMORE Scaling: Every rep clean, bar speed steady. If a main-set rep slows or form breaks, stop the set, log it, and do not chase it; the training max then holds. If legs are heavy, follow the agreed cut order: accessories, then back-off sets; main sets last. Not back to normal: main sets only, no back-off sets. Still unwell: rest, the whole session; dropped, not made up.\nMORE Rest: Main sets 2 min. Back-off sets 60-90 s.",
 		"e95947b707558be7": "## Skill practice | 8 min\nFACE 3 rounds: 4 ring dips (or low-ring), 20 s handstand wall hold, 3 x 5 s tuck L-sit. RPE 4 or less, rest as needed; stop when a rep slows.\nFACE Pain: stop.\nMORE Purpose: Learn the three positions with no fatigue.\nMORE Scaling: Feet-assisted dips, hold against a wall at pike, tuck with one foot down.",

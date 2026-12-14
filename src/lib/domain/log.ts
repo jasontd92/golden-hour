@@ -55,6 +55,17 @@ export const RunLog = z
 	.refine((run) => run.distanceMi !== undefined || run.seconds !== undefined, 'A run log needs a distance or a time.');
 export type RunLog = z.infer<typeof RunLog>;
 
+export const maxSplitSeconds = 59 * 60 + 59;
+export const maxSplits = 12;
+
+// why: one entry per split the test asks for, in order; null is a split left blank
+export const Splits = z
+	.array(z.int().positive().max(maxSplitSeconds).nullable())
+	.min(1)
+	.max(maxSplits)
+	.refine((splits) => splits.some((s) => s !== null), 'Splits need at least one time.');
+export type Splits = z.infer<typeof Splits>;
+
 export const SessionLog = z.strictObject({
 	kind: z.literal('session'),
 	id: LogEntryId,
@@ -63,6 +74,7 @@ export const SessionLog = z.strictObject({
 	rpe: z.int().min(1).max(10),
 	score: SessionScore.optional(),
 	run: RunLog.optional(),
+	splits: Splits.optional(),
 	note: note.optional(),
 	loggedAt,
 	deviceId

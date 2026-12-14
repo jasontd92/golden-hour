@@ -21,18 +21,18 @@ describe('claim: Today renders rest from the fields, exactly once', () => {
 		]);
 	});
 
-	it('Dec 7 Back squat: "2 min rest" sits under the main sets, above the back-off line "3 × 5 at 140 · 1 min rest" (rules out the rest line at the block end, the override not shown, or 60-90 s text)', () => {
+	it('Dec 7 Back squat: "2 min rest" sits under the main sets, above the back-off line "3 × 5 at 140 lb · 1 min rest" (rules out the rest line at the block end, the override not shown, or 60-90 s text)', () => {
 		const lines = blockLines(blockOn(live, '2026-12-07', 'Back squat'));
 		const restAt = lines.findIndex((l) => l.text === '2 min rest');
 		expect(restAt).toBeGreaterThan(0);
 		expect(lines.slice(0, restAt).every((l) => l.at?.prescriptionIndex === 0)).toBe(true);
-		expect(lines[restAt + 1]).toMatchObject({ text: '3 × 5 at 140 · 1 min rest', at: { prescriptionIndex: 1 } });
+		expect(lines[restAt + 1]).toMatchObject({ text: '3 × 5 at 140 lb · 1 min rest', at: { prescriptionIndex: 1 } });
 		expect(lines.filter((l) => l.text.includes('2 min rest'))).toHaveLength(1);
 		expect(lines.filter((l) => l.text.includes('1 min rest'))).toHaveLength(1);
 	});
 
 	it('Dec 10 Shoulder press and Dec 11 Deadlift follow the same shape: main sets, "2 min rest", back-off "… · 1 min rest" (rules out Monday being special-cased)', () => {
-		for (const [date, name, backOff] of [['2026-12-10', 'Shoulder press', '5 × 5 at 90 · 1 min rest'], ['2026-12-11', 'Deadlift', '5 × 5 at 180 · 1 min rest']] as const) {
+		for (const [date, name, backOff] of [['2026-12-10', 'Shoulder press', '5 × 5 at 90 lb · 1 min rest'], ['2026-12-11', 'Deadlift', '5 × 5 at 180 lb · 1 min rest']] as const) {
 			const lines = texts(blockOn(live, date, name));
 			const restAt = lines.indexOf('2 min rest');
 			expect(restAt, name).toBe(3);
@@ -47,11 +47,11 @@ describe('claim: Today renders rest from the fields, exactly once', () => {
 		expect(restMentions(blockOn(live, '2026-12-10', 'L-sit'))).toEqual(['1 min rest']);
 	});
 
-	it('a prescription whose own rest equals the block\'s gets no suffix: back-off at 120 on a 120 block shows one "2 min rest" (rules out restating rest on every prescription that carries the field)', () => {
+	it('a prescription whose own rest equals the block\'s gets no suffix: back-off at 120 lb on a 120 block shows one "2 min rest" (rules out restating rest on every prescription that carries the field)', () => {
 		const squat = blockOn(live, '2026-12-07', 'Back squat');
 		const same: Block = { ...squat, prescriptions: squat.prescriptions.map((p) => (p.kind === 'percentSets' && p.restSeconds ? { ...p, restSeconds: 120 } : p)) };
 		expect(restMentions(same)).toEqual(['2 min rest']);
-		expect(texts(same)).toContain('3 × 5 at 140');
+		expect(texts(same)).toContain('3 × 5 at 140 lb');
 	});
 
 	it('every live week 2 block shows at most one line per distinct rest value, and no set block with rest is silent (rules out duplicates anywhere in the real week)', () => {

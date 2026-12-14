@@ -19,15 +19,17 @@ export const returnRules: Record<TimeOffReason, string[]> = {
 export interface Condition {
 	text: string;
 	steps: string[];
+	then: string[];
 }
 
 interface Pick {
 	section: string;
 	starts: string;
 	steps?: string[];
+	then?: string[];
 }
 
-const earliestHardDay: Pick = { section: 'Hard days', starts: 'Earliest hard session', steps: ['1-2 days off:', '3-6:', '7-13:', '14 or more:'] };
+const earliestHardDay: Pick = { section: 'Hard days', starts: 'Earliest hard session', steps: ['1-2 days off:', '3-6:', '7-13:', '14 or more:'], then: ['A metcon, Wednesday quality run or test before that'] };
 
 const hardAgainPicks: Record<TimeOffReason, Pick[]> = {
 	sick: [{ section: 'Start here', starts: 'Sick:' }, earliestHardDay],
@@ -48,6 +50,6 @@ export function hardAgain(page: RulesPage, reason: TimeOffReason): Condition[] {
 			if (!found) throw new Error(`${pick.section}: no sentence starts "${starts}"`);
 			return found;
 		};
-		return { text: find(pick.starts), steps: (pick.steps ?? []).map(find) };
+		return { text: find(pick.starts), steps: (pick.steps ?? []).map(find), then: (pick.then ?? []).map(find) };
 	});
 }

@@ -33,7 +33,7 @@ test('week 1 Tuesday: press 90/100/115 x 5, then 3 x 5 at 90', async ({ page }, 
 	await openOn(page, '2026-12-01');
 	await expect(page.getByRole('heading', { level: 1, name: 'Press + Pull-ups' })).toBeVisible();
 	await openDisclosure(page, /^Shoulder press/);
-	for (const line of ['90 × 5', '100 × 5', '115 × 5', '3 × 5 at 90']) await expect(page.getByText(line, { exact: true })).toBeVisible();
+	for (const line of ['90 lb × 5', '100 lb × 5', '115 lb × 5', '3 × 5 at 90 lb']) await expect(page.getByText(line, { exact: true })).toBeVisible();
 	await captureEvidence(page, testInfo, 'today-week-1');
 });
 
@@ -73,7 +73,7 @@ test('coach detail opens behind More, inside its block, without closing the bloc
 	const detail = page.getByText(/Every rep clean, bar speed steady/);
 	await expect(detail).toBeHidden();
 	const press = await openDisclosure(page, /^Shoulder press/);
-	await expect(page.getByText('3 × 5 at 90', { exact: true })).toBeVisible();
+	await expect(page.getByText('3 × 5 at 90 lb', { exact: true })).toBeVisible();
 	await expect(detail).toBeHidden();
 	const block = press.locator('xpath=..');
 	await openDisclosure(block, /^More$/);
@@ -82,7 +82,7 @@ test('coach detail opens behind More, inside its block, without closing the bloc
 	await captureEvidence(page, testInfo, 'today-more');
 	await disclosure(block, /^More$/).click();
 	await expect(detail).toBeHidden();
-	await expect(page.getByText('3 × 5 at 90', { exact: true })).toBeVisible();
+	await expect(page.getByText('3 × 5 at 90 lb', { exact: true })).toBeVisible();
 });
 
 test('a block without coach detail has no More', async ({ page }) => {
@@ -115,7 +115,7 @@ test('a block expands to its prescription on tap, one at a time, and collapses o
 	await openOn(page, '2027-01-25');
 	const squat = disclosure(page, /^Back squat/);
 	const grace = disclosure(page, /^Grace/);
-	const topSet = page.getByText('210 × 3+');
+	const topSet = page.getByText('210 lb × 3+');
 	const cleanAndJerks = page.getByText('30 clean and jerks, 135 lb');
 
 	await expect(topSet).toBeHidden();
@@ -162,7 +162,7 @@ test.describe('before the app script runs', () => {
 		await page.goto(`/day/${whyDate}`);
 		await expect(page.getByRole('heading', { level: 1, name: 'Deadlift + Metcon' })).toBeVisible();
 		await openDisclosure(page, /^Deadlift/);
-		await expect(page.getByText('3 × 5 at 180')).toBeVisible();
+		await expect(page.getByText('3 × 5 at 180 lb')).toBeVisible();
 		await disclosure(page, 'Why this session').click();
 		await expectDisclosure(disclosure(page, 'Hide why'), { name: 'Hide why', expanded: true });
 		await expect(page.getByText(whySession)).toBeVisible();
