@@ -256,6 +256,7 @@ export function dateLabel(result: Pick<Result, 'date' | 'date_precision' | 'date
 }
 
 const sourcePrefixes: [prefix: string, label: string][] = [
+	['golden-hour', 'Logged'],
 	['sugarwod-snapshot', 'SugarWOD profile'],
 	['sugarwod', 'SugarWOD'],
 	['google-sheet', 'Google Sheet'],
