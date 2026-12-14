@@ -7,6 +7,7 @@ import {
 	liftHistory,
 	liftName,
 	resultHistory,
+	unrankedUnit,
 	unitFor,
 	type HistoryRow
 } from './progress.ts';
@@ -69,6 +70,12 @@ export function benchmarkDetail(
 		.toSorted((a, b) => a.date.localeCompare(b.date));
 	const best = bestResult(workout, results).result;
 	const latest = observations.at(-1);
+	// why: Latest is the athlete's latest attempt, so an unranked one (stopped at the cap) that is newer than every ranked result is shown there
+	const unranked = results
+		.filter((r) => r.workout === workout.id && r.date !== undefined && r.conflict === undefined && unrankedUnit(r) !== undefined)
+		.toSorted((a, b) => midMonth(a.date ?? '').localeCompare(midMonth(b.date ?? '')))
+		.at(-1);
+	const latestUnranked = unranked && (!latest || midMonth(unranked.date ?? '') > latest.date) ? unranked : undefined;
 	const baseline = latestBefore(observations, firstMonday);
 	const targets = baseline ? targetPoints('benchmark', workout.id, baseline.value) : [];
 	const format = (value: number) => formatScore(value, workout.score.type);
@@ -87,9 +94,9 @@ export function benchmarkDetail(
 		best: bestShown,
 		bestUnit: unitOf(bestShown),
 		bestOn: best?.date,
-		latest: latestShown,
-		latestUnit: unitOf(latestShown),
-		latestOn: latest?.date,
+		latest: latestUnranked ? displayScore(latestUnranked, workout) : latestShown,
+		latestUnit: latestUnranked ? (unrankedUnit(latestUnranked) ?? '') : unitOf(latestShown),
+		latestOn: latestUnranked ? latestUnranked.date : latest?.date,
 		target: targetShown,
 		targetUnit: unitOf(targetShown),
 		observations,

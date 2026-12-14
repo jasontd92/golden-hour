@@ -25,6 +25,9 @@ let loaded = $state(false);
 let refreshRecords: () => void = () => undefined;
 
 export const loggedSessions = {
+	get records(): readonly (LogRecord | SessionRecord)[] {
+		return records;
+	},
 	on(date: string): DayLog {
 		return dayLog(records, date);
 	},

@@ -1,0 +1,6 @@
+{
+	"at": "2026-12-14T15:43:12.699Z",
+	"by": "guard",
+	"result": "blocked",
+	"detail": "guard could not check this command, so it refuses it: Command failed: gh pr checks which --json name,bucket"
+}

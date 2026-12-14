@@ -116,6 +116,9 @@ export function bestResult(workout: Workout, results: readonly Result[]): BestRe
 	return { result: best, conflicted };
 }
 
+// why: an attempt with a measure that cannot rank (a for-time workout stopped at its cap) shows its own unit and why, not the workout's
+export const unrankedUnit = (r: Result): string | undefined => (r.value === undefined && r.unit ? [r.unit, r.detail].filter(Boolean).join(' ') : undefined);
+
 export function displayScore(result: Result, workout: Workout): string {
 	if (result.score_display !== undefined) return result.score_display;
 	if (result.value !== undefined) return formatScore(result.value, workout.score.type);
@@ -256,6 +259,7 @@ export function dateLabel(result: Pick<Result, 'date' | 'date_precision' | 'date
 }
 
 const sourcePrefixes: [prefix: string, label: string][] = [
+	['golden-hour', 'Golden Hour'],
 	['sugarwod-snapshot', 'SugarWOD profile'],
 	['sugarwod', 'SugarWOD'],
 	['google-sheet', 'Google Sheet'],
@@ -283,7 +287,7 @@ export function resultHistory(workout: Workout, results: readonly Result[]): His
 			return {
 				date: dateLabel(r),
 				score,
-				unit: score === undefined ? '' : unitFor(score, workout.score.type),
+				unit: score === undefined ? '' : (unrankedUnit(r) ?? unitFor(score, workout.score.type)),
 				source: sourceLabel(r.source),
 				best: r === best,
 				...(r.conflict === undefined ? {} : { conflict: r.conflict })

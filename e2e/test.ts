@@ -76,8 +76,31 @@ function silenceAudioOutput(): void {
 	});
 }
 
-export const test = base.extend({
-	page: async ({ page, javaScriptEnabled, browserName }, use) => {
+// why: GET /api/sync/records returns every record on the one e2e database, which every worker and both mobile projects share, so a device that saved the token would pull sessions and sets other tests pushed for the same days and render them as its own. By default a test sees only the records its own page pushed: the response is the real server's, only filtered, so the push, the store and the client merge stay real. It wraps fetch in the page because WebKit does not route requests from a page a service worker controls. A spec about the pull itself sets serverState: 'shared'.
+function ownServerState(): void {
+	const key = 'e2e.pushed-ids';
+	const pushed = () => new Set<string>(JSON.parse(sessionStorage.getItem(key) ?? '[]') as string[]);
+	const real = window.fetch.bind(window);
+	window.fetch = async (input, init) => {
+		const url = new URL(input instanceof Request ? input.url : String(input), location.href);
+		const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase();
+		if (url.pathname === '/api/sync' && method === 'POST' && typeof init?.body === 'string') {
+			const ids = pushed();
+			for (const record of (JSON.parse(init.body) as { records?: { id: string }[] }).records ?? []) ids.add(record.id);
+			sessionStorage.setItem(key, JSON.stringify([...ids]));
+		}
+		const response = await real(input, init);
+		if (url.pathname !== '/api/sync/records' || method !== 'GET' || !response.ok) return response;
+		const body = (await response.json()) as { records: { id: string }[] };
+		const own = pushed();
+		return new Response(JSON.stringify({ ...body, records: body.records.filter((record) => own.has(record.id)) }), { status: response.status, headers: response.headers });
+	};
+}
+
+export const test = base.extend<{ serverState: 'own' | 'shared' }>({
+	serverState: ['own', { option: true }],
+	page: async ({ page, javaScriptEnabled, browserName, serverState }, use) => {
+		if (serverState === 'own') await page.addInitScript(ownServerState);
 		if (browserName === 'webkit' && !process.env.CI) await page.addInitScript(silenceAudioOutput);
 		const goto = page.goto.bind(page);
 		const reload = page.reload.bind(page);

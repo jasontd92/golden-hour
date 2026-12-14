@@ -1,0 +1,10 @@
+{
+	"at": "2026-12-14T15:59:40.828Z",
+	"by": "design-verifier",
+	"result": "pass",
+	"caught": 3,
+	"tokens": 101900,
+	"minutes": 5,
+	"pr": 91,
+	"detail": "logged-tests-on-Progress check: 6/6 met; 3 Medium fixed (capped unit styling, Latest, source label)"
+}
