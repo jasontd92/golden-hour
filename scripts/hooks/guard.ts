@@ -73,6 +73,17 @@ export function mergeTarget(command: string): { pr?: string; repo?: string } {
 	return { ...(pr ? { pr } : {}), ...(repo ? { repo } : {}) };
 }
 
+// why: the athlete's own files; an agent's merges all pass through this hook, the athlete's merge on GitHub does not, so refusing here leaves those merges to the athlete
+export const athleteOnlyFiles: readonly string[] = ['DESIGN.md', 'DESIGN-SYSTEM.md'];
+
+export function judgeProtectedMerge(files: readonly string[]): Verdict {
+	const touched = files.filter((file) => athleteOnlyFiles.includes(file));
+	return touched.length === 0 ? { allow: true } : { allow: false, reason: `this PR changes ${touched.join(', ')}, which only the athlete merges; leave it open for them to merge on GitHub` };
+}
+
+// why: `gh api` can merge a PR without `gh pr merge`, which would skip both merge checks
+export const mergesThroughApi = (command: string): boolean => /\bgh\s+api\b[^|;&]*\bpulls\/\d+\/merge\b/.test(command);
+
 export function judgeMerge(checks: { name: string; bucket: string }[]): Verdict {
 	const blocking = checks.filter(({ bucket }) => bucket !== 'pass' && bucket !== 'skipping');
 	if (checks.length === 0) return { allow: false, reason: 'no CI checks reported for this PR yet' };
@@ -103,6 +114,9 @@ if (import.meta.main) {
 			const { pr, repo } = mergeTarget(command);
 			const checks = JSON.parse(run('gh', ['pr', 'checks', ...(pr ? [pr] : []), ...(repo ? ['--repo', repo] : []), '--json', 'name,bucket'])) as { name: string; bucket: string }[];
 			verdict = judgeMerge(checks);
+			if (verdict.allow) verdict = judgeProtectedMerge(lines(run('gh', ['pr', 'view', ...(pr ? [pr] : []), ...(repo ? ['--repo', repo] : []), '--json', 'files', '--jq', '.files[].path'])));
+		} else if (mergesThroughApi(command)) {
+			verdict = { allow: false, reason: 'merge a PR with `gh pr merge`, so the guard can check it' };
 		}
 	} catch (error) {
 		// why: Claude Code only blocks on exit 2, so a guard that crashes (gh with no checks yet, no network) must refuse, not wave the command through

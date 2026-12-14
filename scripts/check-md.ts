@@ -5,6 +5,7 @@ export const markdownAllowlist = [
 	'README.md',
 	'AGENTS.md',
 	'DESIGN.md',
+	'DESIGN-SYSTEM.md',
 	'CLAUDE.md',
 	'.claude/agents/**',
 	'data/README.md',

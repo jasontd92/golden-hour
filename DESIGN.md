@@ -1,6 +1,8 @@
-# Design system
+# Design principles
 
-How Golden Hour looks and behaves. Owned by the athlete: changes come only through a pull request held with `ceo-review`. Agents follow it and may propose edits; they never change it on their own. Where this file and a screen disagree, the screen is the bug.
+What Golden Hour's design must always do, whatever it looks like. Owned by the athlete: changes come only through a pull request held with `ceo-review`, which the athlete merges. Agents follow it and may propose edits; they never change it on their own, and the guard hook refuses an agent's merge of a pull request that touches it.
+
+How the app currently meets these principles (destinations, states, tokens, components) is in `DESIGN-SYSTEM.md`. That file is the current best answer, not a canon. Where the two disagree, this file wins and the system is the bug.
 
 Golden Hour has one user: an athlete following a 13-week plan, who trains with sweaty hands and a phone at arm's length, and plans at a desk. Every rule below serves one of three jobs:
 - **Train:** know what to do now, do it, log it, without reading.
@@ -11,11 +13,11 @@ Golden Hour has one user: an athlete following a 13-week plan, who trains with s
 Each principle is a question a reviewer asks of every screen. The sources are Nielsen's heuristics, Apple's HIG and Laws of UX, adapted to this app.
 
 1. **Status is visible, not inferred.** Every day, block, set and sync state can be read from the screen without opening anything or remembering anything. *Does any state need a tap or memory to know?*
-2. **A control's look matches its task's state.** Done looks done; pending looks pending; an unavailable action is absent rather than dimmed. *Could a finished thing be mistaken for an open one?*
-3. **You are here, always.** Every screen shows where it sits in time (day, week of 13, phase) and in the app (an active tab or a back target). *Can the user name the screen and the date from a screenshot?*
-4. **Visual first; words are the last resort.** A layout, mark, number or position usually says it better than a sentence; comparison is spatial (a calendar, a bar, a line), not a paragraph of dates. But a mark must be learnable: it comes from the vocabulary in §4, means the same thing on every screen, and has a text alternative for assistive tech. *What text could be a mark, number or layout instead, and is every mark already in §4?*
+2. **A control's look matches its task's state.** Done looks done; pending looks pending; an unavailable action is absent rather than dimmed. The one exception is principle 8: a control that exists for the whole of a mode stays where it is and is dimmed while it is unavailable. *Could a finished thing be mistaken for an open one?*
+3. **You are here, always.** Every screen shows where it sits in time (day, week of 13, phase) and in the app (an active tab or a back target). A screen opened by its address shows that view from the first frame, never another view first. *Can the user name the screen and the date from a screenshot?*
+4. **Visual first; words are the last resort.** A layout, mark, number or position usually says it better than a sentence; comparison is spatial (a calendar, a bar, a line), not a paragraph of dates. But a mark must be learnable: it comes from the system's state vocabulary, means the same thing on every screen, and has a text alternative for assistive tech. *What text could be a mark, number or layout instead, and is every mark already in the vocabulary?*
 5. **What matters now, no more, no less.** The first view answers "what do I do now?" Detail is one tap away, and each layer down adds detail the layer above summarised. Nothing appears at two layers in different words. *If the action needs a scroll to find, the screen shows too much.*
-6. **One primary action per screen.** At most one accent-filled button is visible. Secondary actions are quiet, and everything else lives one tap down. *Is there more than one obvious next step?*
+6. **One primary action per screen.** At most one accent-filled button is visible. A selected segment is a choice, not a button, and does not count. Secondary actions are quiet, and everything else lives one tap down. *Is there more than one obvious next step?*
 7. **Defaults are invisible; exceptions are marked.** Home is the default location, so a home day shows nothing; a planned future day shows no status. Only exceptions get a mark. *Is any default state taking up a mark or a word?*
 8. **Stable places for stable things.** A control that exists for the whole of a mode keeps its position for the whole of that mode, even while it is briefly unavailable. Controls that cannot apply in a context are not rendered at all. *Does anything jump, appear or vanish between steps of the same flow?*
 9. **Feedback in place, at once.** A tap answers within 100 ms in the control itself, and a write shows its result where it was made. Errors say what happened and what to do next, beside the thing that failed. Prefer undo to confirm dialogs. *After every tap, is the new state visible without looking elsewhere?*
@@ -27,138 +29,34 @@ Each principle is a question a reviewer asks of every screen. The sources are Ni
 - The athlete sets facts (where, when). The coach decides training. The UI never asks the athlete to edit a workout to fit a trip.
 - A change the coach has not yet acted on shows as pending on the affected days, and resolves in place when the coach rewrites them.
 
-## 3. Device roles and information architecture
-- **Phone** is for today and this week: train, log, glance a week ahead or back. Thumb reach, one column, the primary action in the bottom third.
-- **Desktop** (1024 px and up) is for the block and beyond: plan, review, fix the record, and see progress. It may compose several destinations on one screen, but each region still follows principle 5.
-- **Between 768 and 1023 px** the app uses the phone layout centred in a 430 px column. This is deliberate.
+## 3. Device roles
+- **Phone** is for today and this week: train, log, glance a week ahead or back. Thumb reach, one column, the primary action within the thumb's reach.
+- **Desktop** is for the block and beyond: plan, review, fix the record, and see progress. It may compose several destinations on one screen, but each region still follows principle 5.
 
-| Destination | Phone | Desktop | Holds |
-|---|---|---|---|
-| **Today** | tab | the plan pane's default selection | today's session or the next one; the record's open items |
-| **Plan** | tab (week view; step through weeks) | tab (13-week grid and pane) | days, weeks, phases, time off, locations |
-| **Progress** | tab | tab | benchmarks, lifts, history, charts |
-| **Day** | pushed from Plan or search | pane selection | one session, its log, its day actions |
-| **Session** (logging) | full-screen mode | the same mode in a centred phone column | the guided log flow |
-| **Rules** | pushed, linked from every time-off state and from Plan | same | return rules |
-| **Sync** | pushed from the sync mark | same | token and pending count |
+## 4. Colour carries one meaning
+- Each colour means exactly one thing, and never only colour: every coloured meaning also has a shape, position or text.
+- Text meets 4.5:1 contrast against its background. Marks and control boundaries meet 3:1 (WCAG 1.4.11).
 
-Rules:
-- The same destination has the same name everywhere. Phone tabs and desktop nav use identical labels.
-- A pushed screen has a back control at its top left that returns to where it came from. The tab bar on a pushed screen highlights its parent tab.
-- The active tab is marked by more than font weight: an indicator, or a filled icon.
-- **Session is a mode.** It has no tab bar. Exit is always the top-left back control, and Finish is always at the top right, from the first set to the saved screen.
-- Search sits in the same place on every screen that offers it, shown as a field with a magnifier icon, not as a bare word.
+## 5. Touch, motion and access
+- Every target is at least 44 × 44 pt. A row of choices wraps rather than shrinking below that.
+- Rare or destructive actions never sit next to the primary action.
+- No information is hover-only, and every tooltip has a tap equivalent.
+- Motion is brief and respects `prefers-reduced-motion`.
+- On desktop, every action is reachable from the keyboard, and Escape closes the topmost layer.
 
-## 4. State vocabulary
-Every screen that shows a day, block, set or sync state uses this table. A new state gets a row here before it gets a pixel. Labels are for assistive tech and tooltips; marks are what is drawn.
-
-### Day
-| State | Meaning | Mark | Primary action | Secondary |
-|---|---|---|---|---|
-| planned | future session | none (default) | — | Time off |
-| today | today's session, not started | `--accent` outline on the date | Start | Time off |
-| in progress | some sets logged, no session save | partial ring | Continue | Mark done, per block |
-| done | session saved | check | Review | Add note |
-| not logged | past session with no record | hollow ring in `--text-primary` | Log it | Time off |
-| off | time off recorded (sick, hurt, travel, other, unavailable) | reason glyph, muted | I'm back (when open-ended) | Change, Rules |
-| away | not at the home location | location glyph | — | Change |
-| rest | no session planned | the word "Rest", muted | — | Add activity |
-| holiday | named calendar day | the holiday name, muted | per underlying state | — |
-
-The same action keeps the same verb in every context. The time-off entry is "Time off" on past, present and future days; "Missed", "Sick" and the rest are reasons inside the sheet.
-
-### Block and set
-- Block: minutes by default, `n/total` while partial, a check when complete.
-- Sets: one dot per set, hollow to do, filled done. The current set is the next hollow dot.
-- Effort: a hard session or block carries the effort dot in `--effort`. It never shares a colour with done, today or action.
-- Data quality: a conflict between sources is a small hollow ring with a tooltip and a text alternative ("Sources disagree").
-
-### Sync
-- Synced: nothing (default).
-- Pending or offline: one sync glyph in the current screen's header, muted, linking to Sync. It never displaces the title.
-- Failed: the same glyph in `--attention`, and Sync says in one line what to do.
-
-## 5. Colour
-Colour carries meaning, so each colour means exactly one thing, and never only colour: every coloured meaning also has a shape or text.
-
-| Token | One meaning | Used for |
-|---|---|---|
-| `--accent` | **act, or now** | the primary button, the selected choice, the today outline, a running timer |
-| `--effort` | **hard** | the hard-day and hard-block dot, nothing else |
-| `--attention` | **needs you** | a failed sync, an invalid field |
-| `--text-primary` | content | titles, values, the done and not-logged marks |
-| `--text-muted` | secondary content | labels, metadata, quiet actions |
-| `--bg-glass`, `--border-glass` | surfaces | rows, chips, sheets |
-
-- Text meets 4.5:1 contrast against its background. Marks and control boundaries meet 3:1 (WCAG 1.4.11); a `--bg-glass` swatch does not, so it never carries a state alone.
-- No raw colour literals outside `src/lib/ui/tokens.css`.
-- Dark only. A light theme would need a token pass first, never per-component overrides.
-
-## 6. Type, space and shape
-**Type scale.** These are the only sizes, each a named token in `tokens.css`, each with one role.
-
-| Token | px | Role |
-|---|---|---|
-| `--type-caption` | 13 | captions, keys, metadata under a value |
-| `--type-secondary` | 15 | secondary text, quiet actions, kickers |
-| `--type-body` | 17 | rows, body, buttons |
-| `--type-title-3` | 22 | sheet titles |
-| `--type-title-2` | 28 | pane and detail titles |
-| `--type-title-1` | 34 | screen titles |
-| `--type-metric` | 44 | steppers, rest timer, stats |
-| `--type-hero` | 80 | the one number that matters on a logging step |
-
-- Inputs are 16 px (iOS zoom). This is the only exception.
-- Numbers (loads, reps, paces, times, table dates) are set in Geist Mono with tabular numerals, and are the largest thing in their row.
-- Weights: 400 body, 600 emphasis, 650 titles and hero numbers.
-
-**Spacing:** a 4 px grid (4, 8, 12, 16, 24, 32, 48). The phone gutter is 16 px for rows and 24 px for headers; the desktop gutter is fluid, 24–48 px.
-
-**Radius:** 8 for marks and chips, 12 for inputs and small buttons, 16 for buttons, sheets and cards, 999 for pills. A radius never exceeds half its shape's height.
-
-## 7. Components
-New UI composes these, and a new variant is a change to this file. Shared components live in `src/lib/ui/`; CSS is not copied between features.
-
-- **Screen header:** kicker (where in time), title, meta line (minutes, status, last score). It is the same on every screen, and nested panes use title-2.
-- **Row:** leading label, optional marks, trailing value. At least 52 px tall, with a border between rows and a pressed state. Rows that navigate show a chevron on phone.
-- **Disclosure:** native `<details>`/`<summary>` with a rotating chevron. Used for blocks, Why, More and Rules sections, never for a primary action.
-- **Button:** `primary` (accent fill, 56 px tall, one per screen), `secondary` (glass fill), `quiet` (muted text, still a 44 × 44 target). A disabled primary is a glass fill with muted text, never a dimmed accent, and says why when the reason is not obvious.
-- **Segmented choice:** one component for chart ranges, the time-off span, gear and the effort scale. The selected segment has an accent fill; a planned value is an accent dot.
-- **Stepper:** −, value, +. Its buttons are 64 px; the value is metric or hero size.
-- **Sheet:** a bottom sheet on phone, a centred dialog on desktop. Its title asks the sheet's question ("Why no session, Tue Dec 8?"), close sits top right, and choices save at once with Undo.
-- **Mark:** one `Mark` component with `kind` = `hard | done | partial | open | off | away | conflict | today`. It is the only way a state is drawn (§4).
-- **Empty state:** one line saying what will appear here and when. Never a blank region.
-
-## 8. Feedback, motion and touch
-- **Press:** `scale(0.97)` at 140 ms on every tappable thing except steppers. Steppers are high frequency, so they change fill instead.
-- **State changes:** under 250 ms, ease-out. Disclosures use the existing 200 ms reveal. Respect `prefers-reduced-motion`.
-- **Writes:** optimistic. The new state shows at once, and Undo stays in place for as long as that state lasts.
-- **Timers:** a running timer is accent and the largest thing on screen. A finished or overrun timer turns to `--text-primary` or muted.
-- **Targets:** 44 × 44 pt minimum in both dimensions. A row of ten choices wraps into two rows of five rather than shrinking below 44.
-- **Reach:** the primary action sits in the bottom third on phone. Rare or destructive actions never sit next to the primary action.
-- **Platform:** safe-area insets; hover styles only on fine pointers; no information is hover-only, and every tooltip has a tap equivalent.
-- **Keyboard (desktop):** every action is reachable; grids move with arrow keys; Escape closes the topmost layer.
-
-## 9. Words
+## 6. Words
 Where text stays, every word earns its place.
-- Buttons are verbs: Start, Log it, Save, Undo. Status words come from §4 and nowhere else.
-- Relative time for the recent past ("9 months ago"); the exact date is one tap or hover away.
-- Every number that has a unit shows it (lb, reps, s, min). A list of mixed units shows the unit on each row.
-- Prose in the plan is the coach's voice (why, pacing cues), not rules, caveats or contingencies. Those go under More or in Rules.
+- Buttons are verbs. A status word names one state and means it everywhere.
+- The same action keeps the same verb in every context.
+- Every number that has a unit shows it.
+- Prose in the plan is the coach's voice (why, pacing cues), not rules, caveats or contingencies. Those go one layer down.
 - No sentence lists what a mark could show ("Sat, Mon, Tue not logged").
 
-## 10. Reviewing a design
+## 7. Reviewing a design
 Every PR that changes what is rendered:
-1. Attaches screenshots at 390 × 844, 1024 × 768 and 1440 × 900 of each screen it touches, in each §4 state it touches.
+1. Attaches screenshots at 390 × 844, 1024 × 768 and 1440 × 900 of each screen it touches, in each state it touches.
 2. Reviews the flow, not just the screen: the step before, the step after, and the way back.
-3. Answers each in one line:
-   - What text could be a mark, number or layout instead?
-   - What is shown that is not needed for the next action?
-   - Is every default hidden and every exception marked?
-   - Does anything appear twice at different layers?
-   - Is any colour, size or radius not a token, or any state drawn outside `Mark`?
-   - Does every control keep its place through the flow?
-   - Is every destination it touches still reachable on both devices?
+3. Answers each principle's question in one line, and says whether the change follows `DESIGN-SYSTEM.md` or changes it. A change to the system names the principle it serves better.
 4. Grades each finding **Critical** (blocks one of the three jobs), **High** (misleads about state), **Medium** (friction or inconsistency) or **Low** (polish), and either fixes it or records why it waits.
 
-Where a rule can be a check, it becomes one: a token, a type, a lint rule or an e2e assertion. This file is the fallback for what cannot.
+Where a rule can be a check, it becomes one: a token, a type, a lint rule or an e2e assertion. These files are the fallback for what cannot.

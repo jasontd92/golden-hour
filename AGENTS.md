@@ -29,4 +29,6 @@ A reviewer flags a behaviour change that skipped the oracle, and tests that woul
 Plan text is signed by its coaches at its exact rendered text and frozen; `pnpm check` fails on unsigned text. The process and every `pnpm coach` command: `team/protocol.md`, "After approval".
 
 ## Design
-`DESIGN.md` is the design manifesto. It changes only through a pull request held with `ceo-review`; agents follow it and may propose edits, never make them unilaterally.
+- `DESIGN.md` holds the design principles. They change only through a pull request held with `ceo-review`, which the athlete merges.
+- `DESIGN-SYSTEM.md` is how the app currently meets them: the current best answer, not a canon. A change to it names the principle it serves, and for now is also held with `ceo-review`.
+- Agents follow both and may propose edits. The guard hook refuses an agent's merge of a pull request that touches either file (and any merge through `gh api`), so the athlete merges those on GitHub.
