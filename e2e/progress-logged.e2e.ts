@@ -43,7 +43,7 @@ test('with no logs, Progress shows exactly the prerendered rows after hydration 
 	expect(await rowsOf(page)).toEqual(expected);
 });
 
-test('Fran 4:30 logged on Feb 12 is Fran\'s best on Progress and leads its history as "Logged · Best" (rules out Progress built from imported history only)', async ({ page }, testInfo) => {
+test('Fran 4:30 logged on Feb 12 is Fran\'s best on Progress and leads its history as "Golden Hour · Best" (rules out Progress built from imported history only)', async ({ page }, testInfo) => {
 	await progressWith(page, [franSession({ type: 'time', value: 270 })]);
 	const fran = benchmarks(page).getByRole('link', { name: /^Fran/ });
 	await expect(fran).toHaveText(/^Fran\s*4:30\smin/);
@@ -54,7 +54,7 @@ test('Fran 4:30 logged on Feb 12 is Fran\'s best on Progress and leads its histo
 	await expect(page).toHaveURL(/\/progress\/benchmarks\/fran$/);
 	const rows = results(page, 'Fran');
 	await expect(rows).toHaveCount(3);
-	await expect(rows.nth(0)).toHaveText(/^Feb 12, 2027\s*4:30\smin\s*Logged\s·\sBest\s*$/);
+	await expect(rows.nth(0)).toHaveText(/^Feb 12, 2027\s*4:30\smin\s*Golden Hour\s·\sBest\s*$/);
 	await expect(rows.filter({ hasText: '4:43' })).not.toContainText('Best');
 	await expect(page.locator('header dl')).toContainText(/Best\s*4:30\smin/);
 	await captureEvidence(page, testInfo, 'progress-logged-fran-history');
@@ -66,7 +66,7 @@ test('a slower Fran (7:00) logged on Feb 12 shows in history but 4:43 stays best
 	await page.goto('/progress/benchmarks/fran');
 	const rows = results(page, 'Fran');
 	await expect(rows).toHaveCount(3);
-	await expect(rows.nth(0)).toHaveText(/^Feb 12, 2027\s*7:00\smin\s*Logged\s*$/);
+	await expect(rows.nth(0)).toHaveText(/^Feb 12, 2027\s*7:00\smin\s*Golden Hour\s*$/);
 	await expect(rows.filter({ hasText: '4:43' })).toContainText('Best');
 	await expect(page.locator('header dl')).toContainText(/Best\s*4:43\smin/);
 	await expect(page.locator('header dl')).toContainText(/Latest\s*7:00\smin/);
@@ -78,25 +78,42 @@ test('Fran stopped at the cap (30 reps) is in Fran\'s history but never its best
 	await page.goto('/progress/benchmarks/fran');
 	const rows = results(page, 'Fran');
 	await expect(rows).toHaveCount(3);
-	await expect(rows.nth(0)).toContainText('Feb 12, 2027');
-	await expect(rows.nth(0)).toContainText('30');
-	await expect(rows.nth(0)).toContainText('Logged');
-	await expect(rows.nth(0)).not.toContainText('Best');
-	await expect(rows.nth(0)).not.toContainText('0:30');
+	await expect(rows.nth(0)).toHaveText(/^Feb 12, 2027\s*30\sreps at the cap\s*Golden Hour\s*$/);
+	await expect(rows.filter({ hasText: '4:43' })).toContainText('Best');
+});
+
+test('the capped row sets "30" as its number and "reps at the cap" in the muted unit slot (rules out the words styled as part of the number)', async ({ page }, testInfo) => {
+	await progressWith(page, [franSession({ type: 'reps', value: 30 })], '/progress/benchmarks/fran');
+	const first = results(page, 'Fran').nth(0);
+	const unit = first.locator('.score .unit');
+	await expect(unit).toHaveText(/^\s*reps at the cap$/);
+	const unitColour = await unit.evaluate((el) => getComputedStyle(el).color);
+	const numberColour = await first.locator('.score').evaluate((el) => getComputedStyle(el).color);
+	expect(unitColour).not.toBe(numberColour);
+	await captureEvidence(page, testInfo, 'progress-logged-capped-row');
+});
+
+test('Fran\'s Latest shows the capped attempt: "30 reps at the cap", dated Feb 12, 2027, while Best stays 4:43 (rules out Latest from ranked results only)', async ({ page }, testInfo) => {
+	await progressWith(page, [franSession({ type: 'reps', value: 30 })], '/progress/benchmarks/fran');
+	const latest = page.locator('header dl > div').filter({ has: page.getByText('Latest', { exact: true }) });
+	await expect(latest.locator('dd')).toContainText(/^30\sreps at the cap/);
+	await expect(latest.getByTitle('Feb 12, 2027')).toBeVisible();
+	await expect(page.locator('header dl')).toContainText(/Best\s*4:43\smin/);
+	await captureEvidence(page, testInfo, 'progress-logged-capped-latest');
 });
 
 test('CrossFit Total day logs 765 lb as a total, one 260 lb single as back-squat evidence, and 21 pull-ups (rules out warm-up singles as evidence, or no total)', async ({ page }, testInfo) => {
 	await progressWith(page, crossfitTotalDay(), '/progress/benchmarks/crossfit-total');
 	const total = results(page, 'CrossFit Total');
-	await expect(total.nth(0)).toHaveText(/^Feb 15, 2027\s*765\slb\s*Logged/);
+	await expect(total.nth(0)).toHaveText(/^Feb 15, 2027\s*765\slb\s*Golden Hour/);
 	await captureEvidence(page, testInfo, 'progress-logged-total');
 
 	await page.goto('/progress/lifts/back-squat');
 	const squat = results(page, 'Back squat');
 	await expect(squat.filter({ hasText: 'Feb 15, 2027' })).toHaveCount(1);
-	await expect(squat.nth(0)).toHaveText(/^Feb 15, 2027\s*260\slb\s×\s1\s*Logged/);
+	await expect(squat.nth(0)).toHaveText(/^Feb 15, 2027\s*260\slb\s×\s1\s*Golden Hour/);
 	await captureEvidence(page, testInfo, 'progress-logged-back-squat');
 
 	await page.goto('/progress/benchmarks/strict-pullups-max');
-	await expect(page.getByRole('list', { name: /results$/ }).getByRole('listitem').nth(0)).toHaveText(/^Feb 15, 2027\s*21\sreps\s*Logged\s·\sBest\s*$/);
+	await expect(page.getByRole('list', { name: /results$/ }).getByRole('listitem').nth(0)).toHaveText(/^Feb 15, 2027\s*21\sreps\s*Golden Hour\s·\sBest\s*$/);
 });

@@ -3,7 +3,8 @@ import type { LiftsFile, Result } from '#lib/domain/history.ts';
 import type { LogRecord, SessionRecord, SessionScore } from '#lib/domain/log.ts';
 import { loggedHistory, withLogged, type HistoryInputs } from '#lib/domain/logged-results.ts';
 import { benchmarkDetail } from '#lib/domain/progress-detail.ts';
-import { benchmarkRows, bestOneRepMax, bestResult, liftRows, resultHistory } from '#lib/domain/progress.ts';
+import { benchmarkRows, bestOneRepMax, bestResult, liftRows, resultHistory, unitFor } from '#lib/domain/progress.ts';
+import { formatScore } from '#lib/domain/score.ts';
 import { lifts, results, workouts } from './history-data.ts';
 import { loadPlan } from './plan.ts';
 
@@ -119,10 +120,11 @@ describe('claim 1: a scored test logged on a plan test day becomes a result for 
 		expect(rowFor(inputs, 'fran')?.trend.at(-1)).toBe(270);
 	});
 
-	it("the history list shows the logged Fran first, labelled 'Logged' and marked Best (rules out a logged result with a raw source or no Best mark)", () => {
+	it("the history list shows the logged Fran first, labelled 'Golden Hour' like the import sources, and marked Best (rules out a raw source, the chart legend's 'Logged' reused as a source, or no Best mark)", () => {
 		const inputs = merged([sessionRecord(fran, { ...franAt!, type: 'time', value: 270 })]);
 		const [first, ...rest] = resultHistory(workout('fran'), inputs.results);
-		expect(first).toMatchObject({ date: 'Feb 12, 2027', score: '4:30', unit: 'min', source: 'Logged', best: true });
+		expect(first).toMatchObject({ date: 'Feb 12, 2027', score: '4:30', unit: 'min', source: 'Golden Hour', best: true });
+		expect(rest.map((r) => r.source)).toEqual(expect.arrayContaining([expect.stringMatching(/^(SugarWOD|Google Sheet|Apple Notes)/)]));
 		expect(rest.map((r) => r.best)).not.toContain(true);
 		const detail = benchmarkDetail(workout('fran'), inputs.results, '2026-11-30');
 		expect(detail).toMatchObject({ best: '4:30', bestOn: fran, latest: '4:30', latestOn: fran });
@@ -133,7 +135,7 @@ describe('claim 1: a scored test logged on a plan test day becomes a result for 
 		expect(rowFor(inputs, 'fran')).toMatchObject({ best: '4:43', setOn: '2023-05-11' });
 		expect(rowFor(inputs, 'fran')?.trend.at(-1)).toBe(420);
 		const rows = resultHistory(workout('fran'), inputs.results);
-		expect(rows[0]).toMatchObject({ date: 'Feb 12, 2027', score: '7:00', source: 'Logged', best: false });
+		expect(rows[0]).toMatchObject({ date: 'Feb 12, 2027', score: '7:00', source: 'Golden Hour', best: false });
 		expect(benchmarkDetail(workout('fran'), inputs.results, '2026-11-30')).toMatchObject({ best: '4:43', latest: '7:00', latestOn: fran });
 	});
 
@@ -170,15 +172,70 @@ describe('claim 3: a for-time score stopped at the cap is history, never a best 
 		const inputs = merged([sessionRecord(fran, { ...franAt!, type: 'reps', value: 30 })]);
 		expect(rowFor(inputs, 'fran')).toMatchObject({ best: '4:43', setOn: '2023-05-11' });
 		const rows = resultHistory(workout('fran'), inputs.results);
-		expect(rows[0]).toMatchObject({ date: 'Feb 12, 2027', source: 'Logged', best: false });
-		expect(rows[0]?.score).toContain('30');
+		expect(rows[0]).toMatchObject({ date: 'Feb 12, 2027', source: 'Golden Hour', best: false });
 		expect(rows[0]?.score).not.toBe('0:30');
+		expect(rows.filter((r) => r.best)).toEqual([expect.objectContaining({ score: '4:43' })]);
+	});
+
+	it("the capped row's score is just the number '30', with 'reps at the cap' as its unit like every other row's unit (rules out words in the number, or Fran's 'min' on a rep count)", () => {
+		const inputs = merged([sessionRecord(fran, { ...franAt!, type: 'reps', value: 30 })]);
+		expect(resultHistory(workout('fran'), inputs.results)[0]).toMatchObject({ score: '30', unit: 'reps at the cap' });
 	});
 
 	it('with only the capped Fran, Fran has no best at all (rules out a capped rep count ranked as a time when nothing else competes)', () => {
 		const inputs = withLogged({ workouts, results: [], lifts: {} }, loggedHistory(plan, [sessionRecord(fran, { ...franAt!, type: 'reps', value: 180 })], workouts));
 		expect(inputs.results.filter((r) => r.workout === 'fran')).toHaveLength(1);
 		expect(bestResult(workout('fran'), inputs.results).result).toBeUndefined();
+	});
+});
+
+describe("claim 3b: Fran's Latest is the athlete's latest attempt, capped or not", () => {
+	const [franAt] = scoredAt(fran);
+	const capped = () => sessionRecord(fran, { ...franAt!, type: 'reps', value: 30 });
+
+	it("a capped Fran on 2027-02-12, newer than every ranked Fran, is Latest: '30', 'reps at the cap', 2027-02-12, while Best stays 4:43 (rules out Latest taken from ranked results only)", () => {
+		const detail = benchmarkDetail(workout('fran'), merged([capped()]).results, '2026-11-30');
+		expect(detail).toMatchObject({ latest: '30', latestUnit: 'reps at the cap', latestOn: fran, best: '4:43' });
+	});
+
+	it('a ranked Fran (5:00, imported) dated after the capped one is Latest instead (rules out a capped attempt always winning Latest)', () => {
+		const later: Result = { workout: 'fran', date: '2027-03-01', date_precision: 'day', score_display: '5:00', value: 300, unit: 's', source: 'sugarwod#row998' };
+		const inputs = withLogged({ ...history, results: [...results, later] }, loggedHistory(plan, [capped()], workouts));
+		expect(benchmarkDetail(workout('fran'), inputs.results, '2026-11-30')).toMatchObject({ latest: '5:00', latestUnit: 'min', latestOn: '2027-03-01' });
+	});
+});
+
+describe('claim 3c: imported history keeps the Latest it had (newest ranked result) on every workout', () => {
+	const midMonth = (date: string) => (date.length === 7 ? `${date}-15` : date);
+	const newestRanked = (id: string) =>
+		results
+			.filter((r) => r.workout === id && r.value !== undefined && r.date && r.conflict === undefined)
+			.toSorted((a, b) => midMonth(a.date!).localeCompare(midMonth(b.date!)))
+			.at(-1);
+
+	it('no imported result has a unit without a value, the shape a capped attempt takes (the data premise)', () => {
+		expect(results.filter((r) => r.value === undefined && r.unit !== undefined)).toEqual([]);
+	});
+
+	it('some imported workouts have an unscored result newer than their newest ranked one, so the next claim has teeth', () => {
+		const withNewerUnscored = workouts.filter((w) => {
+			const ranked = newestRanked(w.id);
+			return results.some((r) => r.workout === w.id && r.value === undefined && r.date && r.conflict === undefined && (!ranked || midMonth(r.date) > midMonth(ranked.date!)));
+		});
+		expect(withNewerUnscored.length).toBeGreaterThan(0);
+	});
+
+	it("every workout's detail shows its newest ranked imported result as Latest (rules out any unscored result, not just a capped one, taking Latest)", () => {
+		for (const w of workouts) {
+			const detail = benchmarkDetail(w, results, '2026-11-30');
+			const newest = newestRanked(w.id);
+			const shown = newest ? formatScore(newest.value!, w.score.type) : undefined;
+			expect({ latest: detail.latest, latestUnit: detail.latestUnit, latestOn: detail.latestOn }, w.id).toEqual({
+				latest: shown,
+				latestUnit: shown === undefined ? '' : unitFor(shown, w.score.type),
+				latestOn: newest ? midMonth(newest.date!) : undefined
+			});
+		}
 	});
 });
 
