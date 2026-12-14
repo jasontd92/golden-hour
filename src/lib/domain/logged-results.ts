@@ -41,7 +41,7 @@ function scoredTests(session: PlanSession, catalog: ReadonlyMap<string, Workout>
 function scoreResult(workout: Workout, date: string, score: SessionScore): Result {
 	const base = { workout: workout.id, date, date_precision: 'day' as const, source: loggedSource };
 	// why: a for-time workout stopped at its cap is a rep count, not a time; it belongs in the history but cannot rank against times
-	if (score.type !== workout.score.type) return { ...base, score_display: `${formatScore(score.value, score.type)} reps at the cap` };
+	if (score.type !== workout.score.type) return { ...base, score_display: formatScore(score.value, score.type), unit: 'reps', detail: 'at the cap' };
 	const unit = units[score.type];
 	return { ...base, score_display: formatScore(score.value, score.type), value: score.value, ...(unit ? { unit } : {}) };
 }
