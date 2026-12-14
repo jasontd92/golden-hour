@@ -1,0 +1,10 @@
+{
+	"at": "2026-12-14T01:16:59.438Z",
+	"by": "design-verifier",
+	"result": "pass",
+	"caught": 5,
+	"tokens": 148678,
+	"minutes": 8.5,
+	"pr": 87,
+	"detail": "post-sprint verify of #85-#87: two-score day (High), 1024 cell overflow, cap on uncapped runs, unlabelled split, phone header shift; fixed in fix/post-verify"
+}
