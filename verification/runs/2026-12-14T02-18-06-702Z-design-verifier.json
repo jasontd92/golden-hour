@@ -1,0 +1,10 @@
+{
+	"at": "2026-12-14T02:18:06.702Z",
+	"by": "design-verifier",
+	"result": "pass",
+	"caught": 1,
+	"tokens": 123360,
+	"minutes": 11,
+	"pr": 88,
+	"detail": "post-#88 re-verify: 6/6 criteria met; Medium two-score grouping fixed in follow-up"
+}
