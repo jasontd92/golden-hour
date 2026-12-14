@@ -23,7 +23,7 @@ describe('check-tokens', () => {
 
 	it('fails a hex colour with the file and line, and ignores markup and script', () => {
 		expect(tokenProblems('src/lib/ui/X.svelte', svelte('\t.a {\n\t\tcolor: #fff;\n\t}'))).toEqual([
-			"src/lib/ui/X.svelte:9: color: '#fff' is a colour literal; use a colour role from tokens.css (DESIGN.md §5), or add /* token-exempt: <why> */ on the line."
+			"src/lib/ui/X.svelte:9: color: '#fff' is a colour literal; use a colour role from tokens.css (DESIGN-SYSTEM.md §3), or add /* token-exempt: <why> */ on the line."
 		]);
 	});
 
@@ -57,6 +57,16 @@ describe('check-tokens', () => {
 		expect(tokenProblems('a.svelte', svelte(`\t.a { ${declaration} }`))).toEqual([
 			expect.stringContaining(`'${literal}' is a radius literal`)
 		]);
+	});
+
+	it.each([
+		['color: #fff;', 'DESIGN-SYSTEM.md §3'],
+		['font-size: 13px;', 'DESIGN-SYSTEM.md §4'],
+		['border-radius: 16px;', 'DESIGN-SYSTEM.md §4']
+	])('cites %s against %s, not DESIGN.md; rules out a message still pointing at the principles file or the wrong section', (declaration, citation) => {
+		const [problem] = tokenProblems('a.svelte', svelte(`\t.a { ${declaration} }`));
+		expect(problem).toContain(`(${citation})`);
+		expect(problem).not.toMatch(/(^|[^-\w])DESIGN\.md/);
 	});
 
 	it('does not read selectors, at-rules or comments as declarations', () => {

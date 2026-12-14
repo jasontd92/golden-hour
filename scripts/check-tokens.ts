@@ -29,17 +29,17 @@ const rules: Rule[] = [
 	{
 		applies: () => true,
 		find: (value) => first(colourLiteral, value),
-		message: 'colour literal; use a colour role from tokens.css (DESIGN.md §5)'
+		message: 'colour literal; use a colour role from tokens.css (DESIGN-SYSTEM.md §3)'
 	},
 	{
 		applies: (property) => property === 'font-size' || property === 'font',
 		find: (value) => first(lengthLiteral, value),
-		message: 'font size literal; use a --type-* token (DESIGN.md §6)'
+		message: 'font size literal; use a --type-* token (DESIGN-SYSTEM.md §4)'
 	},
 	{
 		applies: (property) => /^border(?:-[a-z]+)*-radius$/.test(property),
 		find: (value) => first(lengthLiteral, value, (text) => parseFloat(text) !== 0),
-		message: 'radius literal; use a --radius-* token, 0 or 50% (DESIGN.md §6)'
+		message: 'radius literal; use a --radius-* token, 0 or 50% (DESIGN-SYSTEM.md §4)'
 	}
 ];
 

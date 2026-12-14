@@ -145,7 +145,7 @@ describe('guard hook (stdin JSON, exit 2 blocks with the reason on stderr)', () 
 	git('add', '-A');
 	git('commit', '-q', '-m', 'init');
 	// why: a stand-in gh that records its arguments and prints the checks the test chose, so the merge path runs without the network
-	writeFileSync(path.join(bin, 'gh'), `#!/bin/sh\necho "$@" > "${dir}/gh-args"\ncat "${dir}/gh-out"\nexit $(cat "${dir}/gh-status" 2>/dev/null || echo 0)\n`);
+	writeFileSync(path.join(bin, 'gh'), `#!/bin/sh\necho "$@" > "${dir}/gh-args"\necho "$@" >> "${dir}/gh-log"\ncat "${dir}/gh-out"\nexit $(cat "${dir}/gh-status" 2>/dev/null || echo 0)\n`);
 	chmodSync(path.join(bin, 'gh'), 0o755);
 
 	const hook = (command: string, env: Record<string, string | undefined> = {}, cwd?: string) => {
@@ -390,7 +390,12 @@ describe('guard hook (stdin JSON, exit 2 blocks with the reason on stderr)', () 
 
 	describe('gh pr merge names its PR anywhere', () => {
 		const green = () => writeFileSync(path.join(dir, 'gh-out'), readFileSync(new URL('../fixtures/oracle/pr-checks-27.json', import.meta.url)));
-		const ghArgs = () => readFileSync(path.join(dir, 'gh-args'), 'utf8').trim();
+		// why: a green merge now also asks gh for the PR's files, so gh's last call is no longer `gh pr checks`; read the latest checks call from the log
+		const ghArgs = () =>
+			readFileSync(path.join(dir, 'gh-log'), 'utf8')
+				.split('\n')
+				.filter((line) => line.startsWith('pr checks'))
+				.at(-1) ?? '';
 
 		it.each([
 			['gh pr merge --squash 35', '35'],
