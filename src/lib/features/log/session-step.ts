@@ -2,6 +2,8 @@ import { maxRunMiles, maxRunSeconds, maxSplitSeconds, type RunLog, type SessionS
 import { isContingency, type PlanSession } from '#lib/domain/plan.ts';
 import { formatScore, parseScore } from '#lib/domain/score.ts';
 
+export { durationText, paceText } from '#lib/domain/run-text.ts';
+
 export type ScoredType = 'time' | 'rounds_reps' | 'reps';
 
 export interface ScoredPrescription {
@@ -89,18 +91,6 @@ export function durationDigits(text: string): string {
 	const padded = digits.padStart(3, '0');
 	if (padded.length <= 4) return `${Number(padded.slice(0, -2))}:${padded.slice(-2)}`;
 	return `${Number(padded.slice(0, -4))}:${padded.slice(-4, -2)}:${padded.slice(-2)}`;
-}
-
-export function durationText(seconds: number): string {
-	const hours = Math.floor(seconds / 3600);
-	const minutes = Math.floor((seconds % 3600) / 60);
-	const rest = String(seconds % 60).padStart(2, '0');
-	return hours > 0 ? `${hours}:${String(minutes).padStart(2, '0')}:${rest}` : `${minutes}:${rest}`;
-}
-
-export function paceText(run: RunLog): string | undefined {
-	if (run.distanceMi === undefined || run.seconds === undefined) return undefined;
-	return durationText(Math.round(run.seconds / run.distanceMi));
 }
 
 export function readRun(distance: string, time: string): RunLog | undefined | 'invalid' {

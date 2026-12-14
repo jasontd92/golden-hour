@@ -9,7 +9,7 @@
 	import Disclosure from '#lib/ui/Disclosure.svelte';
 	import Mark, { type MarkKind } from '#lib/ui/Mark.svelte';
 	import ScreenHeader from '#lib/ui/ScreenHeader.svelte';
-	import { durationText, paceText } from '#lib/features/log/session-step.ts';
+	import { durationText, paceText } from '#lib/domain/run-text.ts';
 	import BlockRow from './BlockRow.svelte';
 
 	let {
