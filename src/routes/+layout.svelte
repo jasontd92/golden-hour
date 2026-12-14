@@ -70,7 +70,7 @@
 		<Viewport only="phone">
 			<div class="top">
 				{#if isPushed(place, 'phone')}{@render back('phone')}{/if}
-				<div class="end">{@render places(page.route.id === '/week')}{#if phoneSearch}{@render headerSearch(true)}{/if}</div>
+				<div class="end">{@render places(page.route.id === '/week')}{#if phoneSearch}<span class="search-slot">{@render headerSearch(true)}</span>{/if}</div>
 			</div>
 		</Viewport>
 	{/if}
@@ -119,6 +119,13 @@
 		color: var(--text-muted);
 		font-size: var(--type-secondary);
 		text-decoration: none;
+	}
+
+	/* why: the search field loads after the page; its slot is reserved so Rules and Sync beside it never shift (§1.8) */
+	.search-slot {
+		min-width: 132px;
+		display: inline-flex;
+		justify-content: flex-end;
 	}
 
 	.sync-slot {
