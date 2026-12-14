@@ -203,64 +203,51 @@
 						{/if}
 						{#if flow.scored}
 							{@const field = scoreField[flow.scored.type]}
-							<label class="score">
-								<span>{named && flow.scored ? `${scoredName(session, flow.scored)} · ${field.label}` : field.label}</span>
-								<input
-									class="num"
-									type="text"
-									inputmode={field.inputmode}
-									autocomplete="off"
-									placeholder={field.placeholder}
-									value={flow.score}
-									aria-invalid={flow.scoreInvalid}
-									aria-describedby={flow.scoreInvalid ? 'score-hint' : undefined}
-									oninput={typeScore}
-								/>
-							</label>
-							{#if flow.scoreInvalid}<p class="hint" id="score-hint">{field.hint}</p>{/if}
-							{#if session.tests?.length === 1 && last[0] && !flow.capped}<p class="hint last">Last {last[0].score} · {ago(last[0].date, today)}</p>{/if}
-							{#if flow.canCap}<Button variant="quiet" aria-pressed={flow.capped} onclick={() => flow.toggleCap()}>{flow.capped ? 'Finished' : 'Hit the cap'}</Button>{/if}
+							<!-- why: on a two-score day each score keeps its own cap and the run test's splits beside it, named for its block -->
+							<div class="score-group" class:grouped={named} role={named ? 'group' : undefined} aria-label={named ? scoredName(session, flow.scored) : undefined}>
+								<label class="score">
+									<span>{named && flow.scored ? `${scoredName(session, flow.scored)} · ${field.label}` : field.label}</span>
+									<input
+										class="num"
+										type="text"
+										inputmode={field.inputmode}
+										autocomplete="off"
+										placeholder={field.placeholder}
+										value={flow.score}
+										aria-invalid={flow.scoreInvalid}
+										aria-describedby={flow.scoreInvalid ? 'score-hint' : undefined}
+										oninput={typeScore}
+									/>
+								</label>
+								{#if flow.scoreInvalid}<p class="hint" id="score-hint">{field.hint}</p>{/if}
+								{#if session.tests?.length === 1 && last[0] && !flow.capped}<p class="hint last">Last {last[0].score} · {ago(last[0].date, today)}</p>{/if}
+								{#if flow.canCap}<Button variant="quiet" aria-pressed={flow.capped} onclick={() => flow.toggleCap()}>{flow.capped ? 'Finished' : 'Hit the cap'}</Button>{/if}
+								{@render splitFields()}
+							</div>
+						{:else}
+							{@render splitFields()}
 						{/if}
 						{#each flow.others as other, i (`${other.blockIndex}:${other.prescriptionIndex}`)}
 							{@const field = scoreField[other.type]}
-							<label class="score">
-								<span>{scoredName(session, other)} · {field.label}</span>
-								<input
-									class="num"
-									type="text"
-									inputmode={field.inputmode}
-									autocomplete="off"
-									placeholder={field.placeholder}
-									value={flow.otherScoreTexts[i]}
-									aria-invalid={flow.otherScoreInvalid(i)}
-									aria-describedby={flow.otherScoreInvalid(i) ? `score-hint-${i}` : undefined}
-									oninput={(event) => typeOtherScore(i, event)}
-								/>
-							</label>
-							{#if flow.otherScoreInvalid(i)}<p class="hint" id="score-hint-{i}">{field.hint}</p>{/if}
-							{#if flow.canCapOther(i)}<Button variant="quiet" aria-pressed={flow.othersCapped[i]} onclick={() => flow.toggleOtherCap(i)}>{flow.othersCapped[i] ? 'Finished' : 'Hit the cap'}</Button>{/if}
+							<div class="score-group grouped" role="group" aria-label={scoredName(session, other)}>
+								<label class="score">
+									<span>{scoredName(session, other)} · {field.label}</span>
+									<input
+										class="num"
+										type="text"
+										inputmode={field.inputmode}
+										autocomplete="off"
+										placeholder={field.placeholder}
+										value={flow.otherScoreTexts[i]}
+										aria-invalid={flow.otherScoreInvalid(i)}
+										aria-describedby={flow.otherScoreInvalid(i) ? `score-hint-${i}` : undefined}
+										oninput={(event) => typeOtherScore(i, event)}
+									/>
+								</label>
+								{#if flow.otherScoreInvalid(i)}<p class="hint" id="score-hint-{i}">{field.hint}</p>{/if}
+								{#if flow.canCapOther(i)}<Button variant="quiet" aria-pressed={flow.othersCapped[i]} onclick={() => flow.toggleOtherCap(i)}>{flow.othersCapped[i] ? 'Finished' : 'Hit the cap'}</Button>{/if}
+							</div>
 						{/each}
-						{#if flow.splitLabels.length > 0}
-							<fieldset class="splits" data-testid="splits" style:--columns={flow.splitLabels.length <= 4 ? flow.splitLabels.length : 3}>
-								<legend>Splits</legend>
-								{#each flow.splitLabels as name, i (name)}
-									<label class="field">
-										<span>{name}</span>
-										<input
-											class="num"
-											type="text"
-											inputmode="numeric"
-											autocomplete="off"
-											placeholder="0:00"
-											value={flow.splits[i]}
-											aria-invalid={flow.splitInvalid(i)}
-											aria-describedby={flow.splitInvalid(i) ? 'save-why' : undefined}
-											oninput={(event) => typeSplit(i, event)}
-										/>
-									</label>
-								{/each}
-							</fieldset>
-						{/if}
 						{#if askRpe}
 							<div class="whole-day">
 								<span class="count-label">Whole day</span>
@@ -387,6 +374,30 @@
 	{/if}
 </div>
 
+
+{#snippet splitFields()}
+{#if flow.splitLabels.length > 0}
+	<fieldset class="splits" data-testid="splits" style:--columns={flow.splitLabels.length <= 4 ? flow.splitLabels.length : 3}>
+		<legend>Splits</legend>
+		{#each flow.splitLabels as name, i (name)}
+			<label class="field">
+				<span>{name}</span>
+				<input
+					class="num"
+					type="text"
+					inputmode="numeric"
+					autocomplete="off"
+					placeholder="0:00"
+					value={flow.splits[i]}
+					aria-invalid={flow.splitInvalid(i)}
+					aria-describedby={flow.splitInvalid(i) ? 'save-why' : undefined}
+					oninput={(event) => typeSplit(i, event)}
+				/>
+			</label>
+		{/each}
+	</fieldset>
+{/if}
+{/snippet}
 <style>
 	.screen {
 		flex: 1;
@@ -567,6 +578,17 @@
 		flex-direction: column;
 		align-items: center;
 		gap: 28px;
+	}
+
+	.score-group {
+		display: contents;
+	}
+
+	.score-group.grouped {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--space-4);
 	}
 
 	.score {
