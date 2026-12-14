@@ -1,6 +1,5 @@
 <script lang="ts">
-	import '@fontsource-variable/geist';
-	import '@fontsource-variable/geist-mono';
+	import '#lib/ui/fonts.css';
 	import geistMono from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
 	import geist from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 	import '#lib/ui/tokens.css';
@@ -41,7 +40,7 @@
 </script>
 
 <svelte:head>
-	<!-- why: the fonts load before first paint, so text never paints in a fallback and then reflows; a swap moved the header's Rules and Sync up to 6 px (§1.8) -->
+	<!-- why: the fonts load before first paint, so the brief block (fonts.css) ends before first paint in most loads; a swap had moved the header's Rules and Sync up to 6 px (§1.8) -->
 	<link rel="preload" href={geist} as="font" type="font/woff2" crossorigin="anonymous" />
 	<link rel="preload" href={geistMono} as="font" type="font/woff2" crossorigin="anonymous" />
 </svelte:head>
