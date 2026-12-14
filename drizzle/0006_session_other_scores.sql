@@ -1,0 +1,1 @@
+ALTER TABLE `session_logs` ADD `other_scores` text;

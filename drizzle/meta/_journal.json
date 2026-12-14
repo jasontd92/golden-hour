@@ -43,6 +43,13 @@
       "when": 1797205626225,
       "tag": "0005_session_splits",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797209534234,
+      "tag": "0006_session_other_scores",
+      "breakpoints": true
     }
   ]
 }

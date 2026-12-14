@@ -17,7 +17,7 @@
 	import { LogFlow, sessionStepLabel } from './flow.svelte.ts';
 	import { localLog } from './local.ts';
 	import { formatRest, rememberedRest, rememberRest } from './rest.ts';
-	import { clockDigits, durationDigits, durationText, paceText, rpeScale, runLines, scoreField, scoreText, splitsText } from './session-step.ts';
+	import { clockDigits, durationDigits, durationText, paceText, rpeScale, runLines, scoredName, scoreField, scoreText, splitsText } from './session-step.ts';
 	import { canSkip, offTarget, repRange, stepTitle } from './steps.ts';
 
 	let { session, last = [], today }: { session: PlanSession; last?: LastScore[]; today: string } = $props();
@@ -70,7 +70,7 @@
 	});
 	// why: DESIGN.md §7, a disabled primary says why when the reason is not obvious
 	const sessionWhy = $derived(
-		flow.scoreInvalid ? 'Fix the score' : flow.distanceInvalid ? 'Fix the distance' : flow.durationInvalid ? 'Fix the duration' : flow.splitsInvalid ? 'Fix the splits' : flow.sessionRpe === undefined ? 'Pick an RPE' : undefined
+		flow.scoreInvalid || flow.otherScoresInvalid ? 'Fix the score' : flow.distanceInvalid ? 'Fix the distance' : flow.durationInvalid ? 'Fix the duration' : flow.splitsInvalid ? 'Fix the splits' : flow.sessionRpe === undefined ? 'Pick an RPE' : undefined
 	);
 	const pace = $derived.by(() => {
 		const run = flow.run;
@@ -89,6 +89,15 @@
 		input.value = durationDigits(input.value);
 		flow.duration = input.value;
 	}
+
+	function typeOtherScore(index: number, event: Event & { currentTarget: HTMLInputElement }) {
+		const input = event.currentTarget;
+		if (flow.others[index]?.type === 'time') input.value = clockDigits(input.value);
+		flow.otherScoreTexts[index] = input.value;
+	}
+
+	// why: with two scored tests on one day, each field names its block ("400 · Time", "Grace · Time")
+	const named = $derived(flow.others.length > 0);
 
 	function typeSplit(index: number, event: Event & { currentTarget: HTMLInputElement }) {
 		const input = event.currentTarget;
@@ -135,10 +144,10 @@
 				{@const savedPace = saved.run ? paceText(saved.run) : undefined}
 				<div class="swap saved" data-testid="saved">
 					<div class="saved-reps">Session saved</div>
-					<div class="estimate">RPE <span class="num">{saved.rpe}</span>{#if saved.score}&nbsp;·&nbsp;<span class="num">{scoreText(saved.score)}</span>{/if}</div>
+					<div class="estimate">RPE <span class="num">{saved.rpe}</span>{#if saved.score}&nbsp;·&nbsp;{#if saved.otherScores}{scoredName(session, saved.score)}&nbsp;{/if}<span class="num">{scoreText(saved.score)}</span>{/if}{#each saved.otherScores ?? [] as other (`${other.blockIndex}:${other.prescriptionIndex}`)}&nbsp;·&nbsp;{scoredName(session, other)}&nbsp;<span class="num">{scoreText(other)}</span>{/each}</div>
 					{#if saved.splits}
-						<div class="estimate split-summary" data-testid="split-summary" aria-label="Splits">
-							{#each splitsText(saved.splits) as time, i (i)}{#if i > 0}&nbsp;·&nbsp;{/if}<span class="num">{time || '–'}</span>{/each}
+						<div class="estimate split-summary" data-testid="split-summary">
+							<span>{flow.splitLabels.length === 1 ? flow.splitLabels[0] : 'Splits'}</span>&nbsp;{#each splitsText(saved.splits) as time, i (i)}{#if i > 0}&nbsp;·&nbsp;{/if}<span class="num">{time || '–'}</span>{/each}
 						</div>
 					{/if}
 					{#if saved.run}
@@ -195,7 +204,7 @@
 						{#if flow.scored}
 							{@const field = scoreField[flow.scored.type]}
 							<label class="score">
-								<span>{field.label}</span>
+								<span>{named && flow.scored ? `${scoredName(session, flow.scored)} · ${field.label}` : field.label}</span>
 								<input
 									class="num"
 									type="text"
@@ -212,6 +221,25 @@
 							{#if session.tests?.length === 1 && last[0] && !flow.capped}<p class="hint last">Last {last[0].score} · {ago(last[0].date, today)}</p>{/if}
 							{#if flow.canCap}<Button variant="quiet" aria-pressed={flow.capped} onclick={() => flow.toggleCap()}>{flow.capped ? 'Finished' : 'Hit the cap'}</Button>{/if}
 						{/if}
+						{#each flow.others as other, i (`${other.blockIndex}:${other.prescriptionIndex}`)}
+							{@const field = scoreField[other.type]}
+							<label class="score">
+								<span>{scoredName(session, other)} · {field.label}</span>
+								<input
+									class="num"
+									type="text"
+									inputmode={field.inputmode}
+									autocomplete="off"
+									placeholder={field.placeholder}
+									value={flow.otherScoreTexts[i]}
+									aria-invalid={flow.otherScoreInvalid(i)}
+									aria-describedby={flow.otherScoreInvalid(i) ? `score-hint-${i}` : undefined}
+									oninput={(event) => typeOtherScore(i, event)}
+								/>
+							</label>
+							{#if flow.otherScoreInvalid(i)}<p class="hint" id="score-hint-{i}">{field.hint}</p>{/if}
+							{#if flow.canCapOther(i)}<Button variant="quiet" aria-pressed={flow.othersCapped[i]} onclick={() => flow.toggleOtherCap(i)}>{flow.othersCapped[i] ? 'Finished' : 'Hit the cap'}</Button>{/if}
+						{/each}
 						{#if flow.splitLabels.length > 0}
 							<fieldset class="splits" data-testid="splits" style:--columns={flow.splitLabels.length <= 4 ? flow.splitLabels.length : 3}>
 								<legend>Splits</legend>

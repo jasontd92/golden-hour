@@ -151,10 +151,10 @@ export function blockLines(block: Block, { inline = false }: { inline?: boolean 
 export function loggedText(line: Line, blockIndex: number, log: DayLog): string | undefined {
 	if (!line.at) return undefined;
 	const { prescriptionIndex, setIndexes, enterLoad } = line.at;
-	const score = log.session?.score;
 	if (setIndexes.length === 0) {
-		const scored = score?.blockIndex === blockIndex && score.prescriptionIndex === prescriptionIndex;
-		return score && scored ? `✓ ${formatScore(score.value, score.type)}` : undefined;
+		const scores = [...(log.session?.score ? [log.session.score] : []), ...(log.session?.otherScores ?? [])];
+		const score = scores.find((s) => s.blockIndex === blockIndex && s.prescriptionIndex === prescriptionIndex);
+		return score ? `✓ ${formatScore(score.value, score.type)}` : undefined;
 	}
 	const here = log.sets.findLast((r) => r.blockIndex === blockIndex && r.prescriptionIndex === prescriptionIndex);
 	if (enterLoad) {
