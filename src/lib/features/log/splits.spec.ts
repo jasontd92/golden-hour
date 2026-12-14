@@ -12,6 +12,8 @@ const planned = readdirSync('plan')
 const withTest = (test: string) => planned.filter((s) => s.tests?.includes(test));
 const mileTests = withTest('mile-time-trial');
 const tenK = withTest('run-10k');
+const fourHundreds = withTest('run-400m');
+const longRun = planned.find((s) => s.id === 'evo5-w07-sat')!;
 const t0 = Date.parse('2026-12-23T15:00:00Z');
 let dbCount = 0;
 
@@ -37,9 +39,16 @@ async function onSessionStep(make: () => LogFlow): Promise<LogFlow> {
 }
 
 describe('which sessions ask for splits', () => {
-	it('the plan has the Mile test in weeks 4 and 13 and the 10k in week 12 (guards the fixtures below)', () => {
+	it('the plan has the Mile test in weeks 4 and 13, the 10k in week 12 and the 400 test in weeks 8 and 13 (guards the fixtures below)', () => {
 		expect(mileTests.map((s) => s.id)).toEqual(['evo5-w04-wed', 'evo5-w13-thu']);
 		expect(tenK.map((s) => s.id)).toEqual(['evo5-w12-sat']);
+		expect(fourHundreds.map((s) => s.id)).toEqual(['evo5-w08-wed', 'evo5-w13-sat']);
+	});
+
+	it.each(fourHundreds.map((s) => [s.id, s] as const))("%s, a 400 test whose text asks to log the 200 split, takes exactly one split, 'First 200' (rules out no field for an asked-for split, or two 200 halves)", (_, session) => {
+		const text = session.blocks.flatMap((b) => b.prescriptions.flatMap((p) => (p.kind === 'freeText' ? [p.text] : []))).join(' ');
+		expect(text).toMatch(/(Record|Log) the 200 split/);
+		expect(splitsFor(session)).toEqual(['First 200']);
 	});
 
 	it.each(mileTests.map((s) => [s.id, s] as const))('%s, a Mile test, takes Lap 1-4, one per 400 (rules out mile splits on a 4-lap test)', (_, session) => {
@@ -50,8 +59,8 @@ describe('which sessions ask for splits', () => {
 		expect(splitsFor(tenK[0]!)).toEqual(['Mile 1', 'Mile 2', 'Mile 3', 'Mile 4', 'Mile 5', 'Mile 6']);
 	});
 
-	it('no other planned session asks for splits, including the 400 test and every other run (rules out splits on any run or any test)', () => {
-		const others = planned.filter((s) => !mileTests.includes(s) && !tenK.includes(s));
+	it('no other planned session asks for splits, every other run and test included (rules out splits on any run or any test)', () => {
+		const others = planned.filter((s) => !mileTests.includes(s) && !tenK.includes(s) && !fourHundreds.includes(s));
 		expect(others.length).toBeGreaterThan(50);
 		expect(others.filter((s) => splitsFor(s).length > 0).map((s) => s.id)).toEqual([]);
 	});
@@ -142,8 +151,35 @@ describe('LogFlow with splits', () => {
 		expect(flow.savedSession?.splits).toEqual([422, 425, 421, 418, 420, 405]);
 	});
 
+	it("the 400 test saves its one 200 split: '35' typed is 0:35, stored as [35], shown again on reopening (rules out the 400 dropping its split)", async () => {
+		const make = flowFor(fourHundreds[0]!);
+		const flow = await onSessionStep(make);
+		expect(flow.splitLabels).toEqual(['First 200']);
+		expect(flow.splits).toEqual(['']);
+		flow.splits = [clockDigits('35')];
+		flow.sessionRpe = 10;
+		await flow.done();
+		expect(flow.savedSession?.splits).toEqual([35]);
+		expect((await onSessionStep(make)).splits).toEqual(['0:35']);
+	});
+
+	it('splits set directly on a flow whose session asks for none are not saved, and a bad one there does not hold the save (rules out reading splits on every save)', async () => {
+		const valid = await onSessionStep(flowFor(longRun));
+		valid.splits = ['1:31', '1:32'];
+		valid.sessionRpe = 4;
+		await valid.done();
+		expect(valid.savedSession).toBeDefined();
+		expect(valid.savedSession).not.toHaveProperty('splits');
+
+		const invalid = await onSessionStep(flowFor(longRun));
+		invalid.splits = ['8:75'];
+		invalid.sessionRpe = 4;
+		await invalid.done();
+		expect(invalid.savedSession).toBeDefined();
+		expect(invalid.savedSession).not.toHaveProperty('splits');
+	});
+
 	it('a session with no split test has no split fields and saves no splits key (rules out a stray splits key or fields on every run)', async () => {
-		const longRun = planned.find((s) => s.id === 'evo5-w07-sat')!;
 		const flow = await onSessionStep(flowFor(longRun));
 		expect(flow.splitLabels).toEqual([]);
 		expect(flow.splits).toEqual([]);

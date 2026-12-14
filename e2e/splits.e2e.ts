@@ -9,6 +9,7 @@ import { e2eSyncToken } from './sync-env.ts';
 // why: the head coach may replace weeks, so the Mile test and the 10k are found in the served plan, not at fixed dates
 const mile = servedSession('the Mile test', (s) => s.tests?.includes('mile-time-trial') === true).date;
 const tenK = servedSession('the 10k test', (s) => s.tests?.includes('run-10k') === true).date;
+const fourHundred = servedSession('the 400 test', (s) => s.tests?.includes('run-400m') === true).date;
 const longRun = servedSession('a long run with no test', (s) => s.title === 'Long run' && !s.tests?.length).date;
 
 interface StoredSession {
@@ -107,6 +108,21 @@ test(`the 10k (${tenK}) asks for Mile 1-6 (rules out lap splits or a different c
 	const boxes = splits(page).getByRole('textbox');
 	await expect(boxes).toHaveCount(6);
 	for (const [i, name] of ['Mile 1', 'Mile 2', 'Mile 3', 'Mile 4', 'Mile 5', 'Mile 6'].entries()) await expect(boxes.nth(i)).toHaveAccessibleName(name);
+});
+
+test(`the 400 test (${fourHundred}), whose text says to record the 200 split, asks for one split, First 200, and saves it (rules out an asked-for split with no field)`, async ({ page }) => {
+	await sessionFields(page, fourHundred);
+	const boxes = splits(page).getByRole('textbox');
+	await expect(boxes).toHaveCount(1);
+	await expect(boxes.first()).toHaveAccessibleName('First 200');
+	await split(page, 'First 200').pressSequentially('35');
+	await expect(split(page, 'First 200')).toHaveValue('0:35');
+	await effort(page, 10).click();
+	await saveButton(page).click();
+	await expect(page.getByTestId('saved')).toContainText('Session saved');
+	await expect(page.getByTestId('split-summary')).toHaveText('0:35');
+	const [stored] = await localRecords(page);
+	expect(stored?.record.splits).toEqual([35]);
 });
 
 test(`a long run with no split test (${longRun}) shows no Splits group (rules out splits on every run)`, async ({ page }) => {
