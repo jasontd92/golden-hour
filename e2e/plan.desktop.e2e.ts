@@ -332,9 +332,9 @@ test('a logged day shows the logged reps, the session RPE and the score in the p
 	await expect(pane(page).getByText('✓ 6:52')).toBeVisible();
 	await openDisclosure(pane(page), /^Deadlift/);
 	const lines = pane(page).locator('.lines p');
-	await expect(lines.filter({ hasText: '180 × 5' }).first()).toHaveText(/^180 × 5\s*✓ 5$/);
-	await expect(lines.filter({ hasText: '240 × 5' })).toHaveText(/✓ 7$/);
-	await expect(lines.filter({ hasText: '3 × 5 at 180' })).toHaveText(/✓ 5\/5\/5$/);
+	await expect(lines.filter({ hasText: '180 lb × 5' }).first()).toHaveText(/^180 lb × 5\s*✓ 5$/);
+	await expect(lines.filter({ hasText: '240 lb × 5' })).toHaveText(/✓ 7$/);
+	await expect(lines.filter({ hasText: '3 × 5 at 180 lb' })).toHaveText(/✓ 5\/5\/5$/);
 	await captureEvidence(page, testInfo, 'plan-pane-logged');
 
 	await cell(page, /^Sat Dec 5/).click();
