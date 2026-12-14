@@ -9,6 +9,7 @@
 	import Mark, { todayOutline, type MarkKind } from '#lib/ui/Mark.svelte';
 	import ScreenHeader from '#lib/ui/ScreenHeader.svelte';
 	import { viewport } from '#lib/ui/viewport.svelte.ts';
+	import { keepTogether, splitFirstWord } from './cell-text.ts';
 	import WeekSummary from './WeekSummary.svelte';
 
 	let {
@@ -165,7 +166,9 @@
 					{#each week.days as day, d (day.date)}
 						{@const col = d + 1}
 						{@const mark = markOf(day.date)}
-						{@const text = day.label ?? day.short}
+						{@const text = keepTogether(day.label ?? day.short ?? '')}
+						{@const [first, rest] = splitFirstWord(text)}
+						{@const muted = !day.test || mark?.kind === 'off'}
 						<span role="gridcell">
 							<button
 								type="button"
@@ -180,13 +183,13 @@
 								onclick={() => select(row, col)}
 							>
 								<span class="flow">
-									{#if day.hard || mark}
-										<span class="marks">
-											{#if day.hard}<Mark kind="hard" />{/if}
-											{#if mark}<Mark kind={mark.kind} reason={mark.reason} />{/if}
-										</span>
-									{/if}
-									{#if text}<span class="label" class:muted={!day.test || mark?.kind === 'off'}>{text}</span>{/if}
+									<span class="label"
+										><span class="lead"
+											>{#if day.hard || mark}<span class="marks"
+													>{#if day.hard}<Mark kind="hard" />{/if}{#if mark}<Mark kind={mark.kind} reason={mark.reason} />{/if}</span
+												>{/if}<span class:muted>{first}</span></span
+										><span class:muted>{rest}</span></span
+									>
 								</span>
 							</button>
 						</span>
@@ -349,6 +352,10 @@
 
 	.label {
 		letter-spacing: -0.04em;
+	}
+
+	.lead {
+		white-space: nowrap;
 	}
 
 	.cell::before {

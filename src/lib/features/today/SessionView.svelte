@@ -2,13 +2,14 @@
 	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { ago, type LastScore } from '#lib/domain/last-score.ts';
-	import type { DayLog } from '#lib/domain/log.ts';
+	import type { DayLog, RunLog } from '#lib/domain/log.ts';
 	import { coachNames, sessionMinutes, type PlanSession } from '#lib/domain/plan.ts';
 	import { blockProgress, unloggedRecordable } from '#lib/domain/block-progress.ts';
 	import { stateLabel, type DayState, type TimeOffReason } from '#lib/domain/time-off.ts';
 	import Disclosure from '#lib/ui/Disclosure.svelte';
 	import Mark, { type MarkKind } from '#lib/ui/Mark.svelte';
 	import ScreenHeader from '#lib/ui/ScreenHeader.svelte';
+	import { durationText, paceText } from '#lib/domain/run-text.ts';
 	import BlockRow from './BlockRow.svelte';
 
 	let {
@@ -71,10 +72,18 @@
 	const uid = $props.id();
 </script>
 
+<!-- why: a logged run has no block line to show its result on, so its distance, time and pace sit in the meta line beside the RPE (§7 Screen header) -->
+{#snippet ran(run: RunLog | undefined)}
+	{#if run}
+		{@const pace = paceText(run)}
+		{#if run.distanceMi !== undefined}{separator}<span class="num">{run.distanceMi}</span>&nbsp;mi{/if}{#if run.seconds !== undefined}{separator}<span class="num">{durationText(run.seconds)}</span>{/if}{#if pace}{separator}<span class="num">{pace}</span>&nbsp;min/mi{/if}
+	{/if}
+{/snippet}
+
 <div class="screen" class:nested>
 	<ScreenHeader kicker={dayLabel} title={session.title} {nested}>
 		{#snippet meta()}
-			<p><span class="num">{sessionMinutes(session)}</span> min{#if shown}{separator}<span class="state-mark" aria-hidden="true"><Mark kind={shown.mark} reason={shown.reason} /></span>{shown.label}{/if}{#if log?.session}{separator}RPE <span class="num">{log.session.rpe}</span>{/if}</p>
+			<p><span class="num">{sessionMinutes(session)}</span> min{#if shown}{separator}<span class="state-mark" aria-hidden="true"><Mark kind={shown.mark} reason={shown.reason} /></span>{shown.label}{/if}{#if log?.session}{separator}RPE <span class="num">{log.session.rpe}</span>{@render ran(log.session.run)}{/if}</p>
 			{#each last as score (score.workout)}
 				{@const text = `${(session.tests?.length ?? 0) > 1 ? `${score.name} ` : 'Last '}${score.score} · ${today ? ago(score.date, today) : score.date}`}
 				{#if score.linked}<a class="last" href={resolve('/progress/benchmarks/[id]', { id: score.workout })}>{text}</a>{:else}<p>{text}</p>{/if}
