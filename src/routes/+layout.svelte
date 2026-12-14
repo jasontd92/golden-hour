@@ -29,7 +29,7 @@
 	const phoneSearch = $derived(tabRoots.includes(page.route.id) && !isPushed(place, 'phone'));
 	const searching = import('#lib/features/search/HeaderSearch.svelte');
 	const midSession = $derived(page.url.pathname.startsWith('/log'));
-	const syncLabels = { offline: 'Offline', pending: 'Waiting to sync', failed: 'Not synced' } as const;
+	const syncLabels = { synced: 'Synced', offline: 'Offline', pending: 'Waiting to sync', failed: 'Not synced' } as const;
 
 	function goBack(event: MouseEvent, inApp: boolean): void {
 		if (!inApp) return;
@@ -46,7 +46,13 @@
 
 {#snippet places(plan: boolean)}
 	{#if plan}<a class="quiet pressable" href={resolve('/rules')}>Rules</a>{/if}
-	{#if logSync.state !== 'synced' && page.route.id !== '/sync'}<a class="quiet pressable" href={resolve('/sync')}><Mark kind="sync" label={syncLabels[logSync.state]} failed={logSync.state === 'failed'} /></a>{:else if plan}<a class="quiet pressable" href={resolve('/sync')}>Sync</a>{/if}
+	{@const glyph = logSync.state !== 'synced' && page.route.id !== '/sync'}
+	{#if plan}
+		<!-- why: the glyph and the word share one grid cell, so the slot keeps its width and Rules beside it never shifts when sync state changes (§1.8) -->
+		<a class="quiet pressable sync-slot" href={resolve('/sync')}
+			><span class:gone={glyph} aria-hidden={glyph}>Sync</span><span class:gone={!glyph} aria-hidden={!glyph}>{#if logSync.state !== 'synced'}<Mark kind="sync" label={syncLabels[logSync.state]} failed={logSync.state === 'failed'} />{/if}</span></a
+		>
+	{:else if glyph}<a class="quiet pressable" href={resolve('/sync')}><Mark kind="sync" label={syncLabels[logSync.state]} failed={logSync.state === 'failed'} /></a>{/if}
 {/snippet}
 
 {#snippet back(view: View)}
@@ -113,6 +119,21 @@
 		color: var(--text-muted);
 		font-size: var(--type-secondary);
 		text-decoration: none;
+	}
+
+	.sync-slot {
+		display: inline-grid;
+	}
+
+	.sync-slot > span {
+		grid-area: 1 / 1;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.sync-slot > .gone {
+		visibility: hidden;
 	}
 
 	/* why: on desktop the nav and search span the window on every page; only page content takes the centred column (DESIGN.md §1.8, §3) */
