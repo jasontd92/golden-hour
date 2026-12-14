@@ -1,5 +1,6 @@
 import { maxRunMiles, maxRunSeconds, maxSplitSeconds, type RunLog, type SessionScore, type Splits } from '#lib/domain/log.ts';
 import { isContingency, type PlanSession } from '#lib/domain/plan.ts';
+import { durationText } from '#lib/domain/run-text.ts';
 import { formatScore, parseScore } from '#lib/domain/score.ts';
 
 export { durationText, paceText } from '#lib/domain/run-text.ts';
