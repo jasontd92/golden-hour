@@ -8,6 +8,8 @@ interface CellLayout {
 	lines: number;
 	split: string[];
 	whole: string[];
+	brokenWords: string[];
+	marks: number;
 	strandedMarks: number;
 	spills: boolean;
 }
@@ -27,6 +29,8 @@ function measureCells(): CellLayout[] {
 		for (let node = walker.nextNode(); node; node = walker.nextNode()) {
 			const value = node.nodeValue ?? '';
 			for (let i = 0; i < value.length; i++) {
+				// why: a soft hyphen is a break opportunity, not a letter; the label reads "Descending" with or without it
+				if (value[i] === '­') continue;
 				const range = document.createRange();
 				range.setStart(node, i);
 				range.setEnd(node, i + 1);
@@ -43,6 +47,7 @@ function measureCells(): CellLayout[] {
 		};
 		const split = together.flatMap((pattern) => [...text.matchAll(pattern)].filter(broken).map((m) => m[0]));
 		const whole = [...text.matchAll(fullCount)].filter((m) => !broken(m)).map((m) => m[0]);
+		const brokenWords = [...text.matchAll(/\S+/g)].filter(broken).map((m) => m[0]);
 		const first = chars.find((c) => c.ch.trim() && !Number.isNaN(c.top));
 		let strandedMarks = 0;
 		for (const mark of button.querySelectorAll('[data-mark]')) {
@@ -55,7 +60,7 @@ function measureCells(): CellLayout[] {
 			button.scrollWidth > button.clientWidth ||
 			button.scrollHeight > button.clientHeight ||
 			[...button.querySelectorAll('.label, [data-mark]')].some((el) => el.getBoundingClientRect().right > box.right + 0.5);
-		return { name: button.getAttribute('aria-label') ?? '', text: text.trim(), lines, split, whole, strandedMarks, spills };
+		return { name: button.getAttribute('aria-label') ?? '', text: text.trim(), lines, split, whole, brokenWords, marks: button.querySelectorAll('[data-mark]').length, strandedMarks, spills };
 	});
 }
 
@@ -127,5 +132,34 @@ for (const [width, height, paneOpen] of [[1024, 768, false], [1440, 900, true], 
 		}
 		expect(cells.filter((c) => c.split.length).map((c) => `${c.name}: ${c.split.join(', ')}`)).toEqual([]);
 		expect(cells.filter((c) => c.strandedMarks > 0).map((c) => c.name)).toEqual([]);
+	});
+}
+
+// why: Wed Jan 6 (Descending ladder, hard) once past and not logged carries two marks; "Descending" beside them ran 14 px into the next column
+const ladder = (cells: CellLayout[]) => cells.find((c) => c.name.startsWith('Wed Jan 6, '));
+const ladderDay = '2027-01-07';
+
+test(`at 1024 × 768 with the pane open (today ${ladderDay}) the two-mark "Descending ladder" cell, and every other cell, stays inside its box with its marks on the first line (rules out an unbreakable long first word spilling into the next column)`, async ({ page }) => {
+	const cells = await cellsAt(page, 1024, 768, ladderDay);
+	const cell = ladder(cells);
+	expect(cell?.text, 'the Jan 6 cell').toContain('Descending ladder');
+	expect(cell?.name, 'the Jan 6 cell').toMatch(/Descending ladder.*hard/);
+	expect(cell?.marks, 'the Jan 6 cell, hard and not logged').toBe(2);
+	expect(cell?.spills, 'the Jan 6 cell').toBe(false);
+	expect(cell?.strandedMarks, 'the Jan 6 cell').toBe(0);
+
+	expect(cells.filter((c) => c.spills).map((c) => c.name)).toEqual([]);
+	expect(cells.filter((c) => c.strandedMarks > 0).map((c) => `${c.name}: "${c.text}"`)).toEqual([]);
+	expect(cells.filter((c) => c.split.length).map((c) => `${c.name}: ${c.split.join(', ')}`)).toEqual([]);
+});
+
+// why: the soft hyphen shows only when the word cannot fit; where the cell has room "Descending" reads whole
+for (const [width, height, paneOpen] of [[1024, 768, false], [1440, 900, true], [1440, 900, false]] as const) {
+	test(`at ${width} × ${height} with the pane ${paneOpen ? 'open' : 'closed'} (today ${ladderDay}) "Descending" in the two-mark Jan 6 cell reads unbroken (rules out always hyphenating a long first word)`, async ({ page }) => {
+		const cells = await cellsAt(page, width, height, ladderDay, paneOpen);
+		const cell = ladder(cells);
+		expect(cell?.marks, 'the Jan 6 cell').toBe(2);
+		expect(cell?.brokenWords, 'the Jan 6 cell').not.toContain('Descending');
+		expect(cells.filter((c) => c.spills).map((c) => c.name)).toEqual([]);
 	});
 }
