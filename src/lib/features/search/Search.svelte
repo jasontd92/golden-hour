@@ -71,7 +71,9 @@
 		onfocus={begin}
 	/>
 	{#if open && query.trim()}
-		<ul aria-label="Search results">
+		<!-- why: WebKit does not focus a tapped link, so the field's blur closed the list before the tap's click landed; keeping focus in the field lets the click through -->
+		<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+		<ul aria-label="Search results" onmousedown={(event) => event.preventDefault()}>
 			{#each found as entry (entry.key)}
 				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 				<li onclick={picked}>
