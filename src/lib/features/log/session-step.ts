@@ -15,13 +15,21 @@ export interface ScoredPrescription {
 
 const scoredKinds = { amrap: 'rounds_reps', forTime: 'time' } as const;
 
-export function scoredPrescription(session: PlanSession): ScoredPrescription | undefined {
-	for (const [blockIndex, block] of session.blocks.entries()) {
-		for (const [prescriptionIndex, p] of block.prescriptions.entries()) {
-			if (p.kind === 'amrap' || p.kind === 'forTime') return { blockIndex, prescriptionIndex, type: scoredKinds[p.kind] };
-		}
-	}
-	return undefined;
+// why: a session can hold two scored tests (week 13: the 400, then Grace); each gets its own score, in plan order
+export function scoredPrescriptions(session: PlanSession): ScoredPrescription[] {
+	return session.blocks.flatMap((block, blockIndex) =>
+		block.prescriptions.flatMap((p, prescriptionIndex) => (p.kind === 'amrap' || p.kind === 'forTime' ? [{ blockIndex, prescriptionIndex, type: scoredKinds[p.kind] }] : []))
+	);
+}
+
+export const scoredPrescription = (session: PlanSession): ScoredPrescription | undefined => scoredPrescriptions(session)[0];
+
+export const scoredName = (session: PlanSession, scored: Pick<ScoredPrescription, 'blockIndex'>): string => session.blocks[scored.blockIndex]?.name ?? '';
+
+// why: only a for-time workout with a time cap can hit it; a timed run has no cap to offer
+export function hasCap(session: PlanSession, scored: ScoredPrescription): boolean {
+	const p = session.blocks[scored.blockIndex]?.prescriptions[scored.prescriptionIndex];
+	return p?.kind === 'forTime' && p.timeCapMinutes !== undefined;
 }
 
 export const minRpe = 1;

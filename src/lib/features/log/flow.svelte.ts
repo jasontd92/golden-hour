@@ -1,8 +1,8 @@
-import type { LogRecord, RunLog, SessionRecord } from '#lib/domain/log.ts';
+import type { LogRecord, RunLog, SessionRecord, SessionScore } from '#lib/domain/log.ts';
 import type { PlanSession, SessionId } from '#lib/domain/plan.ts';
 import { newLogEntry, newSessionLog } from './entry.ts';
 import { wallClock, type Rest } from './rest.ts';
-import { asksForRun, durationText, readDistance, readDuration, readRun, readScore, readSplit, readSplits, scoredPrescription, scoreText, splitsFor, splitsText, type ScoredPrescription } from './session-step.ts';
+import { asksForRun, durationText, readDistance, readDuration, hasCap, readRun, readScore, readSplit, readSplits, scoredPrescriptions, scoreText, splitsFor, splitsText, type ScoredPrescription } from './session-step.ts';
 import { canSkip, loggedAt, logSteps, nextLabel, passedOver, type LogStep } from './steps.ts';
 import type { LogStore } from './store.ts';
 
@@ -39,6 +39,11 @@ export class LogFlow {
 	readonly #sessionId: SessionId;
 	readonly steps: readonly LogStep[];
 	readonly #scored: ScoredPrescription | undefined;
+	readonly #canCap: boolean;
+	readonly #others: ScoredPrescription[];
+	readonly #othersCap: boolean[];
+	otherScoreTexts = $state<string[]>([]);
+	othersCapped = $state<boolean[]>([]);
 	readonly asksForRun: boolean;
 	readonly splitLabels: string[];
 	capped = $state(false);
@@ -50,7 +55,13 @@ export class LogFlow {
 		this.sessionDate = session.date;
 		this.#sessionId = session.id;
 		this.steps = logSteps(session);
-		this.#scored = scoredPrescription(session);
+		const [first, ...others] = scoredPrescriptions(session);
+		this.#scored = first;
+		this.#canCap = first !== undefined && hasCap(session, first);
+		this.#others = others;
+		this.#othersCap = others.map((scored) => hasCap(session, scored));
+		this.otherScoreTexts = others.map(() => '');
+		this.othersCapped = others.map(() => false);
 		this.asksForRun = asksForRun(session);
 		this.splitLabels = splitsFor(session);
 		this.splits = this.splitLabels.map(() => '');
@@ -78,7 +89,38 @@ export class LogFlow {
 	}
 
 	get canCap(): boolean {
-		return this.#scored?.type === 'time';
+		return this.#scored?.type === 'time' && this.#canCap;
+	}
+
+	// why: each further scored test is capped on its own, like the first
+	get others(): ScoredPrescription[] {
+		return this.#others.map((scored, i) => (this.othersCapped[i] && scored.type === 'time' ? { ...scored, type: 'reps' } : scored));
+	}
+
+	canCapOther(index: number): boolean {
+		return this.#others[index]?.type === 'time' && this.#othersCap[index] === true;
+	}
+
+	toggleOtherCap(index: number): void {
+		if (!this.canCapOther(index)) return;
+		this.othersCapped[index] = !this.othersCapped[index];
+		this.otherScoreTexts[index] = '';
+	}
+
+	otherScoreInvalid(index: number): boolean {
+		const scored = this.others[index];
+		return scored !== undefined && readScore(this.otherScoreTexts[index] ?? '', scored) === 'invalid';
+	}
+
+	get otherScoresInvalid(): boolean {
+		return this.others.some((_, i) => this.otherScoreInvalid(i));
+	}
+
+	#otherScores(): SessionScore[] {
+		return this.others.flatMap((scored, i) => {
+			const score = readScore(this.otherScoreTexts[i] ?? '', scored);
+			return score && score !== 'invalid' ? [score] : [];
+		});
 	}
 
 	toggleCap(): void {
@@ -125,6 +167,8 @@ export class LogFlow {
 		this.sessionRpe = undefined;
 		this.capped = false;
 		this.score = '';
+		this.otherScoreTexts = this.#others.map(() => '');
+		this.othersCapped = this.#others.map(() => false);
 		this.distance = '';
 		this.duration = '';
 		this.splits = this.splitLabels.map(() => '');
@@ -136,6 +180,11 @@ export class LogFlow {
 		this.sessionRpe = existing?.rpe;
 		this.capped = existing?.score?.type === 'reps';
 		this.score = existing?.score ? scoreText(existing.score) : '';
+		this.othersCapped = this.#others.map((scored) => existing?.otherScores?.some((o) => o.blockIndex === scored.blockIndex && o.prescriptionIndex === scored.prescriptionIndex && o.type === 'reps') ?? false);
+		this.otherScoreTexts = this.#others.map((scored) => {
+			const found = existing?.otherScores?.find((o) => o.blockIndex === scored.blockIndex && o.prescriptionIndex === scored.prescriptionIndex);
+			return found ? scoreText(found) : '';
+		});
 		this.distance = existing?.run?.distanceMi === undefined ? '' : String(existing.run.distanceMi);
 		this.duration = existing?.run?.seconds === undefined ? '' : durationText(existing.run.seconds);
 		this.splits = this.splitLabels.map((_, i) => (existing?.splits ? (splitsText(existing.splits)[i] ?? '') : ''));
@@ -251,7 +300,8 @@ export class LogFlow {
 		const rpe = this.sessionRpe;
 		const run = this.run;
 		const splits = this.splitLabels.length > 0 ? readSplits(this.splits) : undefined;
-		if (this.savedSession || score === 'invalid' || run === 'invalid' || splits === 'invalid' || rpe === undefined) return;
+		if (this.savedSession || score === 'invalid' || run === 'invalid' || splits === 'invalid' || this.otherScoresInvalid || rpe === undefined) return;
+		const otherScores = this.#otherScores();
 		await this.#guarded(async () => {
 			const note = this.note.trim();
 			const sessionLog = newSessionLog(
@@ -260,6 +310,7 @@ export class LogFlow {
 					sessionDate: this.sessionDate,
 					rpe,
 					...(score ? { score } : {}),
+					...(otherScores.length > 0 ? { otherScores } : {}),
 					...(run ? { run } : {}),
 					...(splits ? { splits } : {}),
 					...(note ? { note } : {})

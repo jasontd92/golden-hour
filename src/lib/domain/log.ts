@@ -73,6 +73,8 @@ export const SessionLog = z.strictObject({
 	sessionDate: z.iso.date(),
 	rpe: z.int().min(1).max(10),
 	score: SessionScore.optional(),
+	// why: a session with a second scored test keeps the first in score and the rest here, in plan order
+	otherScores: z.array(SessionScore).min(1).max(8).optional(),
 	run: RunLog.optional(),
 	splits: Splits.optional(),
 	note: note.optional(),

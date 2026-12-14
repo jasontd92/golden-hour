@@ -50,7 +50,7 @@ async function sessionFields(page: Page, date: string): Promise<void> {
 	if ((await enterScore.count()) > 0) await enterScore.click();
 }
 
-test(`the Mile test (${mile}) takes four lap splits as typed digits, and keeps them through save, reload and sync (rules out a lost split, a typed colon, or a row without splits)`, async ({ page }, testInfo) => {
+test(`the Mile test (${mile}) takes four lap splits as typed digits, and keeps them through save, reload and sync, the saved line reading "Splits 1:31 · …" (rules out a lost split, a typed colon, a row without splits, or bare unlabelled times)`, async ({ page }, testInfo) => {
 	await openOn(page, mile, '/sync');
 	await page.getByRole('textbox', { name: 'Sync token' }).fill(e2eSyncToken);
 	await page.getByRole('button', { name: 'Save' }).click();
@@ -69,11 +69,11 @@ test(`the Mile test (${mile}) takes four lap splits as typed digits, and keeps t
 
 	await saveButton(page).click();
 	await expect(page.getByTestId('saved')).toContainText('Session saved');
-	await expect(page.getByTestId('split-summary')).toHaveText('1:31 · 1:32 · 1:30 · 1:24');
+	await expect(page.getByTestId('split-summary')).toHaveText('Splits 1:31 · 1:32 · 1:30 · 1:24');
 	await captureEvidence(page, testInfo, 'splits-saved');
 
 	await page.reload();
-	await expect(page.getByTestId('split-summary')).toHaveText('1:31 · 1:32 · 1:30 · 1:24');
+	await expect(page.getByTestId('split-summary')).toHaveText('Splits 1:31 · 1:32 · 1:30 · 1:24');
 	const [stored, ...others] = await localRecords(page);
 	expect(others).toEqual([]);
 	expect(stored?.record).toMatchObject({ kind: 'session', rpe: 9, splits: [91, 92, 90, 84] });
@@ -110,7 +110,7 @@ test(`the 10k (${tenK}) asks for Mile 1-6 (rules out lap splits or a different c
 	for (const [i, name] of ['Mile 1', 'Mile 2', 'Mile 3', 'Mile 4', 'Mile 5', 'Mile 6'].entries()) await expect(boxes.nth(i)).toHaveAccessibleName(name);
 });
 
-test(`the 400 test (${fourHundred}), whose text says to record the 200 split, asks for one split, First 200, and saves it (rules out an asked-for split with no field)`, async ({ page }) => {
+test(`the 400 test (${fourHundred}), whose text says to record the 200 split, asks for one split, First 200, and saves it, the saved line reading "First 200 0:35" (rules out an asked-for split with no field, or a lone split that reads as the 400 time)`, async ({ page }) => {
 	await sessionFields(page, fourHundred);
 	const boxes = splits(page).getByRole('textbox');
 	await expect(boxes).toHaveCount(1);
@@ -120,7 +120,8 @@ test(`the 400 test (${fourHundred}), whose text says to record the 200 split, as
 	await effort(page, 10).click();
 	await saveButton(page).click();
 	await expect(page.getByTestId('saved')).toContainText('Session saved');
-	await expect(page.getByTestId('split-summary')).toHaveText('0:35');
+	// why: a lone "0:35" on the saved screen read like the 400 time, so the split carries its label
+	await expect(page.getByTestId('split-summary')).toHaveText('First 200 0:35');
 	const [stored] = await localRecords(page);
 	expect(stored?.record.splits).toEqual([35]);
 });
