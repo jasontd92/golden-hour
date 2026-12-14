@@ -20,4 +20,8 @@
 	<title>Plan · Golden Hour</title>
 </svelte:head>
 
-<Week plan={data.plan} {highlighted} today={clock.today} {week} stateOf={(date, session) => loggedSessions.state(date, session, clock.today)} />
+<!-- why: the prerendered page holds the build date's week; it stays hidden (inline, so it holds before any stylesheet loads), its space kept, until the real date and ?w are known (a URL-addressed view never renders a different view first) -->
+<div style:display={viewport.hydrated ? 'contents' : 'block'} style:visibility={viewport.hydrated ? null : 'hidden'}>
+	<Week plan={data.plan} {highlighted} today={clock.today} {week} stateOf={(date, session) => loggedSessions.state(date, session, clock.today)} />
+</div>
+
