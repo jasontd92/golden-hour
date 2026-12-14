@@ -20,9 +20,7 @@ for (const [width, height] of [[1440, 900], [1024, 768]] as const) {
 		expect(home.bar).toMatchObject({ x: 0, width });
 		for (const path of ['/progress', '/week', '/day/2026-12-02', '/rules', '/sync', '/progress/benchmarks/fran']) {
 			await page.goto(path);
-			// why: on /sync the sync glyph becomes the word Sync, which may shift the Rules link; its presence is still checked
-			const here = await box(page);
-			expect(path === '/sync' ? { ...here, rules: home.rules } : here, path).toEqual(home);
+			expect(await box(page), path).toEqual(home);
 		}
 		await page.goto('/rules');
 		const content = await page.getByRole('heading', { level: 1 }).boundingBox();
