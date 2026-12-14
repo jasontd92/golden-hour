@@ -1,0 +1,6 @@
+{
+	"at": "2026-12-14T15:44:37.233Z",
+	"by": "guard",
+	"result": "blocked",
+	"detail": "e2e/progress-logged.desktop.e2e.ts, e2e/progress-logged.e2e.ts, src/lib/features/log/sync-pull.spec.ts, src/lib/server/logged-progress.spec.ts, src/lib/server/sync-pull.spec.ts: committed tests, their fixtures and test config come from the oracle (pnpm oracle \"<brief>\"). Keep your own checks as *.local.spec.ts, which git ignores."
+}
