@@ -1,5 +1,6 @@
 <script lang="ts">
-	import '#lib/ui/fonts.css';
+	import '@fontsource-variable/geist';
+	import '@fontsource-variable/geist-mono';
 	import geistMono from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
 	import geist from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 	import '#lib/ui/tokens.css';
@@ -40,7 +41,7 @@
 </script>
 
 <svelte:head>
-	<!-- why: the fonts load before first paint, so the brief block (fonts.css) ends before first paint in most loads; a swap had moved the header's Rules and Sync up to 6 px (§1.8) -->
+	<!-- why: the fonts load before first paint, so text usually paints in Geist from the first frame; a swap had moved the header's Rules and Sync up to 6 px (§1.8) -->
 	<link rel="preload" href={geist} as="font" type="font/woff2" crossorigin="anonymous" />
 	<link rel="preload" href={geistMono} as="font" type="font/woff2" crossorigin="anonymous" />
 </svelte:head>
@@ -52,11 +53,11 @@
 {/snippet}
 
 {#snippet places(plan: boolean)}
-	{#if plan}<a class="quiet pressable" href={resolve('/rules')}>Rules</a>{/if}
+	{#if plan}<a class="quiet pressable slot" href={resolve('/rules')}>Rules</a>{/if}
 	{@const glyph = logSync.state !== 'synced' && page.route.id !== '/sync'}
 	{#if plan}
 		<!-- why: the glyph and the word share one grid cell, so the slot keeps its width and Rules beside it never shifts when sync state changes (§1.8) -->
-		<a class="quiet pressable sync-slot" href={resolve('/sync')}
+		<a class="quiet pressable slot sync-slot" href={resolve('/sync')}
 			><span class:gone={glyph} aria-hidden={glyph}>Sync</span><span class:gone={!glyph} aria-hidden={!glyph}>{#if logSync.state !== 'synced'}<Mark kind="sync" label={syncLabels[logSync.state]} failed={logSync.state === 'failed'} />{/if}</span></a
 		>
 	{:else if glyph}<a class="quiet pressable" href={resolve('/sync')}><Mark kind="sync" label={syncLabels[logSync.state]} failed={logSync.state === 'failed'} /></a>{/if}
@@ -133,6 +134,11 @@
 		min-width: 132px;
 		display: inline-flex;
 		justify-content: flex-end;
+	}
+
+	/* why: Rules and Sync keep a fixed width, so neither moves when the font loads or the sync state changes (§1.8) */
+	.slot {
+		width: calc(var(--space-12) + var(--space-3));
 	}
 
 	.sync-slot {
