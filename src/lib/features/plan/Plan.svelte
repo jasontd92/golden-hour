@@ -54,7 +54,7 @@
 	const isSelectedDay = (day: GridDay) => selection?.kind === 'day' && selection.date === day.date;
 
 	const markKinds: Partial<Record<DayState['kind'], MarkKind>> = { done: 'done', inProgress: 'partial', notLogged: 'open', off: 'off' };
-	type CellMark = { kind: MarkKind; reason: TimeOffReason | undefined; word: string };
+	type CellMark = { kind: MarkKind; reason: TimeOffReason | undefined; word: string; pending?: boolean };
 
 	const states = $derived(new Map(grid.flatMap((w) => w.days).map((day) => [day.date, stateOf(day.date, day.session)])));
 	const wheres = $derived(new Map(grid.flatMap((w) => w.days).map((day) => [day.date, whereOf?.(day.date, day.session)])));
@@ -71,10 +71,14 @@
 	}
 
 	// why: DESIGN.md §4, the key names only the marks the grid draws right now, in the grid's order
-	const markId = (mark: CellMark) => `${mark.kind}:${mark.reason ?? ''}`;
+	const markId = (mark: CellMark) => `${mark.kind}:${mark.reason ?? ''}${mark.pending ? ':pending' : ''}`;
 	const key = $derived.by(() => {
 		const hard: CellMark[] = grid.some((w) => w.days.some((d) => d.hard)) ? [{ kind: 'hard', reason: undefined, word: 'Hard' }] : [];
-		const away: CellMark[] = [...wheres.keys()].some((date) => awayAt(date) && !markOf(date)) ? [{ kind: 'away', reason: undefined, word: 'Away' }] : [];
+		const drawnAway = [...wheres.keys()].flatMap((date) => (markOf(date) ? [] : (awayAt(date) ?? [])));
+		const away: CellMark[] = [
+			...(drawnAway.some((w) => !w.pending) ? [{ kind: 'away' as const, reason: undefined, word: 'Away' }] : []),
+			...(drawnAway.some((w) => w.pending) ? [{ kind: 'away' as const, reason: undefined, word: 'Not yet planned', pending: true }] : [])
+		];
 		const drawn = [...states.keys()].flatMap((date) => markOf(date) ?? []);
 		const order: MarkKind[] = ['done', 'partial', 'open', 'off'];
 		const unique = drawn.filter((mark, i) => drawn.findIndex((m) => markId(m) === markId(mark)) === i);
@@ -142,7 +146,7 @@
 		</ScreenHeader>
 		<div class="key" aria-hidden="true">
 			{#each key as mark (markId(mark))}
-				<span><Mark kind={mark.kind} reason={mark.reason} />{mark.word}</span>
+				<span><Mark kind={mark.kind} reason={mark.reason} pending={mark.pending} />{mark.word}</span>
 			{/each}
 		</div>
 		<div role="grid" aria-label="Weeks and days" tabindex="-1" onkeydown={onGridKey}>
@@ -199,7 +203,7 @@
 									<span class="label"
 										><span class="lead"
 											>{#if day.hard || mark || away}<span class="marks"
-													>{#if away}<Mark kind="away" label="Away: {placeName(away.place)}" />{/if}{#if day.hard}<Mark kind="hard" />{/if}{#if mark}<Mark kind={mark.kind} reason={mark.reason} />{/if}</span
+													>{#if away}<Mark kind="away" pending={away.pending} label="Away: {placeName(away.place)}{away.pending ? ', plan not yet updated' : ''}" />{/if}{#if day.hard}<Mark kind="hard" />{/if}{#if mark}<Mark kind={mark.kind} reason={mark.reason} />{/if}</span
 												>{/if}<span class:muted>{first}</span></span
 										><span class:muted>{rest}</span></span
 									>

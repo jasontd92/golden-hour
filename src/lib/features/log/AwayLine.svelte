@@ -41,7 +41,7 @@
 <!-- why: loaded on demand, apart from the day's actions, so the first screen carries none of it (scripts/budgets.ts) -->
 {#if away}
 	{@const record = away}
-	<p class="place">{#if record.place !== 'home'}<Mark kind="away" />{/if}<span>{placeName(record.place)} · {spanOf(record)}</span></p>
+	<p class="place">{#if record.place !== 'home'}<Mark kind="away" pending={where?.pending} />{/if}<span>{placeName(record.place)} · {spanOf(record)}</span></p>
 	{#if where?.pending && session}<p><span>Still planned for {placeName(session.location)} until the coach rewrites it.</span></p>{/if}
 	<p>
 		<Button variant="quiet" onclick={onchange}>Change</Button>

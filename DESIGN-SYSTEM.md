@@ -35,13 +35,14 @@ Every screen that shows a day, block, set or sync state uses this table. A new s
 ### Day
 | State | Meaning | Mark | Primary action | Secondary |
 |---|---|---|---|---|
-| planned | future session | none (default) | — | Time off |
-| today | today's session, not started | `--accent` outline on the date | Start | Time off |
+| planned | future session | none (default) | — | Where, Time off |
+| today | today's session, not started | `--accent` outline on the date | Start | Where, Time off |
 | in progress | any set logged and no session save, on any date | partial ring | Continue | Mark done, per block (no Time off or Add activity) |
 | done | session saved, on any date; blocks left unlogged show `n/total` | check | Review | Add note |
 | not logged | past session with no record | hollow ring in `--text-primary` | Log it | Time off |
 | off | time off recorded (sick, hurt, travel, other, unavailable) | reason glyph, muted | I'm back (when open-ended) | Change, Rules |
-| away | not at the home location | location glyph | — | Change |
+| away | not at the home location, set in the app or planned there by the coach | location glyph; on the desktop grid only on a day with no other state mark | — | Change, Remove (stays set in the app; Undo stays in place) |
+| away, not yet planned | a stay set in the app that the plan does not reflect yet; resolves in place when the coach rewrites the day | location glyph with a broken outline, plus one line on the day: "Still planned for <place> until the coach rewrites it." | — | Change, Remove |
 | rest | no session planned | the word "Rest", muted | — | Add activity |
 | holiday | named calendar day | the holiday name, muted | per underlying state | — |
 | before the plan | a day before week 1 | none; announced as "Before the plan", never as Rest | — | — |
@@ -114,7 +115,7 @@ Shared components live in `src/lib/ui/`; CSS is not copied between features.
 - **Segmented choice:** one component for chart ranges, the time-off span, gear and the effort scale. The selected segment has an accent fill; a planned value is an accent dot.
 - **Stepper:** −, value, +. Its buttons are 64 px; the value is metric or hero size.
 - **Sheet:** a bottom sheet on phone, a centred dialog on desktop. Its title asks the sheet's question ("Why no session, Tue Dec 8?"), and so does every later step's title ("Sick, for how long?"), close sits top right, and choices save at once with Undo.
-- **Mark:** one `Mark` component with `kind` = `hard | done | partial | open | off | away | conflict | sync` (`sync` is muted, `--attention` when failed). It is the only way a state is drawn (§2). Today is not a kind: it is an outline a container applies (`.mark-today`). On a dense grid, marks flow inline before the label and stay with its first word, so the label wraps under them; a number and its unit never split across lines.
+- **Mark:** one `Mark` component with `kind` = `hard | done | partial | open | off | away | conflict | sync` (`sync` is muted, `--attention` when failed; `away` is drawn broken when `pending`). It is the only way a state is drawn (§2). Today is not a kind: it is an outline a container applies (`.mark-today`). On a dense grid, marks flow inline before the label and stay with its first word, so the label wraps under them; a number and its unit never split across lines.
 - **Trend:** a small sparkline of recent dated results, drawn so up is better, with the latest point dotted and a text alternative that names the direction ("Trending better over the last 5 results"). It is a chart, not a state mark, and is drawn in a fixed column.
 - **Input field:** a caption label above, the unit after the value, `--type-input`, glass fill, `--border-glass`, `--radius-md`. When invalid, its border turns `--attention`. In Session mode its error shows on the primary's reserved reason line ("Fix the distance"); elsewhere it shows beside the field.
 - **Empty state:** one line saying what will appear here and when. Never a blank region.
