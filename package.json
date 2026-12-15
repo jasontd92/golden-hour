@@ -28,6 +28,7 @@
 		"plan:generate": "node scripts/plan-generate.ts",
 		"coach": "node scripts/coach.ts",
 		"head-coach": "node scripts/head-coach.ts",
+		"locations:pull": "node scripts/locations-pull.ts",
 		"head-coach:recall": "node scripts/head-coach-recall.ts",
 		"head-coach:judge": "node scripts/head-coach-judge.ts",
 		"data:build": "node scripts/data-build.ts",

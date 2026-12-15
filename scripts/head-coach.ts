@@ -131,6 +131,11 @@ if (import.meta.main) {
 		process.exit(2);
 	}
 	const monday = weekMonday(blockStart, week);
+	// why: the coach plans from where the athlete said they will be in the app; a failed pull stops here rather than plan a trip at home
+	const { loadEnv, syncCalendar } = await import('./locations-pull.ts');
+	loadEnv();
+	const pulled = await syncCalendar(calendarFile);
+	if (!pulled.written) console.error(`head-coach: locations not pulled: ${pulled.reason}`);
 	const calendar = readCalendar();
 	const base = { week, monday, days: weekDays(monday, calendar), prior: priorWeeks(values.out, week) };
 	const file = path.join(values.out, weekFileName(week));
