@@ -42,7 +42,7 @@ Every screen that shows a day, block, set or sync state uses this table. A new s
 | not logged | past session with no record | hollow ring in `--text-primary` | Log it | Time off |
 | off | time off recorded (sick, hurt, travel, other, unavailable) | reason glyph, muted | I'm back (when open-ended) | Change, Rules |
 | away | not at the home location, set in the app or planned there by the coach | location glyph; on the desktop grid only on a day with no other state mark | — | Change, Remove (stays set in the app; Undo stays in place) |
-| away, not yet planned | a stay set in the app that the plan does not reflect yet; resolves in place when the coach rewrites the day | location glyph with a broken outline, plus one line on the day: "Still planned for <place> until the coach rewrites it." | — | Change, Remove |
+| away, not yet planned | a stay set in the app that the plan does not reflect yet; resolves in place when the coach rewrites the day | location glyph with a broken outline and no centre dot, plus one line on the day: "Still planned for <place> until the coach rewrites it." | — | Change, Remove |
 | rest | no session planned | the word "Rest", muted | — | Add activity |
 | holiday | named calendar day | the holiday name, muted | per underlying state | — |
 | before the plan | a day before week 1 | none; announced as "Before the plan", never as Rest | — | — |
