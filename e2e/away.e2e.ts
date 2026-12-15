@@ -17,10 +17,12 @@ const place = (page: Page, name: string) => sheet(page).getByRole('button', { na
 const weekRow = (page: Page, day: string) => page.locator('main .row').filter({ hasText: new RegExp(`^${day}`) });
 // why: the stay line is the place, then its span; the claim fixes what it names, not the spacing around the separator
 const stayLine = (name: string, span = '.+') => new RegExp(`^${name}\\s*·\\s*${span}$`);
-const awayMark =(scope: Page | ReturnType<Page['locator']>) => scope.locator('[data-mark="away"]');
+const change = (page: Page) => page.getByRole('button', { name: 'Change', exact: true });
+const awayMark = (scope: Page | ReturnType<Page['locator']>) => scope.locator('[data-mark="away"]');
 
-async function setStay(page: Page, name: string, lastDay?: string): Promise<void> {
-	await where(page).click();
+// why: a day with no stay offers Where; a day the coach already planned away offers Change instead (amended claim A)
+async function setStay(page: Page, name: string, lastDay?: string, opener: (page: Page) => ReturnType<Page['locator']> = where): Promise<void> {
+	await opener(page).click();
 	await place(page, name).click();
 	if (lastDay) {
 		await sheet(page).getByRole('button', { name: 'Until', exact: true }).click();
@@ -132,14 +134,48 @@ test.describe('claim 2: a stay shows on every day it covers', () => {
 		await captureEvidence(page, testInfo, 'week-away');
 	});
 
-	test('Remove clears the stay and its marks (rules out a remove that leaves the mark)', async ({ page }) => {
+	test('amended claim B: Remove on the middle day of a hotel stay over Dec 16-18 removes the whole stay, so no day it covered keeps the mark or the stay line (rules out removing only the day it was pressed on, or leaving the marks)', async ({ page }) => {
 		await openOn(page, '2026-12-14', '/day/2026-12-16');
-		await setStay(page, 'Hotel gym');
+		await setStay(page, 'Hotel gym', '2026-12-18');
+		await openOn(page, '2026-12-14', '/day/2026-12-17');
 		await page.getByRole('button', { name: /^Remove/ }).click();
-		await expect(page.getByText(/^Hotel gym/)).toHaveCount(0);
-		await expect(where(page)).toBeVisible();
+		await expect(page.getByText(stayLine('Hotel gym'))).toHaveCount(0);
+		for (const date of ['2026-12-16', '2026-12-17', '2026-12-18']) {
+			await openOn(page, '2026-12-14', `/day/${date}`);
+			await expect(page.getByText(stayLine('Hotel gym')), date).toHaveCount(0);
+			await expect(where(page), date).toBeVisible();
+		}
 		await openOn(page, '2026-12-14', '/week');
-		await expect(awayMark(weekRow(page, 'Wed'))).toHaveCount(0);
+		for (const day of ['Wed', 'Thu', 'Fri']) await expect(awayMark(weekRow(page, day)), day).toHaveCount(0);
+	});
+
+	test('amended claim B: Remove is named for the place and the span ("Remove Hotel gym, Dec 16 – 18") (rules out a bare "Remove", or one naming the place only)', async ({ page }) => {
+		await openOn(page, '2026-12-14', '/day/2026-12-16');
+		await setStay(page, 'Hotel gym', '2026-12-18');
+		await expect(page.getByRole('button', { name: /^Remove/ })).toHaveAccessibleName(/^Remove Hotel gym\b.*Dec 16 – 18$/);
+	});
+
+	test('amended claim B: Remove leaves "Hotel gym removed" with an Undo in place, and Undo restores the stay over the same days and place (rules out a silent remove, or an Undo that restores one day or another place)', async ({ page }, testInfo) => {
+		await openOn(page, '2026-12-14', '/day/2026-12-16');
+		await setStay(page, 'Hotel gym', '2026-12-18');
+		await openOn(page, '2026-12-14', '/day/2026-12-17');
+		await page.getByRole('button', { name: /^Remove/ }).click();
+		await expect(page.getByText(/^Hotel gym removed$/)).toBeVisible();
+		const undo = page.getByRole('button', { name: 'Undo', exact: true });
+		await expect(undo).toBeVisible();
+		await captureEvidence(page, testInfo, 'away-removed-undo');
+		await undo.click();
+		await expect(page.getByText(stayLine('Hotel gym', 'Dec 16 – 18'))).toBeVisible();
+		await expect(page.getByText(/^Hotel gym removed$/)).toHaveCount(0);
+		for (const date of ['2026-12-16', '2026-12-17', '2026-12-18']) {
+			await openOn(page, '2026-12-14', `/day/${date}`);
+			await expect(page.getByText(stayLine('Hotel gym', 'Dec 16 – 18')), date).toBeVisible();
+		}
+		await openOn(page, '2026-12-14', '/day/2026-12-19');
+		await expect(page.getByText(stayLine('Hotel gym'))).toHaveCount(0);
+		await openOn(page, '2026-12-14', '/week');
+		for (const day of ['Wed', 'Thu', 'Fri']) await expect(awayMark(weekRow(page, day)), day).toHaveAccessibleName(/Hotel gym/);
+		for (const day of ['Tue', 'Sat']) await expect(awayMark(weekRow(page, day)), day).toHaveCount(0);
 	});
 
 	test('Change reopens the sheet and a new place replaces the old (rules out Change adding a second stay beside the first)', async ({ page }) => {
@@ -155,7 +191,9 @@ test.describe('claim 2: a stay shows on every day it covers', () => {
 	test('a stay set to Home draws no away mark (rules out drawing the default)', async ({ page }) => {
 		await openOn(page, '2026-12-14', '/day/2026-12-16');
 		await setStay(page, 'Home');
-		await expect(page.locator('main [data-mark="away"]')).toHaveCount(0);
+		// why: fixed (oracle): the stay line sits outside <main>, so a main-scoped check passed whatever the line drew; this checks the line itself
+		await expect(page.getByText(stayLine('Home', 'Wed Dec 16'))).toBeVisible();
+		await expect(awayMark(page)).toHaveCount(0);
 		await openOn(page, '2026-12-14', '/week');
 		await expect(awayMark(weekRow(page, 'Wed'))).toHaveCount(0);
 	});
@@ -165,6 +203,69 @@ test.describe('claim 2: a stay shows on every day it covers', () => {
 		await expect(awayMark(weekRow(page, weekday(plannedAway.date)))).toHaveCount(1);
 		await expect(awayMark(weekRow(page, weekday(plannedAway.date)))).toHaveAccessibleName(new RegExp(equipment[plannedAway.location].name));
 		await expect(awayMark(weekRow(page, weekday(plannedHome.date)))).toHaveCount(0);
+	});
+});
+
+test.describe('amended claim A: a day the coach already planned away names its place, with Change', () => {
+	test('with no stay set, the planned-away Day screen draws the away mark and names the place, offers a quiet Change that opens the Where sheet, and does not offer Where (rules out the old silence with Where, and Where beside the named place)', async ({ page }, testInfo) => {
+		const name = equipment[plannedAway.location].name;
+		await openOn(page, plannedAway.date, `/day/${plannedAway.date}`);
+		// why: the day's place line sits with its actions under the header, outside <main>; the Day screen draws no other away mark
+		await expect(awayMark(page)).toHaveCount(1);
+		await expect(awayMark(page)).toBeVisible();
+		await expect(page.getByText(new RegExp(`^${name}$`))).toBeVisible();
+		await expect(where(page)).toHaveCount(0);
+		await expect(change(page)).toBeVisible();
+		await expect(change(page)).not.toHaveClass(/primary/);
+		await captureEvidence(page, testInfo, 'planned-away-day');
+		await change(page).click();
+		await expect(sheet(page).getByRole('heading', { level: 2 })).toHaveText(/^Where will you be, /);
+	});
+
+	test('a home session in the same week names no place and still offers Where (rules out naming a place on every day)', async ({ page }) => {
+		await openOn(page, plannedAway.date, `/day/${plannedHome.date}`);
+		await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+		await expect(awayMark(page)).toHaveCount(0);
+		await expect(where(page)).toBeVisible();
+	});
+});
+
+// why: today (Dec 14) is a home session with a lift; one set logged and no save leaves it in progress
+const todaySession = servedSession('a home session with a lift on Mon Dec 14', (s) => s.date === '2026-12-14' && s.location === 'home' && s.blocks.some((b) => b.prescriptions.some((p) => 'lift' in p)));
+const liftBlock = todaySession.blocks.findIndex((b) => b.prescriptions.some((p) => 'lift' in p));
+const liftPrescription = todaySession.blocks[liftBlock]!.prescriptions.findIndex((p) => 'lift' in p);
+const liftName = (todaySession.blocks[liftBlock]!.prescriptions[liftPrescription] as { lift: string }).lift;
+const continueAction = (page: Page) => page.getByRole('link', { name: 'Continue', exact: true }).or(page.getByRole('button', { name: 'Continue', exact: true }));
+
+test('amended claim C: a day in progress (a set logged, no save) does not offer Where, on Today or its Day screen (rules out hiding Where only once the session is saved)', async ({ page }) => {
+	await openOn(page, '2026-12-14');
+	await expect(where(page)).toBeVisible();
+	await seedLog(page, [
+		{ id: '01938a5e-0000-7000-8000-000000000875', sessionId: todaySession.id, sessionDate: '2026-12-14', blockIndex: liftBlock, prescriptionIndex: liftPrescription, setIndex: 0, movement: liftName, load: 150, reps: 5, loggedAt: '2026-12-14T08:00:00.000-07:00', deviceId: 'e2e' }
+	]);
+	await openOn(page, '2026-12-14');
+	await expect(continueAction(page)).toBeVisible();
+	await expect(where(page)).toHaveCount(0);
+	await openOn(page, '2026-12-14', '/day/2026-12-14');
+	await expect(continueAction(page)).toBeVisible();
+	await expect(where(page)).toHaveCount(0);
+});
+
+test.describe('amended claim D: the week’s away mark says a pending day’s plan is not yet updated', () => {
+	test('a hotel stay on a home session names the mark "… plan not yet updated" (rules out the old "not yet planned for" wording, or no pending word at all)', async ({ page }) => {
+		const day = servedPlan.find((s) => s.date === '2026-12-16');
+		test.skip(day?.location !== 'home', 'Dec 16 is no longer a home session; re-point this spec');
+		await openOn(page, '2026-12-14', '/day/2026-12-16');
+		await setStay(page, 'Hotel gym');
+		await openOn(page, '2026-12-14', '/week');
+		await expect(awayMark(weekRow(page, 'Wed'))).toHaveAccessibleName(/Hotel gym.*plan not yet updated/);
+		await expect(awayMark(weekRow(page, 'Wed'))).not.toHaveAccessibleName(/not yet planned for/);
+	});
+
+	test('a day the coach planned away, with no stay, is not pending (rules out the pending words on every away mark)', async ({ page }) => {
+		await openOn(page, plannedAway.date, '/week');
+		await expect(awayMark(weekRow(page, weekday(plannedAway.date)))).toHaveCount(1);
+		await expect(awayMark(weekRow(page, weekday(plannedAway.date)))).not.toHaveAccessibleName(/not yet/);
 	});
 });
 
@@ -180,8 +281,9 @@ test.describe('claim 3: a stay that differs from the plan says it is still plann
 
 	test('a stay at the place the coach already planned says nothing more (rules out always showing the pending line)', async ({ page }) => {
 		const name = equipment[plannedAway.location].name;
+		// why: amended claim A, a planned-away day offers Change rather than Where, so the stay is set through Change
 		await openOn(page, plannedAway.date);
-		await setStay(page, name);
+		await setStay(page, name, undefined, change);
 		await expect(page.getByText(stayLine(name))).toBeVisible();
 		await expect(page.getByText(/still planned for/i)).toHaveCount(0);
 		await page.getByRole('button', { name: 'Change', exact: true }).click();
@@ -212,6 +314,46 @@ test('claim 6: Time off > Traveling no longer asks what you will have (rules out
 	await expect(sheet(page).getByRole('button', { name: 'Done', exact: true })).toBeVisible();
 	await expect(sheet(page)).not.toContainText(/What you.ll have/);
 	await expect(sheet(page).getByRole('group', { name: /What you.ll have/ })).toHaveCount(0);
+});
+
+// why: claim E (refactor): the local store and sync client now load on first use; this proves a stay still waiting on a device that already holds a token leaves on a plain open, with no Sync visit and no new write
+test('claim E: a stay waiting to sync on a device that already holds a token reaches the server’s away table on a fresh open of Today (rules out the lazily loaded sync loop never starting at launch)', async ({ page }) => {
+	const device = `e2e-open-${crypto.randomUUID()}`;
+	await page.addInitScript(([token, id]) => {
+		localStorage.setItem('golden-hour.sync-token', token!);
+		localStorage.setItem('golden-hour.device-id', id!);
+	}, [e2eSyncToken, device]);
+	// why: seed from a same-origin page with no app on it (a raw page, not the fixture's, which waits for hydration), so only the next open can push the stay
+	const seeder = await page.context().newPage();
+	await seeder.goto('/api/sync');
+	await seeder.evaluate(
+		(record) =>
+			new Promise<void>((done, fail) => {
+				const open = indexedDB.open('golden-hour-log', 1);
+				open.onupgradeneeded = () => open.result.createObjectStore('records', { keyPath: 'id' }).createIndex('pending', 'pending');
+				open.onerror = () => fail(open.error);
+				open.onsuccess = () => {
+					const tx = open.result.transaction('records', 'readwrite');
+					tx.objectStore('records').put({ id: record.id, pending: 1, record });
+					tx.oncomplete = () => {
+						open.result.close();
+						done();
+					};
+					tx.onerror = () => fail(tx.error);
+				};
+			}),
+		{ id: crypto.randomUUID().replace(/^(.{14})./, '$17'), kind: 'away', from: '2026-12-21', to: '2026-12-22', place: 'globo', loggedAt: '2026-12-14T08:00:00.000-07:00', deviceId: device, revision: 1 }
+	);
+	await seeder.close();
+	await openOn(page, '2026-12-14');
+	const client = createClient({ url: e2eDbUrl });
+	try {
+		await expect
+			.poll(async () => (await client.execute({ sql: 'SELECT place, from_date, to_date FROM away WHERE device_id = ?', args: [device] })).rows.map((r) => ({ ...r })), { timeout: 15_000 })
+			.toEqual([{ place: 'globo', from_date: '2026-12-21', to_date: '2026-12-22' }]);
+	} finally {
+		client.close();
+	}
 });
 
 test('claim 5: a stay set on the phone with a sync token reaches the server’s away table (rules out a stay that never leaves the device)', async ({ page }) => {

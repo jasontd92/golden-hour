@@ -109,3 +109,32 @@ test('claim 2 on desktop (amended): once every away day carries a state mark the
 	await expect(awayKey(page)).toHaveCount(0);
 	await expect(keyWords(page).filter({ hasText: /^Hard$/ })).toHaveCount(1);
 });
+
+test('amended claim A on desktop: a day the coach planned away, with no stay, names its place in the pane with the away mark and a quiet Change that opens the Where sheet, and offers no Where (rules out the old pane that showed nothing and offered Where)', async ({ page }, testInfo) => {
+	const name = equipment[plannedAway.location].name;
+	await openOn(page, plannedAway.date);
+	await cellOf(page, cellDate(plannedAway.date)).click();
+	await expect(pane(page).locator('[data-mark="away"]').first()).toBeVisible();
+	await expect(pane(page).getByText(new RegExp(`^${name}$`)).first()).toBeVisible();
+	await expect(where(page)).toHaveCount(0);
+	const change = pane(page).getByRole('button', { name: 'Change', exact: true });
+	await expect(change).toBeVisible();
+	await captureEvidence(page, testInfo, 'pane-planned-away');
+	await change.click();
+	await expect(sheet(page).getByRole('heading', { level: 2 })).toHaveText(/^Where will you be, /);
+});
+
+test('amended claim D on desktop: a hotel stay on a home session names its cell "away at Hotel gym, plan not yet updated"; a planned-away day’s cell is not pending (rules out the old "not yet planned for" wording, or the pending words on every away cell)', async ({ page }) => {
+	test.skip(servedPlan.find((s) => s.date === '2026-12-16')?.location !== 'home', 'Dec 16 is no longer a home session; re-point this spec');
+	await openOn(page, '2026-12-14');
+	await seedLog(page, [
+		{ id: '01938a5e-0000-7000-8000-000000000885', kind: 'away', from: '2026-12-16', to: '2026-12-16', place: 'hotel', loggedAt: '2026-12-14T08:00:00.000-07:00', deviceId: 'e2e' }
+	]);
+	await openOn(page, '2026-12-14');
+	await expect(cellOf(page, 'Wed Dec 16')).toHaveAccessibleName(/away at Hotel gym, plan not yet updated/);
+	await expect(cellOf(page, 'Wed Dec 16')).not.toHaveAccessibleName(/not yet planned for/);
+
+	await openOn(page, plannedAway.date);
+	await expect(cellOf(page, cellDate(plannedAway.date))).toHaveAccessibleName(new RegExp(`away at ${equipment[plannedAway.location].name}`));
+	await expect(cellOf(page, cellDate(plannedAway.date))).not.toHaveAccessibleName(/not yet/);
+});
