@@ -2,10 +2,9 @@
 	import { resolve } from '$app/paths';
 	import { monthDay, weekdayShort } from '#lib/domain/calendar.ts';
 	import type { PlanSession } from '#lib/domain/plan.ts';
-	import { placeName } from '#lib/domain/away.ts';
+	import type { AwayRecord } from '#lib/domain/away.ts';
 	import { backOn, timeOffSpan, type TimeOffRecord } from '#lib/domain/time-off.ts';
 	import Button from '#lib/ui/Button.svelte';
-	import Mark from '#lib/ui/Mark.svelte';
 	import type { SheetStep } from './DaySheet.svelte';
 	import { dayRecords, loggedSessions } from './effects.svelte.ts';
 
@@ -25,6 +24,7 @@
 
 	let sheet = $state<{ step: SheetStep; timeOff?: TimeOffRecord }>();
 	let whereSheet = $state(false);
+	let removed = $state.raw<AwayRecord>();
 
 	const day = $derived(loggedSessions.state(date, session, today));
 	const log = $derived(loggedSessions.on(date));
@@ -52,9 +52,9 @@
 	const offersActivity = $derived((day.kind === 'rest' || day.kind === 'done') && date <= today);
 	const away = $derived(loggedSessions.awayRecord(date));
 	const where = $derived(loggedSessions.where(date, session));
-	const awaySpan = $derived(away ? timeOffSpan(away) : undefined);
-	// why: where you will be is set ahead (DESIGN.md §2); a day already gone or taken off has nowhere to plan for
-	const offersWhere = $derived(date >= today && !timeOff && day.kind !== 'done');
+	const showsPlace = $derived(!timeOff && (away !== undefined || removed !== undefined || (where !== undefined && where.place !== 'home')));
+	// why: where you will be is set ahead (DESIGN.md §2); a day already gone, started or taken off has nowhere to plan for
+	const offersWhere = $derived(date >= today && !timeOff && day.kind !== 'done' && day.kind !== 'inProgress');
 	const sheetTitle = $derived(date < today && session ? `Why no session, ${weekdayShort(date)} ${monthDay(date)}?` : `Taking ${weekdayShort(date)} ${monthDay(date)} off?`);
 
 	async function back(record: TimeOffRecord): Promise<void> {
@@ -75,7 +75,7 @@
 			{/if}
 		</div>
 	{/if}
-	{#if part !== 'primary' && (activities.length > 0 || timeOff || offersTimeOff || offersActivity || offersWhere || away)}
+	{#if part !== 'primary' && (activities.length > 0 || timeOff || offersTimeOff || offersActivity || offersWhere || showsPlace)}
 		<div class="day-actions">
 			{#each activities as activity (activity.id)}
 				<p>
@@ -92,18 +92,14 @@
 					{#if untold}<Button variant="quiet" onclick={() => (sheet = { step: 'activity' })}>Add what you did</Button>{/if}
 				</p>
 			{/if}
-			{#if away && !timeOff}
-				{@const record = away}
-				<p class="away">{#if record.place !== 'home'}<Mark kind="away" />{/if}<span>{placeName(record.place)}{awaySpan ? ` · ${awaySpan}` : ''}</span></p>
-				{#if where?.pending && session}<p><span>Still planned for {placeName(session.location)} until the coach rewrites it.</span></p>{/if}
-				<p>
-					<Button variant="quiet" onclick={() => (whereSheet = true)}>Change</Button>
-					<Button variant="quiet" aria-label="Remove {placeName(record.place)}" onclick={() => dayRecords.remove(record.id)}>Remove</Button>
-				</p>
+			{#if showsPlace}
+				{#await import('./AwayLine.svelte') then { default: AwayLine }}
+					<AwayLine {session} {away} {where} {removed} onchange={() => (whereSheet = true)} onremoved={(record) => (removed = record)} />
+				{/await}
 			{/if}
-			{#if !timeOff && (offersTimeOff || offersActivity || (offersWhere && !away))}
+			{#if !timeOff && (offersTimeOff || offersActivity || (offersWhere && !showsPlace))}
 				<p>
-					{#if offersWhere && !away}<Button variant="quiet" onclick={() => (whereSheet = true)}>Where</Button>{/if}
+					{#if offersWhere && !showsPlace}<Button variant="quiet" onclick={() => (whereSheet = true)}>Where</Button>{/if}
 					{#if offersTimeOff}<Button variant="quiet" onclick={() => (sheet = { step: 'reason' })}>Time off</Button>{/if}
 					{#if offersActivity}<Button variant="quiet" onclick={() => (sheet = { step: 'activity' })}>Add activity</Button>{/if}
 				</p>
@@ -157,8 +153,7 @@
 		padding-inline: var(--space-2);
 	}
 
-	.span,
-	.away {
+	.span {
 		color: var(--text-primary);
 	}
 </style>

@@ -90,7 +90,7 @@
 		const parts = [`${weekdayShort(day.date)} ${monthDay(day.date)}`, day.session?.title ?? day.holiday ?? 'Rest'];
 		if (day.hard) parts.push('hard');
 		const away = awayAt(day.date);
-		if (away) parts.push(`away at ${placeName(away.place)}${away.pending ? ', not yet planned for' : ''}`);
+		if (away) parts.push(`away at ${placeName(away.place)}${away.pending ? ', plan not yet updated' : ''}`);
 		if (day.date === today) parts.push('today');
 		const state = status(day.date);
 		if (state) parts.push(state.toLowerCase());

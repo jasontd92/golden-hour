@@ -38,7 +38,7 @@
 {#snippet chevron(path: string)}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={path}></path></svg>{/snippet}
 
 {#snippet awayMark(where: Whereabouts | undefined)}
-	{#if where && where.place !== 'home'}<Mark kind="away" label="Away: {placeName(where.place)}{where.pending ? ', not yet planned for' : ''}" />{/if}
+	{#if where && where.place !== 'home'}<Mark kind="away" label="Away: {placeName(where.place)}{where.pending ? '; plan not yet updated' : ''}" />{/if}
 {/snippet}
 
 {#snippet stateMark(state: DayState | undefined)}
