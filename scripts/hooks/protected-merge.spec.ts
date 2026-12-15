@@ -9,13 +9,13 @@ import { judgeProtectedMerge, mergesThroughApi } from './guard.ts';
 const prFiles = JSON.parse(readFileSync(new URL('../fixtures/oracle/pr-files.json', import.meta.url), 'utf8')) as Record<string, string[]>;
 const checksFixture = (name: string) => readFileSync(new URL(`../fixtures/oracle/${name}`, import.meta.url), 'utf8');
 
-describe('claim 1: judgeProtectedMerge refuses a PR that changes DESIGN.md or DESIGN-SYSTEM.md at the repo root', () => {
-	it('refuses this branch (real files: both DESIGN.md and DESIGN-SYSTEM.md) and names both; rules out a guard that names only the first match', () => {
+describe('claim 1: judgeProtectedMerge refuses a PR that changes DESIGN.md at the repo root, and allows DESIGN-SYSTEM.md (agent-managed)', () => {
+	it('refuses a PR touching both (real design-split files), naming DESIGN.md and not DESIGN-SYSTEM.md; rules out a guard that lets DESIGN-SYSTEM.md excuse the whole PR, or still lists it as protected', () => {
 		const verdict = judgeProtectedMerge(prFiles['design-split']!);
 		expect(verdict.allow).toBe(false);
 		if (!verdict.allow) {
-			expect(verdict.reason).toContain('DESIGN-SYSTEM.md');
 			expect(verdict.reason).toMatch(/(^|[^-\w])DESIGN\.md/);
+			expect(verdict.reason).not.toContain('DESIGN-SYSTEM.md');
 		}
 	});
 
@@ -30,10 +30,9 @@ describe('claim 1: judgeProtectedMerge refuses a PR that changes DESIGN.md or DE
 		}
 	});
 
-	it('refuses DESIGN-SYSTEM.md alone, naming it; rules out protecting DESIGN.md only', () => {
-		const verdict = judgeProtectedMerge(['src/lib/ui/tokens.css', 'DESIGN-SYSTEM.md']);
-		expect(verdict.allow).toBe(false);
-		if (!verdict.allow) expect(verdict.reason).toContain('DESIGN-SYSTEM.md');
+	it('allows DESIGN-SYSTEM.md alone and with other files; rules out the old rule that refused it, or a prefix match on "DESIGN"', () => {
+		expect(judgeProtectedMerge(['DESIGN-SYSTEM.md'])).toEqual({ allow: true });
+		expect(judgeProtectedMerge(['src/lib/ui/tokens.css', 'DESIGN-SYSTEM.md', 'src/lib/ui/Mark.svelte'])).toEqual({ allow: true });
 	});
 
 	it('allows real PR #89 (no design file) and an empty file list; rules out refusing every merge', () => {
@@ -43,7 +42,9 @@ describe('claim 1: judgeProtectedMerge refuses a PR that changes DESIGN.md or DE
 
 	it.each([
 		['docs/DESIGN.md'],
+		['src/DESIGN.md'],
 		['DESIGN.md.bak'],
+		['DESIGN.md.orig'],
 		['src/DESIGN-SYSTEM.md'],
 		['DESIGN-SYSTEM.md.orig'],
 		['NOT-DESIGN.md']
@@ -123,11 +124,11 @@ describe('claims 2 and 3 through the hook (stdin JSON, exit 2 refuses)', () => {
 		rmSync(path.join(dir, 'files-fail'), { force: true });
 	});
 
-	it('claim 2: refuses gh pr merge, exit 2 naming both files, when checks are green (real PR #27) but the PR changes DESIGN.md and DESIGN-SYSTEM.md (this branch\'s real files), and asks gh about PR 91\'s files; rules out a guard that stops at green checks or reads the current branch\'s files', () => {
+	it('claim 2: refuses gh pr merge, exit 2 naming DESIGN.md only, when checks are green (real PR #27) but the PR changes DESIGN.md and DESIGN-SYSTEM.md (real design-split files), and asks gh about PR 91\'s files; rules out a guard that stops at green checks, reads the current branch\'s files, or still names DESIGN-SYSTEM.md', () => {
 		setup('pr-checks-27.json', prFiles['design-split']!);
 		const blocked = hook('gh pr merge 91 --squash --delete-branch');
 		expect(blocked.status).toBe(2);
-		expect(blocked.stderr).toContain('DESIGN-SYSTEM.md');
+		expect(blocked.stderr).not.toContain('DESIGN-SYSTEM.md');
 		expect(blocked.stderr).toMatch(/(^|[^-\w])DESIGN\.md/);
 		const fileCalls = calls().filter((call) => !call.startsWith('pr checks'));
 		expect(fileCalls.length).toBeGreaterThan(0);
@@ -146,6 +147,13 @@ describe('claims 2 and 3 through the hook (stdin JSON, exit 2 refuses)', () => {
 		expect(hook('gh pr merge 89 --squash').status).toBe(0);
 		setup('pr-checks-27.json', ['docs/DESIGN.md', 'DESIGN.md.bak', 'src/lib/ui/tokens.css']);
 		expect(hook('gh pr merge 89 --squash').status).toBe(0);
+	});
+
+	it('claim 2: allows a green-checked PR that changes DESIGN-SYSTEM.md (alone, and with code), exit 0; rules out the hook path keeping its own copy of the old protected list', () => {
+		setup('pr-checks-27.json', ['DESIGN-SYSTEM.md']);
+		expect(hook('gh pr merge 92 --squash').status).toBe(0);
+		setup('pr-checks-27.json', ['DESIGN-SYSTEM.md', 'src/lib/ui/tokens.css', 'AGENTS.md']);
+		expect(hook('gh pr merge 92 --squash').status).toBe(0);
 	});
 
 	it('claim 2: red checks (real PR #35) still refuse, exit 2 naming the failing checks, with or without a protected file; rules out the files check replacing the checks verdict', () => {
