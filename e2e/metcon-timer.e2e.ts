@@ -84,16 +84,14 @@ async function reopenTimer(page: Page): Promise<void> {
 }
 
 test.describe('claim 1: a Whiteboard region shows the timed workout as written, before, during and after the clock', () => {
-	test(`AMRAP 20 (${amrap20}): the Whiteboard reads "AMRAP 20", one item per movement with its amount, and the block notes, before Start, in the get-ready, while running and reopened after the finish (rules out a board shown only before Start, a board inside the clock region, one line for the whole workout, or dropped notes)`, async ({ page }, testInfo) => {
+	test(`AMRAP 20 (${amrap20}): the Whiteboard reads "AMRAP 20", one item per movement written exactly as Today writes it ("6 hang power cleans", "3 strict pull-ups"), and the block notes, before Start, in the get-ready, while running and reopened after the finish (rules out a board shown only before Start, a board inside the clock region, one line for the whole workout, a board that drops the coach's variant, or dropped notes)`, async ({ page }, testInfo) => {
 		await sessionStep(page, amrap20);
 		const items = board(page).getByRole('listitem');
 		const asWritten = async () => {
 			await expect(board(page)).toBeVisible();
 			await expect(board(page)).toContainText('AMRAP 20');
-			await expect(items).toHaveCount(3);
-			await expect(items.nth(0)).toContainText(/0\.3 mi bike/i);
-			await expect(items.nth(1)).toContainText(/6 power cleans/i);
-			await expect(items.nth(2)).toContainText(/3 pull-ups/i);
+			// why: each line exactly as Today writes it, the coach's variant included (movement-variants.e2e.ts claim 1), so a board that drops "hang" or "strict" fails
+			await expect(items).toHaveText(['0.3 mi bike', '6 hang power cleans', '3 strict pull-ups']);
 			await expect(board(page)).toContainText('Hang power cleans · strict pull-ups');
 			await expect(timerBox(page).getByRole('region', { name: 'Whiteboard' })).toHaveCount(0);
 		};
