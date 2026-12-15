@@ -74,7 +74,7 @@
 	const markId = (mark: CellMark) => `${mark.kind}:${mark.reason ?? ''}`;
 	const key = $derived.by(() => {
 		const hard: CellMark[] = grid.some((w) => w.days.some((d) => d.hard)) ? [{ kind: 'hard', reason: undefined, word: 'Hard' }] : [];
-		const away: CellMark[] = [...wheres.keys()].some((date) => awayAt(date)) ? [{ kind: 'away', reason: undefined, word: 'Away' }] : [];
+		const away: CellMark[] = [...wheres.keys()].some((date) => awayAt(date) && !markOf(date)) ? [{ kind: 'away', reason: undefined, word: 'Away' }] : [];
 		const drawn = [...states.keys()].flatMap((date) => markOf(date) ?? []);
 		const order: MarkKind[] = ['done', 'partial', 'open', 'off'];
 		const unique = drawn.filter((mark, i) => drawn.findIndex((m) => markId(m) === markId(mark)) === i);
@@ -177,7 +177,8 @@
 					{#each week.days as day, d (day.date)}
 						{@const col = d + 1}
 						{@const mark = markOf(day.date)}
-						{@const away = awayAt(day.date)}
+						<!-- why: a dense cell has room for two marks beside its label; once a day is done or off, its state is what the grid needs, and the pane still names the place -->
+						{@const away = mark ? undefined : awayAt(day.date)}
 						{@const text = keepTogether(day.label ?? day.short ?? '')}
 						{@const [first, rest] = splitFirstWord(text)}
 						{@const muted = !day.test || mark?.kind === 'off'}
