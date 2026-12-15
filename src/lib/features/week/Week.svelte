@@ -4,7 +4,7 @@
 	import { phaseName } from '#lib/domain/evolution.ts';
 	import { isHardSession, planWeeks, type PlanSession } from '#lib/domain/plan.ts';
 	import { planWeekRange, weekView, weekViewOf } from '#lib/domain/schedule.ts';
-	import { placeName, type Whereabouts } from '#lib/domain/away.ts';
+	import { placeName, type Whereabouts } from '#lib/domain/where.ts';
 	import type { DayState } from '#lib/domain/time-off.ts';
 	import Mark, { todayOutline, type MarkKind } from '#lib/ui/Mark.svelte';
 	import Row from '#lib/ui/Row.svelte';

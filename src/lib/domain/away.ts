@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { addDays } from './calendar.ts';
 import type { LocationCalendar } from './locations.ts';
-import { Location, locations, type PlanSession } from './plan.ts';
+import { Location } from './plan.ts';
 
 const stamp = { id: z.uuid({ version: 'v7' }), loggedAt: z.iso.datetime({ offset: true }), deviceId: z.string().min(1).max(64) };
 const syncFields = { revision: z.int().positive(), deletedAt: z.iso.datetime({ offset: true }).optional() };
@@ -26,32 +26,8 @@ export const AwayRecord = Away.extend(syncFields)
 	.refine((r) => r.to <= addDays(r.from, maxAwayDays - 1), notTooLong);
 export type AwayRecord = z.infer<typeof AwayRecord>;
 
-// why: names alone, so a screen that marks a place does not carry what each place has (that loads with the Where sheet)
-const placeNames: Record<Location, string> = { home: 'Home', rec: 'Rec center', globo: 'Globo gym', hotel: 'Hotel gym', outdoor: 'Running paths' };
-export const placeName = (place: Location) => placeNames[place];
-export const places = locations;
-
-export function awayOn(records: readonly AwayRecord[], date: string): AwayRecord | undefined {
-	return records
-		.filter((r) => !r.deletedAt && r.from <= date && r.to >= date)
-		.toSorted((a, b) => Date.parse(a.loggedAt) - Date.parse(b.loggedAt))
-		.at(-1);
-}
-
-export interface Whereabouts {
-	place: Location;
-	// why: set by the athlete in the app, as against only planned there by the coach
-	set: boolean;
-	// why: the plan still has the session somewhere else, so the coach has not rewritten it yet (DESIGN.md §2)
-	pending: boolean;
-}
-
-export function whereabouts(records: readonly AwayRecord[], date: string, session: Pick<PlanSession, 'location'> | undefined): Whereabouts | undefined {
-	const record = awayOn(records, date);
-	if (record) return { place: record.place, set: true, pending: session !== undefined && session.location !== record.place };
-	if (session && session.location !== 'home') return { place: session.location, set: false, pending: false };
-	return undefined;
-}
+export { awayOn, placeName, places, whereabouts, type Whereabouts } from './where.ts';
+import { awayOn } from './where.ts';
 
 export function calendarDates(records: readonly AwayRecord[]): string[] {
 	const dates = new Set<string>();

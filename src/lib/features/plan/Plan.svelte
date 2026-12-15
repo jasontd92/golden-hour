@@ -3,7 +3,7 @@
 	import { addDays, dateRange, monthDay, weekdayName, weekdayShort } from '#lib/domain/calendar.ts';
 	import { planWeeks, type PlanSession } from '#lib/domain/plan.ts';
 	import { columnNames, planGrid, type GridDay } from '#lib/domain/plan-grid.ts';
-	import { placeName, type Whereabouts } from '#lib/domain/away.ts';
+	import { placeName, type Whereabouts } from '#lib/domain/where.ts';
 	import { stateLabel, type DayState, type TimeOffReason } from '#lib/domain/time-off.ts';
 	import { focusDate, pickToday } from '#lib/domain/schedule.ts';
 	import Button from '#lib/ui/Button.svelte';

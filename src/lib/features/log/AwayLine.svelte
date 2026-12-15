@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { placeName, type AwayRecord, type Whereabouts } from '#lib/domain/away.ts';
+	import type { AwayRecord } from '#lib/domain/away.ts';
+	import { placeName, type Whereabouts } from '#lib/domain/where.ts';
 	import type { PlanSession } from '#lib/domain/plan.ts';
 	import { timeOffSpan } from '#lib/domain/time-off.ts';
 	import Button from '#lib/ui/Button.svelte';
