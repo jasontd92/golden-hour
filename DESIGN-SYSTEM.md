@@ -59,7 +59,7 @@ The same action keeps the same verb in every context. The time-off entry is "Tim
 
 ### Block and set
 - Block: minutes by default, `n/total` while partial, a check when complete.
-- Sets: one dot per set, hollow to do, filled done. The current set is the next hollow dot.
+- Sets: one dot per set, hollow to do, filled done. The current set is the next hollow dot. The rounds of a for-time workout use the same dots.
 - Effort: a hard session or block carries the effort dot in `--effort`. It never shares a colour with done, today or action.
 - Data quality: a conflict between sources is a small hollow ring with a tooltip and a text alternative ("Sources disagree").
 
@@ -122,6 +122,7 @@ Shared components live in `src/lib/ui/`; CSS is not copied between features.
 - **Mark:** one `Mark` component with `kind` = `hard | done | partial | open | off | away | conflict | sync` (`sync` is muted, `--attention` when failed; `away` is drawn broken when `pending`). It is the only way a state is drawn (§2). Today is not a kind: it is an outline a container applies (`.mark-today`). On a dense grid, marks flow inline before the label and stay with its first word, so the label wraps under them; a number and its unit never split across lines.
 - **Trend:** a small sparkline of recent dated results, drawn so up is better, with the latest point dotted and a text alternative that names the direction ("Trending better over the last 5 results"). It is a chart, not a state mark, and is drawn in a fixed column.
 - **Input field:** a caption label above, the unit after the value, `--type-input`, glass fill, `--border-glass`, `--radius-md`. When invalid, its border turns `--attention`. In Session mode its error shows on the primary's reserved reason line ("Fix the distance"); elsewhere it shows beside the field.
+- **Whiteboard:** the timed workout as written: its scheme ("AMRAP 20", "3 rounds for time"), one line per movement, and the block's notes in caption. It sits above the timer for as long as the timer is open: before the start, while it runs, and when a finished timer is reopened. The score step after the timer does not repeat it. During intervals the movement being worked is marked with an `--accent` bar at its leading edge and weight 600, never with colour alone. Movement lines are written by `src/lib/ui/workout-text.ts`, the same text as Today's block lines.
 - **Empty state:** one line saying what will appear here and when. Never a blank region.
 
 ## 6. Feedback, motion and touch
@@ -129,6 +130,8 @@ Shared components live in `src/lib/ui/`; CSS is not copied between features.
 - **State changes:** under 250 ms, ease-out. Disclosures use the existing 200 ms reveal. Respect `prefers-reduced-motion`.
 - **Writes:** optimistic. The new state shows at once, and Undo stays in place for as long as that state lasts.
 - **Timers:** a running timer is accent and the largest thing on screen; while rest runs, the logged value steps down below it. A finished or overrun timer turns to `--text-primary` or muted.
+- **Round counting:** a workout paced by rounds (an AMRAP, or for time over more than one round) makes "Round done" the primary while its clock runs, in the bottom third. It is 88 px tall, taller than other primaries, because it is tapped mid-workout without looking. During the get-ready count it is shown but unavailable (`DESIGN.md` principle 8). The count sits under the clock: a number for an AMRAP, set dots for a fixed round count. The last round's time sits under that, and Undo round sits under the primary for as long as there is a round to undo. On a for-time workout the last round's tap reads Stop and stops the clock. The finished timer lists every round's time. When an AMRAP ends, the rounds counted fill its score, and a caption under the field asks for the reps of a part round. The round times save with the session and show on its saved screen. Reset stays beside the clock, away from the primary. Timers paced by the clock (EMOM, intervals) take no taps: they show the minute or the movement and round, and what comes next.
+- **Station reps:** an interval workout of timed stations (Fight Gone Bad) is scored by reps at each station. During each rest, the timer shows that round's row of the grid to fill: one numeric field per station, labelled with the station's name. The score step shows the whole grid (a row per round, a column per station, each field 44 px tall) with the running total under it. Blank fields are allowed; a bad one holds Save with "Fix the reps". The total shows on the saved screen and on Today's block line.
 - **Targets:** 44 × 44 pt minimum in both dimensions. A row of ten choices wraps into two rows of five rather than shrinking below 44.
 - **Reach:** the primary action sits in the bottom third on phone. Rare or destructive actions never sit next to the primary action.
 - **Platform:** safe-area insets; hover styles only on fine pointers; no information is hover-only, and every tooltip has a tap equivalent.

@@ -140,6 +140,34 @@ describe('loggedText', () => {
 	});
 });
 
+describe("Fight Gone Bad's reps per station on Today's block line", () => {
+	const day = planWeek('11').find((s) => s.date === '2027-02-08')!;
+	const blockIndex = day.blocks.findIndex((b) => b.name === 'Fight Gone Bad');
+	const block = day.blocks[blockIndex]!;
+	const prescriptionIndex = block.prescriptions.findIndex((p) => p.kind === 'intervals');
+	const withStations = (reps: (number | null)[][], at = { blockIndex, prescriptionIndex }): SessionRecord => ({ ...sessionRecord(), sessionDate: '2027-02-08', stationReps: { ...at, reps } });
+	const shown = (record: SessionRecord, index = blockIndex) => blockLines(day.blocks[index]!).map((line) => loggedText(line, index, dayLog([record], '2027-02-08')));
+
+	it('the intervals line reads "✓ N reps" with N the sum of every station of every round, blanks counted as nothing (rules out the first round only, a count of filled fields, or no line at all)', () => {
+		const lines = shown(
+			withStations([
+				[20, 18, null, 15, 12],
+				[18, 16, 14, 13, 11],
+				[17, null, 12, 12, 10]
+			])
+		);
+		expect(blockIndex).toBeGreaterThan(-1);
+		expect(lines.filter((text) => text !== undefined)).toEqual(['✓ 188 reps']);
+		expect(lines[0]).toBe('✓ 188 reps');
+	});
+
+	it('station reps for another prescription leave this block and the other blocks bare (rules out the total shown on every block of the day)', () => {
+		expect(shown(withStations([[20]], { blockIndex, prescriptionIndex: prescriptionIndex + 1 })).filter((text) => text !== undefined)).toEqual([]);
+		const squat = day.blocks.findIndex((b) => b.name === 'Back squat');
+		expect(shown(withStations([[20]]), squat).filter((text) => text !== undefined)).toEqual([]);
+	});
+});
+
 describe('the Friday clean and jerk single on the day', () => {
 	const friday = planWeek('01').find((s) => s.id === 'evo5-w01-fri')!;
 	const blockIndex = friday.blocks.findIndex((b) => b.name === 'Clean and jerk single');

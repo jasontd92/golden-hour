@@ -1,0 +1,9 @@
+{
+	"at": "2026-12-15T02:52:59.212Z",
+	"by": "design-verifier",
+	"result": "pass",
+	"caught": 2,
+	"tokens": 137000,
+	"pr": 96,
+	"detail": "light-mode designer review of the metcon timer: round tap too small (now 88 px), no part-round hint on a prefilled AMRAP score (added); doc wording on whiteboard after finish fixed"
+}

@@ -67,6 +67,31 @@ export const Splits = z
 	.refine((splits) => splits.some((s) => s !== null), 'Splits need at least one time.');
 export type Splits = z.infer<typeof Splits>;
 
+export const maxRoundTimes = 100;
+
+// why: the time of each round the athlete tapped done on the timer (an AMRAP, or for time over more than one round), in order
+export const RoundTimes = z.strictObject({
+	blockIndex: index,
+	prescriptionIndex: index,
+	seconds: z.array(z.int().nonnegative().max(maxSplitSeconds)).min(1).max(maxRoundTimes)
+});
+export type RoundTimes = z.infer<typeof RoundTimes>;
+
+export const maxStationReps = 999;
+export const maxStationGrid = 12;
+
+// why: reps at each station of each round of an interval workout of timed stations (Fight Gone Bad); reps[round][station], null is left blank
+export const StationReps = z
+	.strictObject({
+		blockIndex: index,
+		prescriptionIndex: index,
+		reps: z.array(z.array(z.int().nonnegative().max(maxStationReps).nullable()).min(1).max(maxStationGrid)).min(1).max(maxStationGrid)
+	})
+	.refine((s) => s.reps.some((round) => round.some((r) => r !== null)), 'Station reps need at least one count.');
+export type StationReps = z.infer<typeof StationReps>;
+
+export const stationTotal = (s: StationReps): number => s.reps.flat().reduce<number>((sum, r) => sum + (r ?? 0), 0);
+
 export const SessionLog = z.strictObject({
 	kind: z.literal('session'),
 	id: LogEntryId,
@@ -78,6 +103,8 @@ export const SessionLog = z.strictObject({
 	otherScores: z.array(SessionScore).min(1).max(8).optional(),
 	run: RunLog.optional(),
 	splits: Splits.optional(),
+	roundTimes: RoundTimes.optional(),
+	stationReps: StationReps.optional(),
 	note: note.optional(),
 	loggedAt,
 	deviceId

@@ -34,6 +34,8 @@ export const sessionLogs = sqliteTable('session_logs', {
 	runDistanceMi: real('run_distance_mi'),
 	runSeconds: integer('run_seconds'),
 	splits: text('splits'),
+	roundTimes: text('round_times'),
+	stationReps: text('station_reps'),
 	note: text('note'),
 	loggedAt: text('logged_at').notNull(),
 	deviceId: text('device_id').notNull(),

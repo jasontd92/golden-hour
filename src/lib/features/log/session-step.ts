@@ -1,4 +1,5 @@
-import { maxRunMiles, maxRunSeconds, maxSplitSeconds, type RunLog, type SessionScore, type Splits } from '#lib/domain/log.ts';
+import { maxRunMiles, maxRunSeconds, maxSplitSeconds, maxStationReps, type RunLog, type SessionScore, type Splits, type StationReps } from '#lib/domain/log.ts';
+import { movementLabels } from '#lib/ui/movement-labels.ts';
 import { isContingency, type PlanSession } from '#lib/domain/plan.ts';
 import { durationText } from '#lib/domain/run-text.ts';
 import { formatScore, parseScore } from '#lib/domain/score.ts';
@@ -138,3 +139,47 @@ export function readSplits(texts: readonly string[]): Splits | undefined | 'inva
 }
 
 export const splitsText = (splits: Splits): string[] => splits.map((s) => (s === null ? '' : durationText(s)));
+
+export interface StationGrid {
+	blockIndex: number;
+	prescriptionIndex: number;
+	rounds: number;
+	stations: string[];
+}
+
+// why: an interval workout of timed stations (Fight Gone Bad) is scored by the reps done at each station, so the log asks for them
+export function stationGrid(session: PlanSession): StationGrid | undefined {
+	for (const [blockIndex, block] of session.blocks.entries()) {
+		for (const [prescriptionIndex, p] of block.prescriptions.entries()) {
+			if (p.kind === 'intervals' && p.movements.every((m) => 'seconds' in m)) {
+				const stations = p.movements.map((m) => movementLabels[m.movement][0]);
+				return { blockIndex, prescriptionIndex, rounds: p.rounds, stations: stations.map((name) => name.charAt(0).toUpperCase() + name.slice(1)) };
+			}
+		}
+	}
+	return undefined;
+}
+
+const wholeReps = /^\d{1,3}$/;
+
+export function readStationRep(text: string): number | undefined | 'invalid' {
+	const trimmed = text.trim();
+	if (!trimmed) return undefined;
+	if (!wholeReps.test(trimmed)) return 'invalid';
+	const value = Number(trimmed);
+	return value <= maxStationReps ? value : 'invalid';
+}
+
+export function readStationReps(texts: readonly (readonly string[])[], grid: StationGrid): StationReps | undefined | 'invalid' {
+	const reps = texts.map((round) => round.map(readStationRep));
+	if (reps.some((round) => round.includes('invalid'))) return 'invalid';
+	const counts = reps.map((round) => round.map((r) => (r === undefined || r === 'invalid' ? null : r)));
+	if (!counts.some((round) => round.some((r) => r !== null))) return undefined;
+	return { blockIndex: grid.blockIndex, prescriptionIndex: grid.prescriptionIndex, reps: counts };
+}
+
+export const emptyStationTexts = (grid: StationGrid | undefined): string[][] =>
+	grid ? Array.from({ length: grid.rounds }, () => grid.stations.map(() => '')) : [];
+
+export const stationTexts = (grid: StationGrid | undefined, saved: StationReps | undefined): string[][] =>
+	emptyStationTexts(grid).map((round, r) => round.map((_, i) => String(saved?.reps[r]?.[i] ?? '')));
