@@ -2,7 +2,8 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './test.ts';
 import { openOn } from './clock.ts';
 import { captureEvidence } from './evidence.ts';
-import { servedSession } from './served-plan.ts';
+import { servedPlan, servedSession } from './served-plan.ts';
+import { seedLog } from './seed-log.ts';
 import { equipment } from '../src/lib/domain/locations.ts';
 
 const pane = (page: Page) => page.getByRole('complementary', { name: 'Selected' });
@@ -50,11 +51,61 @@ test('claim 2 on desktop: a hotel stay over Dec 16-18 draws the away mark, named
 	await captureEvidence(page, testInfo, 'plan-away');
 });
 
-test('claim 2 on desktop: a session the coach planned away draws the away mark naming its place, and the key lists Away exactly when the grid draws one (rules out a key entry for a mark not drawn)', async ({ page }) => {
-	await openOn(page, '2026-12-14');
-	const mark = cell(page, new RegExp(`^${cellDate(plannedAway.date)}, `)).locator('[data-mark="away"]');
+// why: amended claim 2 (desktop grid only): a dense cell holds two marks beside its label, so a day with a state mark (done, in progress, not logged, off) draws that state and not away; its name still says where
+const cellOf = (page: Page, day: string) => cell(page, new RegExp(`^${day}, `));
+const markIn = (page: Page, day: string, kind: string) => cellOf(page, day).locator(`[data-mark="${kind}"]`);
+const shiftDays = (date: string, days: number) => new Date(Date.parse(`${date}T12:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+const lastPlannedAway = servedPlan.filter((s) => s.location !== 'home').map((s) => s.date).toSorted().at(-1)!;
+const awayKey = (page: Page) => keyWords(page).filter({ hasText: /^Away$/ });
+
+test('claim 2 on desktop (amended): a day the coach planned away, still to come, draws the away mark naming its place, and the key lists Away (rules out hiding away on every coach-planned day)', async ({ page }) => {
+	await openOn(page, shiftDays(plannedAway.date, -1));
+	const mark = markIn(page, cellDate(plannedAway.date), 'away');
 	await expect(mark).toHaveCount(1);
 	await expect(mark).toHaveAccessibleName(new RegExp(equipment[plannedAway.location].name));
-	const drawn = await grid(page).locator('[data-mark="away"]').count();
-	await expect(keyWords(page).filter({ hasText: /^Away$/ })).toHaveCount(drawn > 0 ? 1 : 0);
+	await expect(awayKey(page)).toHaveCount(1);
+});
+
+test('claim 2 on desktop (amended): a not-logged, done, in-progress or off away day draws its state mark (and hard) but no away mark, and its name still says "away at <place>"; the stay’s planned days still draw away (rules out three marks in the 5 x 800 m cell, and hiding away on planned days too)', async ({ page }) => {
+	const coachAway = (date: string) => servedPlan.find((s) => s.date === date)?.location;
+	test.skip(coachAway('2026-12-08') !== 'outdoor' || coachAway('2026-12-09') !== 'outdoor' || coachAway('2026-12-10') !== 'globo', 'Dec 8-10 are no longer planned away as before; re-point this spec');
+	await openOn(page, '2026-12-14');
+	await seedLog(page, [
+		// why: Wed Dec 9 (5 x 800 m, hard, Running paths) saved is the cell whose label broke at 1440 with three marks
+		{ id: '01938a5e-0000-7000-8000-000000000881', kind: 'session', sessionDate: '2026-12-09', rpe: 8, loggedAt: '2026-12-09T17:00:00.000-07:00', deviceId: 'e2e' },
+		// why: one press set on Thu Dec 10 (Globo gym) and no save leaves the day in progress
+		{ id: '01938a5e-0000-7000-8000-000000000882', sessionId: 'evo5-w02-thu', sessionDate: '2026-12-10', blockIndex: 1, prescriptionIndex: 0, setIndex: 0, movement: 'shoulder_press', load: 90, reps: 5, loggedAt: '2026-12-10T17:00:00.000-07:00', deviceId: 'e2e' },
+		{ id: '01938a5e-0000-7000-8000-000000000883', kind: 'away', from: '2026-12-16', to: '2026-12-18', place: 'hotel', loggedAt: '2026-12-14T08:00:00.000-07:00', deviceId: 'e2e' },
+		{ id: '01938a5e-0000-7000-8000-000000000884', kind: 'timeOff', from: '2026-12-17', to: '2026-12-17', reason: 'sick', loggedAt: '2026-12-14T08:05:00.000-07:00', deviceId: 'e2e' }
+	]);
+	await openOn(page, '2026-12-14');
+
+	const covered: [day: string, state: string, place: string][] = [
+		['Tue Dec 8', 'open', equipment.outdoor.name],
+		['Wed Dec 9', 'done', equipment.outdoor.name],
+		['Thu Dec 10', 'partial', equipment.globo.name],
+		['Thu Dec 17', 'off', equipment.hotel.name]
+	];
+	for (const [day, state, place] of covered) {
+		await expect(markIn(page, day, state), day).toHaveCount(1);
+		await expect(markIn(page, day, 'away'), day).toHaveCount(0);
+		await expect(cellOf(page, day), day).toHaveAccessibleName(new RegExp(`away at ${place}`));
+	}
+	await expect(markIn(page, 'Wed Dec 9', 'hard')).toHaveCount(1);
+	await expect(cellOf(page, 'Wed Dec 9').locator('[data-mark]')).toHaveCount(2);
+
+	for (const day of ['Wed Dec 16', 'Fri Dec 18']) {
+		await expect(markIn(page, day, 'away'), day).toHaveCount(1);
+		await expect(markIn(page, day, 'away'), day).toHaveAccessibleName(/Hotel gym/);
+	}
+	await expect(awayKey(page)).toHaveCount(1);
+});
+
+test('claim 2 on desktop (amended): once every away day carries a state mark the grid draws no away mark and the key drops Away (rules out the key listing Away for a mark it no longer draws)', async ({ page }) => {
+	// why: the day after the last coach-planned away day, every one of them is past and not logged
+	await openOn(page, shiftDays(lastPlannedAway, 1));
+	await expect(cellOf(page, cellDate(lastPlannedAway))).toHaveAccessibleName(/away at /);
+	await expect(grid(page).locator('[data-mark="away"]')).toHaveCount(0);
+	await expect(awayKey(page)).toHaveCount(0);
+	await expect(keyWords(page).filter({ hasText: /^Hard$/ })).toHaveCount(1);
 });
