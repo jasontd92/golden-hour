@@ -30,7 +30,9 @@ const localRecords = (page: Page) =>
 	page.evaluate(
 		() =>
 			new Promise<Stored[]>((resolve, reject) => {
-				const open = indexedDB.open('golden-hour-log');
+				// why: the app now opens its store on first use, so this read can come first; open at the app's version and make the store as the app would (seed-log.ts), never a store-less database that hangs this read and the app's own open
+				const open = indexedDB.open('golden-hour-log', 1);
+				open.onupgradeneeded = () => open.result.createObjectStore('records', { keyPath: 'id' }).createIndex('pending', 'pending');
 				open.onerror = () => reject(open.error);
 				open.onsuccess = () => {
 					const all = open.result.transaction('records').objectStore('records').getAll();
@@ -92,4 +94,16 @@ test('a set and a session another device pushed are pulled into this device once
 
 	await page.goto('/');
 	await expect(page.getByRole('link', { name: 'Review', exact: true })).toHaveAttribute('href', `/log/${day.date}`);
+});
+
+// why: the sync client and the local store now load on first use, not with the first screen; every other spec saves the token mid-test, so none proves the pull still runs when the app is simply opened with a token already saved
+test('a device that already holds a token pulls on a fresh open: a session another device pushed reads Review on Today without visiting Sync (rules out the lazily loaded sync client never starting at launch)', async ({ page, request }) => {
+	const session = { kind: 'session', id: v7(), sessionId: day.id, sessionDate: day.date, rpe: 6, loggedAt: `${day.date}T17:30:00.000-07:00`, deviceId: 'other-device', revision: 1 };
+	const pushed = await request.post('/api/sync', { headers: { authorization: `Bearer ${e2eSyncToken}` }, data: { records: [session] } });
+	expect(pushed.status()).toBe(200);
+
+	await page.addInitScript((token) => localStorage.setItem('golden-hour.sync-token', token), e2eSyncToken);
+	await openOn(page, day.date);
+	await expect(page.getByRole('link', { name: 'Review', exact: true })).toHaveAttribute('href', `/log/${day.date}`);
+	await expect.poll(async () => (await localRecords(page)).filter((r) => r.id === session.id).map((r) => r.pending)).toEqual([0]);
 });
