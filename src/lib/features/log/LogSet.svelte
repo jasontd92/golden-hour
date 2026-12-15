@@ -230,7 +230,7 @@
 										oninput={typeScore}
 									/>
 								</label>
-								{#if flow.scoreInvalid}<p class="hint" id="score-hint">{field.hint}</p>{/if}
+								{#if flow.scoreInvalid}<p class="hint" id="score-hint">{field.hint}</p>{:else if flow.scored.type === 'rounds_reps' && /^\d+$/.test(flow.score.trim())}<p class="hint">Add +reps for a part round</p>{/if}
 								{#if session.tests?.length === 1 && last[0] && !flow.capped}<p class="hint last">Last {last[0].score} · {ago(last[0].date, today)}</p>{/if}
 								{#if flow.canCap}<Button variant="quiet" aria-pressed={flow.capped} onclick={() => flow.toggleCap()}>{flow.capped ? 'Finished' : 'Hit the cap'}</Button>{/if}
 								{@render splitFields()}

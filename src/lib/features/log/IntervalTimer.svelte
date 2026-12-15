@@ -108,7 +108,7 @@
 		</div>
 		<div class="actions">
 			{#if !at.finished && counting}
-				<Button variant="primary" disabled={at.index === -1} onclick={roundDone}>{lastRound ? 'Stop' : 'Round done'}</Button>
+				<span class="round-tap"><Button variant="primary" disabled={at.index === -1} onclick={roundDone}>{lastRound ? 'Stop' : 'Round done'}</Button></span>
 				<span class="undo">{#if rounds > 0}<Button variant="quiet" onclick={undoRound}>Undo round</Button>{/if}</span>
 			{:else if !at.finished && at.phase?.open}
 				<Button variant="primary" onclick={mark}>{next ? 'Next' : 'Stop'}</Button>
@@ -190,6 +190,17 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-1);
+	}
+
+	/* why: the round tap is hit mid-workout with sweaty hands and no look, so it is the tallest target on the step */
+	.round-tap {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.round-tap :global(.button) {
+		min-height: 88px;
+		font-size: var(--type-title-3);
 	}
 
 	.undo {
