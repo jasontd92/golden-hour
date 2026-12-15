@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import { clock, countsRounds, roundSplits, timerAt, timerPhases, type TimedPrescription, type TimerRun } from '#lib/domain/interval-timer.ts';
 	import { unlockAudio } from '#lib/ui/beep.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -12,8 +12,9 @@
 		prescription,
 		runKey,
 		notes,
-		onfinish
-	}: { prescription: TimedPrescription; runKey: string; notes?: string; onfinish?: (seconds: number) => void } = $props();
+		onfinish,
+		resting
+	}: { prescription: TimedPrescription; runKey: string; notes?: string; onfinish?: (seconds: number) => void; resting?: Snippet<[number]> } = $props();
 
 	const phases = $derived(timerPhases(prescription));
 	let run = $state<TimerRun | undefined>(untrack(() => savedRun(runKey)));
@@ -102,6 +103,7 @@
 						{#if phase.round && phase.rounds}<span class="num">{phase.round}/{phase.rounds}</span>{/if}
 					</div>
 					{#if next && (next.kind === 'rest' || next.movement)}<div class="next">Next {next.kind === 'rest' ? 'rest' : phaseName(next)}</div>{/if}
+					{#if phase.kind === 'rest' && phase.round && resting}{@render resting(phase.round)}{/if}
 				{/if}
 			{/if}
 			<Button variant="quiet" onclick={() => keep(undefined)}>Reset</Button>

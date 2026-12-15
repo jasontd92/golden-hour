@@ -1,4 +1,4 @@
-import type { DayLog } from '#lib/domain/log.ts';
+import { stationTotal, type DayLog } from '#lib/domain/log.ts';
 import { isContingency, prescriptionRest, saysRestOrAlternation, type Block, type PercentSet, type Prescription } from '#lib/domain/plan.ts';
 import { formatScore } from '#lib/domain/score.ts';
 import { wendlerSet } from '#lib/domain/strength.ts';
@@ -114,7 +114,9 @@ export function loggedText(line: Line, blockIndex: number, log: DayLog): string 
 	if (setIndexes.length === 0) {
 		const scores = [...(log.session?.score ? [log.session.score] : []), ...(log.session?.otherScores ?? [])];
 		const score = scores.find((s) => s.blockIndex === blockIndex && s.prescriptionIndex === prescriptionIndex);
-		return score ? `✓ ${formatScore(score.value, score.type)}` : undefined;
+		if (score) return `✓ ${formatScore(score.value, score.type)}`;
+		const stations = log.session?.stationReps;
+		return stations && stations.blockIndex === blockIndex && stations.prescriptionIndex === prescriptionIndex ? `✓ ${stationTotal(stations)} reps` : undefined;
 	}
 	const here = log.sets.findLast((r) => r.blockIndex === blockIndex && r.prescriptionIndex === prescriptionIndex);
 	if (enterLoad) {

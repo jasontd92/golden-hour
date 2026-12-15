@@ -7,7 +7,8 @@
 	import Button from '#lib/ui/Button.svelte';
 	import Mark from '#lib/ui/Mark.svelte';
 	import Segmented from '#lib/ui/Segmented.svelte';
-	import { clock, isTimed } from '#lib/domain/interval-timer.ts';
+	import { clock, countsRounds, isTimed, roundSplits } from '#lib/domain/interval-timer.ts';
+	import { stationTotal, type RoundTimes } from '#lib/domain/log.ts';
 	import { ago, type LastScore } from '#lib/domain/last-score.ts';
 	import IntervalTimer from './IntervalTimer.svelte';
 	import { savedRun } from './timer-run.ts';
@@ -18,7 +19,7 @@
 	import { LogFlow, sessionStepLabel } from './flow.svelte.ts';
 	import { localLog } from './local.ts';
 	import { formatRest, rememberedRest, rememberRest } from './rest.ts';
-	import { clockDigits, durationDigits, durationText, paceText, rpeScale, runLines, scoredName, scoreField, scoreText, splitsText } from './session-step.ts';
+	import { clockDigits, durationDigits, durationText, paceText, readStationReps, rpeScale, runLines, scoredName, scoreField, scoreText, splitsText } from './session-step.ts';
 	import { canSkip, offTarget, repRange, stepTitle } from './steps.ts';
 
 	let { session, last = [], today }: { session: PlanSession; last?: LastScore[]; today: string } = $props();
@@ -33,6 +34,12 @@
 				saved: () => {
 					persistLocalLog();
 					requestSync();
+				},
+				roundTimes: (): RoundTimes | undefined => {
+					const t = timed;
+					const run = t && countsRounds(t.p) ? savedRun(t.key) : undefined;
+					const seconds = run ? roundSplits(run) : [];
+					return t && seconds.length > 0 ? { blockIndex: t.b, prescriptionIndex: t.i, seconds } : undefined;
 				}
 			})
 	);
@@ -81,11 +88,17 @@
 	});
 	// why: DESIGN.md §7, a disabled primary says why when the reason is not obvious
 	const sessionWhy = $derived(
-		flow.scoreInvalid || flow.otherScoresInvalid ? 'Fix the score' : flow.distanceInvalid ? 'Fix the distance' : flow.durationInvalid ? 'Fix the duration' : flow.splitsInvalid ? 'Fix the splits' : flow.sessionRpe === undefined ? 'Pick an RPE' : undefined
+		flow.scoreInvalid || flow.otherScoresInvalid ? 'Fix the score' : flow.distanceInvalid ? 'Fix the distance' : flow.durationInvalid ? 'Fix the duration' : flow.splitsInvalid ? 'Fix the splits' : flow.stationsInvalid ? 'Fix the reps' : flow.sessionRpe === undefined ? 'Pick an RPE' : undefined
 	);
 	const pace = $derived.by(() => {
 		const run = flow.run;
 		return run && run !== 'invalid' ? paceText(run) : undefined;
+	});
+	// why: the running total of a stations workout (Fight Gone Bad) is its score, shown as the reps are typed
+	const stationSum = $derived.by(() => {
+		const grid = flow.stations;
+		const reps = grid ? readStationReps(flow.stationTexts, grid) : undefined;
+		return reps && reps !== 'invalid' ? stationTotal(reps) : undefined;
 	});
 	const setWhy = $derived(flow.loadMissing ? 'Enter a weight' : undefined);
 
@@ -161,6 +174,14 @@
 							<span>{flow.splitLabels.length === 1 ? flow.splitLabels[0] : 'Splits'}</span>&nbsp;{#each splitsText(saved.splits) as time, i (i)}{#if i > 0}&nbsp;·&nbsp;{/if}<span class="num">{time || '–'}</span>{/each}
 						</div>
 					{/if}
+					{#if saved.roundTimes}
+						<div class="estimate" data-testid="round-times-summary">
+							<span>Rounds</span>&nbsp;{#each saved.roundTimes.seconds as time, i (i)}{#if i > 0}&nbsp;·&nbsp;{/if}<span class="num">{clock(time)}</span>{/each}
+						</div>
+					{/if}
+					{#if saved.stationReps}
+						<div class="estimate" data-testid="station-summary">Total <span class="num">{stationTotal(saved.stationReps)}</span> reps</div>
+					{/if}
 					{#if saved.run}
 						<div class="estimate run-summary" data-testid="run-summary">
 							{#if saved.run.distanceMi !== undefined}<span class="num">{saved.run.distanceMi}</span>&nbsp;mi{/if}{#if saved.run.distanceMi !== undefined && saved.run.seconds !== undefined}&nbsp;·&nbsp;{/if}{#if saved.run.seconds !== undefined}<span class="num">{durationText(saved.run.seconds)}</span>{/if}{#if savedPace}&nbsp;·&nbsp;<span class="num">{savedPace}</span>&nbsp;min/mi{/if}
@@ -169,7 +190,7 @@
 				</div>
 			{:else}
 				{#if showTimer && timed}
-					<IntervalTimer prescription={timed.p} runKey={timed.key} notes={session.blocks[timed.b]?.notes} onfinish={timerFinished} />
+					<IntervalTimer prescription={timed.p} runKey={timed.key} notes={session.blocks[timed.b]?.notes} onfinish={timerFinished} resting={flow.stations && timed.b === flow.stations.blockIndex && timed.i === flow.stations.prescriptionIndex ? restReps : undefined} />
 				{:else if timed && timerDone}
 					<Button variant="quiet" onclick={() => (timerOpen = true)}>Timer</Button>
 				{/if}
@@ -237,6 +258,13 @@
 							</div>
 						{:else}
 							{@render splitFields()}
+						{/if}
+						{#if flow.stations}
+							<fieldset class="station-grid" data-testid="station-reps">
+								<legend>Reps per station</legend>
+								{@render stationRows(flow.stations.stations.length, Array.from({ length: flow.stations.rounds }, (_, r) => r))}
+								<p class="station-total" aria-live="polite">{#if stationSum !== undefined}Total <span class="num">{stationSum}</span> reps{/if}</p>
+							</fieldset>
 						{/if}
 						{#each flow.others as other, i (`${other.blockIndex}:${other.prescriptionIndex}`)}
 							{@const field = scoreField[other.type]}
@@ -385,6 +413,41 @@
 	{/if}
 </div>
 
+
+{#snippet stationRows(count: number, rounds: number[])}
+{@const grid = flow.stations}
+{#if grid}
+	<div class="stations" style:--stations={count}>
+		<span aria-hidden="true"></span>
+		{#each grid.stations as name, i (i)}<span class="station-name" aria-hidden="true">{name}</span>{/each}
+		{#each rounds as r (r)}
+			<span class="round-no num" aria-hidden="true">{r + 1}</span>
+			{#each grid.stations as name, i (i)}
+				<input
+					class="num"
+					type="text"
+					inputmode="numeric"
+					autocomplete="off"
+					placeholder="–"
+					aria-label="{name}, round {r + 1}, reps"
+					bind:value={flow.stationTexts[r]![i]}
+					aria-invalid={flow.stationInvalid(r, i)}
+					aria-describedby={flow.stationInvalid(r, i) ? 'save-why' : undefined}
+				/>
+			{/each}
+		{/each}
+	</div>
+{/if}
+{/snippet}
+
+{#snippet restReps(round: number)}
+{#if flow.stations}
+	<fieldset class="station-grid rest-reps" data-testid="rest-reps">
+		<legend>Round {round} reps</legend>
+		{@render stationRows(flow.stations.stations.length, [round - 1])}
+	</fieldset>
+{/if}
+{/snippet}
 
 {#snippet splitFields()}
 {#if flow.splitLabels.length > 0}
@@ -647,6 +710,62 @@
 		margin: 0;
 		padding: 0;
 		border: 0;
+	}
+
+	.station-grid {
+		width: 100%;
+		max-width: 400px;
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+
+	.station-grid legend {
+		width: 100%;
+		margin-bottom: var(--space-2);
+		padding: 0;
+		text-align: center;
+		font-size: var(--type-caption);
+		color: var(--text-muted);
+	}
+
+	.stations {
+		display: grid;
+		grid-template-columns: var(--space-4) repeat(var(--stations), minmax(0, 1fr));
+		gap: var(--space-2);
+		align-items: center;
+	}
+
+	.station-name,
+	.round-no {
+		font-size: var(--type-caption);
+		color: var(--text-muted);
+		text-align: center;
+		line-height: 1.2;
+	}
+
+	.stations input {
+		width: 100%;
+		min-height: 44px;
+		padding: 0;
+		text-align: center;
+		font-size: var(--type-input);
+		background: var(--bg-glass);
+		border: 1px solid var(--border-glass);
+		border-radius: var(--radius-md);
+		color: var(--text-primary);
+	}
+
+	.stations input[aria-invalid='true'] {
+		border-color: var(--attention);
+	}
+
+	.station-total {
+		margin: var(--space-2) 0 0;
+		min-height: 1lh;
+		text-align: center;
+		font-size: var(--type-secondary);
+		color: var(--text-muted);
 	}
 
 	.splits legend {

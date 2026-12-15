@@ -1,8 +1,8 @@
-import type { LogRecord, RunLog, SessionRecord, SessionScore } from '#lib/domain/log.ts';
+import type { LogRecord, RoundTimes, RunLog, SessionRecord, SessionScore } from '#lib/domain/log.ts';
 import type { PlanSession, SessionId } from '#lib/domain/plan.ts';
 import { newLogEntry, newSessionLog } from './entry.ts';
 import { wallClock, type Rest } from './rest.ts';
-import { asksForRun, durationText, readDistance, readDuration, hasCap, readRun, readScore, readSplit, readSplits, scoredPrescriptions, scoreText, splitsFor, splitsText, type ScoredPrescription } from './session-step.ts';
+import { asksForRun, emptyStationTexts, readStationRep, readStationReps, stationGrid, stationTexts, type StationGrid, durationText, readDistance, readDuration, hasCap, readRun, readScore, readSplit, readSplits, scoredPrescriptions, scoreText, splitsFor, splitsText, type ScoredPrescription } from './session-step.ts';
 import { canSkip, loggedAt, logSteps, nextLabel, passedOver, type LogStep } from './steps.ts';
 import type { LogStore } from './store.ts';
 
@@ -13,6 +13,8 @@ export interface FlowDeps {
 	keepRest: (rest: Rest | undefined) => void;
 	saved: () => void;
 	now?: () => Date;
+	// why: the round times tapped on the timer, read when the session is saved
+	roundTimes?: () => RoundTimes | undefined;
 }
 
 const emptyBar = 45;
@@ -33,6 +35,7 @@ export class LogFlow {
 	distance = $state('');
 	duration = $state('');
 	splits = $state<string[]>([]);
+	stationTexts = $state<string[][]>([]);
 	savedSession = $state<SessionRecord | undefined>();
 	ready = $state(false);
 	readonly sessionDate: string;
@@ -46,6 +49,7 @@ export class LogFlow {
 	othersCapped = $state<boolean[]>([]);
 	readonly asksForRun: boolean;
 	readonly splitLabels: string[];
+	readonly stations: StationGrid | undefined;
 	capped = $state(false);
 	readonly #deps: FlowDeps;
 	#busy = false;
@@ -65,6 +69,8 @@ export class LogFlow {
 		this.asksForRun = asksForRun(session);
 		this.splitLabels = splitsFor(session);
 		this.splits = this.splitLabels.map(() => '');
+		this.stations = stationGrid(session);
+		this.stationTexts = emptyStationTexts(this.stations);
 		this.#deps = deps;
 		this.#show(0);
 	}
@@ -145,6 +151,14 @@ export class LogFlow {
 		return readSplit(this.splits[index] ?? '') === 'invalid';
 	}
 
+	stationInvalid(round: number, station: number): boolean {
+		return readStationRep(this.stationTexts[round]?.[station] ?? '') === 'invalid';
+	}
+
+	get stationsInvalid(): boolean {
+		return this.stations !== undefined && readStationReps(this.stationTexts, this.stations) === 'invalid';
+	}
+
 	get splitsInvalid(): boolean {
 		return readSplits(this.splits) === 'invalid';
 	}
@@ -172,6 +186,7 @@ export class LogFlow {
 		this.distance = '';
 		this.duration = '';
 		this.splits = this.splitLabels.map(() => '');
+		this.stationTexts = emptyStationTexts(this.stations);
 	}
 
 	#showSession(existing = this.#existing): void {
@@ -188,6 +203,7 @@ export class LogFlow {
 		this.distance = existing?.run?.distanceMi === undefined ? '' : String(existing.run.distanceMi);
 		this.duration = existing?.run?.seconds === undefined ? '' : durationText(existing.run.seconds);
 		this.splits = this.splitLabels.map((_, i) => (existing?.splits ? (splitsText(existing.splits)[i] ?? '') : ''));
+		this.stationTexts = stationTexts(this.stations, existing?.stationReps);
 		this.note = existing?.note ?? '';
 	}
 
@@ -300,8 +316,10 @@ export class LogFlow {
 		const rpe = this.sessionRpe;
 		const run = this.run;
 		const splits = this.splitLabels.length > 0 ? readSplits(this.splits) : undefined;
-		if (this.savedSession || score === 'invalid' || run === 'invalid' || splits === 'invalid' || this.otherScoresInvalid || rpe === undefined) return;
+		const stationReps = this.stations ? readStationReps(this.stationTexts, this.stations) : undefined;
+		if (this.savedSession || score === 'invalid' || run === 'invalid' || splits === 'invalid' || stationReps === 'invalid' || this.otherScoresInvalid || rpe === undefined) return;
 		const otherScores = this.#otherScores();
+		const roundTimes = this.#deps.roundTimes?.();
 		await this.#guarded(async () => {
 			const note = this.note.trim();
 			const sessionLog = newSessionLog(
@@ -313,6 +331,8 @@ export class LogFlow {
 					...(otherScores.length > 0 ? { otherScores } : {}),
 					...(run ? { run } : {}),
 					...(splits ? { splits } : {}),
+					...(roundTimes ? { roundTimes } : {}),
+					...(stationReps ? { stationReps } : {}),
 					...(note ? { note } : {})
 				},
 				this.#deps.deviceId(),
