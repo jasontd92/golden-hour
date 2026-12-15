@@ -140,7 +140,8 @@ test.describe('the Session step timer runs the timed block hands-free', () => {
 		await expect(timerBox(page)).not.toContainText('8/8');
 	});
 
-	test(`AMRAP ${amrapMinutes} (${amrapOnly.date}): one ${amrapMinutes}:00 countdown with no round counter (rules out per-minute phases)`, async ({ page }) => {
+	// why: renamed for the metcon timer: an AMRAP now counts the athlete's rounds (metcon-timer.e2e.ts); what this rules out is a k/N phase counter
+	test(`AMRAP ${amrapMinutes} (${amrapOnly.date}): one ${amrapMinutes}:00 countdown with no k/N phase counter (rules out per-minute phases)`, async ({ page }) => {
 		await sessionStep(page, amrapOnly.date);
 		await startTimer(page);
 		await page.clock.runFor(seconds(10));
@@ -154,13 +155,18 @@ test.describe('the Session step timer runs the timed block hands-free', () => {
 		await finishedAndReopened(page);
 	});
 
+	// why: re-prescribed for the metcon timer: a 3-round for time counts rounds, so its button reads Round done (not Stop) until the last round; the Whiteboard names the block the timer runs
 	test('Jan 4 (EMOM 8, then 3 rounds for time): the timer is the scored for-time block, not the first EMOM (rules out always the first timed prescription)', async ({ page }) => {
 		await sessionStep(page, '2027-01-04');
 		await startTimer(page);
 		await page.clock.runFor(seconds(10 + 30));
 		await expect(shown(page)).toHaveText('0:30');
 		await expect(timerBox(page)).not.toContainText(/\/8/);
-		await expect(timerBox(page).getByRole('button', { name: 'Stop', exact: true })).toBeVisible();
+		await expect(timerBox(page).getByRole('button', { name: 'Round done', exact: true })).toBeVisible();
+		await expect(timerBox(page).getByRole('img', { name: '0 of 3 rounds done' })).toBeVisible();
+		const board = page.getByRole('region', { name: 'Whiteboard' });
+		await expect(board).toContainText('3 rounds for time');
+		await expect(board).not.toContainText('EMOM');
 	});
 });
 
