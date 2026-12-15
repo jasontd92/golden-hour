@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { movementIds, type MovementId } from './movements.ts';
+import { placeFacts } from './places.ts';
 import { Location, type PlanSession, type Prescription } from './plan.ts';
 
 export interface Equipment {
@@ -28,22 +29,19 @@ const all = (excluded: MovementId[]) => new Set(movementIds.filter((m) => !exclu
 
 export const equipment: Record<Location, Equipment> = {
 	home: {
-		name: 'Home',
-		summary: 'Barbell and rack, dumbbells to 80 lb, rings, box, vest, assault bike, treadmill. No flat bench (floor press instead), rower, kettlebells or overhead room.',
+		...placeFacts.home,
 		movements: all(['row', 'ski', 'kb_swing', 'wall_ball', 'sled', 'sandbag', 'double_under', 'muscle_up', 'rope_climb']),
 		sometimes: new Set(),
 		barbell: true
 	},
 	rec: {
-		name: 'Rec center',
-		summary: 'Full gym with rowers and an indoor track.',
+		...placeFacts.rec,
 		movements: all(['sled', 'ski']),
 		sometimes: new Set(['ski', 'sled']),
 		barbell: true
 	},
 	globo: {
-		name: 'Globo gym',
-		summary: 'Commercial gym: squat racks, barbells, dumbbells, benches, cardio machines, a pull-up station. Rarely a CrossFit area.',
+		...placeFacts.globo,
 		movements: new Set<MovementId>([
 			'back_squat',
 			'front_squat',
@@ -70,16 +68,14 @@ export const equipment: Record<Location, Equipment> = {
 		barbell: true
 	},
 	hotel: {
-		name: 'Hotel gym',
-		summary: 'Light to moderate dumbbells (to 50 lb), a bench and a treadmill. Sometimes a pull-up bar.',
+		...placeFacts.hotel,
 		movements: new Set<MovementId>(['run', ...dumbbell, ...bodyweight]),
 		sometimes: new Set(['pull_up', 'chest_to_bar', 'toes_to_bar', 'knees_to_elbow', 'bike']),
 		barbell: false,
 		maxLoadLb: 50
 	},
 	outdoor: {
-		name: 'Running paths',
-		summary: 'Roads, paths or trails. No equipment.',
+		...placeFacts.outdoor,
 		movements: new Set<MovementId>(['run', ...bodyweight]),
 		sometimes: new Set(),
 		barbell: false,

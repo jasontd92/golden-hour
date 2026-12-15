@@ -1,10 +1,13 @@
 import { untrack } from 'svelte';
-import { dayLog, type DayLog, type LogRecord, type SessionRecord } from '#lib/domain/log.ts';
+import type { LogRecord, SessionRecord } from '#lib/domain/log.ts';
+import { dayLog, type DayLog } from '#lib/domain/records.ts';
 import { activitiesOn, dayState, type Activity, type ActivityRecord, type DayRecords, type DayState, type TimeOff, type TimeOffRecord } from '#lib/domain/time-off.ts';
 import type { PlanSession } from '#lib/domain/plan.ts';
-import type { TimeOffChange } from './store.ts';
+import type { Away, AwayRecord } from '#lib/domain/away.ts';
+import { awayOn, whereabouts, type Whereabouts } from '#lib/domain/where.ts';
+import type { AwayChange, TimeOffChange } from './store.ts';
 import { deviceId, saveSyncToken, syncToken } from './device.ts';
-import { startSyncLoop, type SyncLoop } from './effects.ts';
+import type { SyncLoop } from './effects.ts';
 import type { LogFlow } from './flow.svelte.ts';
 import { localLog } from './local.ts';
 import { timerAt, type Phase, type TimerRun } from '#lib/domain/interval-timer.ts';
@@ -12,7 +15,8 @@ import { lastBefore, type LastScore, type PlanLastScores } from '#lib/domain/las
 import { formatScore } from '#lib/domain/score.ts';
 import { beep } from '#lib/ui/beep.ts';
 import { restLeftSeconds } from './rest.ts';
-import { httpPuller, httpTransport, pullRecords } from './sync.ts';
+// why: the sync client parses every record kind, so it loads after the first screen, not with it (scripts/budgets.ts)
+const syncClient = () => Promise.all([import('./sync.ts'), import('./effects.ts')]);
 
 let online = $state(true);
 let pending = $state(0);
@@ -20,7 +24,7 @@ let hasToken = $state(false);
 let rejected = $state(false);
 let loop: SyncLoop | undefined;
 let records = $state.raw<readonly (LogRecord | SessionRecord)[]>([]);
-let days = $state.raw<DayRecords>({ timeOff: [], activities: [] });
+let days = $state.raw<DayRecords>({ timeOff: [], activities: [], away: [] });
 let loaded = $state(false);
 let refreshRecords: () => void = () => undefined;
 
@@ -39,6 +43,12 @@ export const loggedSessions = {
 	},
 	activities(date: string): ActivityRecord[] {
 		return activitiesOn(days.activities, date);
+	},
+	where(date: string, session: Pick<PlanSession, 'location'> | undefined): Whereabouts | undefined {
+		return whereabouts(days.away, date, session);
+	},
+	awayRecord(date: string): AwayRecord | undefined {
+		return awayOn(days.away, date);
 	},
 	lastScores(session: PlanSession, scores: PlanLastScores): LastScore[] {
 		const scoreOn = (date: string) => {
@@ -78,6 +88,15 @@ export const dayRecords = {
 		const saved = await (await localLog()).saveActivity(activity);
 		changed();
 		return saved;
+	},
+	async addAway(away: Away): Promise<AwayRecord> {
+		const saved = await (await localLog()).saveAway(away);
+		changed();
+		return saved;
+	},
+	async changeAway(id: string, change: AwayChange): Promise<void> {
+		await (await localLog()).changeAway(id, change);
+		changed();
 	},
 	async changeTimeOff(id: string, change: TimeOffChange): Promise<void> {
 		await (await localLog()).changeTimeOff(id, change);
@@ -145,8 +164,8 @@ async function countPending(): Promise<void> {
 function pullFromServer(): void {
 	const token = syncToken();
 	if (!token || !navigator.onLine) return;
-	void localLog()
-		.then((store) => pullRecords(store, httpPuller(token)))
+	void Promise.all([localLog(), syncClient()])
+		.then(([store, [{ pullRecords, httpPuller }]]) => pullRecords(store, httpPuller(token)))
 		.then((merged) => {
 			if (merged > 0) refreshRecords();
 		})
@@ -181,7 +200,7 @@ export function keepSyncing(): void {
 		window.addEventListener('offline', connectivity);
 		document.addEventListener('visibilitychange', pullWhenShown);
 		pullWhenShown();
-		void localLog().then((store) => {
+		void Promise.all([localLog(), syncClient()]).then(([store, [{ httpTransport }, { startSyncLoop }]]) => {
 			if (stopped) return;
 			loop = startSyncLoop(
 				store,

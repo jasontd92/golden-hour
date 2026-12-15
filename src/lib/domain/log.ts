@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { ScoreType } from './history.ts';
 import { MovementId } from './movements.ts';
 import { SessionId } from './plan.ts';
+import { AwayRecord } from './away.ts';
 import { ActivityRecord, TimeOffRecord } from './time-off.ts';
 
 const index = z.int().nonnegative();
@@ -89,44 +90,13 @@ export type SessionRecord = z.infer<typeof SessionRecord>;
 export const SyncRecord = z.union([LogRecord, SessionRecord]);
 export type SyncRecord = z.infer<typeof SyncRecord>;
 
-export const AnyRecord = z.union([LogRecord, SessionRecord, TimeOffRecord, ActivityRecord]);
+export const AnyRecord = z.union([LogRecord, SessionRecord, TimeOffRecord, ActivityRecord, AwayRecord]);
 export type AnyRecord = z.infer<typeof AnyRecord>;
 
-const hasKind = (record: AnyRecord, kind: string) => 'kind' in record && record.kind === kind;
-export const isSessionRecord = (record: AnyRecord): record is SessionRecord => hasKind(record, 'session');
-export const isTimeOffRecord = (record: AnyRecord): record is TimeOffRecord => hasKind(record, 'timeOff');
-export const isActivityRecord = (record: AnyRecord): record is ActivityRecord => hasKind(record, 'activity');
-export const isSetRecord = (record: AnyRecord): record is LogRecord => !('kind' in record);
-
-export type SessionsByDate = ReadonlyMap<string, SessionRecord>;
-
-const byLoggedAt = (a: AnyRecord, b: AnyRecord) => Date.parse(a.loggedAt) - Date.parse(b.loggedAt);
-const preferred = (a: SessionRecord, b: SessionRecord) => Number(!a.deletedAt) - Number(!b.deletedAt) || byLoggedAt(a, b);
-
-export function sessionsByDate(records: readonly AnyRecord[]): SessionsByDate {
-	const byDate = new Map<string, SessionRecord>();
-	for (const record of records.filter(isSessionRecord)) {
-		const kept = byDate.get(record.sessionDate);
-		if (!kept || preferred(record, kept) > 0) byDate.set(record.sessionDate, record);
-	}
-	return byDate;
-}
+export { dayLog, isActivityRecord, isAwayRecord, isSessionRecord, isSetRecord, isTimeOffRecord, sessionsByDate, type DayLog, type SessionsByDate } from './records.ts';
 
 export const replaceSession = (existing: SessionRecord | undefined, next: SessionLog): SessionRecord =>
 	SessionRecord.parse({ ...next, ...(existing ? { id: existing.id, revision: existing.revision + 1 } : { revision: 1 }) });
-
-export interface DayLog {
-	sets: LogRecord[];
-	session: SessionRecord | undefined;
-}
-
-export function dayLog(records: readonly SyncRecord[], date: string): DayLog {
-	const session = sessionsByDate(records).get(date);
-	return {
-		sets: records.filter((r): r is LogRecord => isSetRecord(r) && r.sessionDate === date).toSorted(byLoggedAt),
-		session: session?.deletedAt ? undefined : session
-	};
-}
 
 export const syncBatchLimit = 100;
 

@@ -50,6 +50,13 @@
       "when": 1797209534234,
       "tag": "0006_session_other_scores",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1797293310114,
+      "tag": "0007_away",
+      "breakpoints": true
     }
   ]
 }

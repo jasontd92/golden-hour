@@ -3,6 +3,7 @@
 	import { addDays, dateRange, monthDay, weekdayName, weekdayShort } from '#lib/domain/calendar.ts';
 	import { planWeeks, type PlanSession } from '#lib/domain/plan.ts';
 	import { columnNames, planGrid, type GridDay } from '#lib/domain/plan-grid.ts';
+	import { placeName, type Whereabouts } from '#lib/domain/where.ts';
 	import { stateLabel, type DayState, type TimeOffReason } from '#lib/domain/time-off.ts';
 	import { focusDate, pickToday } from '#lib/domain/schedule.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -17,6 +18,7 @@
 		picked,
 		today,
 		stateOf,
+		whereOf,
 		session,
 		actions
 	}: {
@@ -24,6 +26,7 @@
 		picked?: string | undefined;
 		today: string;
 		stateOf: (date: string, session: PlanSession | undefined) => DayState;
+		whereOf?: (date: string, session: PlanSession | undefined) => Whereabouts | undefined;
 		actions: Snippet<[date: string, session: PlanSession | undefined]>;
 		session: Snippet<[session: PlanSession, dayLabel: string, status: string | undefined]>;
 	} = $props();
@@ -54,6 +57,11 @@
 	type CellMark = { kind: MarkKind; reason: TimeOffReason | undefined; word: string };
 
 	const states = $derived(new Map(grid.flatMap((w) => w.days).map((day) => [day.date, stateOf(day.date, day.session)])));
+	const wheres = $derived(new Map(grid.flatMap((w) => w.days).map((day) => [day.date, whereOf?.(day.date, day.session)])));
+	const awayAt = (date: string) => {
+		const where = wheres.get(date);
+		return where && where.place !== 'home' ? where : undefined;
+	};
 
 	function markOf(date: string): CellMark | undefined {
 		const state = states.get(date);
@@ -66,10 +74,11 @@
 	const markId = (mark: CellMark) => `${mark.kind}:${mark.reason ?? ''}`;
 	const key = $derived.by(() => {
 		const hard: CellMark[] = grid.some((w) => w.days.some((d) => d.hard)) ? [{ kind: 'hard', reason: undefined, word: 'Hard' }] : [];
+		const away: CellMark[] = [...wheres.keys()].some((date) => awayAt(date) && !markOf(date)) ? [{ kind: 'away', reason: undefined, word: 'Away' }] : [];
 		const drawn = [...states.keys()].flatMap((date) => markOf(date) ?? []);
 		const order: MarkKind[] = ['done', 'partial', 'open', 'off'];
 		const unique = drawn.filter((mark, i) => drawn.findIndex((m) => markId(m) === markId(mark)) === i);
-		return [...hard, ...unique.toSorted((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind))];
+		return [...hard, ...away, ...unique.toSorted((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind))];
 	});
 
 	function status(date: string): string | undefined {
@@ -80,6 +89,8 @@
 	function dayAria(day: GridDay): string {
 		const parts = [`${weekdayShort(day.date)} ${monthDay(day.date)}`, day.session?.title ?? day.holiday ?? 'Rest'];
 		if (day.hard) parts.push('hard');
+		const away = awayAt(day.date);
+		if (away) parts.push(`away at ${placeName(away.place)}${away.pending ? ', plan not yet updated' : ''}`);
 		if (day.date === today) parts.push('today');
 		const state = status(day.date);
 		if (state) parts.push(state.toLowerCase());
@@ -166,6 +177,8 @@
 					{#each week.days as day, d (day.date)}
 						{@const col = d + 1}
 						{@const mark = markOf(day.date)}
+						<!-- why: a dense cell has room for two marks beside its label; once a day is done or off, its state is what the grid needs, and the pane still names the place -->
+						{@const away = mark ? undefined : awayAt(day.date)}
 						{@const text = keepTogether(day.label ?? day.short ?? '')}
 						{@const [first, rest] = splitFirstWord(text)}
 						{@const muted = !day.test || mark?.kind === 'off'}
@@ -185,8 +198,8 @@
 								<span class="flow">
 									<span class="label"
 										><span class="lead"
-											>{#if day.hard || mark}<span class="marks"
-													>{#if day.hard}<Mark kind="hard" />{/if}{#if mark}<Mark kind={mark.kind} reason={mark.reason} />{/if}</span
+											>{#if day.hard || mark || away}<span class="marks"
+													>{#if away}<Mark kind="away" label="Away: {placeName(away.place)}" />{/if}{#if day.hard}<Mark kind="hard" />{/if}{#if mark}<Mark kind={mark.kind} reason={mark.reason} />{/if}</span
 												>{/if}<span class:muted>{first}</span></span
 										><span class:muted>{rest}</span></span
 									>

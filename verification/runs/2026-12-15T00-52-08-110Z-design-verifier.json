@@ -1,0 +1,10 @@
+{
+	"at": "2026-12-15T00:52:08.110Z",
+	"by": "design-verifier",
+	"result": "pass",
+	"caught": 2,
+	"tokens": 111184,
+	"minutes": 3,
+	"pr": 93,
+	"detail": "PR 93 design check 3/7: H2 planned-away day named no place, M2 Remove had no Undo; fixed in 562700e. H1 pending mark and M3 doc rows go to a ceo-review follow-up; M1 date field recorded."
+}

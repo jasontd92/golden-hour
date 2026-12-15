@@ -7,7 +7,9 @@ import { isHard, servedSession } from './served-plan.ts';
 const pane = (page: Page) => page.getByRole('complementary', { name: 'Selected' });
 const grid = (page: Page) => page.getByRole('grid', { name: 'Weeks and days' });
 const cell = (page: Page, name: RegExp) => grid(page).getByRole('button', { name });
-const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// why: the head coach plans some days away from home (week 2 has Dec 8-10 away), and the key lists Away exactly when the grid draws it
+const awayDrawn = async (page: Page) => ((await grid(page).locator('[data-mark="away"]').count()) > 0 ? ['Away'] : []);
+const escaped =(text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // why: grid cells are named "Mon Dec 7, <title>, …"
 const cellDate = (date: string) =>
 	new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '');
@@ -86,7 +88,7 @@ test('a week 1 or 2 hard day looks the same as a later one, and nothing says sca
 	const weekTwo = new RegExp(`^${cellDate(weekTwoHard.date)}, ${escaped(weekTwoHard.title)}, hard$`);
 	for (const name of [/^Wed Dec 2, 4 x 4 min, hard$/, /^Fri Dec 4, Deadlift \+ Metcon, hard$/, weekTwo]) expect(await dot(name)).toEqual(later);
 	await expect(cell(page, /^Thu Dec 3, /).locator('[data-mark="hard"]')).toHaveCount(0);
-	await expect(page.locator('.key > span')).toHaveText(['Hard']);
+	await expect(page.locator('.key > span')).toHaveText(['Hard', ...(await awayDrawn(page))]);
 	await expect(page.locator('.key [data-mark="hard"]')).toHaveCSS('background-color', 'rgb(245, 181, 74)');
 	await expect(page.locator('.key')).not.toContainText(/scaled/i);
 	await expect(cell(page, /scaled/i)).toHaveCount(0);
@@ -412,7 +414,8 @@ const record = [
 	{ id: '01938a5e-0000-7000-8000-000000000704', kind: 'timeOff', from: '2026-12-08', to: '2026-12-08', reason: 'travel', loggedAt: at('2026-12-08'), deviceId: 'e2e' },
 	{ id: '01938a5e-0000-7000-8000-000000000705', kind: 'session', sessionDate: '2026-12-09', rpe: 8, loggedAt: at('2026-12-09'), deviceId: 'e2e' }
 ];
-const stateMarks = (page: Page, name: RegExp) => cell(page, name).locator('[data-mark]:not([data-mark="hard"])');
+// why: a cell may also carry the away mark, which says where, not how the day went
+const stateMarks = (page: Page, name: RegExp) => cell(page, name).locator('[data-mark]:not([data-mark="hard"]):not([data-mark="away"])');
 
 for (const [width, height, open] of [[1440, 900, true], [1440, 900, false], [1024, 768, true], [1024, 768, false]] as const) {
 	test(`at ${width} with the pane ${open ? 'open' : 'closed'} each past day draws its §4 mark, future days none, and the key lists exactly the marks in use (rules out the Logged swatch, a status word in a cell, or a key entry for a mark not drawn)`, async ({ page }, testInfo) => {
@@ -443,7 +446,7 @@ for (const [width, height, open] of [[1440, 900, true], [1440, 900, false], [102
 		await expect(today).toHaveCSS('box-shadow', /rgb\(47, 216, 198\)/);
 		for (const name of [/^Fri Dec 11, /, /^Sat Dec 12, /, /^Mon Dec 14, /, /^Sat Feb 27, /]) await expect(stateMarks(page, name), String(name)).toHaveCount(0);
 		await expect(grid(page)).not.toContainText(/Done|In progress|Not logged|Sick|Traveling|Logged/);
-		await expect(page.locator('.key > span')).toHaveText(['Hard', 'Done', 'In progress', 'Not logged', 'Sick', 'Traveling']);
+		await expect(page.locator('.key > span')).toHaveText(['Hard', ...(await awayDrawn(page)), 'Done', 'In progress', 'Not logged', 'Sick', 'Traveling']);
 		await expect(page.locator('.key .swatch')).toHaveCount(0);
 		expect(await spilled(page)).toEqual([]);
 		await captureEvidence(page, testInfo, `plan-states-${width}-${open ? 'pane' : 'closed'}`);

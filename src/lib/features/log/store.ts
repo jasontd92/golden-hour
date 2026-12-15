@@ -1,5 +1,6 @@
 import { openDB, type DBSchema } from 'idb';
-import { isActivityRecord, isSetRecord, isTimeOffRecord, LogEntry, LogRecord, replaceSession, SessionLog, SessionRecord, sessionsByDate, type SessionsByDate, AnyRecord } from '#lib/domain/log.ts';
+import { isActivityRecord, isAwayRecord, isSetRecord, isTimeOffRecord, LogEntry, LogRecord, replaceSession, SessionLog, SessionRecord, sessionsByDate, type SessionsByDate, AnyRecord } from '#lib/domain/log.ts';
+import { Away, AwayRecord } from '#lib/domain/away.ts';
 import { Activity, ActivityRecord, TimeOff, TimeOffRecord, type DayRecords } from '#lib/domain/time-off.ts';
 
 interface StoredRecord {
@@ -16,6 +17,8 @@ export type Amendment = Partial<Pick<LogEntry, 'rpe' | 'note'>>;
 
 export type TimeOffChange = Partial<Pick<TimeOff, 'to' | 'gear' | 'note' | 'reason'>>;
 
+export type AwayChange = Partial<Pick<Away, 'to' | 'place'>>;
+
 const isLive = (record: AnyRecord) => !record.deletedAt;
 
 export interface LogStore {
@@ -26,6 +29,8 @@ export interface LogStore {
 	saveTimeOff(timeOff: TimeOff): Promise<TimeOffRecord>;
 	saveActivity(activity: Activity): Promise<ActivityRecord>;
 	changeTimeOff(id: string, change: TimeOffChange): Promise<void>;
+	saveAway(away: Away): Promise<AwayRecord>;
+	changeAway(id: string, change: AwayChange): Promise<void>;
 	days(): Promise<DayRecords>;
 	merge(records: readonly AnyRecord[]): Promise<number>;
 	entries(): Promise<LogRecord[]>;
@@ -83,9 +88,11 @@ export async function openLogStore(name = 'golden-hour-log'): Promise<LogStore> 
 		saveTimeOff: async (timeOff) => add(TimeOffRecord.parse(withoutUndefined({ ...TimeOff.parse(timeOff), revision: 1 }))),
 		saveActivity: async (activity) => add(ActivityRecord.parse(withoutUndefined({ ...Activity.parse(activity), revision: 1 }))),
 		changeTimeOff: (id, change) => revise(id, (record) => ({ ...record, ...change })),
+		saveAway: async (away) => add(AwayRecord.parse({ ...Away.parse(away), revision: 1 })),
+		changeAway: (id, change) => revise(id, (record) => ({ ...record, ...change })),
 		async days() {
 			const live = (await all()).filter(isLive);
-			return { timeOff: live.filter(isTimeOffRecord), activities: live.filter(isActivityRecord) };
+			return { timeOff: live.filter(isTimeOffRecord), activities: live.filter(isActivityRecord), away: live.filter(isAwayRecord) };
 		},
 		async merge(records) {
 			const tx = db.transaction('records', 'readwrite');

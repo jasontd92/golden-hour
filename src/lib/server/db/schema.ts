@@ -71,3 +71,15 @@ export const activities = sqliteTable('activities', {
 	deletedAt: text('deleted_at'),
 	receivedAt: text('received_at').notNull()
 });
+
+export const away = sqliteTable('away', {
+	id: text('id').primaryKey(),
+	fromDate: text('from_date').notNull(),
+	toDate: text('to_date').notNull(),
+	place: text('place').notNull(),
+	loggedAt: text('logged_at').notNull(),
+	deviceId: text('device_id').notNull(),
+	revision: integer('revision').notNull(),
+	deletedAt: text('deleted_at'),
+	receivedAt: text('received_at').notNull()
+});

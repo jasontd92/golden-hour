@@ -1,8 +1,8 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { isActivityRecord, isSessionRecord, isSetRecord, isTimeOffRecord, SyncRequest, type PullResponse, type SyncResponse } from '#lib/domain/log.ts';
+import { isActivityRecord, isAwayRecord, isSessionRecord, isSetRecord, isTimeOffRecord, SyncRequest, type PullResponse, type SyncResponse } from '#lib/domain/log.ts';
 import type { Database } from './db/ready.ts';
 import type { UrlScheme } from './db/url.ts';
-import { allActivities, allTimeOff, dayRecordsReadable, upsertActivities, upsertTimeOff } from './db/day-records.ts';
+import { allActivities, allAway, allTimeOff, dayRecordsReadable, upsertActivities, upsertAway, upsertTimeOff } from './db/day-records.ts';
 import { allLogRecords, logEntriesReadable, upsertLogRecords } from './db/log-entries.ts';
 import { allSessionRecords, sessionLogsReadable, upsertSessionRecords } from './db/session-logs.ts';
 
@@ -54,6 +54,7 @@ export async function handleSync(request: Request, deps: SyncDeps): Promise<Resp
 	await upsertSessionRecords(database.db, records.filter(isSessionRecord), receivedAt);
 	await upsertTimeOff(database.db, records.filter(isTimeOffRecord), receivedAt);
 	await upsertActivities(database.db, records.filter(isActivityRecord), receivedAt);
+	await upsertAway(database.db, records.filter(isAwayRecord), receivedAt);
 	const response: SyncResponse = { accepted: parsed.data.records.map((record) => record.id) };
 	return Response.json(response);
 }
@@ -64,7 +65,7 @@ export async function handlePull(request: Request, deps: SyncDeps): Promise<Resp
 	const database = await deps.database();
 	if (database.status !== 'ready') return failure(503, notReady[database.status]);
 	const { db } = database;
-	const found = await Promise.all([allTimeOff(db), allActivities(db), allSessionRecords(db), allLogRecords(db)]);
+	const found = await Promise.all([allTimeOff(db), allActivities(db), allAway(db), allSessionRecords(db), allLogRecords(db)]);
 	const response: PullResponse = { records: found.flat() };
 	return Response.json(response);
 }

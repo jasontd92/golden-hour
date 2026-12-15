@@ -4,7 +4,7 @@
 
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { gearChoices, gearLabels, timeOffLabels, timeOffReasons, type TimeOffReason, type TimeOffRecord } from '#lib/domain/time-off.ts';
+	import { timeOffLabels, timeOffReasons, type TimeOffReason, type TimeOffRecord } from '#lib/domain/time-off.ts';
 	import { deviceId } from './device.ts';
 	import { dayRecords } from './effects.svelte.ts';
 	import { newActivity, newTimeOff } from './entry.ts';
@@ -100,16 +100,6 @@
 						onchange={(e) => e.currentTarget.value >= saved.from && change({ to: e.currentTarget.value })}
 					/>
 				</label>
-			{/if}
-			{#if saved.reason === 'travel'}
-				<Segmented
-					choices={gearChoices}
-					value={saved.gear}
-					label="What you’ll have"
-					text={(gear) => gearLabels[gear]}
-					stretch
-					onselect={(gear) => change({ gear: saved.gear === gear ? undefined : gear })}
-				/>
 			{/if}
 			<Disclosure>
 				{#snippet summary()}{saved.note ? 'Note' : 'Add a note'}{/snippet}

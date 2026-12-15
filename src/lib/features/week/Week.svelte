@@ -4,6 +4,7 @@
 	import { phaseName } from '#lib/domain/evolution.ts';
 	import { isHardSession, planWeeks, type PlanSession } from '#lib/domain/plan.ts';
 	import { planWeekRange, weekView, weekViewOf } from '#lib/domain/schedule.ts';
+	import { placeName, type Whereabouts } from '#lib/domain/where.ts';
 	import type { DayState } from '#lib/domain/time-off.ts';
 	import Mark, { todayOutline, type MarkKind } from '#lib/ui/Mark.svelte';
 	import Row from '#lib/ui/Row.svelte';
@@ -14,13 +15,15 @@
 		highlighted,
 		today,
 		week,
-		stateOf
+		stateOf,
+		whereOf
 	}: {
 		plan: PlanSession[];
 		highlighted: string;
 		today: string;
 		week?: number | undefined;
 		stateOf?: (date: string, session: PlanSession | undefined) => DayState;
+		whereOf?: (date: string, session: PlanSession | undefined) => Whereabouts | undefined;
 	} = $props();
 
 	const markKinds: Partial<Record<DayState['kind'], MarkKind>> = { done: 'done', inProgress: 'partial', notLogged: 'open', off: 'off' };
@@ -33,6 +36,10 @@
 </script>
 
 {#snippet chevron(path: string)}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={path}></path></svg>{/snippet}
+
+{#snippet awayMark(where: Whereabouts | undefined)}
+	{#if where && where.place !== 'home'}<Mark kind="away" label="Away: {placeName(where.place)}{where.pending ? '; plan not yet updated' : ''}" />{/if}
+{/snippet}
 
 {#snippet stateMark(state: DayState | undefined)}
 	{@const kind = state && markKinds[state.kind]}
@@ -67,12 +74,14 @@
 		{#each view.days as day (day.date)}
 			{@const isCurrent = day.date === highlighted}
 			{@const state = stateOf?.(day.date, day.session)}
+			{@const where = whereOf?.(day.date, day.session)}
 			{#if day.session}
 				{@const session = day.session}
 				<Row tall href={isCurrent ? resolve('/') : resolve('/day/[date]', { date: day.date })} current={isCurrent ? 'date' : undefined}>
 					<span class="day {day.date === today ? todayOutline : ''}" class:current={isCurrent}>{weekdayShort(day.date)}</span>
 					<span class="title" class:current={isCurrent}>{session.title}</span>
 					{#snippet marks()}
+						{@render awayMark(where)}
 						{#if isHardSession(session)}<Mark kind="hard" />{/if}
 						{@render stateMark(state)}
 					{/snippet}
@@ -81,7 +90,7 @@
 				<Row tall muted current={isCurrent ? 'date' : undefined}>
 					<span class="day {day.date === today ? todayOutline : ''}" class:current={isCurrent}>{weekdayShort(day.date)}</span>
 					<span class="title" class:current={isCurrent}>Rest</span>
-					{#snippet marks()}{#if state?.kind === 'off'}{@render stateMark(state)}{/if}{/snippet}
+					{#snippet marks()}{@render awayMark(where)}{#if state?.kind === 'off'}{@render stateMark(state)}{/if}{/snippet}
 				</Row>
 			{/if}
 		{/each}
