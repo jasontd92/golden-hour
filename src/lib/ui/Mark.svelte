@@ -32,19 +32,20 @@
 		kind,
 		reason,
 		label,
-		failed = false
-	}: { kind: MarkKind; reason?: TimeOffReason | undefined; label?: string | undefined; failed?: boolean } = $props();
+		failed = false,
+		pending = false
+	}: { kind: MarkKind; reason?: TimeOffReason | undefined; label?: string | undefined; failed?: boolean; pending?: boolean } = $props();
 
 	const name = $derived(label ?? (kind === 'off' ? (reason ? timeOffLabels[reason] : 'Time off') : labels[kind]));
 </script>
 
-<span class="mark {kind}" class:failed data-mark={kind} role="img" aria-label={name} title={titles[kind]}>
+<span class="mark {kind}" class:failed class:pending data-mark={kind} data-pending={pending || undefined} role="img" aria-label={name} title={titles[kind]}>
 	{#if kind === 'done'}
 		<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
 	{:else if kind === 'off'}
 		<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={offGlyphs[reason ?? 'unavailable']}></path></svg>
 	{:else if kind === 'away'}
-		<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"></path><circle cx="12" cy="10" r="2.2"></circle></svg>
+		<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"></path>{#if !pending}<circle cx="12" cy="10" r="2.2"></circle>{/if}</svg>
 	{:else if kind === 'sync'}
 		<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.5-4.5M4 13a8 8 0 0 0 14.5 4.5"></path><path d="M5 3v4h4M19 21v-4h-4"></path></svg>
 	{/if}
@@ -86,6 +87,12 @@
 	.away,
 	.sync {
 		color: var(--text-muted);
+	}
+
+	/* why: an away day the plan does not reflect yet draws its pin broken, provisional until the coach rewrites it (DESIGN-SYSTEM.md §2) */
+	.away.pending path {
+		stroke-dasharray: 4 3;
+		stroke-linecap: butt;
 	}
 
 	.sync.failed {

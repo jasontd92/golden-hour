@@ -37,8 +37,9 @@
 
 {#snippet chevron(path: string)}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={path}></path></svg>{/snippet}
 
+<!-- why: the pin keeps its own slot, so it lines up down the week whether or not the day is hard (DESIGN.md §1.8) -->
 {#snippet awayMark(where: Whereabouts | undefined)}
-	{#if where && where.place !== 'home'}<Mark kind="away" label="Away: {placeName(where.place)}{where.pending ? '; plan not yet updated' : ''}" />{/if}
+	<span class="slot">{#if where && where.place !== 'home'}<Mark kind="away" pending={where.pending} label="Away: {placeName(where.place)}{where.pending ? ', plan not yet updated' : ''}" />{/if}</span>
 {/snippet}
 
 {#snippet stateMark(state: DayState | undefined)}
@@ -82,7 +83,7 @@
 					<span class="title" class:current={isCurrent}>{session.title}</span>
 					{#snippet marks()}
 						{@render awayMark(where)}
-						{#if isHardSession(session)}<Mark kind="hard" />{/if}
+						<span class="slot dot">{#if isHardSession(session)}<Mark kind="hard" />{/if}</span>
 						{@render stateMark(state)}
 					{/snippet}
 				</Row>
@@ -172,6 +173,10 @@
 		width: 18px;
 		display: inline-flex;
 		justify-content: center;
+	}
+
+	.slot.dot {
+		width: 8px;
 	}
 
 	@media (hover: hover) and (pointer: fine) {
