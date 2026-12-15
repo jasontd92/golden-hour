@@ -1,5 +1,7 @@
-import { chmodSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -48,7 +50,8 @@ describe('claim 7: the pull writes the app’s stays into the coach’s calendar
 			stay('2026-12-16', '2026-12-18', 'rec', '2026-12-14T08:00:00.000-07:00')
 		];
 		const { fetcher, calls } = serving(records);
-		expect(await syncCalendar(file, env, fetcher)).toEqual({ written: true });
+		// why: fixed (oracle): the result now also names every date a live stay covers (home included), which is what the waiting list is built from
+		expect(await syncCalendar(file, env, fetcher)).toEqual({ written: true, covered: ['2026-12-09', '2026-12-10', '2026-12-16', '2026-12-17', '2026-12-18'] });
 		expect(calls).toEqual([{ url: 'https://app.test/api/sync/records', auth: 'Bearer s3cret' }]);
 		expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual({
 			'2026-12-08': ['globo', 'outdoor'],
@@ -124,5 +127,87 @@ describe('claim 7: pnpm head-coach pulls before planning and stops if the pull f
 		expect(existsSync(marker)).toBe(false);
 		expect(existsSync(path.join(out, 'week-03.json'))).toBe(false);
 		expect(readFileSync('head-coach/locations.json', 'utf8')).toBe(committed);
+	});
+});
+
+// why: the waiting list is printed by the CLI itself, so the claim is proved on its output: a copy of the real plan and calendar in a scratch directory, the app served locally, and today fixed at Mon Dec 14
+describe('claim 4: pnpm locations:pull lists as waiting on the coach only days a stay set in the app covers whose planned place does not fit', () => {
+	const repo = path.resolve(import.meta.dirname, '..');
+	const plannedAt = (date: string) => {
+		for (let week = 1; week <= 13; week++) {
+			const sessions = JSON.parse(readFileSync(path.join(repo, 'plan', `week-${String(week).padStart(2, '0')}.json`), 'utf8')) as { date: string; location: string }[];
+			const session = sessions.find((s) => s.date === date);
+			if (session) return session.location;
+		}
+		return undefined;
+	};
+
+	const fixToday = [
+		`const fixed = Date.parse('2026-12-14T12:00:00Z');`,
+		'const Real = Date;',
+		'globalThis.Date = class extends Real { constructor(...a) { if (a.length) super(...a); else super(fixed); } static now() { return fixed; } };',
+		''
+	].join('\n');
+
+	const runPull = async (records: unknown[]): Promise<{ status: number | null; stdout: string; stderr: string; calendar: unknown }> => {
+		const cwd = mkdtempSync(path.join(tmpdir(), 'locations-pull-cli-'));
+		cpSync(path.join(repo, 'plan'), path.join(cwd, 'plan'), { recursive: true });
+		mkdirSync(path.join(cwd, 'head-coach'));
+		writeFileSync(path.join(cwd, 'head-coach', 'locations.json'), committed);
+		const preload = path.join(cwd, 'today.mjs');
+		writeFileSync(preload, fixToday);
+		const server = createServer((req, res) => {
+			res.setHeader('content-type', 'application/json');
+			res.end(JSON.stringify(req.headers.authorization === 'Bearer s3cret' ? { records } : { records: [] }));
+		});
+		await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+		try {
+			const { port } = server.address() as AddressInfo;
+			const child = spawn(process.execPath, ['--import', preload, path.join(repo, 'scripts', 'locations-pull.ts')], {
+				cwd,
+				env: { ...process.env, SYNC_TOKEN: 's3cret', GOLDEN_HOUR_URL: `http://127.0.0.1:${port}` }
+			});
+			let stdout = '';
+			let stderr = '';
+			child.stdout.on('data', (chunk: Buffer) => (stdout += chunk.toString()));
+			child.stderr.on('data', (chunk: Buffer) => (stderr += chunk.toString()));
+			const status = await new Promise<number | null>((done) => child.on('close', done));
+			return { status, stdout, stderr, calendar: JSON.parse(readFileSync(path.join(cwd, 'head-coach', 'locations.json'), 'utf8')) };
+		} finally {
+			server.close();
+		}
+	};
+
+	const waitingDates = (stdout: string) => {
+		const [, list = ''] = stdout.split(/Waiting on the coach[^\n]*\n/);
+		return [...list.matchAll(/^(\d{4}-\d{2}-\d{2}):/gm)].map((m) => m[1]);
+	};
+
+	it('fixture: the real plan has Dec 16-18 at home and Jan 22 and Feb 1 at the rec center, and the committed calendar names none of those dates', () => {
+		expect(['2026-12-16', '2026-12-17', '2026-12-18'].map(plannedAt)).toEqual(['home', 'home', 'home']);
+		expect(['2027-01-22', '2027-02-01'].map(plannedAt)).toEqual(['rec', 'rec']);
+		const named = Object.keys(JSON.parse(committed) as object);
+		for (const date of ['2026-12-16', '2026-12-17', '2026-12-18', '2027-01-22', '2027-02-01']) expect(named).not.toContain(date);
+	});
+
+	it('a hotel stay over two home days lists both; a home stay on a home day, a rec stay on a rec day and a rec day with no stay are not listed (rules out main’s every-mismatch list, which names Feb 1, and listing every covered day whether it fits or not)', async () => {
+		const run = await runPull([
+			stay('2026-12-16', '2026-12-17', 'hotel', '2026-12-14T08:00:00.000-07:00'),
+			stay('2026-12-18', '2026-12-18', 'home', '2026-12-14T08:00:00.000-07:00'),
+			stay('2027-01-22', '2027-01-22', 'rec', '2026-12-14T08:00:00.000-07:00')
+		]);
+		expect(run.stderr).toBe('');
+		expect(run.status).toBe(0);
+		expect(run.calendar).toMatchObject({ '2026-12-16': 'hotel', '2026-12-17': 'hotel', '2027-01-22': 'rec' });
+		expect(waitingDates(run.stdout)).toEqual(['2026-12-16', '2026-12-17']);
+		expect(run.stdout).toMatch(/^2026-12-16: planned at home, but the calendar allows hotel\.$/m);
+	});
+
+	it('with no stays at all nothing is waiting, though the coach planned rec-center days (rules out the coach’s own away days reading as waiting on the coach)', async () => {
+		const run = await runPull([]);
+		expect(run.stderr).toBe('');
+		expect(run.status).toBe(0);
+		expect(run.stdout).not.toMatch(/Waiting on the coach/);
+		expect(run.stdout).not.toMatch(/2027-02-01/);
 	});
 });
