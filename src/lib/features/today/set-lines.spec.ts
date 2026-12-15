@@ -48,8 +48,9 @@ describe('claim 1: a named fixedSets with a rep range on the block line', () => 
 		expect(textOf(named, 'Accessory')[0]).toBe('Floor press 2 × 8');
 	});
 
-	it('without name or repsTo the line is unchanged: "Pull-ups 5 × 5" (rules out the new fields leaking into old lines)', () => {
-		expect(textOf(tuesday, 'Pull-ups')[0]).toBe('Pull-ups 5 × 5');
+	// why: re-prescribed for movement variants: the movement label is now "Strict pull-ups"; the claim (no name, no range leaking in) is unchanged
+	it('without name or repsTo the line is unchanged: "Strict pull-ups 5 × 5" (rules out the new fields leaking into old lines)', () => {
+		expect(textOf(tuesday, 'Pull-ups')[0]).toBe('Strict pull-ups 5 × 5');
 	});
 
 	it('"Barbell row 3 × 8-10" and "DB floor press 3 × 8-10" appear in the rendered Accessory block (rules out the block row using the movement label)', () => {

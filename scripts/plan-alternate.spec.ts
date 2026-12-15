@@ -47,6 +47,8 @@ const withoutAddedFields = (value: unknown): unknown =>
 			if (key === 'alternate') return undefined;
 			if (key === 'restSeconds' && 'prescriptions' in this) return undefined;
 			if (key === 'rpe' && 'blocks' in this) return undefined;
+			// why: re-prescribed for movement variants, which adds hang on a metcon movement (Weeks 3 and 7 Monday); only on a movement, so a hang anywhere else still fails
+			if (key === 'hang' && 'movement' in this) return undefined;
 			return v;
 		})
 	);
@@ -180,7 +182,8 @@ describe('claim 6: no rendered text changes and the only plan change is the new 
 
 	// why: re-prescribed for PR #56, which adds restSeconds; alternate and restSeconds are the only fields allowed to differ from PR #54's plan
 	// why: re-prescribed for session phases, which adds the session rpe; alternate, restSeconds and rpe are the only fields allowed to differ
-	it("with PR #54's app text, the generated plan minus the alternate, restSeconds and session rpe fields equals PR #54's committed plan exactly (rules out any other text or field changing)", () => {
+	// why: re-prescribed for movement variants: hang on a movement joins the fields allowed to differ; the text and every other field must still match
+	it("with PR #54's app text, the generated plan minus the alternate, restSeconds, session rpe and movement hang fields equals PR #54's committed plan exactly (rules out any other text or field changing)", () => {
 		const rendered = generateWithPr54();
 		for (const [i, name] of weekNames.entries()) expect(withoutAddedFields(JSON.parse(rendered[name]!)), name).toEqual(pr54Committed[i]);
 	});
@@ -189,6 +192,13 @@ describe('claim 6: no rendered text changes and the only plan change is the new 
 		const sessions = sessionsOf(generateWithPr54());
 		expect(marked(sessions)).toEqual(weeksOneToSeven);
 		expect(sessions.find((s) => s.id === 'evo5-w01-tue')!.blocks.find((b) => b.name === 'Pull-ups')!.restSeconds).toBe(60);
+	});
+
+	it('the hang field is really there and nowhere else: exactly Weeks 3 and 7 Monday Long metcon power_clean (positive control, so stripping hang hides nothing more)', () => {
+		const hung = sessionsOf(generateWithPr54()).flatMap((s) =>
+			s.blocks.flatMap((b) => b.prescriptions.flatMap((p) => ('movements' in p ? p.movements.filter((m) => m.hang === true).map((m) => `${s.id} ${b.name} ${m.movement}`) : [])))
+		);
+		expect(hung).toEqual(['evo5-w03-mon Long metcon power_clean', 'evo5-w07-mon Long metcon power_clean']);
 	});
 
 	// why: re-prescribed for session phases: the session-level "rpe": N line is new too, and removed with the rest lines

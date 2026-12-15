@@ -1,0 +1,1306 @@
+{
+	"evo5-w01-tue Warm-up": [
+		"General warm-up, then 3x5 bar-to-moderate warm-up sets. No jumps: tomorrow is the hard run."
+	],
+	"evo5-w01-tue Shoulder press": [
+		"90 lb × 5",
+		"100 lb × 5",
+		"115 lb × 5",
+		"3 × 5 at 90 lb",
+		"Not back to normal: main sets only, no back-off sets · Still unwell: rest, the whole session; dropped, not made up.",
+		"Log every set as clean or not. One missed or ugly rep: the next training max does not rise."
+	],
+	"evo5-w01-tue Pull-ups": [
+		"Pull-ups 5 × 5",
+		"Strict, rest 60–75 s. RPE 6 or less; stop when a rep slows.",
+		"Record the total.",
+		"Not back to normal: 3 sets"
+	],
+	"evo5-w01-tue Accessory": [
+		"DB floor press 3 × 8-10",
+		"Barbell row 3 × 8-10",
+		"Alternate press and row; rest 60-75 s after each pair.",
+		"Load: set 1 RPE 6 (lighter pair is fine), sets 2-3 RPE 8, not past it.",
+		"Pick the pair that gives 8-10 clean reps. Log dumbbells per hand.",
+		"80s under 8 reps and 45s 10 reps below RPE 6: vest push-ups instead, same sets.",
+		"Log the vest lb (0 if none) and say so.",
+		"Not fully recovered from Monday: 2 sets each, RPE 7; those loads still set the baselines."
+	],
+	"evo5-w01-tue Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w01-wed 4 x 4 min": [
+		"First yes decides. Fever in the last 24 h, chest symptoms, or worse than Tuesday: rest, no run.",
+		"Other symptom today, or Tuesday skipped or cut short by how you felt: 20-25 min easy, full sentences, RPE 4 or less, label EASY; 4 x 4 dropped.",
+		"Heavy legs, no symptoms: 3 x 4 min. In doubt: easy.",
+		"Symptoms come back during the reps, or pain: stop, walk home, label what you did.",
+		"Warmup, 10 min: 8 min easy at talk test, then 3 x 15 s relaxed pick-ups, walking between.",
+		"4 x 4 min at RPE 7, 2 min walk between (22 min).",
+		"Pace check 8:02/mi–8:22/mi, about 0.49 mi per rep. Needs more than RPE 7: run slower.",
+		"A rep over 5% slower than rep 1: stop the reps.",
+		"Cooldown, 5 min walk.",
+		"Write pace per rep, minutes and label in the note."
+	],
+	"evo5-w01-thu Easy run": [
+		"2.5 mi easy, no faster than 10:04/mi. First 10 min slower, as the warm-up.",
+		"RPE 4 or less, full sentences from the first step. Talk test beats pace, slower is never wrong, walk breaks are fine.",
+		"Fever, chest symptoms or illness aches (not muscle soreness): no session, skill and trunk included.",
+		"Not fully recovered from Monday's illness: 1 mi or the bike, 10 min, all at warm-up pace.",
+		"Wed's 4 x 4 above RPE 7, or legs heavy: 1.5 mi.",
+		"The run miles stand. Short of time: trunk work goes first, then skill.",
+		"No running while it hurts at rest. First run back: easy, half the miles.",
+		"3 or more missed days: two separate pain-free 30 min walks first."
+	],
+	"evo5-w01-thu Skill practice": [
+		"3 rounds: 4 ring dips (or low-ring), 20 s handstand wall hold, 3 x 5 s tuck L-sit. RPE 4 or less, rest as needed; stop when a rep slows."
+	],
+	"evo5-w01-thu Trunk": [
+		"Side plank 2 x 20-30 s/side, 30 s rest. Stop before the hips drop."
+	],
+	"evo5-w01-thu Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w01-fri Warm-up": [
+		"General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down)."
+	],
+	"evo5-w01-fri Clean and jerk single": [
+		"Build by feel from the empty bar: 3, 2, 2, then singles. Rest 60-90 s.",
+		"Stop at one sound single, about RPE 8, or at the first slow rep or miss. Log it.",
+		"Not back to normal, or Thursday's run above RPE 4: skip it, log nothing, do the main sets.",
+		"Still unwell: rest the whole session; dropped, not made up.",
+		"Clean and jerk · log the weight"
+	],
+	"evo5-w01-fri Deadlift": [
+		"180 lb × 5",
+		"210 lb × 5",
+		"240 lb × 5",
+		"3 × 5 at 180 lb",
+		"Log every set as clean or not. One missed or ugly rep: the next training max does not rise.",
+		"Thursday's run went above RPE 4, or not back to normal: no back-off sets."
+	],
+	"evo5-w01-fri Metcon": [
+		"3 rounds for time",
+		"0.25 mi bike",
+		"8 push presses, 35 lb",
+		"5 pull-ups",
+		"RPE 6 for the whole day. Pain: stop.",
+		"Pull-ups unbroken; if not, one rep fewer per set.",
+		"Strict pull-ups · 3 min cap per round · 35s: 35 lb each · Not back to normal, or the clean and jerk single was skipped: 2 rounds"
+	],
+	"evo5-w01-fri Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w01-sat Long run": [
+		"5 mi easy, no faster than 10:04/mi, flat or rolling. Never over 10% past your longest run of the last 30 days.",
+		"RPE 4 or less, full sentences the whole way. Talk test beats pace, slower is never wrong, walk breaks are fine.",
+		"Fever, chest symptoms or illness aches (not muscle soreness): no session.",
+		"No running while it hurts at rest. First run back: easy, half the miles.",
+		"3 or more missed days: two separate pain-free 30 min walks first."
+	],
+	"evo5-w02-mon Warm-up": [
+		"General warm-up, then 3x5 bar-to-moderate warm-up sets, then 12 box jumps (4x3, 20 in, step down)."
+	],
+	"evo5-w02-mon Back squat": [
+		"140 lb × 5",
+		"160 lb × 5",
+		"185 lb × 5",
+		"3 × 5 at 140 lb",
+		"Log every set as clean or not. One missed or ugly rep: the next training max does not rise."
+	],
+	"evo5-w02-mon Fran": [
+		"For time · 10 min cap",
+		"21 thrusters, 95 lb",
+		"21 pull-ups",
+		"15 thrusters, 95 lb",
+		"15 pull-ups",
+		"9 thrusters, 95 lb",
+		"9 pull-ups",
+		"RPE 9 for the day (test).",
+		"Log the pull-up style · 95 lb is Rx"
+	],
+	"evo5-w02-mon Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w02-tue Warm-up": [
+		"General warm-up, then 3x5 bar-to-moderate warm-up sets. No jumps: tomorrow is the hard run."
+	],
+	"evo5-w02-tue Shoulder press": [
+		"95 lb × 5",
+		"110 lb × 5",
+		"120 lb × 5",
+		"Log every set as clean or not. One missed or ugly rep: the next training max does not rise.",
+		"Main sets, rest 3 min, then the handstand push-up max and pull-ups below, then come back for the back-off sets."
+	],
+	"evo5-w02-tue Handstand push-up max": [
+		"Max HSPU",
+		"Pull-ups 3 × 5",
+		"One attempt, stop when form breaks. Then 3 x 5 strict pull-ups, RPE 6 or less."
+	],
+	"evo5-w02-tue Back-off sets": [
+		"3 × 5 at 95 lb"
+	],
+	"evo5-w02-tue Accessory": [
+		"Floor press 3 × 8-10",
+		"Barbell row 3 × 8-10",
+		"Load: by the load rule, RPE 8. Alternate; rest 60-75 s after each pair."
+	],
+	"evo5-w02-tue Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w02-wed 8 x 200": [
+		"Any symptom this morning: no session. Week 1 Wed dropped or run easy for illness: 6 reps.",
+		"Warmup, 12 min: 800 m easy jog, 3 min leg swings, skips and ankle hops.",
+		"Then 3 x (100 m relaxed stride, 100 m walk). Strides no faster than the reps.",
+		"Main, about 18 min: 8 x 200 m, each 45.3 s (estimated mile pace until the Week 4 test).",
+		"Between reps, 7 in all: 200 m easy walk or jog. Breathing should settle before the next rep.",
+		"Cooldown, 6 min: 400 m easy jog, then walk.",
+		"Total 3.0 mi (800 + 600 + 1600 + 1400 + 400 m), about 36 min.",
+		"RPE 6-7, whole session; pace governs the reps.",
+		"Reps follow the pace. More than 1 s fast: slow down.",
+		"Two reps more than 3% slow: stop, go to the cooldown.",
+		"Tightness or pain: stop. Missed: dropped.",
+		"Another lap length: run the nearest measured distance at 0.227 s per metre (160 m: 36.3 s)."
+	],
+	"evo5-w02-thu Easy run": [
+		"2.5 mi easy, no faster than 10:04/mi. First 10 min slower, as the warm-up.",
+		"RPE 4 or less, full sentences from the first step. Talk test beats pace, slower is never wrong, walk breaks are fine.",
+		"The run miles stand. Short of time: trunk work goes first, then skill."
+	],
+	"evo5-w02-thu Ring dip and L-sit max": [
+		"Max dips",
+		"One max L-sit hold on the floor: log the seconds",
+		"One attempt each, 3 min rest. Shoulder or wrist pain: skip and log it."
+	],
+	"evo5-w02-thu Trunk": [
+		"Side plank 2 x 20-30 s/side."
+	],
+	"evo5-w02-thu Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w02-fri Warm-up": [
+		"General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down)."
+	],
+	"evo5-w02-fri Deadlift": [
+		"195 lb × 5",
+		"225 lb × 5",
+		"250 lb × 5",
+		"5 × 5 at 195 lb",
+		"Log every set as clean or not. One missed or ugly rep: the next training max does not rise.",
+		"Thursday's run went above RPE 4: 3 x 5 back-off sets instead of 5 x 5."
+	],
+	"evo5-w02-fri Metcon": [
+		"AMRAP 10",
+		"8 push-ups",
+		"12 sit-ups",
+		"0.2 mi bike",
+		"RPE 7 for the day.",
+		"Pace round 2 within 10 s of round 1. Push-ups go to singles: ease off.",
+		"Hand-release push-ups · ab-mat sit-ups"
+	],
+	"evo5-w02-fri Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w02-sat Long run": [
+		"5.5 mi easy, no faster than 10:04/mi. Never over 10% past your longest run of the last 30 days.",
+		"RPE 4 or less, full sentences the whole way. Talk test beats pace, slower is never wrong, walk breaks are fine."
+	],
+	"evo5-w03-mon Warm-up": [
+		"General warm-up, then 3x5 bar-to-moderate warm-up sets, then 12 box jumps (4x3, 20 in, step down)."
+	],
+	"evo5-w03-mon Back squat": [
+		"160 lb × 5",
+		"185 lb × 5",
+		"205 lb × 5",
+		"3 × 5 at 160 lb",
+		"Log every set as clean or not. One missed or ugly rep: the next training max does not rise. Skipped: the training max does not rise."
+	],
+	"evo5-w03-mon Long metcon": [
+		"AMRAP 20",
+		"0.3 mi bike",
+		"6 power cleans",
+		"3 pull-ups",
+		"RPE 8 for the day.",
+		"Cleans unbroken; even rounds.",
+		"No clean and jerk logged: use a load you could cycle for 10 unbroken cleans.",
+		"Hang power cleans · strict pull-ups · barbell at 50% of your Week 1 clean and jerk"
+	],
+	"evo5-w03-mon Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w03-tue Warm-up": [
+		"General warm-up, then 3x5 bar-to-moderate warm-up sets. No jumps: tomorrow is the hard run."
+	],
+	"evo5-w03-tue Shoulder press": [
+		"100 lb × 5",
+		"115 lb × 5",
+		"130 lb × 5",
+		"5 × 5 at 100 lb",
+		"Log every set as clean or not. One missed or ugly rep: the next training max does not rise. Skipped: the training max does not rise."
+	],
+	"evo5-w03-tue Pull-ups": [
+		"Pull-ups 5 × 6",
+		"Strict, rest 60–75 s. RPE 6 or less; stop when a rep slows.",
+		"Moving well: add 1 rep to the last set."
+	],
+	"evo5-w03-tue Accessory": [
+		"Floor press 3 × 8-10",
+		"Barbell row 3 × 8-10",
+		"Load: by the load rule, RPE 8. Alternate; rest 60-75 s after each pair.",
+		"Press ran past 20 min: 2 sets each."
+	],
+	"evo5-w03-tue Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w03-wed 2 mi tempo": [
+		"Total 3.25 mi. Plan RPE 7, whole session.",
+		"Warmup: 0.75 mi easy, then 3 x 20 s relaxed pick-ups.",
+		"Main: 2 mi continuous at 8:32/mi to 8:53/mi, RPE 6-7; 8:32/mi is the fast limit.",
+		"Above RPE 7: slow down, past 8:53/mi if needed. Do not race it.",
+		"Cooldown: 0.5 mi easy."
+	],
+	"evo5-w03-thu Easy run": [
+		"2.3 mi easy, no faster than 10:04/mi. First 10 min slower, as the warm-up.",
+		"RPE 4 or less, full sentences from the first step. Talk test beats pace, slower is never wrong, walk breaks are fine.",
+		"The run miles stand. Short of time: trunk work goes first, then skill."
+	],
+	"evo5-w03-thu Skill practice": [
+		"Ring dips 3 x 50% of your ring dip max, at least 2",
+		"HSPU 3 x 50% of your handstand push-up max, at least 1",
+		"L-sit 3 x 50% of your L-sit max, at least 5 s",
+		"RPE 6 or less; stop when a rep slows."
+	],
+	"evo5-w03-thu Trunk": [
+		"Side plank 2 x 30 s/side."
+	],
+	"evo5-w03-thu Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w03-fri Warm-up": [
+		"General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down)."
+	],
+	"evo5-w03-fri Deadlift": [
+		"210 lb × 5",
+		"240 lb × 5",
+		"265 lb × 5",
+		"3 × 5 at 210 lb",
+		"Log every set as clean or not. One missed or ugly rep: the next training max does not rise. Skipped: the training max does not rise.",
+		"Thursday's run went above RPE 4: no back-off sets."
+	],
+	"evo5-w03-fri Pacing metcon": [
+		"Bike 0.3 mi instead of each run if:",
+		"you were off 3+ days and that ended in the last 14 days;",
+		"a run in the last 2 weeks was not pain-free;",
+		"you are back from missed days and a run is still easy or shortened;",
+		"your Week 1 or 2 Wednesday was dropped or cut for illness;",
+		"or legs or back are heavy.",
+		"3 rounds for time",
+		"0.15 mi run",
+		"6 pull-ups",
+		"10 push presses, 35 lb",
+		"RPE 7 for the day.",
+		"Fatigue rule fired: easy practice, RPE 4 or less, no clock.",
+		"Bike 0.3 mi easy for each run. The deadlift stands.",
+		"Runs on pace; lose time elsewhere.",
+		"Runs at 10k pace · strict pull-ups · dumbbells 35 lb each"
+	],
+	"evo5-w03-fri Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w03-sat Long run": [
+		"6 mi easy, no faster than 10:04/mi. Never over 10% past your longest run of the last 30 days.",
+		"RPE 4 or less, full sentences the whole way. Talk test beats pace, slower is never wrong, walk breaks are fine."
+	],
+	"evo5-w04-mon Warm-up": [
+		"General warm-up, then 3x5 bar-to-moderate warm-up sets, then 12 box jumps (4x3, 20 in, step down)."
+	],
+	"evo5-w04-mon Back squat": [
+		"145 lb × 5",
+		"170 lb × 5",
+		"190 lb × 5",
+		"3 × 5 at 145 lb",
+		"Log every set as clean or not. One missed or ugly rep: the next training max does not rise."
+	],
+	"evo5-w04-mon Metcon": [
+		"3 rounds for time · 8 min cap",
+		"9 push presses",
+		"9 toes-to-bar",
+		"RPE 6 for the day.",
+		"First round unbroken overhead; toes-to-bar in sets of 3 or more.",
+		"No clean and jerk logged: use a load you could cycle for 10 unbroken cleans.",
+		"Shoulder-to-overhead any style · barbell at 50% of your Week 1 clean and jerk"
+	],
+	"evo5-w04-mon Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w04-tue Warm-up": [
+		"General warm-up, then 3x5 bar-to-moderate warm-up sets. No jumps: tomorrow is the hard run."
+	],
+	"evo5-w04-tue Shoulder press": [
+		"90 lb × 5",
+		"105 lb × 5",
+		"120 lb × 5",
+		"3 × 5 at 90 lb",
+		"Log every set as clean or not. One missed or ugly rep: the next training max does not rise."
+	],
+	"evo5-w04-tue Pull-ups": [
+		"Pull-ups 3 × 6",
+		"Strict, rest 75 s. RPE 6 or less; stop when a rep slows.",
+		"Record the weekly total: checkpoint 1."
+	],
+	"evo5-w04-tue Accessory": [
+		"Floor press 2 × 8",
+		"Barbell row 2 × 8",
+		"Load: your week 3 weights, RPE 7 or less. No load increase, no tempo.",
+		"Week 3 missed: the last normal weights. Alternate; rest 60-75 s."
+	],
+	"evo5-w04-tue Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w04-wed Mile test": [
+		"Any symptom this morning: no session. Pain on a run or lift in the last 7 days: no test.",
+		"After missed days, test no earlier than day 4 (1-6 days off), day 11 (7-13) or day 15 (14 or more).",
+		"Not while return rules keep runs easy or short. Missed 1-2 days for travel or other: as written.",
+		"Warmup, 18 min: 1200 m easy jog, 4 min drills, 4 x (100 m stride, 100 m walk), then 3 min walking.",
+		"Last two strides near the opening lap pace.",
+		"Main: 1 mile all-out (1609.34 m). Record each 400 split.",
+		"First 400 in 90.7 s (estimated mile pace), at most 1 s faster. Hold it through 800, then race.",
+		"Cooldown, 8 min: 400 m easy jog and walking.",
+		"Total 2.5 mi (1200 + 800 + 1609 + 400 m), about 32 min.",
+		"For time",
+		"1 mi run",
+		"RPE 9-10 (test)."
+	],
+	"evo5-w04-thu Easy run": [
+		"2.5 mi easy, no faster than 10:04/mi. First 10 min slower, as the warm-up.",
+		"RPE 4 or less, full sentences from the first step. Talk test beats pace, slower is never wrong, walk breaks are fine.",
+		"The run miles stand. Short of time: trunk work goes first, then skill."
+	],
+	"evo5-w04-thu Skill practice": [
+		"Ring dips 2 x 50% of your ring dip max, at least 2",
+		"HSPU 2 x 50% of your handstand push-up max, at least 1",
+		"L-sit 2 x 50% of your L-sit max, at least 5 s",
+		"RPE 6 or less; stop when a rep slows."
+	],
+	"evo5-w04-thu Trunk": [
+		"Side plank 1 x 30 s/side."
+	],
+	"evo5-w04-thu Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w04-fri Warm-up": [
+		"General warmup, then 3x5 warm-up sets. No box jumps: the holiday session is 30 minutes."
+	],
+	"evo5-w04-fri Deadlift": [
+		"190 lb × 5",
+		"220 lb × 5",
+		"245 lb × 5",
+		"3 × 5 at 190 lb",
+		"Log every set as clean or not. One missed or ugly rep: the next training max does not rise.",
+		"Thursday's run went above RPE 4: no back-off sets."
+	],
+	"evo5-w04-fri Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w04-sat Long run": [
+		"5 mi easy, no faster than 10:04/mi. Never over 10% past your longest run of the last 30 days.",
+		"RPE 4 or less, full sentences the whole way. Talk test beats pace, slower is never wrong, walk breaks are fine.",
+		"Checkpoint passes if every easy run was RPE 4 or less, no pain, and no long run was missed for pain or illness.",
+		"Skiing, travel or a holiday is not a failure. Passed: month 2 as signed.",
+		"Failed, until the Week 8 checkpoint: every long run at most 6 mi and at most 10% past your longest run of the last 30 days.",
+		"Drop the Week 7 Tue run; everything else as written."
+	],
+	"evo5-w05-mon Warm-up": [
+		"General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down)."
+	],
+	"evo5-w05-mon Back squat": [
+		"160 lb × 5",
+		"180 lb × 5",
+		"205 lb × 5",
+		"5 × 5 at 160 lb",
+		"Log every set as clean or not. One missed or ugly rep: the next training max does not rise."
+	],
+	"evo5-w05-mon Metcon": [
+		"For time · 8 min cap",
+		"12 power cleans",
+		"12 dips",
+		"9 power cleans",
+		"9 dips",
+		"6 power cleans",
+		"6 dips",
+		"RPE 7 for the day.",
+		"First set of cleans unbroken.",
+		"No clean and jerk logged: use a load you could cycle for 10 unbroken cleans.",
+		"Ring dips; push-ups if your ring dip max is under 9 · barbell at 55% of your Week 1 clean and jerk"
+	],
+	"evo5-w05-mon Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w05-tue Warm-up": [
+		"General warm-up, then 3x5 warm-up sets. No jumps: tomorrow is the hard run."
+	],
+	"evo5-w05-tue Shoulder press": [
+		"100 lb × 5",
+		"110 lb × 5",
+		"125 lb × 5",
+		"5 × 5 at 100 lb",
+		"Log every set as clean or not. One missed or ugly rep: the next training max does not rise."
+	],
+	"evo5-w05-tue Pull-ups": [
+		"Pull-ups 5 × 7",
+		"Strict, rest 60–75 s. RPE 6 or less; stop when a rep slows.",
+		"Reps slowing: skip the last set."
+	],
+	"evo5-w05-tue Accessory": [
+		"Floor press 3 × 8-10",
+		"Barbell row 3 × 8-10",
+		"Load: by the load rule from week 3 (not week 4), RPE 8. Alternate; rest 60-75 s.",
+		"Dumbbells: 3 s lowering once every set has reached 10.",
+		"Press ran past 20 min: 2 sets each."
+	],
+	"evo5-w05-tue Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w05-wed 5 x 5 min": [
+		"Week 1 reps dropped, or Week 4 checkpoint failed: 4 x 5 min.",
+		"Skied yesterday or today at RPE 5 or more (or not logged), or three hard days used this week: read Ski week under More first.",
+		"Warmup, 10 min: 8 min easy at talk test, then 3 x 15 s relaxed pick-ups, walking between.",
+		"5 x 5 min, 2 min walk between (33 min). RPE 8: the hardest pace you could hold for all five.",
+		"Pace check 8:02/mi–8:22/mi, about 0.61 mi per rep. Needs more than RPE 8: run slower.",
+		"A rep over 5% slower than rep 1: stop the reps.",
+		"Cooldown, 5 min walk.",
+		"Write pace per rep, minutes and label in the note."
+	],
+	"evo5-w05-thu Easy run": [
+		"1.5 mi easy, no faster than 10:04/mi. First 10 min slower, as the warm-up.",
+		"RPE 4 or less, full sentences from the first step. Talk test beats pace, slower is never wrong, walk breaks are fine.",
+		"The run miles stand. Short of time: trunk work goes first, then skill."
+	],
+	"evo5-w05-thu Skill practice": [
+		"Ring dips 3 x 55% of your ring dip max, at least 2",
+		"HSPU 3 x 55% of your handstand push-up max, at least 1",
+		"L-sit 3 x 60% of your L-sit max, at least 5 s",
+		"RPE 6 or less; stop when a rep slows."
+	],
+	"evo5-w05-thu Trunk": [
+		"Side plank 2 x 30 s/side."
+	],
+	"evo5-w05-thu Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w05-fri Warm-up": [
+		"General warmup, then 3x5 warm-up sets. No box jumps: the holiday session is 30 minutes."
+	],
+	"evo5-w05-fri Deadlift": [
+		"205 lb × 5",
+		"230 lb × 5",
+		"260 lb × 5",
+		"3 × 5 at 205 lb",
+		"Log every set as clean or not. One missed or ugly rep: the next training max does not rise.",
+		"Thursday's run went above RPE 4: no back-off sets."
+	],
+	"evo5-w05-fri Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w05-sat Long run": [
+		"6.5 mi easy, no faster than 10:04/mi. Never over 10% past your longest run of the last 30 days.",
+		"RPE 4 or less, full sentences the whole way. Talk test beats pace, slower is never wrong, walk breaks are fine."
+	],
+	"evo5-w06-mon Warm-up": [
+		"General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down)."
+	],
+	"evo5-w06-mon Back squat": [
+		"170 lb × 5",
+		"190 lb × 5",
+		"215 lb × 5",
+		"3 × 5 at 170 lb",
+		"Log every set as clean or not. One missed or ugly rep: the next training max does not rise."
+	],
+	"evo5-w06-mon EMOM, then 3 rounds": [
+		"EMOM 8",
+		"3 clean and jerks",
+		"3 rounds for time · 6 min cap",
+		"10 toes-to-bar",
+		"0.2 mi bike",
+		"RPE 8 for the day.",
+		"Drop to 2 reps if sets slow.",
+		"Easy runs in weeks 1-4 above RPE 4, the fatigue rule fired in weeks 3-4, or the Week 4 checkpoint failed: 2 rounds of the toes-to-bar and bike piece.",
+		"No clean and jerk logged: use a load you could cycle for 10 unbroken cleans.",
+		"Power clean and jerk, 2 min rest, then the rounds · barbell at 60% of your Week 1 clean and jerk"
+	],
+	"evo5-w06-mon Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w06-tue Warm-up": [
+		"General warm-up, then 3x5 warm-up sets. No jumps: tomorrow is the hard run."
+	],
+	"evo5-w06-tue Shoulder press": [
+		"105 lb × 5",
+		"120 lb × 5",
+		"135 lb × 5",
+		"5 × 5 at 105 lb",
+		"Log every set as clean or not. One missed or ugly rep: the next training max does not rise."
+	],
+	"evo5-w06-tue Pull-ups": [
+		"Pull-ups 6 × 7",
+		"Strict, rest 60–75 s. RPE 6 or less; stop when a rep slows.",
+		"Last two sets may be 1 rep fewer.",
+		"Stop at 8 min; drop unfinished sets."
+	],
+	"evo5-w06-tue Accessory": [
+		"Floor press 3 × 8-10",
+		"Barbell row 3 × 8-10",
+		"Load: by the load rule, RPE 8. Alternate; rest 60-75 s.",
+		"Press ran past 20 min: 2 sets each."
+	],
+	"evo5-w06-tue Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w06-wed Descending ladder": [
+		"Warmup, 17 min: 1200 m easy jog, 4 min drills, 4 x (100 m stride, 100 m walk).",
+		"Main, about 32 min, 2 rounds of:",
+		"600 in 136 s, rest 2:00",
+		"400 in 90.7 s, rest 1:30",
+		"300 in 68 s, rest 1:00",
+		"200 in 45.3 s, rest 0:30",
+		"800 m easy jog",
+		"Rest standing or walking in place.",
+		"Cooldown, 5 min: 640 m easy jog.",
+		"Total 4.5 mi (1200 + 800 + 3000 + 1600 + 640 m), about 54 min.",
+		"Estimate: your measured mile is not entered",
+		"RPE 8, whole session; pace governs the reps.",
+		"Reps follow the pace. More than 1 s fast: slow down.",
+		"Two reps more than 3% slow: stop, go to the cooldown.",
+		"Tightness or pain: stop. Missed: dropped."
+	],
+	"evo5-w06-thu Easy run": [
+		"2.5 mi easy, no faster than 10:04/mi. First 10 min slower, as the warm-up.",
+		"RPE 4 or less, full sentences from the first step. Talk test beats pace, slower is never wrong, walk breaks are fine.",
+		"The run miles stand. Short of time: trunk work goes first, then skill."
+	],
+	"evo5-w06-thu Skill practice": [
+		"Ring dips 2 x 55% of your ring dip max, at least 2",
+		"L-sit 3 x 60% of your L-sit max, at least 5 s",
+		"No handstand push-ups: Diane is Fri.",
+		"RPE 6 or less; stop when a rep slows."
+	],
+	"evo5-w06-thu Trunk": [
+		"Side plank 2 x 30 s/side."
+	],
+	"evo5-w06-thu Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w06-fri Warm-up": [
+		"General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down)."
+	],
+	"evo5-w06-fri Deadlift": [
+		"220 lb × 5",
+		"245 lb × 5",
+		"275 lb × 5",
+		"Log every set as clean or not. One missed or ugly rep: the next training max does not rise."
+	],
+	"evo5-w06-fri Diane": [
+		"For time · 12 min cap",
+		"21 deadlifts, 225 lb",
+		"21 HSPU",
+		"15 deadlifts, 225 lb",
+		"15 HSPU",
+		"9 deadlifts, 225 lb",
+		"9 HSPU",
+		"RPE 9 for the day (test).",
+		"Flat back on every deadlift; stop deadlifts if it goes.",
+		"Scale in order: deadlift 200 lb, then handstand push-ups, then 15-12-9.",
+		"Handstand push-ups scaled: ab-mat or pike push-ups if your max is under 8.",
+		"Log the handstand push-up style"
+	],
+	"evo5-w06-fri Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w06-sat Long run": [
+		"7 mi easy, no faster than 10:04/mi. Never over 10% past your longest run of the last 30 days.",
+		"RPE 4 or less, full sentences the whole way. Talk test beats pace, slower is never wrong, walk breaks are fine."
+	],
+	"evo5-w07-mon Warm-up": [
+		"General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down)."
+	],
+	"evo5-w07-mon Back squat": [
+		"160 lb × 5",
+		"180 lb × 5",
+		"205 lb × 5",
+		"225 lb × 5",
+		"Last set under 3 clean reps: the training max drops 10%.",
+		"A ramp set not clean: skip the last set, log 0; it drops 10%.",
+		"Session missed, or reps left blank: it stays.",
+		"No Joker (extra heavier single).",
+		"Last set: for reps, stop at 5"
+	],
+	"evo5-w07-mon Long metcon": [
+		"AMRAP 20",
+		"0.3 mi bike",
+		"12 sit-ups",
+		"8 power cleans, 35 lb",
+		"RPE 7, not max; tempo is Wed.",
+		"Ab-mat sit-ups · dumbbell hang power cleans, 35 lb each"
+	],
+	"evo5-w07-mon Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w07-tue Warm-up": [
+		"General warm-up, then 3x5 warm-up sets. No jumps: tomorrow is the hard run."
+	],
+	"evo5-w07-tue Shoulder press": [
+		"100 lb × 5",
+		"110 lb × 5",
+		"125 lb × 5",
+		"140 lb × 5",
+		"Last set under 3 clean reps: the training max drops 10%.",
+		"A ramp set not clean: skip the last set, log 0; it drops 10%.",
+		"Session missed, or reps left blank: it stays.",
+		"No Joker (extra heavier single).",
+		"Last set: for reps, stop at 5"
+	],
+	"evo5-w07-tue Pull-ups": [
+		"Pull-ups 4 × 7",
+		"Strict, rest 75 s. RPE 6 or less; stop when a rep slows."
+	],
+	"evo5-w07-tue Easy run": [
+		"1.5 mi easy, no faster than 10:04/mi, after press and skill.",
+		"Only if the Week 4 checkpoint passed and every Week 5-6 run was pain-free, easy runs at RPE 4 or less. Otherwise skip it, not moved.",
+		"RPE 4 or less, full sentences the whole way. Talk test beats pace, slower is never wrong, walk breaks are fine."
+	],
+	"evo5-w07-tue Accessory": [
+		"Floor press 2 × 8",
+		"Barbell row 2 × 8",
+		"Expect to skip this: the run fills the hour. Only if the easy run is dropped.",
+		"Load: your week 6 weights, RPE 7, no load increase. Alternate; rest 60-75 s.",
+		"Skip if the press test left the shoulders or elbows tired. No make-up."
+	],
+	"evo5-w07-tue Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w07-wed 2.5 mi tempo": [
+		"Total 3.5 mi.",
+		"Short warmup: 0.5 mi easy, then 3 x 20 s relaxed pick-ups.",
+		"Main: 2.5 mi continuous at 8:32/mi to 8:53/mi, RPE 6-7; 8:32/mi is the fast limit.",
+		"Above RPE 7: slow down, past 8:53/mi if needed. Same course as Week 3 if possible.",
+		"Short cooldown: 0.5 mi easy.",
+		"Plan RPE 7, whole session."
+	],
+	"evo5-w07-thu Easy run": [
+		"2.5 mi easy, no faster than 10:04/mi. First 10 min slower, as the warm-up.",
+		"RPE 4 or less, full sentences from the first step. Talk test beats pace, slower is never wrong, walk breaks are fine.",
+		"The run miles stand. Short of time: trunk work goes first, then skill."
+	],
+	"evo5-w07-thu Skill practice": [
+		"Ring dips 3 x 60% of your ring dip max, at least 2",
+		"HSPU 3 x 60% of your handstand push-up max, at least 1",
+		"L-sit 3 x 65% of your L-sit max, at least 5 s",
+		"RPE 6 or less; stop when a rep slows."
+	],
+	"evo5-w07-thu Trunk": [
+		"Side plank 1 x 30 s/side."
+	],
+	"evo5-w07-thu Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w07-fri Warm-up": [
+		"General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down)."
+	],
+	"evo5-w07-fri Deadlift": [
+		"205 lb × 5",
+		"230 lb × 5",
+		"260 lb × 5",
+		"290 lb × 5",
+		"Last set under 3 clean reps: the training max drops 10%.",
+		"A ramp set not clean: skip the last set, log 0; it drops 10%.",
+		"Session missed, or reps left blank: it stays.",
+		"No Joker (extra heavier single).",
+		"Last set: for reps, stop at 5"
+	],
+	"evo5-w07-fri Metcon": [
+		"3 rounds for time · 8 min cap",
+		"8 burpees",
+		"8 push presses, 35 lb",
+		"0.15 mi bike",
+		"RPE 6 for the day.",
+		"Dumbbells 35 lb each"
+	],
+	"evo5-w07-fri Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w07-sat Long run": [
+		"7.5 mi easy, no faster than 10:04/mi. Never over 10% past your longest run of the last 30 days.",
+		"RPE 4 or less, full sentences the whole way. Talk test beats pace, slower is never wrong, walk breaks are fine."
+	],
+	"evo5-w08-mon Warm-up": [
+		"General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down)."
+	],
+	"evo5-w08-mon Back squat": [
+		"155 lb × 5",
+		"175 lb × 5",
+		"200 lb × 5",
+		"Projected: assumes the Week 7 test passes. Test missed or no result entered: do not lift these loads; the training max stays until it is entered.",
+		"3 × 5 at 155 lb"
+	],
+	"evo5-w08-mon Barbell practice": [
+		"EMOM 8",
+		"2 clean and jerks",
+		"Then 4 x 20 s handstand wall hold",
+		"RPE 4 or less, no clock score.",
+		"No clean and jerk logged: use a load you could cycle for 10 unbroken cleans.",
+		"Power clean and jerk, not for time · barbell at 50% of your Week 1 clean and jerk"
+	],
+	"evo5-w08-mon Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w08-tue Warm-up": [
+		"General warm-up, then 3x5 warm-up sets. No jumps: tomorrow is the hard run."
+	],
+	"evo5-w08-tue Shoulder press": [
+		"95 lb × 5",
+		"110 lb × 5",
+		"125 lb × 5",
+		"Projected: assumes the Week 7 test passes. Test missed or no result entered: do not lift these loads; the training max stays until it is entered.",
+		"3 × 5 at 95 lb"
+	],
+	"evo5-w08-tue Pull-ups": [
+		"Pull-ups 3 × 6",
+		"Strict, rest 75 s. RPE 6 or less; stop when a rep slows.",
+		"Log the total: checkpoint 2."
+	],
+	"evo5-w08-tue Accessory": [
+		"Close-hand push-up 2 × 6-8",
+		"Barbell row 2 × 6-8",
+		"All push-up sets first, then rows. Rest 60-90 s.",
+		"Push-up: feet on the 20 in box, vest if needed.",
+		"Hands just inside the shoulders, elbows close, chest to the floor.",
+		"Load: build up in one or two light sets; work sets at RPE 7.",
+		"Log vest lb (0 if none), row weight, reps, RPE."
+	],
+	"evo5-w08-tue Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w08-wed 400 test": [
+		"Any symptom this morning: no session. Pain on a run or lift in the last 7 days: no test.",
+		"After missed days, test no earlier than day 4 (1-6 days off), day 11 (7-13) or day 15 (14 or more).",
+		"Not while return rules keep runs easy or short. Missed 1-2 days for travel or other: as written.",
+		"Warmup, 20 min: 1200 m easy jog, 4 min drills, 4 x (100 m stride, 100 m walk), the last two near 400 speed. Walk 3 min.",
+		"Main: one 400 all-out. First 200 in 35 s or up to 1 s faster, then hold form to the line. Record the 200 split.",
+		"Recovery, 10 min: 400 m walking and easy jogging.",
+		"Easy running, about 8 min: 1200 m at 10:04/mi or slower, talk test.",
+		"Total 2.5 mi (1200 + 800 + 400 + 400 + 1200 m), about 39 min.",
+		"For time",
+		"400 m run",
+		"RPE 8, whole session (test)."
+	],
+	"evo5-w08-thu Easy run": [
+		"3.5 mi easy, no faster than 10:04/mi. First 10 min slower, as the warm-up.",
+		"RPE 4 or less, full sentences from the first step. Talk test beats pace, slower is never wrong, walk breaks are fine.",
+		"The run miles stand. Short of time: trunk work goes first, then skill."
+	],
+	"evo5-w08-thu Skill practice": [
+		"Ring dips 2 x 50% of your ring dip max, at least 2",
+		"HSPU 2 x 50% of your handstand push-up max, at least 1",
+		"RPE 6 or less; stop when a rep slows.",
+		"Skip if the run took over 39 min."
+	],
+	"evo5-w08-thu Trunk": [
+		"Dead bug 1 x 8/side."
+	],
+	"evo5-w08-thu Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w08-fri Warm-up": [
+		"General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down)."
+	],
+	"evo5-w08-fri Deadlift": [
+		"195 lb × 5",
+		"225 lb × 5",
+		"255 lb × 5",
+		"Projected: assumes the Week 7 test passes. Test missed or no result entered: do not lift these loads; the training max stays until it is entered."
+	],
+	"evo5-w08-fri Row 5k": [
+		"For time",
+		"5 km row",
+		"RPE 9 for the day.",
+		"No rower, or back tight after deadlifts: no test, easy day.",
+		"Instead, as many rounds as possible in 12 min at RPE 4:",
+		"push-ups x 6, ab-mat sit-ups x 6, bike 0.2 mi.",
+		"Even splits"
+	],
+	"evo5-w08-fri Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w08-sat Long run": [
+		"6 mi easy, no faster than 10:04/mi. Never over 10% past your longest run of the last 30 days.",
+		"RPE 4 or less, full sentences the whole way. Talk test beats pace, slower is never wrong, walk breaks are fine.",
+		"Checkpoint passes if every easy run was RPE 4 or less, no pain, and no long run was missed for pain or illness. Passed: Weeks 9-11 as signed.",
+		"Failed: each long run in Weeks 9-11 is the smallest of these three.",
+		"The planned miles. Your last long run not shortened by a return or ski rule. 10% past your longest run of the last 30 days.",
+		"Everything else as written."
+	],
+	"evo5-w09-mon Warm-up": [
+		"General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down)."
+	],
+	"evo5-w09-mon Back squat": [
+		"165 lb × 3",
+		"190 lb × 3",
+		"210 lb × 3+",
+		"Last set: at least 3, stop at 7, or sooner with one rep left in the tank. The target is a stopping point, not a requirement. Log load and reps.",
+		"Projected: assumes the Week 7 test passes. Test missed or no result entered: do not lift these loads; the training max stays until it is entered.",
+		"3 × 5 at 165 lb"
+	],
+	"evo5-w09-mon Grace": [
+		"For time · 10 min cap",
+		"30 clean and jerks, 135 lb",
+		"RPE 9 for the day (test).",
+		"3 reps every 30 s from the start"
+	],
+	"evo5-w09-mon Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w09-tue Warm-up": [
+		"General warm-up, then 3x5 warm-up sets. No jumps: tomorrow is the hard run."
+	],
+	"evo5-w09-tue Shoulder press": [
+		"100 lb × 3",
+		"115 lb × 3",
+		"130 lb × 3+",
+		"Last set: at least 3, stop at 7, or sooner with one rep left in the tank. The target is a stopping point, not a requirement. Log load and reps.",
+		"Projected: assumes the Week 7 test passes. Test missed or no result entered: do not lift these loads; the training max stays until it is entered.",
+		"3 × 5 at 100 lb"
+	],
+	"evo5-w09-tue Pull-ups": [
+		"Pull-ups 5 × 7",
+		"Strict, rest 75 s. RPE 6 or less.",
+		"End each set when a rep slows or before form changes."
+	],
+	"evo5-w09-tue Accessory": [
+		"Close-hand push-up 3 × 6-8",
+		"Barbell row 3 × 6-8",
+		"All push-up sets first (feet on the 20 in box), then rows. Rest 60-90 s.",
+		"Load: vest and row weight by the load rule, RPE 8.",
+		"Press stalls or slows: cut the push-up first, before the row."
+	],
+	"evo5-w09-tue Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w09-wed 4 x 8 min": [
+		"Week 8 checkpoint failed: 3 x 8 min.",
+		"Warmup, 10 min: 8 min easy at talk test, then 3 x 15 s relaxed pick-ups, walking between.",
+		"4 x 8 min, 2 min walk between (38 min). RPE 8: the hardest pace you could hold for all four.",
+		"Pace check 8:02/mi–8:22/mi, about 0.98 mi per rep; expect the slow half. Needs more than RPE 8: run slower.",
+		"A rep over 5% slower than rep 1: stop the reps.",
+		"Cooldown, 5 min walk.",
+		"Write pace per rep, minutes and label in the note."
+	],
+	"evo5-w09-thu Easy run": [
+		"2 mi easy, no faster than 10:04/mi. First 10 min slower, as the warm-up.",
+		"RPE 4 or less, full sentences from the first step. Talk test beats pace, slower is never wrong, walk breaks are fine.",
+		"The run miles stand. Short of time: trunk work goes first, then skill."
+	],
+	"evo5-w09-thu Skill practice": [
+		"Ring dips 3 x 65% of your ring dip max, at least 2",
+		"HSPU 3 x 65% of your handstand push-up max, at least 1",
+		"L-sit 3 x 70% of your L-sit max, at least 5 s",
+		"RPE 6 or less; stop when a rep slows."
+	],
+	"evo5-w09-thu Trunk": [
+		"Dead bug 2 x 8/side."
+	],
+	"evo5-w09-thu Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w09-fri Warm-up": [
+		"General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down)."
+	],
+	"evo5-w09-fri Deadlift": [
+		"Fatigue rule fired by Week 9 Wed: easy practice replaces the metcon; the deadlift stands.",
+		"210 lb × 3",
+		"240 lb × 3",
+		"270 lb × 3",
+		"Projected: assumes the Week 7 test passes. Test missed or no result entered: do not lift these loads; the training max stays until it is entered.",
+		"Three reps and no more; no PR set (last set for extra reps up to a target) today."
+	],
+	"evo5-w09-fri Pacing metcon": [
+		"Bike 0.3 mi instead of each run if:",
+		"you were off 3+ days and that ended in the last 14 days;",
+		"a run in the last 2 weeks was not pain-free;",
+		"you are back from missed days and a run is still easy or shortened;",
+		"or legs or back are heavy.",
+		"5 rounds for time",
+		"0.15 mi run",
+		"4 pull-ups",
+		"8 push presses, 35 lb",
+		"RPE 7 for the day.",
+		"Fatigue rule fired by Week 9 Wed: easy practice, RPE 4 or less, no clock.",
+		"Bike 0.3 mi easy for each run. The deadlift stands.",
+		"Runs on pace; lose time elsewhere.",
+		"Runs at 10k pace · strict pull-ups · dumbbells 35 lb each"
+	],
+	"evo5-w09-fri Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w09-sat Long run": [
+		"8 mi easy, no faster than 10:04/mi. Never over 10% past your longest run of the last 30 days.",
+		"RPE 4 or less, full sentences the whole way. Talk test beats pace, slower is never wrong, walk breaks are fine."
+	],
+	"evo5-w10-mon Warm-up": [
+		"General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down)."
+	],
+	"evo5-w10-mon Back squat": [
+		"175 lb × 5",
+		"200 lb × 3",
+		"225 lb × 1+",
+		"Last set: at least 1, stop at 4, or sooner with one rep left in the tank. The target is a stopping point, not a requirement. Log load and reps.",
+		"Projected: assumes the Week 7 test passes. Test missed or no result entered: do not lift these loads; the training max stays until it is entered."
+	],
+	"evo5-w10-mon Most Improved WOD #3": [
+		"Fallback if no rec center, Week 9 fatigue rule, or pain on a Week 8-9 run.",
+		"Fallback, as many rounds as possible in 20 min:",
+		"bike 0.3 mi, ab-mat sit-ups x 15, dumbbell hang power cleans x 8 (35 lb each).",
+		"4 rounds for time",
+		"500 m row",
+		"25 sit-ups",
+		"400 m run",
+		"15 push-ups",
+		"RPE 9 for the day (test).",
+		"Ab-mat sit-ups · hand-release push-ups"
+	],
+	"evo5-w10-mon Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w10-tue Warm-up": [
+		"General warm-up, then 3x5 warm-up sets. No jumps: tomorrow is the hard run."
+	],
+	"evo5-w10-tue Shoulder press": [
+		"110 lb × 5",
+		"125 lb × 3",
+		"140 lb × 1+",
+		"Last set: at least 1, stop at 5, or sooner with one rep left in the tank. The target is a stopping point, not a requirement. Log load and reps.",
+		"Projected: assumes the Week 7 test passes. Test missed or no result entered: do not lift these loads; the training max stays until it is entered.",
+		"Joker (extra heavier single): 145 × 1, before back-off sets. Rest 3 min first.",
+		"Only if the PR set (last set, for extra reps) was 3+ clean, fast reps and the shoulders are fresh.",
+		"Never miss; otherwise skip it. No other Joker this block.",
+		"3 × 5 at 110 lb"
+	],
+	"evo5-w10-tue Pull-ups": [
+		"Pull-ups 4 × 8",
+		"Strict, rest 90 s. RPE 6 or less; stop when a rep slows.",
+		"Last hard pulling week."
+	],
+	"evo5-w10-tue Accessory": [
+		"Close-hand push-up 2 × 6-8",
+		"Barbell row 2 × 6-8",
+		"All push-up sets first (feet on the 20 in box), then rows. Rest 60-90 s.",
+		"Load: vest and row weight by the load rule, RPE 8.",
+		"Two row sets, also on the fallback.",
+		"Press stalls or slows: cut the push-up first, before the row."
+	],
+	"evo5-w10-tue Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w10-wed Bombolini": [
+		"Warmup, 17 min: 1200 m easy jog, 4 min drills, 4 x (100 m stride, 100 m walk).",
+		"Main, about 20 min, 3 sets: 500 in 100.4 s, 200 m easy jog, 100 in 17.5 s, no rest inside the set. 5 min walking or standing between sets.",
+		"Cooldown, 4 min: 400 m easy jog.",
+		"Total 3.0 mi (1200 + 800 + 2400 + 400 m), about 41 min.",
+		"Estimate: your measured mile is not entered",
+		"Uses 70 s: your Week 8 400 is not entered",
+		"RPE 8, whole session; pace governs the reps.",
+		"Reps follow the pace. More than 1 s fast: slow down.",
+		"Two reps more than 3% slow: stop, go to the cooldown.",
+		"Tightness or pain: stop. Missed: dropped."
+	],
+	"evo5-w10-thu Easy run": [
+		"3 mi easy, no faster than 10:04/mi. First 10 min slower, as the warm-up.",
+		"RPE 4 or less, full sentences from the first step. Talk test beats pace, slower is never wrong, walk breaks are fine.",
+		"The run miles stand. Short of time: trunk work goes first, then skill."
+	],
+	"evo5-w10-thu Skill practice": [
+		"Ring dips 3 x 60% of your ring dip max, at least 2",
+		"HSPU 3 x 60% of your handstand push-up max, at least 1",
+		"L-sit 3 x 70% of your L-sit max, at least 5 s",
+		"RPE 6 or less; stop when a rep slows."
+	],
+	"evo5-w10-thu Trunk": [
+		"Dead bug 2 x 8/side."
+	],
+	"evo5-w10-thu Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w10-fri Warm-up": [
+		"General warm-up, then 3x5 warm-up sets, then 12 box jumps (4x3, 20 in, step down)."
+	],
+	"evo5-w10-fri Deadlift": [
+		"225 lb × 5",
+		"255 lb × 3",
+		"285 lb × 1+",
+		"Last set: at least 1, stop at 6, or sooner with one rep left in the tank. The target is a stopping point, not a requirement. Log load and reps.",
+		"Projected: assumes the Week 7 test passes. Test missed or no result entered: do not lift these loads; the training max stays until it is entered.",
+		"3 × 5 at 225 lb",
+		"Thursday's run went above RPE 4: no back-off sets.",
+		"Drop back-off sets if the back is tired after the PR set (last set for extra reps up to a target)."
+	],
+	"evo5-w10-fri Metcon": [
+		"Fatigue rule fired on Week 9 Fri: easy practice today, RPE 4 or less, no clock. Easy practice replaces the metcon; the deadlift stands.",
+		"4 rounds for time · 8 min cap",
+		"0.2 mi bike",
+		"6 dips",
+		"8 toes-to-bar",
+		"RPE 7 for the day.",
+		"Ring dips, or 10 push-ups"
+	],
+	"evo5-w10-fri Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w10-sat Long run": [
+		"8.5 mi easy, no faster than 10:04/mi. Never over 10% past your longest run of the last 30 days.",
+		"RPE 4 or less, full sentences the whole way. Talk test beats pace, slower is never wrong, walk breaks are fine."
+	],
+	"evo5-w11-mon Warm-up": [
+		"General warm-up, then 3x5 warm-up sets. No box jumps this week."
+	],
+	"evo5-w11-mon Back squat": [
+		"95 lb × 5",
+		"120 lb × 5",
+		"140 lb × 5",
+		"Projected: assumes the Week 7 test passes. Test missed or no result entered: do not lift these loads; the training max stays until it is entered."
+	],
+	"evo5-w11-mon Fight Gone Bad": [
+		"3 rounds · 1 min rest",
+		"1 min thruster, 25 lb",
+		"1 min SDHP, 75 lb",
+		"1 min box jump, 20\"",
+		"1 min push press, 75 lb",
+		"1 min burpee",
+		"RPE 9 for the day (test).",
+		"Most reps · dumbbell thrusters, 25 lb each"
+	],
+	"evo5-w11-mon Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w11-tue Warm-up": [
+		"General warm-up, then 3x5 warm-up sets. No box jumps this week."
+	],
+	"evo5-w11-tue Shoulder press": [
+		"60 lb × 5",
+		"75 lb × 5",
+		"85 lb × 5",
+		"Projected: assumes the Week 7 test passes. Test missed or no result entered: do not lift these loads; the training max stays until it is entered."
+	],
+	"evo5-w11-tue Pull-ups": [
+		"Pull-ups 3 × 5",
+		"Strict, rest 60 s. RPE 6 or less; stop when a rep slows.",
+		"Fran is Fri: keep it easy."
+	],
+	"evo5-w11-tue Accessory": [
+		"Close-hand push-up 1 × 8",
+		"Barbell row 1 × 8",
+		"Load: RPE 5-6. Push-up: no vest, feet on the floor.",
+		"Row: 80% of your week 10 row weight (week 9's if week 10 was missed), nearest 5 lb.",
+		"No row weight logged: skip the row. No load rule applies."
+	],
+	"evo5-w11-tue Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w11-wed 4 x 8 min": [
+		"Week 9 run as fewer than 4 x 8 min, or not run: 3 x 8 min today.",
+		"Same place, warmup, recoveries, cooldown and shoes as Week 9. About 53 min, 5.4 mi.",
+		"4 x 8 min, 2 min walk between, RPE 8. Pace check 8:02/mi–8:22/mi. Needs more than RPE 8: run slower.",
+		"A rep over 5% slower than rep 1: stop the reps, walk the cooldown, log \"fade\".",
+		"Write pace per rep, minutes and label in the note."
+	],
+	"evo5-w11-thu Easy run": [
+		"1.5 mi easy, no faster than 10:04/mi. First 10 min slower, as the warm-up.",
+		"RPE 4 or less, full sentences from the first step. Talk test beats pace, slower is never wrong, walk breaks are fine.",
+		"The run miles stand. Short of time: trunk work goes first, then skill."
+	],
+	"evo5-w11-thu Skill practice": [
+		"Ring dips 2 x 50% of your ring dip max, at least 2",
+		"L-sit 2 x 50% of your L-sit max, at least 5 s",
+		"No handstand push-ups.",
+		"RPE 6 or less; stop when a rep slows."
+	],
+	"evo5-w11-thu Trunk": [
+		"Dead bug 1 x 8/side."
+	],
+	"evo5-w11-thu Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w11-fri Warm-up": [
+		"General warm-up, then 3x5 warm-up sets. No box jumps this week."
+	],
+	"evo5-w11-fri Deadlift": [
+		"120 lb × 5",
+		"150 lb × 5",
+		"180 lb × 5",
+		"Projected: assumes the Week 7 test passes. Test missed or no result entered: do not lift these loads; the training max stays until it is entered."
+	],
+	"evo5-w11-fri Fran": [
+		"For time · 10 min cap",
+		"21 thrusters, 95 lb",
+		"21 pull-ups",
+		"15 thrusters, 95 lb",
+		"15 pull-ups",
+		"9 thrusters, 95 lb",
+		"9 pull-ups",
+		"RPE 9 for the day (test).",
+		"Same pull-up style and load as Week 2"
+	],
+	"evo5-w11-fri Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w11-sat Long run": [
+		"7 mi easy, no faster than 10:04/mi; 5 mi if Fight Gone Bad or Fran left legs or back heavy.",
+		"Never over 10% past your longest run of the last 30 days.",
+		"RPE 4 or less, full sentences the whole way. Talk test beats pace, slower is never wrong, walk breaks are fine."
+	],
+	"evo5-w12-mon Warm-up": [
+		"General warm-up."
+	],
+	"evo5-w12-mon CrossFit Total": [
+		"Back squat",
+		"Ramp",
+		"Back squats 1 × 5 at 100 lb",
+		"Back squats 1 × 3 at 155 lb",
+		"Back squat 1 × 1 at 190 lb",
+		"Back squat 1 × 1 at 210 lb",
+		"Attempt 1: must be easy",
+		"Back squat 1 × 1 at 230 lb",
+		"Attempt 2: a lift you expect to make",
+		"Back squat 1 × 1 at 245 lb",
+		"Attempt 3: by feel, up to 260: full jump only if attempt 2 was fast, about half if slow, none if it was a grind",
+		"Back squat · log the weight",
+		"Shoulder press",
+		"Ramp",
+		"Shoulder presses 1 × 5 at 65 lb",
+		"Shoulder presses 1 × 3 at 95 lb",
+		"Shoulder press 1 × 1 at 120 lb",
+		"Shoulder press 1 × 1 at 135 lb",
+		"Attempt 1: must be easy",
+		"Shoulder press 1 × 1 at 145 lb",
+		"Attempt 2: a lift you expect to make",
+		"Shoulder press 1 × 1 at 155 lb",
+		"Attempt 3: by feel, up to 165: full jump only if attempt 2 was fast, about half if slow, none if it was a grind",
+		"Shoulder press · log the weight",
+		"Deadlift",
+		"Ramp",
+		"Deadlifts 1 × 5 at 135 lb",
+		"Deadlifts 1 × 3 at 200 lb",
+		"Deadlift 1 × 1 at 250 lb",
+		"Deadlift 1 × 1 at 280 lb",
+		"Attempt 1: must be easy",
+		"Deadlift 1 × 1 at 300 lb",
+		"Attempt 2: a lift you expect to make",
+		"Deadlift 1 × 1 at 325 lb",
+		"Attempt 3: by feel, up to 340: full jump only if attempt 2 was fast, about half if slow, none if it was a grind",
+		"Deadlift · log the weight",
+		"Rest 2-3 min between attempts.",
+		"Miss: one repeat at the same weight; never go up after a miss.",
+		"Log the best good weight per lift and the total.",
+		"Or November's best + 5 lb if that is more; not for a lift that failed the Week 7 test and is still under November's best.",
+		"Form breaks: that lift ends. Safeties on squat; no spotter-assisted reps.",
+		"Back pain: skip the deadlift, record the rest.",
+		"Squat, press, deadlift · three attempts each, best good lift counts"
+	],
+	"evo5-w12-mon Pull-up max": [
+		"Max pull-ups",
+		"Elbow or shoulder pain: skip it.",
+		"Strict, 10 min after the total"
+	],
+	"evo5-w12-mon Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w12-wed 4 x 200": [
+		"Warmup, 11 min: 800 m easy jog, 3 min drills, 2 x (100 m stride, 100 m walk).",
+		"Main, about 12 min: 4 x 200 m in 45.3 s each, 200 m walk and about 2 min between.",
+		"Cooldown, 4 min: 600 m easy jog.",
+		"Total 2.0 mi (800 + 400 + 800 + 600 + 600 m), about 27 min.",
+		"Estimate: your measured mile is not entered",
+		"RPE 4, whole session, label EASY. Above 4: you were too fast.",
+		"Reps follow the pace. More than 1 s fast: slow down.",
+		"Two reps more than 3% slow: stop, go to the cooldown.",
+		"Tightness or pain: stop. Missed: dropped."
+	],
+	"evo5-w12-thu Easy run": [
+		"1.5 mi easy, no faster than 10:04/mi. First 10 min slower, as the warm-up.",
+		"RPE 4 or less, full sentences from the first step. Talk test beats pace, slower is never wrong, walk breaks are fine.",
+		"Tomorrow, Friday: off, or an easy 20 min walk. No run, no hard work. Off if anything is sore."
+	],
+	"evo5-w12-sat 10k": [
+		"Run it only if all hold: no pain on a run or lift in the last 7 days, no illness, and the missed-days rules leave this run as written.",
+		"Any sick or hurt absence of 3 or more days ended at least 7 days ago, and any absence of 14 or more at least 14 days ago.",
+		"Your longest run of the last 30 days is 5.7 mi or more. At 5.7 to 6.59 mi: no 1 mi warm-up, warm up on the bike.",
+		"Any condition fails: no 10k. Pain or illness: rest. Otherwise easy, at most 6 mi and at most 10% past your longest run of the last 30 days.",
+		"Use the missed-days multiplier if one applies. The 10k pace stays November's.",
+		"Warmup, 14 min: 1 mi easy, then 4 x 20 s at about 10k pace, walk back; start within 5 min.",
+		"Main: 10 km for time. Mile 1 at 8:32/mi, no faster; it will feel easy.",
+		"Miles 2-4 by effort at RPE 8, as fast as keeps you even. From mile 5, race what is left.",
+		"Record each mile split.",
+		"Cooldown: walk 10 min, then easy stretching if wanted.",
+		"For time",
+		"10 km run",
+		"Planned session RPE 9 (test)."
+	],
+	"evo5-w13-mon Warm-up": [
+		"General warm-up."
+	],
+	"evo5-w13-mon Bike 2 mi": [
+		"For time",
+		"2 mi bike",
+		"RPE 9 for the day (test).",
+		"Full gas, even halves"
+	],
+	"evo5-w13-mon Cool-down": [
+		"Easy walk · stretch"
+	],
+	"evo5-w13-tue Warm-up": [
+		"General warm-up."
+	],
+	"evo5-w13-tue Skill tests": [
+		"Max HSPU",
+		"Max dips",
+		"One max L-sit hold on the floor: log the seconds",
+		"One attempt each, 3 min rest between"
+	],
+	"evo5-w13-tue Easy run": [
+		"1.5 mi easy, no faster than 10:04/mi, after the skill retests. It is the session's cooldown; last 2-3 min at walking pace.",
+		"RPE 4 or less, full sentences the whole way. Talk test beats pace, slower is never wrong, walk breaks are fine.",
+		"Tomorrow, Wednesday: off, or an easy 20 min walk. No run, no hard work. Off if anything is sore."
+	],
+	"evo5-w13-thu Mile test": [
+		"Any symptom this morning: no session. Pain on a run or lift in the last 7 days: no test.",
+		"After missed days, test no earlier than day 4 (1-6 days off), day 11 (7-13) or day 15 (14 or more).",
+		"Not while return rules keep runs easy or short. Missed 1-2 days for travel or other: as written.",
+		"Warmup, 18 min: as Week 4: 1200 m easy jog, 4 min drills, 4 x (100 m stride, 100 m walk), last two near opening-lap pace, 3 min walk.",
+		"Main: 1 mile all-out. First 400 in 90.7 s (Week 4 mile pace), at most 1 s faster. Hold to 800, then race.",
+		"Log each 400 and the finish time as your retest. Paces keep using the Week 4 mile.",
+		"Cooldown, 4 min: 200 m easy jog and walking.",
+		"Total 2.4 mi (1200 + 800 + 1609 + 200 m), about 28 min.",
+		"For time",
+		"1 mi run",
+		"Estimate: your measured mile is not entered",
+		"RPE 9-10 (test).",
+		"Tomorrow, Friday: off, or an easy 20 min walk. No run, no hard work. Off if anything is sore."
+	],
+	"evo5-w13-sat 400 test": [
+		"Any symptom this morning: no session. Pain on a run or lift in the last 7 days: no test.",
+		"After missed days, test no earlier than day 4 (1-6 days off), day 11 (7-13) or day 15 (14 or more).",
+		"Not while return rules keep runs easy or short. Missed 1-2 days for travel or other: as written.",
+		"Warmup, 20 min: as Week 8: 1200 m easy jog, 4 min drills, 4 x (100 m stride, 100 m walk), last two near 400 speed, 3 min walk.",
+		"Main: one 400 all-out. First 200 in 35 s or up to 1 s faster, then hold.",
+		"Log the 200 split and the finish time as your retest. Today's target uses the Week 8 400.",
+		"Between, 10-15 min: 400 m walking and easy jogging. Then Glassman's Grace.",
+		"After Grace, 5 min: 400 m easy jog or walk.",
+		"Total 2.0 mi (1200 + 800 + 400 + 400 + 400 m), about 35 min before Grace.",
+		"For time",
+		"400 m run",
+		"Uses 70 s: your Week 8 400 is not entered",
+		"RPE 9 for the day, 400 and Grace (test)."
+	],
+	"evo5-w13-sat Grace": [
+		"For time · 10 min cap",
+		"30 clean and jerks, 135 lb",
+		"10-15 min after the 400, November's order"
+	]
+}
