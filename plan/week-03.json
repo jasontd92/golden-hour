@@ -67,7 +67,7 @@
 						"minutes": 20,
 						"movements": [
 							{ "movement": "bike", "meters": 482.8032 },
-							{ "movement": "power_clean", "reps": 6 },
+							{ "movement": "power_clean", "hang": true, "reps": 6 },
 							{ "movement": "pull_up", "reps": 3 }
 						]
 					},

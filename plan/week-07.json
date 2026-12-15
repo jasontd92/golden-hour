@@ -65,7 +65,7 @@
 						"movements": [
 							{ "movement": "bike", "meters": 482.8032 },
 							{ "movement": "sit_up", "reps": 12 },
-							{ "movement": "power_clean", "load": 35, "reps": 8 }
+							{ "movement": "power_clean", "load": 35, "hang": true, "reps": 8 }
 						]
 					},
 					{ "kind": "freeText", "text": "RPE 7, not max; tempo is Wed." }

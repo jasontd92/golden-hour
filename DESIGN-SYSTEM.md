@@ -1,6 +1,10 @@
 # Design system
 
-How Golden Hour currently meets `DESIGN.md`: its destinations, states, tokens and components. This is the current best answer to the principles, not a canon. When a better answer serves a principle better, change it here: a pull request that names the principle the change serves, with screenshots before and after. Until the athlete decides otherwise, such pull requests are also held with `ceo-review` for the athlete to merge.
+How Golden Hour currently meets `DESIGN.md`: its destinations, states, tokens and components. It is not a canon. It is a store of patterns, kept so that the same thing looks and behaves the same way across the app.
+
+It can change at any time to meet `DESIGN.md` better. A pull request that changes it names the principle the change serves and shows screenshots before and after. Until the athlete decides otherwise, such pull requests are also held with `ceo-review` for the athlete to merge.
+
+Because the file unifies patterns, a change to it is a change everywhere. The pull request that changes a pattern finds every screen and component that uses it and brings them all into line, or lists the ones it leaves and why. A pattern changed for one screen and left stale on the rest is a defect.
 
 Where this file and `DESIGN.md` disagree, `DESIGN.md` wins and this file is the bug. Where this file and a screen disagree, the screen is the bug, unless the same pull request changes both.
 

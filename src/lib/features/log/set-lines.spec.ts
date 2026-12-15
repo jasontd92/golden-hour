@@ -130,10 +130,11 @@ describe('claim 2: the log flow walks a named rep-range prescription set by set'
 		expect([7, 8, 9, 10, 11].map((reps) => offTarget(step, reps))).toEqual([true, false, false, false, true]);
 	});
 
+	// why: re-prescribed for movement variants: every pull-up in the plan is strict, and the title names it so
 	it('without a range, only the exact count is on target: pull-ups 5 (rules out a range check loosening old sets)', () => {
 		const pullUp = steps.find((s) => s.movement === 'pull_up')!;
 		expect([4, 5, 6].map((reps) => offTarget(pullUp, reps))).toEqual([true, false, true]);
-		expect(stepTitle(pullUp)).toBe('Pull-up · 1 of 5');
+		expect(stepTitle(pullUp)).toBe('Strict pull-up · 1 of 5');
 	});
 
 	// why: re-prescribed for PR #56: week 9 Tuesday Accessory says "Rest 60-90 s", so each rest is the low end, 60 s, not the 90 s default

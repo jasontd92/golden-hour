@@ -35,9 +35,8 @@ test('claim 2 on desktop: a hotel stay over Dec 16-18 draws the away mark, named
 	await cell(page, /^Wed Dec 16, /).click();
 	await where(page).click();
 	await sheet(page).getByRole('button', { name: /^Hotel gym/ }).click();
-	await sheet(page).getByRole('button', { name: 'Until', exact: true }).click();
-	await sheet(page).getByLabel(/last day/i).fill('2026-12-18');
-	await sheet(page).getByLabel(/last day/i).blur();
+	// why: updated (oracle): the last day is tapped on the strip, not typed behind Until
+	await sheet(page).getByRole('group', { name: 'Last day there', exact: true }).getByRole('button', { name: 'Fri Dec 18', exact: true }).click();
 	await sheet(page).getByRole('button', { name: 'Done', exact: true }).click();
 	await expect(sheet(page)).toHaveCount(0);
 	await expect(pane(page).getByText(/^Hotel gym\s*·\s*Dec 16 – 18$/)).toBeVisible();
