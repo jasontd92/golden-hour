@@ -10,11 +10,13 @@ export interface Phase {
 	movement?: MovementId;
 	round?: number;
 	rounds?: number;
+	step?: number;
 }
 
 export interface TimerRun {
 	startedAt: number;
 	marks: number[];
+	rounds?: number[];
 }
 
 export interface TimerState {
@@ -42,8 +44,8 @@ export function timerPhases(p: TimedPrescription): Phase[] {
 		case 'intervals':
 			return Array.from({ length: p.rounds }, (_, r) => {
 				const round = { round: r + 1, rounds: p.rounds };
-				const work: Phase[] = p.movements.map((m) =>
-					'seconds' in m ? { kind: 'work', seconds: m.seconds, movement: m.movement, ...round } : { kind: 'work', open: true, movement: m.movement, ...round }
+				const work: Phase[] = p.movements.map((m, step) =>
+					'seconds' in m ? { kind: 'work', seconds: m.seconds, movement: m.movement, step, ...round } : { kind: 'work', open: true, movement: m.movement, step, ...round }
 				);
 				const rest: Phase[] = r + 1 < p.rounds && p.restSeconds > 0 ? [{ kind: 'rest', seconds: p.restSeconds, ...round }] : [];
 				return [...work, ...rest];
@@ -70,3 +72,16 @@ export function timerAt(phases: readonly Phase[], run: TimerRun, now: number): T
 }
 
 export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+
+// why: an AMRAP, and a for-time workout of more than one round, is paced by rounds: the athlete taps each one done
+export const countsRounds = (p: TimedPrescription): boolean => p.kind === 'amrap' || (p.kind === 'forTime' && p.rounds > 1);
+
+// why: each round's time, from the end of the get-ready count (or the round before) to its tap
+export function roundSplits(run: TimerRun): number[] {
+	let from = run.startedAt + leadSeconds * 1000;
+	return (run.rounds ?? []).map((at) => {
+		const split = Math.max(0, Math.round((at - from) / 1000));
+		from = at;
+		return split;
+	});
+}

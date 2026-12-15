@@ -10,6 +10,7 @@
 	import { clock, isTimed } from '#lib/domain/interval-timer.ts';
 	import { ago, type LastScore } from '#lib/domain/last-score.ts';
 	import IntervalTimer from './IntervalTimer.svelte';
+	import { savedRun } from './timer-run.ts';
 	import { estimatedOneRm } from '#lib/domain/strength.ts';
 	import { deviceId } from './device.ts';
 	import { logSync, requestSync, restCountdown, resumeOnOpen } from './effects.svelte.ts';
@@ -45,9 +46,19 @@
 	// why: the session step shows one phase at a time: the timer, then the score it filled in, then the whole-day RPE
 	let timerDone = $state(false);
 	let timerOpen = $state(false);
+	// why: the rounds tapped during an AMRAP become its score; the athlete adds any reps of the round in progress
+	function scoreFromRounds(): void {
+		const roundsDone = timed ? (savedRun(timed.key)?.rounds?.length ?? 0) : 0;
+		if (timed?.p.kind === 'amrap' && roundsDone > 0 && !flow.score && flow.scored?.type === 'rounds_reps') flow.score = String(roundsDone);
+	}
+	function leaveTimer(): void {
+		timerDone = true;
+		scoreFromRounds();
+	}
 	function timerFinished(seconds: number): void {
 		timerDone = true;
 		timerOpen = false;
+		scoreFromRounds();
 		if (timed?.p.kind !== 'forTime' || flow.score) return;
 		const cap = timed.p.timeCapMinutes;
 		if (cap !== undefined && seconds >= cap * 60) {
@@ -158,7 +169,7 @@
 				</div>
 			{:else}
 				{#if showTimer && timed}
-					<IntervalTimer prescription={timed.p} runKey={timed.key} onfinish={timerFinished} />
+					<IntervalTimer prescription={timed.p} runKey={timed.key} notes={session.blocks[timed.b]?.notes} onfinish={timerFinished} />
 				{:else if timed && timerDone}
 					<Button variant="quiet" onclick={() => (timerOpen = true)}>Timer</Button>
 				{/if}
@@ -266,7 +277,7 @@
 		<footer>
 			{#if !flow.savedSession}
 				{#if onTimer}
-					<Button variant="quiet" onclick={() => (timerDone = true)}>{flow.scored ? 'Enter score' : 'Skip timer'}</Button>
+					<Button variant="quiet" onclick={leaveTimer}>{flow.scored ? 'Enter score' : 'Skip timer'}</Button>
 				{:else}
 					<p class="why" id="save-why">{sessionWhy ?? ''}</p>
 					<Button variant="primary" disabled={sessionWhy !== undefined} aria-describedby={sessionWhy ? 'save-why' : undefined} onclick={done}>Save</Button>
