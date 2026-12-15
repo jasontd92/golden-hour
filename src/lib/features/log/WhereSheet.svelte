@@ -25,6 +25,8 @@
 
 	let away = $state.raw(untrack(() => existing));
 	let step = $state<'place' | 'length'>('place');
+	// why: the day screen hands the sheet back the stay it just saved, so Undo follows what this sheet created, not the prop
+	let created = $state(false);
 	let until = $state(untrack(() => existing !== undefined && existing.to !== existing.from));
 
 	const spans = ['day', 'until'] as const;
@@ -33,7 +35,10 @@
 	const lastDay = $derived(away ? addDays(away.from, maxAwayDays - 1) : undefined);
 
 	async function pick(place: Location): Promise<void> {
-		if (!away) away = await dayRecords.addAway(newAway({ from: date, to: date, place }, deviceId()));
+		if (!away) {
+			away = await dayRecords.addAway(newAway({ from: date, to: date, place }, deviceId()));
+			created = true;
+		}
 		else if (away.place !== place) await change({ place });
 		step = 'length';
 	}
@@ -50,7 +55,7 @@
 	}
 
 	async function undo(): Promise<void> {
-		if (away && !existing) await dayRecords.remove(away.id);
+		if (away && created) await dayRecords.remove(away.id);
 		onclose();
 	}
 </script>
@@ -83,7 +88,7 @@
 			</label>
 		{/if}
 		<div class="end">
-			{#if !existing}<Button variant="quiet" onclick={undo}>Undo</Button>{/if}
+			{#if created}<Button variant="quiet" onclick={undo}>Undo</Button>{/if}
 			<Button variant="primary" onclick={onclose}>Done</Button>
 		</div>
 	{/if}

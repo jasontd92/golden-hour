@@ -94,7 +94,7 @@
 			{/if}
 			{#if away && !timeOff}
 				{@const record = away}
-				<p class="away">{#if record.place !== 'home'}<Mark kind="away" />{/if}<span>{placeName(record.place)}{#if awaySpan} · {awaySpan}{/if}</span></p>
+				<p class="away">{#if record.place !== 'home'}<Mark kind="away" />{/if}<span>{placeName(record.place)}{awaySpan ? ` · ${awaySpan}` : ''}</span></p>
 				{#if where?.pending && session}<p><span>Still planned for {placeName(session.location)} until the coach rewrites it.</span></p>{/if}
 				<p>
 					<Button variant="quiet" onclick={() => (whereSheet = true)}>Change</Button>

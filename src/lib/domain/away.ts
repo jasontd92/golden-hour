@@ -16,12 +16,15 @@ export const Away = z.strictObject({
 });
 export type Away = z.infer<typeof Away>;
 
-const inOrder = { message: 'a stay away ends on or after the day it starts' };
-export const AwayRecord = Away.extend(syncFields).refine((r) => r.to >= r.from, inOrder);
-export type AwayRecord = z.infer<typeof AwayRecord>;
-
 // why: a stay is at most a season; a longer range is a typo, and the coach's calendar would carry every day of it
 export const maxAwayDays = 92;
+
+const inOrder = { message: 'a stay away ends on or after the day it starts' };
+const notTooLong = { message: `a stay away lasts at most ${maxAwayDays} days` };
+export const AwayRecord = Away.extend(syncFields)
+	.refine((r) => r.to >= r.from, inOrder)
+	.refine((r) => r.to <= addDays(r.from, maxAwayDays - 1), notTooLong);
+export type AwayRecord = z.infer<typeof AwayRecord>;
 
 export const placeName = (place: Location) => equipment[place].name;
 export const placeSummary = (place: Location) => equipment[place].summary;
