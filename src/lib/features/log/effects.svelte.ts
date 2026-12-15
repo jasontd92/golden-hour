@@ -1,12 +1,13 @@
 import { untrack } from 'svelte';
-import { dayLog, type DayLog, type LogRecord, type SessionRecord } from '#lib/domain/log.ts';
+import type { LogRecord, SessionRecord } from '#lib/domain/log.ts';
+import { dayLog, type DayLog } from '#lib/domain/records.ts';
 import { activitiesOn, dayState, type Activity, type ActivityRecord, type DayRecords, type DayState, type TimeOff, type TimeOffRecord } from '#lib/domain/time-off.ts';
 import type { PlanSession } from '#lib/domain/plan.ts';
 import type { Away, AwayRecord } from '#lib/domain/away.ts';
 import { awayOn, whereabouts, type Whereabouts } from '#lib/domain/where.ts';
 import type { AwayChange, TimeOffChange } from './store.ts';
 import { deviceId, saveSyncToken, syncToken } from './device.ts';
-import { startSyncLoop, type SyncLoop } from './effects.ts';
+import type { SyncLoop } from './effects.ts';
 import type { LogFlow } from './flow.svelte.ts';
 import { localLog } from './local.ts';
 import { timerAt, type Phase, type TimerRun } from '#lib/domain/interval-timer.ts';
@@ -14,7 +15,8 @@ import { lastBefore, type LastScore, type PlanLastScores } from '#lib/domain/las
 import { formatScore } from '#lib/domain/score.ts';
 import { beep } from '#lib/ui/beep.ts';
 import { restLeftSeconds } from './rest.ts';
-import { httpPuller, httpTransport, pullRecords } from './sync.ts';
+// why: the sync client parses every record kind, so it loads after the first screen, not with it (scripts/budgets.ts)
+const syncClient = () => Promise.all([import('./sync.ts'), import('./effects.ts')]);
 
 let online = $state(true);
 let pending = $state(0);
@@ -162,8 +164,8 @@ async function countPending(): Promise<void> {
 function pullFromServer(): void {
 	const token = syncToken();
 	if (!token || !navigator.onLine) return;
-	void localLog()
-		.then((store) => pullRecords(store, httpPuller(token)))
+	void Promise.all([localLog(), syncClient()])
+		.then(([store, [{ pullRecords, httpPuller }]]) => pullRecords(store, httpPuller(token)))
 		.then((merged) => {
 			if (merged > 0) refreshRecords();
 		})
@@ -198,7 +200,7 @@ export function keepSyncing(): void {
 		window.addEventListener('offline', connectivity);
 		document.addEventListener('visibilitychange', pullWhenShown);
 		pullWhenShown();
-		void localLog().then((store) => {
+		void Promise.all([localLog(), syncClient()]).then(([store, [{ httpTransport }, { startSyncLoop }]]) => {
 			if (stopped) return;
 			loop = startSyncLoop(
 				store,
