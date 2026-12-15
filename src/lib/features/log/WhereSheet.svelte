@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { addDays } from '#lib/domain/calendar.ts';
-	import { maxAwayDays, placeName, places, placeSummary, type AwayRecord } from '#lib/domain/away.ts';
+	import { maxAwayDays, placeName, places, type AwayRecord } from '#lib/domain/away.ts';
+	import { placeSummary } from '#lib/domain/places.ts';
 	import type { Location } from '#lib/domain/plan.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Row from '#lib/ui/Row.svelte';

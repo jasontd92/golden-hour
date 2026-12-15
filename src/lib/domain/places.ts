@@ -8,3 +8,5 @@ export const placeFacts: Record<Location, { name: string; summary: string }> = {
 	hotel: { name: 'Hotel gym', summary: 'Light to moderate dumbbells (to 50 lb), a bench and a treadmill. Sometimes a pull-up bar.' },
 	outdoor: { name: 'Running paths', summary: 'Roads, paths or trails. No equipment.' }
 };
+
+export const placeSummary = (place: Location) => placeFacts[place].summary;
