@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { addDays } from './calendar.ts';
-import { equipment, type LocationCalendar } from './locations.ts';
+import type { LocationCalendar } from './locations.ts';
+import { placeFacts } from './places.ts';
 import { Location, locations, type PlanSession } from './plan.ts';
 
 const stamp = { id: z.uuid({ version: 'v7' }), loggedAt: z.iso.datetime({ offset: true }), deviceId: z.string().min(1).max(64) };
@@ -26,8 +27,8 @@ export const AwayRecord = Away.extend(syncFields)
 	.refine((r) => r.to <= addDays(r.from, maxAwayDays - 1), notTooLong);
 export type AwayRecord = z.infer<typeof AwayRecord>;
 
-export const placeName = (place: Location) => equipment[place].name;
-export const placeSummary = (place: Location) => equipment[place].summary;
+export const placeName = (place: Location) => placeFacts[place].name;
+export const placeSummary = (place: Location) => placeFacts[place].summary;
 export const places = locations;
 
 export function awayOn(records: readonly AwayRecord[], date: string): AwayRecord | undefined {
