@@ -221,7 +221,8 @@ test('bodyweight sets: the rep stepper is the hero with no "Bodyweight" label, a
 	const heroSize = await fontSize(weightButton(page, 90));
 	await logSets(page, pressDay, 6);
 	await nextButton(page).click();
-	await expect(stepTitle(page)).toHaveText('Pull-up · 1 of 5');
+	// why: PR #97 names the movement "strict pull-up" in the log flow (movement-variants.e2e.ts claim 2)
+	await expect(stepTitle(page)).toHaveText('Strict pull-up · 1 of 5');
 	await expect(page.getByText(/bodyweight/i)).toHaveCount(0);
 	const reps = page.locator('main').getByText('5', { exact: true });
 	await expect(reps).toBeVisible();

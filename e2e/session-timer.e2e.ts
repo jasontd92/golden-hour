@@ -312,7 +312,8 @@ test('PR #56 claim 1: on Jan 12 the shoulder press rests 2:00 but a pull-up set,
 		await expect(rest).toHaveText('2:00');
 	}
 	await next.click();
-	await expect(stepTitle(page)).toHaveText('Pull-up · 1 of 4');
+	// why: PR #97 names the movement "strict pull-up" in the log flow (movement-variants.e2e.ts claim 2)
+	await expect(stepTitle(page)).toHaveText('Strict pull-up · 1 of 4');
 	await done.click();
 	await expect(rest).toHaveText('1:15');
 	await captureEvidence(page, testInfo, 'rest-pull-ups');
