@@ -30,5 +30,5 @@ Plan text is signed by its coaches at its exact rendered text and frozen; `pnpm 
 
 ## Design
 - `DESIGN.md` holds the design principles. They change only through a pull request held with `ceo-review`, which the athlete merges.
-- `DESIGN-SYSTEM.md` is how the app currently meets them: the current best answer, not a canon. A change to it names the principle it serves, and for now is also held with `ceo-review`.
-- Agents follow both and may propose edits. The guard hook refuses an agent's merge of a pull request that touches either file (and any merge through `gh api`), so the athlete merges those on GitHub.
+- `DESIGN-SYSTEM.md` is how the app currently meets them: the current best answer, not a canon. Agents manage it under `DESIGN.md`: a change to it names the principle it serves, and agents merge it like any other change.
+- Agents follow both. They may propose edits to `DESIGN.md`; the guard hook refuses an agent's merge of a pull request that touches it (and any merge through `gh api`), so the athlete merges those on GitHub.

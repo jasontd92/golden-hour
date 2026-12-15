@@ -73,8 +73,8 @@ export function mergeTarget(command: string): { pr?: string; repo?: string } {
 	return { ...(pr ? { pr } : {}), ...(repo ? { repo } : {}) };
 }
 
-// why: the athlete's own files; an agent's merges all pass through this hook, the athlete's merge on GitHub does not, so refusing here leaves those merges to the athlete
-export const athleteOnlyFiles: readonly string[] = ['DESIGN.md', 'DESIGN-SYSTEM.md'];
+// why: the athlete's own files; an agent's merges all pass through this hook, the athlete's merge on GitHub does not, so refusing here leaves those merges to the athlete. DESIGN-SYSTEM.md is agent-managed under DESIGN.md, so agents merge it.
+export const athleteOnlyFiles: readonly string[] = ['DESIGN.md'];
 
 export function judgeProtectedMerge(files: readonly string[]): Verdict {
 	const touched = files.filter((file) => athleteOnlyFiles.includes(file));
