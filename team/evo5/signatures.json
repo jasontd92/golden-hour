@@ -3152,86 +3152,226 @@
 		},
 		"week:01": {
 			"glassman": {
-				"hash": "5db8aee674ca37ae",
-				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
-				"on": "2026-12-13"
+				"hash": "cfab4355f9054be4",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
 			}
 		},
 		"week:02": {
 			"glassman": {
-				"hash": "74d2dee15419d8fc",
-				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
-				"on": "2026-12-13"
+				"hash": "eab6e38971c9ee40",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
 			}
 		},
 		"week:03": {
 			"glassman": {
-				"hash": "9254115e43fe13e9",
-				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
-				"on": "2026-12-13"
+				"hash": "7fcdcdc950f1f718",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
 			}
 		},
 		"week:04": {
 			"glassman": {
-				"hash": "095647789598a73d",
-				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
-				"on": "2026-12-13"
+				"hash": "c310b54546c3fa5c",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
 			}
 		},
 		"week:05": {
 			"glassman": {
-				"hash": "95702d09038c274b",
-				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
-				"on": "2026-12-13"
+				"hash": "32d180433394bf32",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
 			}
 		},
 		"week:06": {
 			"glassman": {
-				"hash": "6b30009b6726f735",
-				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
-				"on": "2026-12-13"
+				"hash": "b8dbedb05c2930bd",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
 			}
 		},
 		"week:07": {
 			"glassman": {
-				"hash": "4833a60349f83b42",
-				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
-				"on": "2026-12-13"
+				"hash": "748490936f396db6",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
 			}
 		},
 		"week:08": {
 			"glassman": {
-				"hash": "09e6988144b81a70",
-				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
-				"on": "2026-12-13"
+				"hash": "8c61ddae77a8b6d7",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
 			}
 		},
 		"week:09": {
 			"glassman": {
-				"hash": "5f1fc4af07316c31",
-				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
-				"on": "2026-12-13"
+				"hash": "402f742a3cacdcc5",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
 			}
 		},
 		"week:10": {
 			"glassman": {
-				"hash": "9a46dfe8634b7cb7",
-				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
-				"on": "2026-12-13"
+				"hash": "c02d4f82aafe8c2d",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
 			}
 		},
 		"week:11": {
 			"glassman": {
-				"hash": "34ccdb5906e436aa",
-				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
-				"on": "2026-12-13"
+				"hash": "9aa2459a809ce440",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
 			}
 		},
 		"week:12": {
 			"glassman": {
-				"hash": "f4f2a2399cc8650b",
-				"reason": "unit label only: \"lb\" added after loads, wording unchanged; user-authorized 2026-12-13",
-				"on": "2026-12-13"
+				"hash": "9b12f9b057638238",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
+			}
+		},
+		"block:evo5-w01-tue:Pull-ups": {
+			"glassman": {
+				"hash": "a9e8f192e2d65ef9",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
+			}
+		},
+		"block:evo5-w01-fri:Metcon": {
+			"glassman": {
+				"hash": "36cbf246ca6d1952",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
+			}
+		},
+		"block:evo5-w02-mon:Fran": {
+			"glassman": {
+				"hash": "e440372a819538fe",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
+			}
+		},
+		"block:evo5-w02-tue:Handstand push-up max": {
+			"glassman": {
+				"hash": "73e8fd36e9e4c0e4",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
+			}
+		},
+		"block:evo5-w03-mon:Long metcon": {
+			"glassman": {
+				"hash": "1e833ef436a4ac66",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
+			}
+		},
+		"block:evo5-w03-tue:Pull-ups": {
+			"glassman": {
+				"hash": "26796a439b5ab82a",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
+			}
+		},
+		"block:evo5-w03-fri:Pacing metcon": {
+			"glassman": {
+				"hash": "18bf478afa128828",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
+			}
+		},
+		"block:evo5-w04-tue:Pull-ups": {
+			"glassman": {
+				"hash": "38fecbf031a1ac22",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
+			}
+		},
+		"block:evo5-w05-tue:Pull-ups": {
+			"glassman": {
+				"hash": "8584e1b7b547b7e2",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
+			}
+		},
+		"block:evo5-w06-tue:Pull-ups": {
+			"glassman": {
+				"hash": "181f7073b8997895",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
+			}
+		},
+		"block:evo5-w07-mon:Long metcon": {
+			"glassman": {
+				"hash": "2ebbcb9d534c1117",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
+			}
+		},
+		"block:evo5-w07-tue:Pull-ups": {
+			"glassman": {
+				"hash": "4ab5da29aaa2c581",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
+			}
+		},
+		"block:evo5-w08-tue:Pull-ups": {
+			"glassman": {
+				"hash": "f3b6bbccc53dba48",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
+			}
+		},
+		"block:evo5-w09-tue:Pull-ups": {
+			"glassman": {
+				"hash": "fa26091905d42059",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
+			}
+		},
+		"block:evo5-w09-fri:Pacing metcon": {
+			"glassman": {
+				"hash": "d511093c8e7f6f1b",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
+			}
+		},
+		"block:evo5-w10-tue:Pull-ups": {
+			"glassman": {
+				"hash": "4f01f2b711c7ca77",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
+			}
+		},
+		"block:evo5-w11-tue:Pull-ups": {
+			"glassman": {
+				"hash": "1517c77110766d46",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
+			}
+		},
+		"block:evo5-w11-fri:Fran": {
+			"glassman": {
+				"hash": "9900857122570f28",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
+			}
+		},
+		"block:evo5-w12-mon:Pull-up max": {
+			"glassman": {
+				"hash": "53f61817a8d88ed5",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
+			}
+		},
+		"later:evo5-w03-mon:Long metcon": {
+			"glassman": {
+				"hash": "548e74b0cdb3bfba",
+				"reason": "movement name only: \"hang\" and \"strict\" from the coach's own note added to the line, wording otherwise unchanged; user-authorized 2026-12-14",
+				"on": "2026-12-15"
 			}
 		}
 	},

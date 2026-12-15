@@ -33,7 +33,8 @@ export const PercentSet = z.strictObject({
 });
 export type PercentSet = z.infer<typeof PercentSet>;
 
-const work = { movement: MovementId, load: loadLb.optional(), heightInches: z.number().positive().optional() };
+const hang = z.literal(true).optional().describe('Done from the hang (a hang power clean): the line names it, and the log keeps the movement.');
+const work = { movement: MovementId, load: loadLb.optional(), heightInches: z.number().positive().optional(), hang };
 
 export const MovementWork = z.union([
 	z.strictObject({ ...work, reps: positiveInt }),
