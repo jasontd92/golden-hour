@@ -1,5 +1,6 @@
 import { v7 } from 'uuid';
 import { LogEntry, SessionLog } from '#lib/domain/log.ts';
+import { Away } from '#lib/domain/away.ts';
 import { Activity, TimeOff } from '#lib/domain/time-off.ts';
 
 export type LoggedSet = Omit<LogEntry, 'id' | 'loggedAt' | 'deviceId'>;
@@ -22,4 +23,8 @@ export function newTimeOff(timeOff: Pick<TimeOff, 'from' | 'to' | 'reason'>, dev
 
 export function newActivity(activity: Pick<Activity, 'date' | 'name' | 'minutes' | 'rpe'>, deviceId: string, now = new Date()): Activity {
 	return Activity.parse({ kind: 'activity', ...activity, ...stamped(deviceId, now) });
+}
+
+export function newAway(away: Pick<Away, 'from' | 'to' | 'place'>, deviceId: string, now = new Date()): Away {
+	return Away.parse({ kind: 'away', ...away, ...stamped(deviceId, now) });
 }

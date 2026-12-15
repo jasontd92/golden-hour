@@ -2,7 +2,8 @@ import { untrack } from 'svelte';
 import { dayLog, type DayLog, type LogRecord, type SessionRecord } from '#lib/domain/log.ts';
 import { activitiesOn, dayState, type Activity, type ActivityRecord, type DayRecords, type DayState, type TimeOff, type TimeOffRecord } from '#lib/domain/time-off.ts';
 import type { PlanSession } from '#lib/domain/plan.ts';
-import type { TimeOffChange } from './store.ts';
+import { awayOn, whereabouts, type Away, type AwayRecord, type Whereabouts } from '#lib/domain/away.ts';
+import type { AwayChange, TimeOffChange } from './store.ts';
 import { deviceId, saveSyncToken, syncToken } from './device.ts';
 import { startSyncLoop, type SyncLoop } from './effects.ts';
 import type { LogFlow } from './flow.svelte.ts';
@@ -20,7 +21,7 @@ let hasToken = $state(false);
 let rejected = $state(false);
 let loop: SyncLoop | undefined;
 let records = $state.raw<readonly (LogRecord | SessionRecord)[]>([]);
-let days = $state.raw<DayRecords>({ timeOff: [], activities: [] });
+let days = $state.raw<DayRecords>({ timeOff: [], activities: [], away: [] });
 let loaded = $state(false);
 let refreshRecords: () => void = () => undefined;
 
@@ -39,6 +40,12 @@ export const loggedSessions = {
 	},
 	activities(date: string): ActivityRecord[] {
 		return activitiesOn(days.activities, date);
+	},
+	where(date: string, session: Pick<PlanSession, 'location'> | undefined): Whereabouts | undefined {
+		return whereabouts(days.away, date, session);
+	},
+	awayRecord(date: string): AwayRecord | undefined {
+		return awayOn(days.away, date);
 	},
 	lastScores(session: PlanSession, scores: PlanLastScores): LastScore[] {
 		const scoreOn = (date: string) => {
@@ -78,6 +85,15 @@ export const dayRecords = {
 		const saved = await (await localLog()).saveActivity(activity);
 		changed();
 		return saved;
+	},
+	async addAway(away: Away): Promise<AwayRecord> {
+		const saved = await (await localLog()).saveAway(away);
+		changed();
+		return saved;
+	},
+	async changeAway(id: string, change: AwayChange): Promise<void> {
+		await (await localLog()).changeAway(id, change);
+		changed();
 	},
 	async changeTimeOff(id: string, change: TimeOffChange): Promise<void> {
 		await (await localLog()).changeTimeOff(id, change);

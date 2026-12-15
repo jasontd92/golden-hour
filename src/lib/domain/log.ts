@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { ScoreType } from './history.ts';
 import { MovementId } from './movements.ts';
 import { SessionId } from './plan.ts';
+import { AwayRecord } from './away.ts';
 import { ActivityRecord, TimeOffRecord } from './time-off.ts';
 
 const index = z.int().nonnegative();
@@ -89,13 +90,14 @@ export type SessionRecord = z.infer<typeof SessionRecord>;
 export const SyncRecord = z.union([LogRecord, SessionRecord]);
 export type SyncRecord = z.infer<typeof SyncRecord>;
 
-export const AnyRecord = z.union([LogRecord, SessionRecord, TimeOffRecord, ActivityRecord]);
+export const AnyRecord = z.union([LogRecord, SessionRecord, TimeOffRecord, ActivityRecord, AwayRecord]);
 export type AnyRecord = z.infer<typeof AnyRecord>;
 
 const hasKind = (record: AnyRecord, kind: string) => 'kind' in record && record.kind === kind;
 export const isSessionRecord = (record: AnyRecord): record is SessionRecord => hasKind(record, 'session');
 export const isTimeOffRecord = (record: AnyRecord): record is TimeOffRecord => hasKind(record, 'timeOff');
 export const isActivityRecord = (record: AnyRecord): record is ActivityRecord => hasKind(record, 'activity');
+export const isAwayRecord = (record: AnyRecord): record is AwayRecord => hasKind(record, 'away');
 export const isSetRecord = (record: AnyRecord): record is LogRecord => !('kind' in record);
 
 export type SessionsByDate = ReadonlyMap<string, SessionRecord>;

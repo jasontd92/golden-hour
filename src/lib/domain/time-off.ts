@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { addDays, dateRange, monthDay, weekdayShort } from './calendar.ts';
+import type { AwayRecord } from './away.ts';
 import type { DayLog } from './log.ts';
 import { isHardSession, type PlanSession } from './plan.ts';
 
@@ -60,6 +61,7 @@ export type ActivityRecord = z.infer<typeof ActivityRecord>;
 export interface DayRecords {
 	timeOff: readonly TimeOffRecord[];
 	activities: readonly ActivityRecord[];
+	away: readonly AwayRecord[];
 }
 
 export const activityLoad = (activity: Pick<Activity, 'minutes' | 'rpe'>) => activity.minutes * activity.rpe;

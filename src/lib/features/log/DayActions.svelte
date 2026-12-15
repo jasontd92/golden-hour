@@ -2,8 +2,10 @@
 	import { resolve } from '$app/paths';
 	import { monthDay, weekdayShort } from '#lib/domain/calendar.ts';
 	import type { PlanSession } from '#lib/domain/plan.ts';
+	import { placeName } from '#lib/domain/away.ts';
 	import { backOn, timeOffSpan, type TimeOffRecord } from '#lib/domain/time-off.ts';
 	import Button from '#lib/ui/Button.svelte';
+	import Mark from '#lib/ui/Mark.svelte';
 	import type { SheetStep } from './DaySheet.svelte';
 	import { dayRecords, loggedSessions } from './effects.svelte.ts';
 
@@ -22,6 +24,7 @@
 	} = $props();
 
 	let sheet = $state<{ step: SheetStep; timeOff?: TimeOffRecord }>();
+	let whereSheet = $state(false);
 
 	const day = $derived(loggedSessions.state(date, session, today));
 	const log = $derived(loggedSessions.on(date));
@@ -47,6 +50,11 @@
 	const untold = $derived(timeOff?.reason === 'other_activity' && activities.length === 0 && date <= today);
 	const offersTimeOff = $derived(day.kind === 'planned' || day.kind === 'notLogged' || day.kind === 'rest');
 	const offersActivity = $derived((day.kind === 'rest' || day.kind === 'done') && date <= today);
+	const away = $derived(loggedSessions.awayRecord(date));
+	const where = $derived(loggedSessions.where(date, session));
+	const awaySpan = $derived(away ? timeOffSpan(away) : undefined);
+	// why: where you will be is set ahead (DESIGN.md §2); a day already gone or taken off has nowhere to plan for
+	const offersWhere = $derived(date >= today && !timeOff && day.kind !== 'done');
 	const sheetTitle = $derived(date < today && session ? `Why no session, ${weekdayShort(date)} ${monthDay(date)}?` : `Taking ${weekdayShort(date)} ${monthDay(date)} off?`);
 
 	async function back(record: TimeOffRecord): Promise<void> {
@@ -67,7 +75,7 @@
 			{/if}
 		</div>
 	{/if}
-	{#if part !== 'primary' && (activities.length > 0 || timeOff || offersTimeOff || offersActivity)}
+	{#if part !== 'primary' && (activities.length > 0 || timeOff || offersTimeOff || offersActivity || offersWhere || away)}
 		<div class="day-actions">
 			{#each activities as activity (activity.id)}
 				<p>
@@ -83,13 +91,29 @@
 					{#if comingBack}<Button variant="quiet" href="{resolve('/rules')}?for={record.reason}">Rules</Button>{/if}
 					{#if untold}<Button variant="quiet" onclick={() => (sheet = { step: 'activity' })}>Add what you did</Button>{/if}
 				</p>
-			{:else if offersTimeOff || offersActivity}
+			{/if}
+			{#if away && !timeOff}
+				{@const record = away}
+				<p class="away">{#if record.place !== 'home'}<Mark kind="away" />{/if}<span>{placeName(record.place)}{#if awaySpan} · {awaySpan}{/if}</span></p>
+				{#if where?.pending && session}<p><span>Still planned for {placeName(session.location)} until the coach rewrites it.</span></p>{/if}
 				<p>
+					<Button variant="quiet" onclick={() => (whereSheet = true)}>Change</Button>
+					<Button variant="quiet" aria-label="Remove {placeName(record.place)}" onclick={() => dayRecords.remove(record.id)}>Remove</Button>
+				</p>
+			{/if}
+			{#if !timeOff && (offersTimeOff || offersActivity || (offersWhere && !away))}
+				<p>
+					{#if offersWhere && !away}<Button variant="quiet" onclick={() => (whereSheet = true)}>Where</Button>{/if}
 					{#if offersTimeOff}<Button variant="quiet" onclick={() => (sheet = { step: 'reason' })}>Time off</Button>{/if}
 					{#if offersActivity}<Button variant="quiet" onclick={() => (sheet = { step: 'activity' })}>Add activity</Button>{/if}
 				</p>
 			{/if}
 		</div>
+	{/if}
+	{#if whereSheet}
+		{#await import('./WhereSheet.svelte') then { default: WhereSheet }}
+			<WhereSheet {date} title="Where will you be, {weekdayShort(date)} {monthDay(date)}?" {away} onclose={() => (whereSheet = false)} />
+		{/await}
 	{/if}
 	{#if sheet}
 		{#await import('./DaySheet.svelte') then { default: DaySheet }}
@@ -133,7 +157,8 @@
 		padding-inline: var(--space-2);
 	}
 
-	.span {
+	.span,
+	.away {
 		color: var(--text-primary);
 	}
 </style>
