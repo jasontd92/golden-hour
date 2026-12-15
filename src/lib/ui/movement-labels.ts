@@ -27,7 +27,8 @@ export const movementLabels: Record<MovementId, readonly [one: string, many: str
 	lunge: ['lunge', 'lunges'],
 	box_jump: ['box jump', 'box jumps'],
 	burpee: ['burpee', 'burpees'],
-	pull_up: ['pull-up', 'pull-ups'],
+	// why: every pull-up in the plan is strict; kipping would be its own movement
+	pull_up: ['strict pull-up', 'strict pull-ups'],
 	chest_to_bar: ['chest-to-bar', 'chest-to-bar'],
 	muscle_up: ['muscle-up', 'muscle-ups'],
 	ring_row: ['ring row', 'ring rows'],

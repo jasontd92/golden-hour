@@ -36,15 +36,16 @@ describe('logSteps', () => {
 		expect(stepTitle(steps[2]!)).toBe('Back squat · 3 of 3');
 		expect(repsTarget(steps[2]!)).toBe('3 or more reps');
 		expect(repsTarget(steps[0]!)).toBe('3 reps');
-		expect(stepTitle(pressDay[6]!)).toBe('Pull-up · 1 of 5');
+		// why: re-prescribed for movement variants: every pull-up in the plan is strict, and the title names it so
+		expect(stepTitle(pressDay[6]!)).toBe('Strict pull-up · 1 of 5');
 	});
 
 	it('labels the next set: a new group by its summary, the same group by its set, each load with its unit (rules out "190 × 3" with no lb, or lb on a bodyweight set)', () => {
 		expect(nextLabel(steps, 0)).toBe('190 lb × 3');
 		expect(nextLabel(steps, 1)).toBe('210 lb × 3+');
 		expect(nextLabel(steps, 2)).toBe('3 × 5 at 165 lb');
-		expect(nextLabel(pressDay, 5)).toBe('Pull-ups 5 × 5');
-		expect(nextLabel(pressDay, 6)).toBe('5 pull-ups');
+		expect(nextLabel(pressDay, 5)).toBe('Strict pull-ups 5 × 5');
+		expect(nextLabel(pressDay, 6)).toBe('5 strict pull-ups');
 		expect(nextLabel(steps, steps.length - 1)).toBeUndefined();
 	});
 

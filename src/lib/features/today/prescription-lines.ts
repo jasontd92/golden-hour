@@ -37,10 +37,12 @@ export function distance(meters: number): string {
 export const duration = (seconds: number) => (seconds >= 60 && seconds % 60 === 0 ? `${seconds / 60} min` : `${seconds} s`);
 
 export function movementLine(work: MovementWork): string {
-	const name = movementLabels[work.movement][0];
+	// why: the variant the coach wrote is on the line itself, not only in a note under it
+	const from = work.hang ? 'hang ' : '';
+	const name = from + movementLabels[work.movement][0];
 	const amount =
 		'reps' in work
-			? `${work.reps} ${label(work.movement, work.reps)}`
+			? `${work.reps} ${from}${label(work.movement, work.reps)}`
 			: 'meters' in work
 				? `${distance(work.meters)} ${name}`
 				: 'calories' in work

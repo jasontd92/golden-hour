@@ -510,6 +510,11 @@
 																"type": "number",
 																"exclusiveMinimum": 0
 															},
+															"hang": {
+																"description": "Done from the hang (a hang power clean): the line names it, and the log keeps the movement.",
+																"type": "boolean",
+																"const": true
+															},
 															"reps": {
 																"type": "integer",
 																"exclusiveMinimum": 0,
@@ -588,6 +593,11 @@
 																"type": "number",
 																"exclusiveMinimum": 0
 															},
+															"hang": {
+																"description": "Done from the hang (a hang power clean): the line names it, and the log keeps the movement.",
+																"type": "boolean",
+																"const": true
+															},
 															"meters": {
 																"type": "number",
 																"exclusiveMinimum": 0
@@ -664,6 +674,11 @@
 															"heightInches": {
 																"type": "number",
 																"exclusiveMinimum": 0
+															},
+															"hang": {
+																"description": "Done from the hang (a hang power clean): the line names it, and the log keeps the movement.",
+																"type": "boolean",
+																"const": true
 															},
 															"calories": {
 																"type": "integer",
@@ -742,6 +757,11 @@
 															"heightInches": {
 																"type": "number",
 																"exclusiveMinimum": 0
+															},
+															"hang": {
+																"description": "Done from the hang (a hang power clean): the line names it, and the log keeps the movement.",
+																"type": "boolean",
+																"const": true
 															},
 															"seconds": {
 																"type": "integer",
@@ -854,6 +874,11 @@
 																"type": "number",
 																"exclusiveMinimum": 0
 															},
+															"hang": {
+																"description": "Done from the hang (a hang power clean): the line names it, and the log keeps the movement.",
+																"type": "boolean",
+																"const": true
+															},
 															"reps": {
 																"type": "integer",
 																"exclusiveMinimum": 0,
@@ -932,6 +957,11 @@
 																"type": "number",
 																"exclusiveMinimum": 0
 															},
+															"hang": {
+																"description": "Done from the hang (a hang power clean): the line names it, and the log keeps the movement.",
+																"type": "boolean",
+																"const": true
+															},
 															"meters": {
 																"type": "number",
 																"exclusiveMinimum": 0
@@ -1008,6 +1038,11 @@
 															"heightInches": {
 																"type": "number",
 																"exclusiveMinimum": 0
+															},
+															"hang": {
+																"description": "Done from the hang (a hang power clean): the line names it, and the log keeps the movement.",
+																"type": "boolean",
+																"const": true
 															},
 															"calories": {
 																"type": "integer",
@@ -1086,6 +1121,11 @@
 															"heightInches": {
 																"type": "number",
 																"exclusiveMinimum": 0
+															},
+															"hang": {
+																"description": "Done from the hang (a hang power clean): the line names it, and the log keeps the movement.",
+																"type": "boolean",
+																"const": true
 															},
 															"seconds": {
 																"type": "integer",
@@ -1193,6 +1233,11 @@
 																"type": "number",
 																"exclusiveMinimum": 0
 															},
+															"hang": {
+																"description": "Done from the hang (a hang power clean): the line names it, and the log keeps the movement.",
+																"type": "boolean",
+																"const": true
+															},
 															"reps": {
 																"type": "integer",
 																"exclusiveMinimum": 0,
@@ -1271,6 +1316,11 @@
 																"type": "number",
 																"exclusiveMinimum": 0
 															},
+															"hang": {
+																"description": "Done from the hang (a hang power clean): the line names it, and the log keeps the movement.",
+																"type": "boolean",
+																"const": true
+															},
 															"meters": {
 																"type": "number",
 																"exclusiveMinimum": 0
@@ -1347,6 +1397,11 @@
 															"heightInches": {
 																"type": "number",
 																"exclusiveMinimum": 0
+															},
+															"hang": {
+																"description": "Done from the hang (a hang power clean): the line names it, and the log keeps the movement.",
+																"type": "boolean",
+																"const": true
 															},
 															"calories": {
 																"type": "integer",
@@ -1425,6 +1480,11 @@
 															"heightInches": {
 																"type": "number",
 																"exclusiveMinimum": 0
+															},
+															"hang": {
+																"description": "Done from the hang (a hang power clean): the line names it, and the log keeps the movement.",
+																"type": "boolean",
+																"const": true
 															},
 															"seconds": {
 																"type": "integer",
@@ -1537,6 +1597,11 @@
 																"type": "number",
 																"exclusiveMinimum": 0
 															},
+															"hang": {
+																"description": "Done from the hang (a hang power clean): the line names it, and the log keeps the movement.",
+																"type": "boolean",
+																"const": true
+															},
 															"reps": {
 																"type": "integer",
 																"exclusiveMinimum": 0,
@@ -1615,6 +1680,11 @@
 																"type": "number",
 																"exclusiveMinimum": 0
 															},
+															"hang": {
+																"description": "Done from the hang (a hang power clean): the line names it, and the log keeps the movement.",
+																"type": "boolean",
+																"const": true
+															},
 															"meters": {
 																"type": "number",
 																"exclusiveMinimum": 0
@@ -1691,6 +1761,11 @@
 															"heightInches": {
 																"type": "number",
 																"exclusiveMinimum": 0
+															},
+															"hang": {
+																"description": "Done from the hang (a hang power clean): the line names it, and the log keeps the movement.",
+																"type": "boolean",
+																"const": true
 															},
 															"calories": {
 																"type": "integer",
@@ -1769,6 +1844,11 @@
 															"heightInches": {
 																"type": "number",
 																"exclusiveMinimum": 0
+															},
+															"hang": {
+																"description": "Done from the hang (a hang power clean): the line names it, and the log keeps the movement.",
+																"type": "boolean",
+																"const": true
 															},
 															"seconds": {
 																"type": "integer",

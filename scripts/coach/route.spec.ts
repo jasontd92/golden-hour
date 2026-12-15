@@ -21,7 +21,8 @@ describe('claim 2: work or wording', () => {
 		['"skip" added', tempo, '3 x 20 s relaxed pick-ups.', '3 x 20 s relaxed pick-ups; skip them if tight.'],
 		['"only" added', tempo, 'Do not race it.', 'Race it only in your head.'],
 		['"pain" removed', tempo, 'Pain or calf tightness: stop, walk home, log it.', 'Soreness or calf tightness: stop, walk home, log it.'],
-		['a logged WORK line, numbers unchanged (structure)', metcon, 'WORK 6 power cleans', 'WORK 6 hang squat cleans'],
+		// why: re-prescribed for movement variants: the signed line now names the hang, so the swap starts from "6 hang power cleans"; still one movement word changed, numbers unchanged
+		['a logged WORK line, numbers unchanged (structure)', metcon, 'WORK 6 hang power cleans', 'WORK 6 hang squat cleans'],
 		['the block header', tempo, '## 2 mi tempo | 36 min | hard', '## 2 mi tempo | 36 min']
 	])('%s is a work change (rules out a classifier blind to it)', (_, text, from, to) => {
 		expect(changeOf(text, swap(text, from, to))).toBe('work');

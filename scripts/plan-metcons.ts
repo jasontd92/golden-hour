@@ -66,7 +66,7 @@ export function structuredWork(v: Variables): Record<string, Structured[]> {
 			{ piece: metcon, name: 'Metcon', minutes: 10, notes: 'Hand-release push-ups · ab-mat sit-ups', work: [amrap(10, [reps('push_up', 8), reps('sit_up', 12), bike(0.2)])] }
 		],
 		'3-mon': [
-			{ piece: metcon, name: 'Long metcon', minutes: 20, notes: cleanNote(0.5, 'Hang power cleans · strict pull-ups'), work: [amrap(20, [bike(0.3), reps('power_clean', 6, clean(0.5)), pullUps(0.3)])] }
+			{ piece: metcon, name: 'Long metcon', minutes: 20, notes: cleanNote(0.5, 'Hang power cleans · strict pull-ups'), work: [amrap(20, [bike(0.3), { ...reps('power_clean', 6, clean(0.5)), hang: true }, pullUps(0.3)])] }
 		],
 		'3-fri': [
 			{ piece: metcon, name: 'Pacing metcon', minutes: 11, notes: pacing, work: [forTime([run(0.15), pullUps(0.5), reps('push_press', 10, 35)], 3)] }
@@ -91,7 +91,7 @@ export function structuredWork(v: Variables): Record<string, Structured[]> {
 			{ piece: /^Diane/, name: 'Diane', minutes: 12, notes: 'Log the handstand push-up style', work: [forTime(descending([21, 15, 9], reps('deadlift', 1, 225), reps('hspu', 1)), 1, 12)] }
 		],
 		'7-mon': [
-			{ piece: metcon, name: 'Long metcon', minutes: 20, notes: 'Ab-mat sit-ups · dumbbell hang power cleans, 35 lb each', work: [amrap(20, [bike(0.3), reps('sit_up', 12), reps('power_clean', 8, 35)])] }
+			{ piece: metcon, name: 'Long metcon', minutes: 20, notes: 'Ab-mat sit-ups · dumbbell hang power cleans, 35 lb each', work: [amrap(20, [bike(0.3), reps('sit_up', 12), { ...reps('power_clean', 8, 35), hang: true }])] }
 		],
 		'7-fri': [
 			{ piece: metcon, name: 'Metcon', minutes: 8, notes: 'Dumbbells 35 lb each', work: [forTime([reps('burpee', 8), reps('push_press', 8, 35), bike(0.15)], 3, 8)] }
