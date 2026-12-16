@@ -14,7 +14,7 @@ import { compactJson, planDir, weekFileName } from './plan-generate.ts';
 
 export const decisionLog = 'head-coach/decisions.jsonl';
 
-// why: until the evals choose a cheaper model per job, both jobs run on the model whose output the athlete has already accepted
+// why: chosen by `node scripts/evals/coach-report.ts` (2026-12-16 matrix, 126 runs): Opus alone had no invariant failure writing weeks and never dropped a main lift revising them; re-run the matrix before changing these
 export const defaultModels = { 'rewrite-days': 'anthropic/claude-opus-5.5', 'rewrite-week': 'anthropic/claude-opus-5.5' } as const;
 
 export interface DecisionRecord {
@@ -86,7 +86,7 @@ async function act(decision: Decision, today: string, model: string, verify: str
 	try {
 		const run = await coach(request, readDocs('.'), calendar, model);
 		// why: a revision never rewrites a day already behind the athlete, whatever the model returns
-		const sessions = decision.action === 'rewrite-days' ? mergeRevision(current, run.sessions.filter((s) => s.date >= decision.from)) : run.sessions;
+		const sessions = decision.action === 'rewrite-days' ? mergeRevision(current, run.sessions.filter((s) => s.date >= decision.from), decision.from) : run.sessions;
 		const week = PlanWeek.parse(sessions);
 		const file = path.join(coachPlanDir, weekFileName(decision.week));
 		const before = existsSync(file) ? readFileSync(file, 'utf8') : undefined;

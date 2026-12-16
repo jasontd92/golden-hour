@@ -31,6 +31,8 @@
 		"locations:pull": "node scripts/locations-pull.ts",
 		"head-coach:recall": "node scripts/head-coach-recall.ts",
 		"head-coach:judge": "node scripts/head-coach-judge.ts",
+		"evals:coach": "node scripts/evals/coach-eval.ts",
+		"evals:report": "node scripts/evals/coach-report.ts",
 		"data:build": "node scripts/data-build.ts",
 		"db:generate": "drizzle-kit generate",
 		"proof:sync": "node scripts/ledger.ts run proof-sync -- node scripts/sync-mutants.ts",
