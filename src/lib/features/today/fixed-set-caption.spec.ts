@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import weekOne from '../../../../plan/week-01.json' with { type: 'json' };
-import weekTwelve from '../../../../plan/week-12.json' with { type: 'json' };
-import headCoachWeek2 from '../../../../head-coach/weeks/week-02.json' with { type: 'json' };
+// why: frozen copies of the weeks served on 2026-12-16, so these prove how Today renders captions, not what the coach writes next
+import headCoachWeek2 from '../../../../scripts/fixtures/served-2026-12-16/head-coach/weeks/week-02.json' with { type: 'json' };
+import weekOne from '../../../../scripts/fixtures/served-2026-12-16/plan/week-01.json' with { type: 'json' };
+import weekTwelve from '../../../../scripts/fixtures/served-2026-12-16/plan/week-12.json' with { type: 'json' };
 import { PlanWeek, type Block, type Prescription } from '#lib/domain/plan.ts';
 import { blockLines } from './prescription-lines.ts';
 
@@ -26,7 +27,7 @@ describe('claim: Today shows a fixed set\'s caption after its counted line', () 
 		expect(lines[1]).toBe('1 min rest');
 	});
 
-	it('every captioned fixed set without enterLoad in the live week shows "<count> · <caption>" exactly once (rules out the caption on some kinds of line only)', () => {
+	it('every captioned fixed set without enterLoad in the frozen coach week shows "<count> · <caption>" exactly once (rules out the caption on some kinds of line only)', () => {
 		const captioned = fixedWithCaption(live).filter(({ p }) => !(p as Extract<Prescription, { kind: 'fixedSets' }>).enterLoad);
 		expect(captioned.length).toBeGreaterThanOrEqual(2);
 		for (const { block, p } of captioned) {
@@ -60,7 +61,7 @@ describe('claim: an enterLoad line ("· log the weight") does not show the capti
 		}
 	});
 
-	it('the live DB bench press (enterLoad, no caption) stays "DB bench press · log the weight" (rules out the enterLoad line changing at all)', () => {
+	it('the frozen coach DB bench press (enterLoad, no caption) stays "DB bench press · log the weight" (rules out the enterLoad line changing at all)', () => {
 		expect(texts(blockOn(live, '2026-12-10', 'DB bench + row'))).toContain('DB bench press · log the weight');
 	});
 });

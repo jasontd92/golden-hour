@@ -8,9 +8,8 @@ const readWeek = (file: string) => PlanWeek.parse(JSON.parse(readFileSync(file, 
 const committeeWeeks = readdirSync('plan')
 	.filter((f) => /^week-\d{2}\.json$/.test(f))
 	.map((f) => `plan/${f}`);
-// why: pinned claims use the frozen first travel versions; the live files are checked for invariants only
+// why: pinned claims use the frozen first travel versions; no claim reads the live coach weeks, which the coach rewrites daily
 const headCoachWeek2 = readWeek('team/head-coach/samples/week-02-travel-v1.json');
-const liveWeek2 = readWeek('head-coach/weeks/week-02.json');
 const readCalendarFile = (file: string) => LocationCalendar.parse(JSON.parse(readFileSync(file, 'utf8')));
 
 const session = (location: Location, ...prescriptions: Prescription[]): PlanSession => ({
@@ -111,9 +110,9 @@ describe('equipmentProblems on real plans', () => {
 		expect(readWeek(file).flatMap(equipmentProblems)).toEqual([]);
 	});
 
-	it('head-coach week 2, v1 and live, yields no problems (rules out a validator that rejects real travel weeks)', () => {
+	it('head-coach week 2, v1 and the frozen Dec 16 revision, yields no problems (rules out a validator that rejects real travel weeks)', () => {
 		expect(headCoachWeek2.flatMap(equipmentProblems)).toEqual([]);
-		expect(liveWeek2.flatMap(equipmentProblems)).toEqual([]);
+		expect(readWeek('scripts/fixtures/served-2026-12-16/head-coach/weeks/week-02.json').flatMap(equipmentProblems)).toEqual([]);
 	});
 
 	it('head-coach week 2 v1: Monday is at the globo gym, Tuesday to Thursday outdoors (the real travel case)', () => {
@@ -135,9 +134,9 @@ describe('location calendar', () => {
 		expect(calendar['2026-12-07']).toEqual(['globo', 'outdoor']);
 	});
 
-	it('the live head-coach/locations.json parses and the live week 2 fits it (rules out committing a calendar or week the script rejects)', () => {
+	// why: reads the live calendar on purpose: it is the athlete's input, not the coach's output, and coach-tick reads it before every run; a live week may legitimately not fit it until the coach rewrites ("away, not yet planned")
+	it('the live head-coach/locations.json parses (rules out committing a calendar the coach script cannot read)', () => {
 		expect(LocationCalendar.safeParse(JSON.parse(readFileSync('head-coach/locations.json', 'utf8'))).success).toBe(true);
-		expect(calendarProblems(liveWeek2, readCalendarFile('head-coach/locations.json'))).toEqual([]);
 	});
 
 	it('a date maps to one location or to a list of choices', () => {
@@ -172,7 +171,7 @@ describe('location calendar', () => {
 	});
 
 	it('the committee plan (all at home) breaks the v1 travel calendar on Dec 7-10 (rules out a calendar check that ignores the calendar)', () => {
-		const committee2 = readWeek('plan/week-02.json');
+		const committee2 = readWeek('scripts/fixtures/served-2026-12-16/plan/week-02.json');
 		const flagged = calendarProblems(committee2, calendar).map((p) => p.slice(0, 10));
 		expect(flagged).toEqual(committee2.map((s) => s.date).filter((d) => d >= '2026-12-07' && d <= '2026-12-10'));
 	});

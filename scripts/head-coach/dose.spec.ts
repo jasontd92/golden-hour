@@ -8,7 +8,8 @@ const smoke = (name: string): PlanSession[] =>
 	PlanWeek.parse(stamp(5, JSON.parse(readFileSync(`team/head-coach/smoke-2026-12-06/${name}-week-02.json`, 'utf8')) as unknown[]));
 // why: hand-counted from the frozen first travel version; the live week keeps changing as the coach revises it
 const headCoachWeek2 = PlanWeek.parse(JSON.parse(readFileSync('team/head-coach/samples/week-02-travel-v1.json', 'utf8')));
-const liveWeek2 = PlanWeek.parse(JSON.parse(readFileSync('head-coach/weeks/week-02.json', 'utf8')));
+// why: a frozen copy of the coach week served on 2026-12-16; the live weeks pass implausibleLoads because validationProblems refuses them otherwise
+const coachWeek2 = PlanWeek.parse(JSON.parse(readFileSync('scripts/fixtures/served-2026-12-16/head-coach/weeks/week-02.json', 'utf8')));
 
 describe('weekDose on the smoke samples matches the table in team/head-coach/smoke-2026-12-06.md', () => {
 	// why: columns as published in section A: hard sessions, hard min, conditioning min, PR sets, other strength sets, hedges
@@ -106,9 +107,9 @@ describe('implausibleLoads', () => {
 		expect(problems[0]).toContain('0.0001');
 	});
 
-	it('real head-coach week 2, v1 and live, has no implausible loads (rules out rejecting real dumbbell loads)', () => {
+	it('real head-coach week 2, v1 and the frozen Dec 16 revision, has no implausible loads (rules out rejecting real dumbbell loads)', () => {
 		expect(implausibleLoads(headCoachWeek2)).toEqual([]);
-		expect(implausibleLoads(liveWeek2)).toEqual([]);
+		expect(implausibleLoads(coachWeek2)).toEqual([]);
 	});
 
 	it('2.4 is rejected, 2.5 is not, in sets and in metcon movements (rules out <= or checking only one prescription kind)', () => {

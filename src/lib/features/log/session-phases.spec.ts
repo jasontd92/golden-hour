@@ -7,8 +7,8 @@ import { readScore, scoreField } from './session-step.ts';
 import { logSteps } from './steps.ts';
 import { openLogStore } from './store.ts';
 
-// why: real data: the head coach's week 2 (Fran capped at 10 min on Monday, PR sets marked rateEffort on Thursday and Friday)
-const week = PlanWeek.parse(JSON.parse(readFileSync('head-coach/weeks/week-02.json', 'utf8')));
+// why: a frozen copy of the head coach's week 2 as served on 2026-12-16 (Fran capped at 10 min on Monday, PR sets marked rateEffort on Thursday and Friday), so these prove the log flow, not what the coach writes next
+const week = PlanWeek.parse(JSON.parse(readFileSync('scripts/fixtures/served-2026-12-16/head-coach/weeks/week-02.json', 'utf8')));
 const on = (date: string) => week.find((s) => s.date === date)!;
 const franDay = on('2026-12-07');
 const thursday = on('2026-12-10');
@@ -41,7 +41,7 @@ async function toSessionStep(flow: LogFlow): Promise<void> {
 describe('claim: per-set effort is asked only on sets whose prescription carries rateEffort', () => {
 	const rated = (s: PlanSession) => logSteps(s).filter((step) => step.rateEffort === true);
 
-	it('real Thursday: 11 rated steps, the 3 press main sets and the 4 + 4 DB bench and row sets; the 5 FSL press sets are not (rules out rating every set of a rated block, or every percentSets)', () => {
+	it('frozen Thursday: 11 rated steps, the 3 press main sets and the 4 + 4 DB bench and row sets; the 5 FSL press sets are not (rules out rating every set of a rated block, or every percentSets)', () => {
 		expect(rated(thursday)).toHaveLength(11);
 		const titles = rated(thursday).map((s) => [s.blockIndex, s.prescriptionIndex]);
 		const press = thursday.blocks.findIndex((b) => b.name === 'Shoulder press');
@@ -53,7 +53,7 @@ describe('claim: per-set effort is asked only on sets whose prescription carries
 		expect(logSteps(thursday).filter((s) => s.blockIndex === press && s.prescriptionIndex === 1).every((s) => !('rateEffort' in s))).toBe(true);
 	});
 
-	it('real Tuesday rates its 6 Trunk sets; Monday (no rateEffort anywhere) rates none and its steps carry no rateEffort key (rules out a default of rating, or rateEffort: false on every step)', () => {
+	it('frozen Tuesday rates its 6 Trunk sets; Monday (no rateEffort anywhere) rates none and its steps carry no rateEffort key (rules out a default of rating, or rateEffort: false on every step)', () => {
 		expect(rated(on('2026-12-08'))).toHaveLength(6);
 		expect(logSteps(franDay).length).toBeGreaterThan(0);
 		expect(logSteps(franDay).some((s) => 'rateEffort' in s)).toBe(false);
@@ -124,7 +124,7 @@ describe('claim: a for-time score at or over the cap is whole reps at the cap, s
 		expect(flow.score).toBe('');
 	});
 
-	it('an AMRAP (real Friday, rounds+reps) cannot be capped: toggleCap does nothing (rules out reps offered for a score that has no cap)', async () => {
+	it('an AMRAP (frozen Friday, rounds+reps) cannot be capped: toggleCap does nothing (rules out reps offered for a score that has no cap)', async () => {
 		const { make } = flowFor(fridayAmrap);
 		const flow = make();
 		await toSessionStep(flow);

@@ -4,39 +4,8 @@ import { PlanWeek, restProblems, sessionRpeProblems, type PlanSession } from '#l
 import { mergeRevision, readCalendar, validationProblems, weekDays } from './head-coach.ts';
 
 const readWeek = (file: string) => PlanWeek.parse(JSON.parse(readFileSync(file, 'utf8')));
-// why: rest fields, and the Rest detail they replace, removed: what is left is what a log attaches to and what the athlete does
-const withoutRest = (session: PlanSession) => ({
-	...session,
-	blocks: session.blocks.map(({ restSeconds: _r, alternate: _a, detail, ...b }) => {
-		const kept = (detail ?? []).filter((d) => d.label.toLowerCase() !== 'rest');
-		return {
-			...b,
-			...(kept.length > 0 ? { detail: kept } : {}),
-			prescriptions: b.prescriptions.map((p) => {
-				if (p.kind !== 'percentSets' && p.kind !== 'fixedSets') return p;
-				const { restSeconds: _pr, ...rest } = p;
-				return rest;
-			})
-		};
-	})
-});
-// why: the session-phases edits to the live Monday, applied by hand to the committee Monday: no check; Fran without its RPE and scaling lines, its Fatigue rule, or the RPE sentence of How
-const phasesDropped = ['RPE 9 for the day (test).', 'If round one of thrusters needs more than 2 breaks, finish at 80 lb and log scaled.'];
-const withPhasesEdits = ({ check: _check, ...session }: PlanSession): PlanSession => ({
-	...session,
-	blocks: session.blocks.map((b) =>
-		b.name !== 'Fran'
-			? b
-			: {
-					...b,
-					prescriptions: b.prescriptions.filter((p) => !(p.kind === 'freeText' && phasesDropped.includes(p.text))),
-					detail: (b.detail ?? [])
-						.filter((d) => d.label !== 'Fatigue rule')
-						.map((d) => (d.label === 'How' ? { ...d, text: d.text.replace('Planned session RPE (whole day): 9 (test). ', '') } : d))
-				}
-	)
-});
-const committee2 = readWeek('plan/week-02.json');
+// why: a frozen copy of the committee week 2 as of 2026-12-16, the base a revision is merged onto
+const committee2 = readWeek('scripts/fixtures/served-2026-12-16/plan/week-02.json');
 // why: counted and pinned claims use the frozen first travel version; the live week keeps changing as the coach revises it
 const coach2 = readWeek('team/head-coach/samples/week-02-travel-v1.json');
 const v1Calendar = 'team/head-coach/samples/locations-travel-v1.json';
@@ -103,35 +72,5 @@ describe('validationProblems on the frozen first travel week and calendar', () =
 
 	it('a missing calendar file means every day is home (rules out crashing when no travel is planned)', () => {
 		expect(readCalendar('head-coach/does-not-exist.json')).toEqual({});
-	});
-});
-
-describe('the live head-coach week 2 (invariants only; the coach keeps revising it)', () => {
-	const live = readWeek('head-coach/weeks/week-02.json');
-
-	it('passes loads, calendar and equipment against the live calendar (rules out committing a revision the validator would reject)', () => {
-		expect(validationProblems(live, readCalendar())).toEqual([]);
-	});
-
-	// why: re-prescribed for the typed-rest change: the live Monday gained rest fields and lost its Rest detail; everything a log attaches to is unchanged
-	// why: re-prescribed for session phases: the live Monday also drops its check, two Fran lines, the Fatigue rule and the RPE sentence of How; withPhasesEdits applies exactly those, so any other change still fails
-	it('Monday is the committee Monday the athlete logged, same id and content apart from rest and the session-phases edits (rules out a revision that rewrites or re-ids a done day, detaching its log)', () => {
-		const committeeMonday = committee2.find((s) => s.date === '2026-12-07');
-		const liveMonday = live.find((s) => s.date === '2026-12-07');
-		expect(committeeMonday?.id).toBe('evo5-w02-mon');
-		expect(liveMonday?.id).toBe('evo5-w02-mon');
-		expect(withoutRest(liveMonday!)).toEqual(withoutRest(withPhasesEdits(committeeMonday!)));
-		// why: the v1 Monday (Squat + Press + Couplet at globo) is the wrong revision this check must catch
-		expect(withoutRest(coach2.find((s) => s.date === '2026-12-07')!)).not.toEqual(withoutRest(committeeMonday!));
-	});
-
-	// why: re-prescribed for session phases: Fran loses its two trailing free texts, so its forTime stays prescription 0
-	it('Monday\'s logged prescriptions keep their block and prescription indices: Back squat is block 1, main percentSets 0, back-off percentSets 1; Fran keeps forTime at 0 and loses only its two trailing free texts (rules out an edit that inserts or reorders prescriptions)', () => {
-		const shape = (s: PlanSession) => s.blocks.map((b) => `${b.name}: ${b.prescriptions.map((p) => p.kind).join(',')}`);
-		const liveMonday = live.find((s) => s.date === '2026-12-07')!;
-		const committeeShape = shape(committee2.find((s) => s.date === '2026-12-07')!);
-		expect(committeeShape[2]).toBe('Fran: forTime,freeText,freeText');
-		expect(shape(liveMonday)).toEqual(committeeShape.with(2, 'Fran: forTime'));
-		expect(shape(liveMonday)[1]).toBe('Back squat: percentSets,percentSets,freeText');
 	});
 });

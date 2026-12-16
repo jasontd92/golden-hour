@@ -9,9 +9,14 @@ const jsonFiles = (dir: string) =>
 			.map((f) => [`/${dir}/${f}`, JSON.parse(readFileSync(`${dir}/${f}`, 'utf8')) as unknown])
 	);
 
+// why: plan/ is the signed block plan, which the coach never writes; the injected coach week is a frozen copy of the one served on 2026-12-16, so a new coach week cannot fail these
 const generated = jsonFiles('plan');
 const headCoach = jsonFiles('head-coach/weeks');
-const headCoachWeek2 = headCoach['/head-coach/weeks/week-02.json'] as { date: string; title: string; location: string }[];
+const headCoachWeek2 = jsonFiles('scripts/fixtures/served-2026-12-16/head-coach/weeks')['/scripts/fixtures/served-2026-12-16/head-coach/weeks/week-02.json'] as {
+	date: string;
+	title: string;
+	location: string;
+}[];
 
 describe('loadPlan', () => {
 	// why: injected with no head-coach weeks so this stays about the generated plan, whichever weeks the head coach has replaced
@@ -58,6 +63,7 @@ describe('loadPlan serves head-coach weeks in place of generated ones', () => {
 		expect(() => loadPlan(generated, { '/head-coach/weeks/week-05.json': [] })).toThrow('/head-coach/weeks/week-05.json');
 	});
 
+	// why: reads the live directories on purpose: it proves the default wiring, and asserts nothing about what the coach wrote beyond that a file exists
 	it('by default, every file in head-coach/weeks is served in place of its generated week (rules out the app not reading head-coach/weeks)', () => {
 		const plan = loadPlan();
 		const replaced = Object.values(headCoach) as { week: number; title: string }[][];
