@@ -1,4 +1,5 @@
 import { equipment } from '#lib/domain/locations.ts';
+import { mainLifts } from '#lib/domain/evolution.ts';
 import type { Location, PlanSession } from '#lib/domain/plan.ts';
 
 // why: a time trial is scored by its time and asks for splits, so it never carries a cap ("Hit the cap" on a timed run)
@@ -30,6 +31,7 @@ interface Week {
 	days: Day[];
 	prior: PlanSession[][];
 	tests?: PlannedTest[];
+	keepLifts?: string[];
 }
 
 export type CoachRequest =
@@ -69,6 +71,17 @@ export function testsSection(tests: readonly PlannedTest[]): string {
 	return section('tests', `The plan tests on these days. Keep every test: write its session with "tests" set to exactly these ids, on its day, or on another open day of this week if that day is now off.\n${lines.join('\n')}${trialLine}`);
 }
 
+export const liftsOf = (session: PlanSession): string[] => session.blocks.flatMap((b) => b.prescriptions.flatMap((p) => (p.kind === 'percentSets' ? [p.lift as string] : [])));
+
+// why: a revision that loses a main lift costs the athlete a week of that lift's progression; the lifts still ahead of the change, and any missed earlier in the week, must survive it
+export function liftsAhead(current: readonly PlanSession[], from: string, missed: readonly string[] = []): string[] {
+	const ahead = current.filter((s) => s.date >= from).flatMap(liftsOf);
+	return (mainLifts as readonly string[]).filter((lift) => ahead.includes(lift) || missed.includes(lift));
+}
+
+export const keepLiftsSection = (lifts: readonly string[]) =>
+	section('keep_lifts', `Every one of these main lifts stays in the days you return, as percentSets: ${lifts.join(', ')}. When days are short, two lifts share a day.`);
+
 export function buildMessage(request: CoachRequest, docs: CoachDocs): string {
 	const parts = [
 		section('athlete', docs.athlete),
@@ -77,7 +90,8 @@ export function buildMessage(request: CoachRequest, docs: CoachDocs): string {
 		...(docs.extra ? [section('additional_guidance', docs.extra)] : []),
 		...request.prior.map((week) => section('written_week', json(week), ` number="${week[0]?.week ?? '?'}"`)),
 		whereSection(request.days),
-		...(request.tests?.length ? [testsSection(request.tests)] : [])
+		...(request.tests?.length ? [testsSection(request.tests)] : []),
+		...(request.keepLifts?.length ? [keepLiftsSection(request.keepLifts)] : [])
 	];
 	const saturday = addDays(request.monday, 5);
 	const task =

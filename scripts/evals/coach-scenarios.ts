@@ -6,7 +6,7 @@ import type { AnyRecord } from '#lib/domain/log.ts';
 import { PlanWeek, type PlanSession } from '#lib/domain/plan.ts';
 import { planSessions } from '#lib/domain/schedule.ts';
 import { blockStart, weekDays } from '../head-coach.ts';
-import { plannedTests, weekMonday, type CoachRequest } from '../head-coach/context.ts';
+import { liftsAhead, plannedTests, weekMonday, type CoachRequest } from '../head-coach/context.ts';
 import { weekFileName } from '../plan-generate.ts';
 import type { ScenarioExpect } from './coach-checks.ts';
 
@@ -73,7 +73,7 @@ function reviseScenario(id: string, today: string, current: PlanSession[], heldO
 		id,
 		heldOut,
 		calendar: input.calendar,
-		request: { mode: 'revise', week: n, monday, days: weekDays(monday, input.calendar), prior: priorOf(n), current, tests, note: decision.note },
+		request: { mode: 'revise', week: n, monday, days: weekDays(monday, input.calendar), prior: priorOf(n), current, tests, keepLifts: liftsAhead(current, decision.from, missedLifts), note: decision.note },
 		expect: { job: 'rewrite-days', week: n, monday, from: decision.from, ...(offDates.length ? { offDates } : {}), ...(missedLifts.length ? { missedLifts } : {}), ...(tests.length ? { tests: testIds(tests) } : {}) },
 		original: current
 	};

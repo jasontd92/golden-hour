@@ -7,7 +7,7 @@ import type { AnyRecord } from '#lib/domain/log.ts';
 import { PlanWeek, type PlanSession } from '#lib/domain/plan.ts';
 import { planSessions } from '#lib/domain/schedule.ts';
 import { blockStart, calendarFile, coach, coachPlanDir, mergeRevision, priorWeeks, readCalendar, readDocs, readWeek, weekDays } from './head-coach.ts';
-import { plannedTests, weekMonday, type CoachRequest } from './head-coach/context.ts';
+import { liftsAhead, plannedTests, weekMonday, type CoachRequest } from './head-coach/context.ts';
 import { weekDose } from './head-coach/dose.ts';
 import { appUrl, loadEnv, pullRecords, syncCalendar } from './locations-pull.ts';
 import { compactJson, planDir, weekFileName } from './plan-generate.ts';
@@ -72,6 +72,8 @@ const currentWeek = (week: number): PlanSession[] => {
 	return file ? readWeek(file) : [];
 };
 
+const missedLifts = (decision: Decision): string[] => decision.signals.flatMap((s) => (s.kind === 'missedMainLift' ? s.days.flatMap((d) => d.lifts as string[]) : []));
+
 async function act(decision: Decision, today: string, model: string, verify: string | undefined): Promise<DecisionRecord> {
 	const calendar = readCalendar();
 	const monday = weekMonday(blockStart, decision.week);
@@ -80,7 +82,7 @@ async function act(decision: Decision, today: string, model: string, verify: str
 	// why: the block plan is the record of which tests a week holds, so a revision restores any the coach lost before, and demands only those still ahead of the change
 	const request: CoachRequest =
 		decision.action === 'rewrite-days'
-			? { ...base, mode: 'revise', current, tests: plannedTests(planWeek(decision.week), decision.from), note: decision.note }
+			? { ...base, mode: 'revise', current, tests: plannedTests(planWeek(decision.week), decision.from), keepLifts: liftsAhead(current, decision.from, missedLifts(decision)), note: decision.note }
 			: { ...base, mode: 'write', tests: plannedTests(planWeek(decision.week)) };
 	const record = { at: new Date().toISOString(), today, fingerprint: decision.fingerprint, action: decision.action, week: decision.week, ...(decision.action === 'rewrite-days' ? { from: decision.from } : {}), signals: decision.signals, model };
 	try {

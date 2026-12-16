@@ -4,7 +4,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { LocationCalendar, calendarProblems, equipmentProblems, optionsFor } from '#lib/domain/locations.ts';
 import { PlanWeek, restProblems, sessionRpeProblems, type PlanSession } from '#lib/domain/plan.ts';
-import { addDays, buildMessage, coachNames, timeTrials, outputSchema, plannedTests, stamp, weekMonday, type CoachDocs, type CoachRequest, type PlannedTest } from './head-coach/context.ts';
+import { addDays, buildMessage, coachNames, liftsOf, timeTrials, outputSchema, plannedTests, stamp, weekMonday, type CoachDocs, type CoachRequest, type PlannedTest } from './head-coach/context.ts';
 import { implausibleLoads, weekDose } from './head-coach/dose.ts';
 import { runGateway, viaGateway } from './head-coach/gateway.ts';
 import { compactJson, weekFileName } from './plan-generate.ts';
@@ -36,6 +36,13 @@ export function validationProblems(sessions: PlanSession[], calendar: LocationCa
 export function testProblems(tests: readonly PlannedTest[], sessions: readonly PlanSession[]): string[] {
 	const written = new Set(sessions.flatMap((s) => s.tests ?? []));
 	return tests.flatMap((t) => t.ids.filter((id) => !written.has(id)).map((id) => `${t.date} ${t.title}: test "${id}" is missing; keep it, with "tests" set to ["${id}"]`));
+}
+
+// why: an empty answer means every day ahead is off, where no lift can be kept
+export function liftProblems(keepLifts: readonly string[], sessions: readonly PlanSession[]): string[] {
+	if (sessions.length === 0) return [];
+	const written = new Set(sessions.flatMap(liftsOf));
+	return keepLifts.filter((lift) => !written.has(lift)).map((lift) => `main lift ${lift} is missing; keep it as percentSets on one of the days you return`);
 }
 
 export const promptFile = 'prompts/head-coach.md';
@@ -131,7 +138,7 @@ export async function coach(request: CoachRequest, docs: CoachDocs, calendar: Lo
 		const sessions = (result.output as { sessions?: unknown }).sessions;
 		const raw = Array.isArray(sessions) ? sessions : [];
 		const parsed = PlanWeek.safeParse(stamp(evolution, raw));
-		const problems = parsed.success ? [...validationProblems(parsed.data, calendar), ...testProblems(request.tests ?? [], parsed.data)] : [parsed.error.message];
+		const problems = parsed.success ? [...validationProblems(parsed.data, calendar), ...testProblems(request.tests ?? [], parsed.data), ...liftProblems(request.keepLifts ?? [], parsed.data)] : [parsed.error.message];
 		if (parsed.success && problems.length === 0) return { sessions: parsed.data, costUsd, seconds, attempts: attempt };
 		message += `\n\nYour last answer failed validation:\n${problems.join('\n')}\nReturn the corrected week.`;
 	}
