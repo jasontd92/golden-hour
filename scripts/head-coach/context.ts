@@ -15,11 +15,18 @@ export interface Day {
 	options: Location[];
 }
 
+export interface PlannedTest {
+	date: string;
+	title: string;
+	ids: string[];
+}
+
 interface Week {
 	week: number;
 	monday: string;
 	days: Day[];
 	prior: PlanSession[][];
+	tests?: PlannedTest[];
 }
 
 export type CoachRequest =
@@ -48,6 +55,15 @@ export function whereSection(days: Day[]): string {
 	return section('where', `${lines.join('\n')}\n\nEquipment:\n${kit.join('\n')}`);
 }
 
+// why: the app scores, charts and asks for splits by test id, so the coach is handed the ids verbatim rather than left to guess them
+export const plannedTests = (sessions: readonly PlanSession[], from = ''): PlannedTest[] =>
+	sessions.filter((s) => s.date >= from && s.tests?.length).map((s) => ({ date: s.date, title: s.title, ids: s.tests ?? [] }));
+
+export function testsSection(tests: readonly PlannedTest[]): string {
+	const lines = tests.map((t) => `${t.date} (${weekday(t.date)}) ${t.title}: tests ${json(t.ids)}`);
+	return section('tests', `The plan tests on these days. Keep every test: write its session with "tests" set to exactly these ids, on its day, or on another open day of this week if that day is now off.\n${lines.join('\n')}`);
+}
+
 export function buildMessage(request: CoachRequest, docs: CoachDocs): string {
 	const parts = [
 		section('athlete', docs.athlete),
@@ -55,7 +71,8 @@ export function buildMessage(request: CoachRequest, docs: CoachDocs): string {
 		...Object.entries(docs.profiles).map(([name, text]) => section('profile', text, ` name="${name}"`)),
 		...(docs.extra ? [section('additional_guidance', docs.extra)] : []),
 		...request.prior.map((week) => section('written_week', json(week), ` number="${week[0]?.week ?? '?'}"`)),
-		whereSection(request.days)
+		whereSection(request.days),
+		...(request.tests?.length ? [testsSection(request.tests)] : [])
 	];
 	const saturday = addDays(request.monday, 5);
 	const task =
