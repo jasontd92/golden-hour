@@ -1,0 +1,7 @@
+{
+	"at": "2026-12-16T05:47:56.683Z",
+	"what": "coach-tick workflow: publish step failed on first run (missing decisions.jsonl pathspec) and would have published on dry runs",
+	"found_by": "claude",
+	"should_have_caught": "none",
+	"introduced_in": 101
+}
