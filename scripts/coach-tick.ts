@@ -77,7 +77,7 @@ async function act(decision: Decision, today: string, model: string, verify: str
 	try {
 		const run = await coach(request, readDocs('.'), calendar, model);
 		// why: a revision never rewrites a day already behind the athlete, whatever the model returns
-		const sessions = decision.action === 'rewrite-days' ? mergeRevision(current, run.sessions.filter((s) => s.date >= decision.from)) : run.sessions;
+		const sessions = decision.action === 'rewrite-days' ? mergeRevision(current, run.sessions.filter((s) => s.date >= decision.from), decision.from) : run.sessions;
 		const week = PlanWeek.parse(sessions);
 		const file = path.join(coachPlanDir, weekFileName(decision.week));
 		const before = existsSync(file) ? readFileSync(file, 'utf8') : undefined;

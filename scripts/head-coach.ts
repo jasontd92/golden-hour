@@ -110,11 +110,13 @@ export async function coach(request: CoachRequest, docs: CoachDocs, calendar: Lo
 		if (parsed.success && problems.length === 0) return { sessions: parsed.data, costUsd, seconds, attempts: attempt };
 		message += `\n\nYour last answer failed validation:\n${problems.join('\n')}\nReturn the corrected week.`;
 	}
-	throw new Error('head coach output failed validation twice');
+	// why: a failed run still cost money; evals count it against the model that failed
+	throw Object.assign(new Error('head coach output failed validation twice'), { costUsd, seconds, attempts: 2 });
 }
 
-export function mergeRevision(current: PlanSession[], revised: PlanSession[]): PlanSession[] {
-	const from = revised.map((s) => s.date).sort()[0];
+// why: a revision replaces every day from the change on; a day the coach left empty (time off) must not keep its old session
+export function mergeRevision(current: PlanSession[], revised: PlanSession[], changeFrom?: string): PlanSession[] {
+	const from = changeFrom ?? revised.map((s) => s.date).sort()[0];
 	if (from === undefined) throw new Error('revision returned no sessions');
 	return [...current.filter((s) => s.date < from), ...revised].sort((a, b) => a.date.localeCompare(b.date));
 }
