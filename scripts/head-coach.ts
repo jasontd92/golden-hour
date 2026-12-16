@@ -4,7 +4,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { LocationCalendar, calendarProblems, equipmentProblems, optionsFor } from '#lib/domain/locations.ts';
 import { PlanWeek, restProblems, sessionRpeProblems, type PlanSession } from '#lib/domain/plan.ts';
-import { addDays, buildMessage, coachNames, outputSchema, stamp, weekMonday, type CoachDocs, type CoachRequest } from './head-coach/context.ts';
+import { addDays, buildMessage, coachNames, outputSchema, plannedTests, stamp, weekMonday, type CoachDocs, type CoachRequest, type PlannedTest } from './head-coach/context.ts';
 import { implausibleLoads, weekDose } from './head-coach/dose.ts';
 import { runGateway, viaGateway } from './head-coach/gateway.ts';
 import { compactJson, weekFileName } from './plan-generate.ts';
@@ -23,6 +23,12 @@ export const weekDays = (monday: string, calendar: LocationCalendar) =>
 export function validationProblems(sessions: PlanSession[], calendar: LocationCalendar): string[] {
 	return [...implausibleLoads(sessions), ...calendarProblems(sessions, calendar), ...sessions.flatMap(equipmentProblems), ...sessions.flatMap(restProblems), ...sessions.flatMap(sessionRpeProblems)];
 }
+// why: a week that loses a planned test would publish a plain session where the athlete's benchmark should be, so it fails validation and the model retries
+export function testProblems(tests: readonly PlannedTest[], sessions: readonly PlanSession[]): string[] {
+	const written = new Set(sessions.flatMap((s) => s.tests ?? []));
+	return tests.flatMap((t) => t.ids.filter((id) => !written.has(id)).map((id) => `${t.date} ${t.title}: test "${id}" is missing; keep it, with "tests" set to ["${id}"]`));
+}
+
 export const promptFile = 'prompts/head-coach.md';
 
 export interface ClaudeResult {
@@ -116,7 +122,7 @@ export async function coach(request: CoachRequest, docs: CoachDocs, calendar: Lo
 		const sessions = (result.output as { sessions?: unknown }).sessions;
 		const raw = Array.isArray(sessions) ? sessions : [];
 		const parsed = PlanWeek.safeParse(stamp(evolution, raw));
-		const problems = parsed.success ? validationProblems(parsed.data, calendar) : [parsed.error.message];
+		const problems = parsed.success ? [...validationProblems(parsed.data, calendar), ...testProblems(request.tests ?? [], parsed.data)] : [parsed.error.message];
 		if (parsed.success && problems.length === 0) return { sessions: parsed.data, costUsd, seconds, attempts: attempt };
 		message += `\n\nYour last answer failed validation:\n${problems.join('\n')}\nReturn the corrected week.`;
 	}
@@ -160,10 +166,12 @@ if (import.meta.main) {
 	const base = { week, monday, days: weekDays(monday, calendar), prior: priorWeeks(values.out, week) };
 	const file = path.join(values.out, weekFileName(week));
 	const current = [file, path.join('plan', weekFileName(week))].find((f) => existsSync(f));
+	const planFile = path.join('plan', weekFileName(week));
+	const currentSessions = current ? readWeek(current) : [];
 	const request: CoachRequest =
 		mode === 'write'
-			? { ...base, mode, ...(values.note ? { note: values.note } : {}) }
-			: { ...base, mode, current: current ? readWeek(current) : [], note: values.note ?? '' };
+			? { ...base, mode, tests: existsSync(planFile) ? plannedTests(readWeek(planFile)) : [], ...(values.note ? { note: values.note } : {}) }
+			: { ...base, mode, current: currentSessions, tests: plannedTests(currentSessions), note: values.note ?? '' };
 	const docs = readDocs('.', { ...(values.brief ? { brief: values.brief } : {}), ...(values.extra ? { extra: values.extra } : {}) });
 	const run = await coach(request, docs, calendar, values.model, values.system);
 	const sessions = request.mode === 'revise' ? mergeRevision(request.current, run.sessions) : run.sessions;
