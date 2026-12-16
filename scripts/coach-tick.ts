@@ -7,7 +7,7 @@ import type { AnyRecord } from '#lib/domain/log.ts';
 import { PlanWeek, type PlanSession } from '#lib/domain/plan.ts';
 import { planSessions } from '#lib/domain/schedule.ts';
 import { blockStart, calendarFile, coach, coachPlanDir, mergeRevision, priorWeeks, readCalendar, readDocs, readWeek, weekDays } from './head-coach.ts';
-import { weekMonday, type CoachRequest } from './head-coach/context.ts';
+import { plannedTests, weekMonday, type CoachRequest } from './head-coach/context.ts';
 import { weekDose } from './head-coach/dose.ts';
 import { appUrl, loadEnv, pullRecords, syncCalendar } from './locations-pull.ts';
 import { compactJson, planDir, weekFileName } from './plan-generate.ts';
@@ -62,6 +62,11 @@ export function readLivePlan(): { plan: PlanSession[]; coachWeeks: number[] } {
 	return { plan: planSessions([...planned, ...coachWeeks]), coachWeeks: written };
 }
 
+const planWeek = (week: number): PlanSession[] => {
+	const file = path.join(planDir, weekFileName(week));
+	return existsSync(file) ? readWeek(file) : [];
+};
+
 const currentWeek = (week: number): PlanSession[] => {
 	const file = [path.join(coachPlanDir, weekFileName(week)), path.join(planDir, weekFileName(week))].find((f) => existsSync(f));
 	return file ? readWeek(file) : [];
@@ -72,7 +77,11 @@ async function act(decision: Decision, today: string, model: string, verify: str
 	const monday = weekMonday(blockStart, decision.week);
 	const base = { week: decision.week, monday, days: weekDays(monday, calendar), prior: priorWeeks(coachPlanDir, decision.week) };
 	const current = currentWeek(decision.week);
-	const request: CoachRequest = decision.action === 'rewrite-days' ? { ...base, mode: 'revise', current, note: decision.note } : { ...base, mode: 'write' };
+	// why: the block plan is the record of which tests a week holds, so a revision restores any the coach lost before, and demands only those still ahead of the change
+	const request: CoachRequest =
+		decision.action === 'rewrite-days'
+			? { ...base, mode: 'revise', current, tests: plannedTests(planWeek(decision.week), decision.from), note: decision.note }
+			: { ...base, mode: 'write', tests: plannedTests(planWeek(decision.week)) };
 	const record = { at: new Date().toISOString(), today, fingerprint: decision.fingerprint, action: decision.action, week: decision.week, ...(decision.action === 'rewrite-days' ? { from: decision.from } : {}), signals: decision.signals, model };
 	try {
 		const run = await coach(request, readDocs('.'), calendar, model);
