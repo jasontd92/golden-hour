@@ -1,0 +1,291 @@
+[
+	{
+		"id": "evo5-w02-fri",
+		"date": "2026-12-11",
+		"week": 2,
+		"title": "Press + Deadlift",
+		"why": "Wendler’s press and deadlift stay despite Thursday off. Sharing the hour means dropping Glassman’s triplet rather than adding a catch-up session; Saturday’s run remains easy.",
+		"rpe": 8,
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warm-up",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Easy assault bike, shoulder and hinge preparation, 12 box jumps at 20 inches, then press warm-up sets."
+					}
+				],
+				"coach": "wendler"
+			},
+			{
+				"name": "Shoulder press",
+				"kind": "strength",
+				"minutes": 15,
+				"hard": true,
+				"restSeconds": 90,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "shoulder_press",
+						"trainingMax": 135,
+						"sets": [
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.75,
+								"reps": 5,
+								"amrap": false
+							}
+						]
+					},
+					{
+						"kind": "percentSets",
+						"lift": "shoulder_press",
+						"trainingMax": 135,
+						"sets": [
+							{
+								"pct": 0.85,
+								"reps": 5,
+								"amrap": true
+							}
+						],
+						"rateEffort": true
+					},
+					{
+						"kind": "percentSets",
+						"lift": "shoulder_press",
+						"trainingMax": 135,
+						"sets": [
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							}
+						],
+						"restSeconds": 60
+					}
+				],
+				"notes": "Top set is a rep PR attempt; leave one clean rep in the tank.",
+				"coach": "wendler"
+			},
+			{
+				"name": "Transition to deadlift",
+				"kind": "skill",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Set up the bar and build through deadlift warm-up sets."
+					}
+				],
+				"coach": "wendler"
+			},
+			{
+				"name": "Deadlift",
+				"kind": "strength",
+				"minutes": 15,
+				"hard": true,
+				"restSeconds": 90,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "deadlift",
+						"trainingMax": 280,
+						"sets": [
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.75,
+								"reps": 5,
+								"amrap": false
+							}
+						]
+					},
+					{
+						"kind": "percentSets",
+						"lift": "deadlift",
+						"trainingMax": 280,
+						"sets": [
+							{
+								"pct": 0.85,
+								"reps": 5,
+								"amrap": true
+							}
+						],
+						"rateEffort": true
+					},
+					{
+						"kind": "percentSets",
+						"lift": "deadlift",
+						"trainingMax": 280,
+						"sets": [
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							}
+						],
+						"restSeconds": 60
+					}
+				],
+				"notes": "Top set is a rep PR attempt; reset each rep and leave one clean rep in the tank.",
+				"coach": "wendler"
+			},
+			{
+				"name": "Pull-ups and push-ups",
+				"kind": "strength",
+				"minutes": 10,
+				"hard": false,
+				"alternate": true,
+				"restSeconds": 60,
+				"prescriptions": [
+					{
+						"kind": "fixedSets",
+						"movement": "pull_up",
+						"sets": 3,
+						"reps": 6,
+						"caption": "Strict"
+					},
+					{
+						"kind": "fixedSets",
+						"movement": "push_up",
+						"sets": 3,
+						"reps": 12
+					}
+				],
+				"notes": "Clean, controlled reps throughout.",
+				"coach": "glassman"
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Walk, then stretch lats, shoulders and hamstrings."
+					}
+				],
+				"coach": "glassman"
+			}
+		]
+	},
+	{
+		"id": "evo5-w02-sat",
+		"date": "2026-12-12",
+		"week": 2,
+		"title": "Long easy run",
+		"why": "FIRST’s long run builds run-specific endurance. Seiler’s easy effort takes priority over FIRST’s faster long-run pace, particularly after Friday’s two lifts.",
+		"rpe": 3,
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warm-up",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Walk briskly, then jog easily and loosen ankles and hips."
+					}
+				],
+				"coach": "first"
+			},
+			{
+				"name": "Transition",
+				"kind": "skill",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Set up the treadmill or head to a flat or rolling route."
+					}
+				],
+				"coach": "first"
+			},
+			{
+				"name": "Long run",
+				"kind": "conditioning",
+				"minutes": 65,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Run 6 miles at 10:04 per mile or slower. Use flat or rolling roads, or the treadmill at 1%. Log distance and time."
+					}
+				],
+				"notes": "Keep the pace conversational throughout; the first mile is the slowest.",
+				"coach": "first"
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Walk, then stretch calves, hips and hamstrings."
+					}
+				],
+				"coach": "first"
+			}
+		]
+	}
+]
