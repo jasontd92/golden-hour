@@ -5,11 +5,13 @@ import { PlanSession, PlanWeek, type Block } from '#lib/domain/plan.ts';
 import { blockLines, contingencies } from './prescription-lines.ts';
 import SessionView from './SessionView.svelte';
 
-const weekOf = (file: string) => PlanWeek.parse(JSON.parse(readFileSync(file, 'utf8')));
+// why: frozen copies of the weeks served on 2026-12-16, so these prove how Today renders, not what the coach or committee writes next
+const frozen = 'scripts/fixtures/served-2026-12-16';
+const weekOf = (file: string) => PlanWeek.parse(JSON.parse(readFileSync(`${frozen}/${file}`, 'utf8')));
 const planned = [1, 2, 7].flatMap((n) => weekOf(`plan/week-0${n}.json`));
 const session = (id: string) => planned.find((s) => s.id === id)!;
 const block = (id: string, name: string) => session(id).blocks.find((b) => b.name === name)!;
-const liveMonday = weekOf('head-coach/weeks/week-02.json').find((s) => s.date === '2026-12-07')!;
+const coachMonday = weekOf('head-coach/weeks/week-02.json').find((s) => s.date === '2026-12-07')!;
 
 const html = (s: PlanSession) => render(SessionView, { props: { session: s, dayLabel: 'Today' } }).body;
 const mores = (body: string) => [...body.matchAll(/<details class="more[^"]*">([\s\S]*?)<\/details>/g)].map((m) => m[1]!);
@@ -24,7 +26,7 @@ const longRun = block('evo5-w07-sat', 'Long run');
 describe('claim: the session check is inside the "Why this session" disclosure, not the header', () => {
 	const wednesday = session('evo5-w01-wed');
 
-	it('real Dec 2: Why shows the why, then the check, one paragraph per line; the header has no check (rules out the check left in the header, or shown twice)', () => {
+	it('frozen Dec 2: Why shows the why, then the check, one paragraph per line; the header has no check (rules out the check left in the header, or shown twice)', () => {
 		expect(wednesday.check).toBeDefined();
 		const body = html(wednesday);
 		expect(paragraphs(why(body))).toEqual([wednesday.why, wednesday.check]);
@@ -71,9 +73,9 @@ describe('claim: contingency free text moves from the block face into its More d
 	});
 
 	it('a block with neither contingencies nor detail has no More (rules out an empty More)', () => {
-		const cooldown = liveMonday.blocks.find((b) => b.name === 'Cool-down')!;
+		const cooldown = coachMonday.blocks.find((b) => b.name === 'Cool-down')!;
 		expect(cooldown.detail).toBeUndefined();
-		expect(mores(html(PlanSession.parse({ ...liveMonday, blocks: [cooldown] })))).toEqual([]);
+		expect(mores(html(PlanSession.parse({ ...coachMonday, blocks: [cooldown] })))).toEqual([]);
 	});
 });
 

@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import headCoachWeek2 from '../../../../head-coach/weeks/week-02.json' with { type: 'json' };
+// why: a frozen copy of the head coach's week 2 as served on 2026-12-16, so these prove how the log rests, not what the coach writes next
+import headCoachWeek2 from '../../../../scripts/fixtures/served-2026-12-16/head-coach/weeks/week-02.json' with { type: 'json' };
 import { PlanSession, PlanWeek } from '#lib/domain/plan.ts';
 import { LogFlow } from './flow.svelte.ts';
 import type { Rest } from './rest.ts';
@@ -61,8 +62,8 @@ async function restsThroughBlock(session: PlanSession, blockIndex: number) {
 	return seen;
 }
 
-describe('claim: Dec 8 Trunk is alternate with 45 s rest after each round (real head-coach week 2)', () => {
-	it('the block carries the fields and no rest or alternation text (rules out the data keeping the old "Alternate v-ups and plank, 45 s rest." line)', () => {
+describe('claim: Dec 8 Trunk is alternate with 45 s rest after each round (frozen head-coach week 2)', () => {
+	it('precondition: the frozen block carries the fields and no rest or alternation text, so the flow claims below test the fields alone (rules out a fixture whose text could explain the rests)', () => {
 		const trunk = dec8.blocks[trunkAt]!;
 		expect(trunk).toMatchObject({ alternate: true, restSeconds: 45 });
 		expect(trunk.prescriptions.map((p) => p.kind)).toEqual(['fixedSets', 'fixedSets']);
@@ -79,8 +80,8 @@ describe('claim: Dec 8 Trunk is alternate with 45 s rest after each round (real 
 	});
 });
 
-describe('claim: back-off sets rest their own way (real Dec 7 Back squat: block 120, back-off percentSets 60)', () => {
-	it('the data: block restSeconds 120, back-off prescription restSeconds 60, no Rest detail (rules out the rest staying in a detail)', () => {
+describe('claim: back-off sets rest their own way (frozen Dec 7 Back squat: block 120, back-off percentSets 60)', () => {
+	it('precondition, the frozen data: block restSeconds 120, back-off prescription restSeconds 60, no Rest detail (rules out the rest staying in a detail)', () => {
 		const squat = dec7.blocks[squatAt]!;
 		expect(squat.restSeconds).toBe(120);
 		expect(squat.prescriptions.map((p) => (p.kind === 'percentSets' ? p.restSeconds : p.kind))).toEqual([undefined, 60, 'freeText']);

@@ -8,7 +8,9 @@ import { blockFrom, blockText } from './plan-fixes.ts';
 import { readInputs, renderPlan } from './plan-generate.ts';
 
 const readWeek = (file: string) => PlanWeek.parse(JSON.parse(readFileSync(file, 'utf8')));
-const live = readWeek('head-coach/weeks/week-02.json');
+// why: a frozen coach week and calendar as of 2026-12-16; the live calendar changes with the athlete's trips, so a live week may rightly not fit it until the coach rewrites
+const frozen = 'scripts/fixtures/served-2026-12-16';
+const live = readWeek(`${frozen}/head-coach/weeks/week-02.json`);
 const generated = Object.entries(renderPlan(readInputs()))
 	.filter(([name]) => /^week-\d+\.json$/.test(name))
 	.flatMap(([, json]) => PlanWeek.parse(JSON.parse(json)));
@@ -48,20 +50,20 @@ describe('claim: the generator reads the committee\'s "RPE N for the day" into r
 });
 
 describe('claim: head-coach validationProblems includes sessionRpeProblems, so the model is asked again', () => {
-	const calendar = readCalendar();
+	const calendar = readCalendar(`${frozen}/head-coach/locations.json`);
 
-	it('the live week 2 passes validation (positive control; rules out a check that rejects the committed week)', () => {
+	it('the frozen coach week 2 passes validation against its frozen calendar (positive control; rules out a check that rejects a week the coach really wrote)', () => {
 		expect(validationProblems(live, calendar)).toEqual([]);
 	});
 
-	it('the live week with Wednesday\'s rpe removed fails, naming 2026-12-09 (rules out validation leaving the rpe check out)', () => {
+	it('the frozen week with Wednesday\'s rpe removed fails, naming 2026-12-09 (rules out validation leaving the rpe check out)', () => {
 		const week = live.map((s) => (s.date === '2026-12-09' ? withoutRpe(s) : s));
 		const problems = validationProblems(week, calendar);
 		expect(problems).toHaveLength(1);
 		expect(problems[0]).toContain('2026-12-09');
 	});
 
-	it('the live week with "RPE 8 for the day." put back in Wednesday\'s text fails (rules out validation checking only the field)', () => {
+	it('the frozen week with "RPE 8 for the day." put back in Wednesday\'s text fails (rules out validation checking only the field)', () => {
 		const week = live.map((s) =>
 			s.date === '2026-12-09' ? { ...s, blocks: s.blocks.map((b, i) => (i === 0 ? { ...b, prescriptions: [...b.prescriptions, { kind: 'freeText' as const, text: 'RPE 8 for the day.' }] } : b)) } : s
 		);

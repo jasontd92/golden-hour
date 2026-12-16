@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import weekOne from '../../../../plan/week-01.json' with { type: 'json' };
-import headCoachWeek2 from '../../../../head-coach/weeks/week-02.json' with { type: 'json' };
+// why: frozen copies of the weeks served on 2026-12-16, so these prove how Today renders rest, not what the coach writes next
+import headCoachWeek2 from '../../../../scripts/fixtures/served-2026-12-16/head-coach/weeks/week-02.json' with { type: 'json' };
+import weekOne from '../../../../scripts/fixtures/served-2026-12-16/plan/week-01.json' with { type: 'json' };
 import { PlanWeek, type Block } from '#lib/domain/plan.ts';
 import { blockLines } from './prescription-lines.ts';
 
@@ -54,7 +55,7 @@ describe('claim: Today renders rest from the fields, exactly once', () => {
 		expect(texts(same)).toContain('3 × 5 at 140 lb');
 	});
 
-	it('every live week 2 block shows at most one line per distinct rest value, and no set block with rest is silent (rules out duplicates anywhere in the real week)', () => {
+	it('every frozen coach week 2 block shows at most one line per distinct rest value, and no set block with rest is silent (rules out duplicates anywhere in a real coach week)', () => {
 		for (const session of live) {
 			for (const block of session.blocks.filter((b) => b.restSeconds !== undefined)) {
 				const mentions = restMentions(block);

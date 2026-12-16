@@ -6,12 +6,13 @@ import { LogFlow } from './flow.svelte.ts';
 import { hasCap, scoredPrescriptions } from './session-step.ts';
 import { openLogStore } from './store.ts';
 
-// why: real data, the week as the app serves it (the head coach's rewrite if there is one, else plan/)
+// why: a frozen copy of the weeks as served on 2026-12-16 (the head coach's rewrite if there was one, else plan/), so the claims prove the app's cap rule, not what the coach writes later; the live coach once capped the Mile and this spec refused the week
+const frozen = 'scripts/fixtures/served-2026-12-16';
 function served(week: number, date: string): PlanSession {
 	const name = `week-${String(week).padStart(2, '0')}.json`;
-	const file = [`head-coach/weeks/${name}`, `plan/${name}`].find((f) => existsSync(f))!;
+	const file = [`${frozen}/head-coach/weeks/${name}`, `${frozen}/plan/${name}`].find((f) => existsSync(f))!;
 	const session = PlanWeek.parse(JSON.parse(readFileSync(file, 'utf8'))).find((s) => s.date === date);
-	if (!session) throw new Error(`no served session on ${date}; re-point this spec`);
+	if (!session) throw new Error(`no frozen session on ${date}`);
 	return session;
 }
 
@@ -53,7 +54,7 @@ async function toSessionStep(flow: LogFlow): Promise<void> {
 }
 
 describe('claim: week 13 Saturday (400 test + Grace) has two scored tests, the 400 first', () => {
-	it('the real session lists run-400m and grace, and its scored prescriptions are the 400 then Grace, both for time (rules out a test re-pointed away from this day)', () => {
+	it('the frozen session lists run-400m and grace, and its scored prescriptions are the 400 then Grace, both for time (rules out scoredPrescriptions keeping only the first test, or listing them out of block order)', () => {
 		expect(graceDay.tests).toEqual(['run-400m', 'grace']);
 		expect(scoredPrescriptions(graceDay)).toEqual([
 			{ ...fourHundred, type: 'time' },

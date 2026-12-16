@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { PlanSession, PlanWeek, restProblems, saysRestOrAlternation, sessionRpeProblems, type Block } from './plan.ts';
 
 const readWeek = (file: string) => PlanWeek.parse(JSON.parse(readFileSync(file, 'utf8')));
-const live = readWeek('head-coach/weeks/week-02.json');
+// why: a frozen copy of the coach week served on 2026-12-16, so the wording rules are proved on real coach text without binding the coach's next week to them
+const frozenCoachWeeks = 'scripts/fixtures/served-2026-12-16/head-coach/weeks';
+const live = readWeek(`${frozenCoachWeeks}/week-02.json`);
 const dec8 = live.find((s) => s.date === '2026-12-08')!;
 const trunk = dec8.blocks.find((b) => b.name === 'Trunk')!;
 const withTrunk = (change: (block: Block) => Block): PlanSession =>
@@ -83,13 +85,13 @@ describe("claim: the day's RPE in text is a session RPE problem in more phrasing
 	}
 });
 
-describe('claim: every committed plan week still passes', () => {
-	const coachWeeks = readdirSync('head-coach/weeks').filter((f) => /^week-\d+\.json$/.test(f));
+describe('claim: real coach text passes the wider wording', () => {
+	const coachWeeks = readdirSync(frozenCoachWeeks).filter((f) => /^week-\d+\.json$/.test(f));
 
-	it('every head-coach week has no rest or session RPE problems (rules out the wider wording flagging the coach\'s real text)', () => {
+	it('every frozen head-coach week has no rest or session RPE problems (rules out the wider wording flagging the coach\'s real text)', () => {
 		expect(coachWeeks.length).toBeGreaterThan(0);
 		for (const file of coachWeeks) {
-			const week = readWeek(`head-coach/weeks/${file}`);
+			const week = readWeek(`${frozenCoachWeeks}/${file}`);
 			expect(week.flatMap(restProblems), file).toEqual([]);
 			expect(week.flatMap(sessionRpeProblems), file).toEqual([]);
 		}

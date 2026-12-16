@@ -12,14 +12,23 @@ const jsonFiles = (dir: string) =>
 type RawBlock = { name: string; restSeconds?: number; alternate?: boolean; notes?: string; prescriptions: unknown[] };
 type RawSession = { date: string; blocks: RawBlock[] };
 
+const frozen = 'scripts/fixtures/served-2026-12-16';
 const generated = jsonFiles('plan');
 const headCoach = jsonFiles('head-coach/weeks');
-const week2 = () => structuredClone(headCoach['/head-coach/weeks/week-02.json']) as RawSession[];
+// why: mutations start from a frozen copy of the coach week served on 2026-12-16, so a new coach week (another day, another block name) cannot fail them
+const week2 = () => structuredClone(jsonFiles(`${frozen}/head-coach/weeks`)[`/${frozen}/head-coach/weeks/week-02.json`]) as RawSession[];
 const trunkOf = (week: RawSession[]) => week.find((s) => s.date === '2026-12-08')!.blocks.find((b) => b.name === 'Trunk')!;
 
-describe('claim: loadPlan refuses head-coach weeks with rest problems', () => {
-	it('the committed plan and head-coach weeks load (positive control; rules out a check that rejects the real data)', () => {
+describe('invariant: every week the app serves loads, because the app cannot build otherwise', () => {
+	// why: reads the live plan/ and head-coach/weeks on purpose: loadPlan runs at build, so a served week that fails PlanWeek, has rest problems, or puts two sessions on one date breaks the app; coach validation should refuse such a week before it is written
+	it('the live plan/ and every live head-coach week load through loadPlan: each parses as a PlanWeek, no coach block has a rest problem, and no two sessions share a date (rules out publishing a coach week the app refuses to build)', () => {
 		expect(() => loadPlan(generated, headCoach)).not.toThrow();
+	});
+});
+
+describe('claim: loadPlan refuses head-coach weeks with rest problems', () => {
+	it('the frozen coach week 2 loads (positive control for the mutations below; rules out a check that rejects the correct form)', () => {
+		expect(() => loadPlan(generated, { '/head-coach/weeks/week-02.json': week2() })).not.toThrow();
 	});
 
 	it('week 2 with Trunk\'s restSeconds removed throws, naming the day and block (rules out loadPlan skipping the rest check)', () => {
@@ -43,9 +52,10 @@ describe('claim: loadPlan refuses head-coach weeks with rest problems', () => {
 		expect(() => loadPlan(generated, { '/head-coach/weeks/week-02.json': restDay })).not.toThrow();
 	});
 
-	it('generated plan/ weeks still state rest in text and load without a head-coach week (rules out applying the head-coach rule to the legacy plan)', () => {
-		const accessory = (generated['/plan/week-01.json'] as RawSession[]).find((s) => s.date === '2026-12-01')!.blocks.find((b) => b.name === 'Accessory')!;
+	it('a generated week that states rest in text loads without a head-coach week (rules out applying the head-coach rule to the legacy plan)', () => {
+		const weekOne = jsonFiles(`${frozen}/plan`)[`/${frozen}/plan/week-01.json`] as RawSession[];
+		const accessory = weekOne.find((s) => s.date === '2026-12-01')!.blocks.find((b) => b.name === 'Accessory')!;
 		expect(JSON.stringify(accessory.prescriptions)).toContain('rest 60-75 s after each pair');
-		expect(() => loadPlan(generated, {})).not.toThrow();
+		expect(() => loadPlan({ '/plan/week-01.json': weekOne }, {})).not.toThrow();
 	});
 });

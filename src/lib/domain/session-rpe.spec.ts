@@ -3,12 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { isContingency, PlanSession, PlanWeek, Prescription, sessionRpeProblems, type Block } from './plan.ts';
 
 const read = (file: string) => JSON.parse(readFileSync(new URL(`../../../${file}`, import.meta.url), 'utf8')) as unknown;
-const live = PlanWeek.parse(read('head-coach/weeks/week-02.json'));
-const committee = PlanWeek.parse(read('plan/week-02.json'));
+// why: frozen copies of the weeks served on 2026-12-16, so these prove the rpe field and its check, not the rpe values the coach chooses next
+const live = PlanWeek.parse(read('scripts/fixtures/served-2026-12-16/head-coach/weeks/week-02.json'));
+const committee = PlanWeek.parse(read('scripts/fixtures/served-2026-12-16/plan/week-02.json'));
 const day = (sessions: PlanSession[], date: string) => sessions.find((s) => s.date === date)!;
 const liveMonday = day(live, '2026-12-07');
 const committeeMonday = day(committee, '2026-12-07');
-const fran = (s: PlanSession) => s.blocks.find((b) => b.name === 'Fran')!;
 const withBlock = (session: PlanSession, name: string, change: (b: Block) => Block) =>
 	PlanSession.parse({ ...session, blocks: session.blocks.map((b) => (b.name === name ? change(b) : b)) });
 const { rpe: _rpe, ...noRpe } = liveMonday;
@@ -32,7 +32,7 @@ describe('claim: the planned whole-day RPE is a structured PlanSession field rpe
 });
 
 describe('claim: sessionRpeProblems asks for the rpe field and refuses the day\'s RPE stated in text', () => {
-	it('the real live week 2 has no rpe problems on any day (positive control; rules out a check that rejects the correct form)', () => {
+	it('the frozen coach week 2 has no rpe problems on any day (positive control; rules out a check that rejects the correct form)', () => {
 		expect(live.flatMap(sessionRpeProblems)).toEqual([]);
 	});
 
@@ -68,28 +68,6 @@ describe('claim: sessionRpeProblems asks for the rpe field and refuses the day\'
 	});
 });
 
-describe('claim: the real coach week 2 states a planned RPE for every day, and Monday says it only in the field', () => {
-	it('Mon 9, Tue 3, Wed 8, Thu 7, Fri 8, Sat 3 (rules out a missing day, or values copied from the committee week)', () => {
-		expect(live.map((s) => [s.date, s.rpe])).toEqual([
-			['2026-12-07', 9],
-			['2026-12-08', 3],
-			['2026-12-09', 8],
-			['2026-12-10', 7],
-			['2026-12-11', 8],
-			['2026-12-12', 3]
-		]);
-	});
-
-	it('Monday no longer has "RPE 9 for the day (test)." in Fran\'s free text, nor "Planned session RPE (whole day): 9 (test)." in its How (rules out the field added beside the text it replaces)', () => {
-		const texts = JSON.stringify(liveMonday);
-		expect(texts).not.toContain('RPE 9 for the day');
-		expect(texts).not.toContain('Planned session RPE');
-		expect(fran(liveMonday).detail?.find((d) => d.label === 'How')?.text).toBe(
-			fran(committeeMonday).detail!.find((d) => d.label === 'How')!.text.replace('Planned session RPE (whole day): 9 (test). ', '')
-		);
-	});
-});
-
 describe('claim: set prescriptions the method judges by effort carry rateEffort: true', () => {
 	it('percentSets, fixedSets and maxReps accept rateEffort: true (rules out a field on one kind only)', () => {
 		const sets = [
@@ -103,22 +81,6 @@ describe('claim: set prescriptions the method judges by effort carry rateEffort:
 	it('rateEffort: false and rateEffort on an amrap are refused (rules out a boolean that can be written both ways, or effort on timed work, which the whole-day RPE covers)', () => {
 		expect(Prescription.safeParse({ kind: 'fixedSets', movement: 'v_up', sets: 3, reps: 15, rateEffort: false }).success).toBe(false);
 		expect(Prescription.safeParse({ kind: 'amrap', minutes: 10, movements: [{ movement: 'burpee', reps: 10 }], rateEffort: true }).success).toBe(false);
-	});
-
-	it('real week 2: exactly Tue Trunk (v-ups, plank), Thu press main sets, Thu DB bench press and one-arm DB row, and Fri deadlift main sets are marked (rules out marking back-off/FSL sets or every set)', () => {
-		const marked = live.flatMap((s) =>
-			s.blocks.flatMap((b) =>
-				b.prescriptions.flatMap((p, i) => ('rateEffort' in p && p.rateEffort ? [`${s.date} ${b.name} ${i} ${p.kind === 'percentSets' ? p.lift : p.kind === 'fixedSets' ? (p.name ?? p.movement) : p.movement}`] : []))
-			)
-		);
-		expect(marked).toEqual([
-			'2026-12-08 Trunk 0 v_up',
-			'2026-12-08 Trunk 1 plank',
-			'2026-12-10 Shoulder press 0 shoulder_press',
-			'2026-12-10 DB bench + row 0 DB bench press',
-			'2026-12-10 DB bench + row 1 One-arm DB row',
-			'2026-12-11 Deadlift 0 deadlift'
-		]);
 	});
 });
 

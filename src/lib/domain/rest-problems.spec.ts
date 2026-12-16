@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { PlanSession, PlanWeek, restProblems, saysRestOrAlternation, type Block, type Prescription } from './plan.ts';
 
 const readWeek = (file: string) => PlanWeek.parse(JSON.parse(readFileSync(new URL(`../../../${file}`, import.meta.url), 'utf8')));
-const live = readWeek('head-coach/weeks/week-02.json');
+// why: a frozen copy of the coach week served on 2026-12-16; the rule is proved on it, and the live weeks' rest is covered by the loader invariant in src/lib/server/plan-rest.spec.ts
+const live = readWeek('scripts/fixtures/served-2026-12-16/head-coach/weeks/week-02.json');
 const v1 = readWeek('team/head-coach/samples/week-02-travel-v1.json');
 const dec8 = live.find((s) => s.date === '2026-12-08')!;
 const trunk = dec8.blocks.find((b) => b.name === 'Trunk')!;
@@ -18,7 +19,7 @@ const vUps: Prescription = { kind: 'fixedSets', movement: 'v_up', sets: 3, reps:
 const plank: Prescription = { kind: 'fixedSets', movement: 'plank', sets: 3, reps: 1, caption: '60 s hold' };
 
 describe('claim: restProblems requires rest on every set prescription of a block with loggable sets', () => {
-	it('the real Dec 8 Trunk (alternate, restSeconds 45, no rest text) has no problems (positive control; rules out a check that rejects the correct form)', () => {
+	it('the frozen Dec 8 Trunk (alternate, restSeconds 45, no rest text) has no problems (positive control; rules out a check that rejects the correct form)', () => {
 		expect(trunk).toMatchObject({ alternate: true, restSeconds: 45 });
 		expect(restProblems(dec8)).toEqual([]);
 	});
@@ -93,7 +94,7 @@ describe('claim: text that states rest or alternation is a problem, wherever it 
 		expect(restProblems(session).length).toBeGreaterThan(0);
 	});
 
-	it('text with a duration that is not rest, or "rest" with no duration, is not a problem: "Hold 60 s", "Still unwell: rest, the whole session; dropped, not made up.", the real Trunk notes (rules out matching any number of seconds, or the bare word)', () => {
+	it('text with a duration that is not rest, or "rest" with no duration, is not a problem: "Hold 60 s", "Still unwell: rest, the whole session; dropped, not made up.", the frozen Trunk notes (rules out matching any number of seconds, or the bare word)', () => {
 		for (const text of ['Hold 60 s at the top.', 'Still unwell: rest, the whole session; dropped, not made up.', 'Controlled reps; last set of each within 1-2 reps of failure.']) {
 			expect(restProblems(withTrunk((b) => ({ ...b, notes: text }))), text).toEqual([]);
 		}
@@ -136,8 +137,8 @@ describe('claim: rest said in words (no digits) is a problem too, wherever it si
 	});
 });
 
-describe('claim: real head-coach weeks', () => {
-	it('the live week 2 has no rest problems on any day (rules out committing the new data with leftover rest text or a missing field)', () => {
+describe('claim: real head-coach weeks, frozen', () => {
+	it('the frozen coach week 2 has no rest problems on any day (positive control on a whole real week; rules out a check that flags the fields-only form somewhere other than Trunk)', () => {
 		expect(live.flatMap(restProblems)).toEqual([]);
 	});
 
