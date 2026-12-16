@@ -1,0 +1,9 @@
+{
+	"at": "2026-12-16T15:03:00.252Z",
+	"by": "verifier",
+	"result": "pass",
+	"caught": 1,
+	"tokens": 63263,
+	"pr": 104,
+	"detail": "light: PASS WITH GAPS 6/6; revision read tests from the coach's own week, so ids it lost earlier were never restored (fixed)"
+}

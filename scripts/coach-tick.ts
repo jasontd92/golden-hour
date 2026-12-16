@@ -77,10 +77,10 @@ async function act(decision: Decision, today: string, model: string, verify: str
 	const monday = weekMonday(blockStart, decision.week);
 	const base = { week: decision.week, monday, days: weekDays(monday, calendar), prior: priorWeeks(coachPlanDir, decision.week) };
 	const current = currentWeek(decision.week);
-	// why: a revision keeps the tests still ahead of the change; a new week keeps every test the block plan put in it
+	// why: the block plan is the record of which tests a week holds, so a revision restores any the coach lost before, and demands only those still ahead of the change
 	const request: CoachRequest =
 		decision.action === 'rewrite-days'
-			? { ...base, mode: 'revise', current, tests: plannedTests(current, decision.from), note: decision.note }
+			? { ...base, mode: 'revise', current, tests: plannedTests(planWeek(decision.week), decision.from), note: decision.note }
 			: { ...base, mode: 'write', tests: plannedTests(planWeek(decision.week)) };
 	const record = { at: new Date().toISOString(), today, fingerprint: decision.fingerprint, action: decision.action, week: decision.week, ...(decision.action === 'rewrite-days' ? { from: decision.from } : {}), signals: decision.signals, model };
 	try {
