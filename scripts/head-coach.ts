@@ -6,6 +6,7 @@ import { LocationCalendar, calendarProblems, equipmentProblems, optionsFor } fro
 import { PlanWeek, restProblems, sessionRpeProblems, type PlanSession } from '#lib/domain/plan.ts';
 import { addDays, buildMessage, coachNames, outputSchema, stamp, weekMonday, type CoachDocs, type CoachRequest } from './head-coach/context.ts';
 import { implausibleLoads, weekDose } from './head-coach/dose.ts';
+import { runGateway, viaGateway } from './head-coach/gateway.ts';
 import { compactJson, weekFileName } from './plan-generate.ts';
 
 export const blockStart = '2026-11-30';
@@ -57,6 +58,13 @@ export function runClaude(message: string, system: SystemPrompt, schema: object,
 	return { output: result.structured_output, costUsd: result.total_cost_usd ?? 0, seconds: (Date.now() - started) / 1000 };
 }
 
+// why: one entry point for every model; a provider/model id goes through the AI Gateway, a bare alias through the local claude CLI
+export async function runModel(message: string, system: SystemPrompt, schema: object, model: string): Promise<ClaudeResult> {
+	if (!viaGateway(model)) return runClaude(message, system, schema, model);
+	const text = 'file' in system ? readFileSync(system.file, 'utf8') : system.text;
+	return runGateway(message, text, schema, model);
+}
+
 export function readDocs(root: string, options: { brief?: string; extra?: string } = {}): CoachDocs {
 	const read = (file: string) => readFileSync(path.resolve(root, file), 'utf8');
 	return {
@@ -87,13 +95,13 @@ export interface CoachRun {
 	attempts: number;
 }
 
-export function coach(request: CoachRequest, docs: CoachDocs, calendar: LocationCalendar, model: string, system = promptFile): CoachRun {
+export async function coach(request: CoachRequest, docs: CoachDocs, calendar: LocationCalendar, model: string, system = promptFile): Promise<CoachRun> {
 	const schema = outputSchema(JSON.parse(readFileSync('schemas/plan-week.json', 'utf8')) as Record<string, unknown>);
 	let message = buildMessage(request, docs);
 	let costUsd = 0;
 	let seconds = 0;
 	for (let attempt = 1; attempt <= 2; attempt++) {
-		const result = runClaude(message, { file: system }, schema, model);
+		const result = await runModel(message, { file: system }, schema, model);
 		costUsd += result.costUsd;
 		seconds += result.seconds;
 		const raw = (result.output as { sessions?: unknown[] }).sessions ?? [];
@@ -145,7 +153,7 @@ if (import.meta.main) {
 			? { ...base, mode, ...(values.note ? { note: values.note } : {}) }
 			: { ...base, mode, current: current ? readWeek(current) : [], note: values.note ?? '' };
 	const docs = readDocs('.', { ...(values.brief ? { brief: values.brief } : {}), ...(values.extra ? { extra: values.extra } : {}) });
-	const run = coach(request, docs, calendar, values.model, values.system);
+	const run = await coach(request, docs, calendar, values.model, values.system);
 	const sessions = request.mode === 'revise' ? mergeRevision(request.current, run.sessions) : run.sessions;
 	mkdirSync(values.out, { recursive: true });
 	writeFileSync(file, `${compactJson(PlanWeek.parse(sessions))}\n`);

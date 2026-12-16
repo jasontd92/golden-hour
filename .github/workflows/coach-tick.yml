@@ -1,0 +1,53 @@
+name: coach-tick
+
+# why: the coach is a controller; once a day (06:00 in Denver) the free, deterministic tick compares the plan with the athlete's record and calls a model only when they diverge
+on:
+  schedule:
+    - cron: '0 13 * * *'
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Print the decisions without calling a model
+        type: boolean
+        default: true
+      today:
+        description: Override today (YYYY-MM-DD), for replaying a day
+        type: string
+        default: ''
+
+concurrency:
+  group: coach-tick
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ATHLETE_TZ: ${{ vars.ATHLETE_TZ || 'America/Denver' }}
+      SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}
+      AI_GATEWAY_API_KEY: ${{ secrets.AI_GATEWAY_API_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: decide, and rewrite where the plan and the record diverge
+        id: tick
+        continue-on-error: true
+        env:
+          DRY_RUN: ${{ inputs.dry-run && '--dry-run' || '' }}
+          TODAY: ${{ inputs.today && format('--today={0}', inputs.today) || '' }}
+        run: node scripts/coach-tick.ts --verify "pnpm check" $DRY_RUN $TODAY
+      - name: publish the new plan and the decision log
+        run: |
+          git add head-coach/weeks head-coach/decisions.jsonl head-coach/locations.json
+          if git diff --cached --quiet; then echo "nothing to publish"; exit 0; fi
+          git config user.name "golden-hour coach"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(coach): tick $(TZ=$ATHLETE_TZ date +%F)" -m "$(tail -n 5 head-coach/decisions.jsonl 2>/dev/null | cut -c1-400)"
+          git push origin HEAD:main
+      - name: fail the run when a decision failed
+        if: steps.tick.outcome == 'failure'
+        run: exit 1
