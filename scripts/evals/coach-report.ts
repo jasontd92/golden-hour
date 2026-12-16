@@ -23,6 +23,7 @@ export interface ModelSummary {
 	model: string;
 	job: EvalResult['job'];
 	runs: number;
+	infra?: number;
 	invariant: Rate;
 	firstAttempt: Rate;
 	property: Rate;
@@ -44,7 +45,10 @@ export function summarize(results: readonly EvalResult[]): ModelSummary[] {
 	const keys = [...new Set(regraded.map((r) => `${r.job}|${r.model}`))];
 	return keys.map((key) => {
 		const [job, model] = key.split('|') as [EvalResult['job'], string];
-		const runs = regraded.filter((r) => r.job === job && r.model === model);
+		const all = regraded.filter((r) => r.job === job && r.model === model);
+		// why: a run that never completed an attempt (gateway timeout, provider down) says nothing about the model's output; it is counted apart
+		const isInfra = (r: EvalResult) => !r.valid && r.attempts === 0;
+		const runs = all.filter((r) => !isInfra(r));
 		const invariantOk = (r: EvalResult) => r.valid && r.checks.every((c) => c.tier !== 'invariant' || c.pass);
 		const properties = (held: boolean) => runs.filter((r) => r.heldOut === held && r.valid).flatMap((r) => r.checks.filter((c) => c.tier === 'property').map((c) => c.pass));
 		const contestedIds = [...new Set(runs.flatMap((r) => r.checks.filter((c) => c.tier === 'contested').map((c) => c.id)))];
@@ -52,6 +56,7 @@ export function summarize(results: readonly EvalResult[]): ModelSummary[] {
 			model,
 			job,
 			runs: runs.length,
+			infra: all.length - runs.length,
 			invariant: count(runs.map(invariantOk)),
 			firstAttempt: count(runs.map((r) => r.valid && r.attempts === 1)),
 			property: count(properties(false)),
@@ -65,10 +70,13 @@ export function summarize(results: readonly EvalResult[]): ModelSummary[] {
 
 // why: the selection rule from the eval-principles skill: no invariant failure, property rate within noise of the best, held-out not clearly lower; cheapest wins
 export function select(summaries: readonly ModelSummary[], job: EvalResult['job']): ModelSummary | undefined {
-	const eligible = summaries.filter((s) => s.job === job && s.invariant.total > 0 && s.invariant.passed === s.invariant.total);
+	const rate = (r: Rate) => r.passed / Math.max(1, r.total);
+	// why: production runs unattended every day, so a model whose provider fails more than one call in five cannot be chosen however good its output
+	const reliable = (s: ModelSummary) => (s.infra ?? 0) <= 0.2 * (s.runs + (s.infra ?? 0));
+	const eligible = summaries.filter((s) => s.job === job && s.invariant.total > 0 && s.invariant.passed === s.invariant.total && reliable(s));
 	const leader = eligible.toSorted((a, b) => b.property.passed / Math.max(1, b.property.total) - a.property.passed / Math.max(1, a.property.total))[0];
-	// why: within noise means the two ranges overlap, so 27/30 against 29/30 is a tie and the cheaper model wins
-	const withinNoise = eligible.filter((s) => leader && s.property.high >= leader.property.low && (s.heldOutProperty.total === 0 || s.heldOutProperty.high >= s.property.low));
+	// why: within noise means the candidate's measured rate reaches the leader's lower bound (27/30 ties 29/30); overlapping ranges alone admit any model on a few samples
+	const withinNoise = eligible.filter((s) => leader && rate(s.property) >= leader.property.low && (s.heldOutProperty.total === 0 || rate(s.heldOutProperty) >= s.property.low));
 	return withinNoise.toSorted((a, b) => a.meanCost - b.meanCost)[0];
 }
 
@@ -81,7 +89,7 @@ export function table(summaries: readonly ModelSummary[]): string {
 			const rows = summaries
 				.filter((s) => s.job === job)
 				.toSorted((a, b) => a.meanCost - b.meanCost)
-				.map((s) => `| ${s.model} | ${s.runs} | ${pct(s.invariant)} | ${pct(s.firstAttempt)} | ${pct(s.property)} | ${pct(s.heldOutProperty)} | ${Object.entries(s.contested).map(([id, r]) => `${id} ${r.passed}/${r.total}`).join(', ')} | $${s.meanCost.toFixed(3)} | ${Math.round(s.meanSeconds)} s |`);
+				.map((s) => `| ${s.model} | ${s.runs}${s.infra ? ` (+${s.infra} infra)` : ''} | ${pct(s.invariant)} | ${pct(s.firstAttempt)} | ${pct(s.property)} | ${pct(s.heldOutProperty)} | ${Object.entries(s.contested).map(([id, r]) => `${id} ${r.passed}/${r.total}`).join(', ')} | $${s.meanCost.toFixed(3)} | ${Math.round(s.meanSeconds)} s |`);
 			const chosen = select(summaries, job);
 			return [`### ${job}`, '', '| Model | Runs | Invariants | First attempt | Properties (dev) | Properties (held-out) | Contested | Cost/run | Time |', '|---|---|---|---|---|---|---|---|---|', ...rows, '', `Selected: ${chosen ? `**${chosen.model}**` : 'none yet (no candidate passes every invariant)'}`].join('\n');
 		})

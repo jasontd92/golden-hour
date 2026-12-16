@@ -104,7 +104,8 @@ export async function coach(request: CoachRequest, docs: CoachDocs, calendar: Lo
 		const result = await runModel(message, { file: system }, schema, model);
 		costUsd += result.costUsd;
 		seconds += result.seconds;
-		const raw = (result.output as { sessions?: unknown[] }).sessions ?? [];
+		const sessions = (result.output as { sessions?: unknown }).sessions;
+		const raw = Array.isArray(sessions) ? sessions : [];
 		const parsed = PlanWeek.safeParse(stamp(evolution, raw));
 		const problems = parsed.success ? validationProblems(parsed.data, calendar) : [parsed.error.message];
 		if (parsed.success && problems.length === 0) return { sessions: parsed.data, costUsd, seconds, attempts: attempt };

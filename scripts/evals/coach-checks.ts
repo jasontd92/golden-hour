@@ -89,7 +89,7 @@ export function checkWeek(expect: ScenarioExpect, returned: readonly PlanSession
 	if (retest) {
 		const kept = new Set(full.flatMap((s) => s.tests ?? []));
 		const lost = (expect.tests ?? []).filter((t) => !kept.has(t));
-		results.push(check('retests-kept', 'property', 'plan (weeks 12-13 retest)', lost.length === 0, `missing tests ${lost.join(',')}`));
+		results.push(check('retests-kept', 'contested', 'plan test ids, which the coach is never given (context gap)', lost.length === 0, `missing tests ${lost.join(',')}`));
 	}
 	return results;
 }
