@@ -14,8 +14,8 @@ import { compactJson, planDir, weekFileName } from './plan-generate.ts';
 
 export const decisionLog = 'head-coach/decisions.jsonl';
 
-// why: chosen by `node scripts/evals/coach-report.ts` (2026-12-16 matrix, 126 runs): Opus alone had no invariant failure writing weeks and never dropped a main lift revising them; re-run the matrix before changing these
-export const defaultModels = { 'rewrite-days': 'anthropic/claude-opus-5.5', 'rewrite-week': 'anthropic/claude-opus-5.5' } as const;
+// why: chosen by `node scripts/evals/coach-report.ts --label round2` (revisions) and `--label round2b` (weeks, after time trials lost their cap), 2026-12-16: the cheapest models with no invariant failure and properties within noise of the best; Opus scored as well at ten times the cost, past the athlete's $5 a month; re-run the matrix before changing these
+export const defaultModels = { 'rewrite-days': 'openai/gpt-6.1-terra', 'rewrite-week': 'openai/gpt-6.1-terra' } as const;
 
 export interface DecisionRecord {
 	at: string;
