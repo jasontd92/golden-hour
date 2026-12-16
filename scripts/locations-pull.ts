@@ -11,10 +11,14 @@ export const formatCalendar = (calendar: LocationCalendar): string => {
 	return lines.length === 0 ? '{}\n' : `{\n${lines.join(',\n')}\n}\n`;
 };
 
-export async function pullAway(url: string, token: string, fetcher: typeof fetch = fetch) {
+export async function pullRecords(url: string, token: string, fetcher: typeof fetch = fetch) {
 	const response = await fetcher(`${url}/api/sync/records`, { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(20_000) });
 	if (!response.ok) throw new Error(`pull failed: ${response.status} ${await response.text()}`);
-	return PullResponse.parse(await response.json()).records.filter(isAwayRecord);
+	return PullResponse.parse(await response.json()).records;
+}
+
+export async function pullAway(url: string, token: string, fetcher: typeof fetch = fetch) {
+	return (await pullRecords(url, token, fetcher)).filter(isAwayRecord);
 }
 
 // why: where the athlete set themselves to be in the app reaches the coach's calendar without anyone copying it by hand
