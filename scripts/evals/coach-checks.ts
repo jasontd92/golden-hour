@@ -21,6 +21,7 @@ export interface ScenarioExpect {
 	offDates?: string[];
 	missedLifts?: string[];
 	tests?: string[];
+	retestWeek?: boolean;
 }
 
 export const mainLifts = ['back_squat', 'shoulder_press', 'deadlift'] as const;
@@ -56,7 +57,7 @@ export function checkWeek(expect: ScenarioExpect, returned: readonly PlanSession
 	const full = expect.job === 'rewrite-week' ? returned : merged;
 	const lifts = full.flatMap(liftsOf);
 	const liftDays = (lift: string) => full.filter((s) => liftsOf(s).includes(lift)).length;
-	const retest = (expect.tests ?? []).length > 0;
+	const retest = expect.retestWeek === true;
 	const long = full.filter((s) => sessionMinutes(s) > 90).map((s) => `${s.date} ${sessionMinutes(s)} min`);
 	const runs = full.filter(isRunSession).length;
 	const dose = weekDose([...full]);
@@ -86,10 +87,10 @@ export function checkWeek(expect: ScenarioExpect, returned: readonly PlanSession
 		const lost = expect.missedLifts.filter((l) => !later.includes(l));
 		results.push(check('missed-lift-rescheduled', 'property', 'wendler', lost.length === 0, `not rescheduled ${lost.join(',')}`));
 	}
-	if (retest) {
+	if (expect.tests?.length) {
 		const kept = new Set(full.flatMap((s) => s.tests ?? []));
 		const lost = (expect.tests ?? []).filter((t) => !kept.has(t));
-		results.push(check('retests-kept', 'contested', 'plan test ids, which the coach is never given (context gap)', lost.length === 0, `missing tests ${lost.join(',')}`));
+		results.push(check('retests-kept', 'invariant', 'plan test ids; the app scores and charts by id', lost.length === 0, `missing tests ${lost.join(',')}`));
 	}
 	return results;
 }
