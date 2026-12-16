@@ -101,7 +101,16 @@ export async function coach(request: CoachRequest, docs: CoachDocs, calendar: Lo
 	let costUsd = 0;
 	let seconds = 0;
 	for (let attempt = 1; attempt <= 2; attempt++) {
-		const result = await runModel(message, { file: system }, schema, model);
+		let result: ClaudeResult;
+		try {
+			result = await runModel(message, { file: system }, schema, model);
+		} catch (error) {
+			const spent = error as { costUsd?: number; modelFault?: boolean; message?: string };
+			costUsd += spent.costUsd ?? 0;
+			if (!spent.modelFault) throw Object.assign(error as Error, { costUsd, seconds, attempts: attempt - 1 });
+			message += `\n\nYour last answer failed: ${spent.message ?? ''}\nReturn the week as one JSON object.`;
+			continue;
+		}
 		costUsd += result.costUsd;
 		seconds += result.seconds;
 		const sessions = (result.output as { sessions?: unknown }).sessions;
