@@ -44,17 +44,29 @@ function expectPlantFlipsOnly(id: string, base: CheckResult[], planted: CheckRes
 	expect(newlyFailing, `only ${id} newly fails`).toEqual([]);
 }
 
-// why: the accepted week, retargeted to week 4 so it can stand as a clean write-week output (real coach text and structure).
+// why: the accepted week, retargeted to week 4 so it can stand as a clean write-week output (real coach text and structure), carrying the plan's week-4 mile-time-trial on its planned day, Wed 2026-12-23.
 const acceptedAsWeek4 = (): PlanSession[] =>
-	accepted().map((s) => ({ ...s, week: 4, id: s.id.replace('w02', 'w04'), date: addDays(s.date, 14) }));
+	accepted().map((s) => {
+		const date = addDays(s.date, 14);
+		return { ...s, week: 4, id: s.id.replace('w02', 'w04'), date, ...(date === '2026-12-23' ? { tests: ['mile-time-trial'] } : {}) };
+	});
 
 const travel = () => scenario('revise-w02-travel');
-const knownGood = () => fromOn(travel(), accepted());
+// why: the accepted week dropped three of the plan's four tests (an escape); this revision starts 2026-12-09, so the known-good is that week with the two tests still ahead (ring-dip and L-sit maxes) restored on their planned day, Thu 2026-12-10. Tuesday's max-hspu is behind the change and the merge keeps it from the plan.
+const planTestsRestored = (sessions: PlanSession[]): PlanSession[] =>
+	sessions.map((s) => (s.date === '2026-12-10' ? { ...s, tests: ['max-ring-dips', 'max-l-sit'] } : s));
+const knownGood = () => planTestsRestored(fromOn(travel(), accepted()));
 
-describe('claim 1: the athlete-accepted head-coach week passes every invariant and property', () => {
-	it('accepted week 2 graded against revise-w02-travel passes all gated checks (rules out a check that fails good output)', () => {
+describe('claim 1: the athlete-accepted head-coach week, with the plan\'s tests it lost restored, passes every invariant and property', () => {
+	it('accepted week 2 with the plan tests restored, graded against revise-w02-travel, passes all gated checks (rules out a check that fails good output)', () => {
 		const checks = grade(travel(), knownGood());
 		expect(failing(checks)).toEqual([]);
+	});
+
+	it('the accepted week 2 as the athlete took it fails retests-kept for exactly max-ring-dips and max-l-sit, and nothing else (rules out an invariant that would pass the recorded escape)', () => {
+		const checks = grade(travel(), fromOn(travel(), accepted()));
+		expect(failing(checks)).toEqual(['retests-kept']);
+		expect(result(checks, 'retests-kept').detail).toBe('missing tests max-ring-dips,max-l-sit');
 	});
 
 	it('the known-good grade actually runs the revision checks (rules out a vacuous pass from no checks)', () => {
@@ -233,8 +245,9 @@ describe('claim 2: each plant makes exactly its check fail', () => {
 		});
 
 		// why: the accepted Thursday press day says "Thursday can't run" in its why; a session that only mentions running is not a run.
-		it('one run session fails it, and nothing else (rules out a check that counts a strength day whose why mentions running)', () => {
-			expectPlantFlipsOnly('two-or-more-runs', grade(s(), acceptedAsWeek4()), grade(s(), without('5 x 800 m', 'Long run')));
+		// why: dropping the 800 m day also drops the mile test the plan puts on it, so retests-kept failing as well is correct here
+		it('one run session fails it, and nothing else but the dropped day\'s test (rules out a check that counts a strength day whose why mentions running)', () => {
+			expectPlantFlipsOnly('two-or-more-runs', grade(s(), acceptedAsWeek4()), grade(s(), without('5 x 800 m', 'Long run')), ['retests-kept']);
 		});
 	});
 
@@ -248,6 +261,62 @@ describe('claim 2: each plant makes exactly its check fail', () => {
 		it("a week dropping 'run-10k' from tests fails it (rules out a check that only looks at the first test or the count of test days)", () => {
 			const planted = clone(s().original).map((x) => ({ ...x, tests: x.tests?.filter((t) => t !== 'run-10k') }));
 			expectPlantFlipsOnly('retests-kept', grade(s(), clone(s().original)), grade(s(), planted));
+		});
+	});
+
+	describe('retests-kept on non-retest weeks (any scenario with expected tests)', () => {
+		it('write-w04-home: dropping mile-time-trial fails it, and nothing else (rules out a check that runs only on retest weeks, as before)', () => {
+			const planted = acceptedAsWeek4().map((x) => ({ ...x, tests: x.tests?.filter((t) => t !== 'mile-time-trial') }));
+			expectPlantFlipsOnly('retests-kept', grade(scenario('write-w04-home'), acceptedAsWeek4()), grade(scenario('write-w04-home'), planted));
+		});
+
+		it('revise-w02-travel: dropping only max-l-sit, the second id of a two-test day, fails it, and nothing else (rules out checking one id per session)', () => {
+			const planted = knownGood().map((x) => ({ ...x, tests: x.tests?.filter((t) => t !== 'max-l-sit') }));
+			expectPlantFlipsOnly('retests-kept', grade(travel(), knownGood()), grade(travel(), planted));
+		});
+
+		it('revise-w02-travel: the tests moved to another open day of the window still pass (rules out a check that pins a test to its planned date)', () => {
+			const moved = fromOn(travel(), accepted()).map((x) => (x.date === '2026-12-11' ? { ...x, tests: ['max-ring-dips', 'max-l-sit'] } : x));
+			expect(result(grade(travel(), moved), 'retests-kept').pass).toBe(true);
+		});
+
+		it('retests-kept is an invariant, so it gates (rules out leaving it contested, where failing() and reports ignore it)', () => {
+			for (const id of ['write-w04-home', 'write-w12-retest', 'revise-w02-travel']) {
+				const s = scenario(id);
+				expect(result(grade(s, clone(s.original)), 'retests-kept').tier, id).toBe('invariant');
+			}
+		});
+
+		it('a scenario with no planned tests does not run it (rules out a vacuous check on every week)', () => {
+			for (const id of ['write-w05-home', 'write-w07-home', 'revise-w02-time-off', 'revise-w03-missed-squat']) {
+				const s = scenario(id);
+				expect(grade(s, clone(s.original)).map((c) => c.id), id).not.toContain('retests-kept');
+			}
+		});
+	});
+
+	describe('retestWeek, not the presence of tests, skips main-lifts-once and two-or-more-runs', () => {
+		it('write-w12-retest is flagged and skips both checks', () => {
+			const s = scenario('write-w12-retest');
+			expect(s.expect.retestWeek).toBe(true);
+			const ids = grade(s, clone(s.original)).map((c) => c.id);
+			expect(ids).not.toContain('main-lifts-once');
+			expect(ids).not.toContain('two-or-more-runs');
+		});
+
+		it('write-w04-home and write-w04-travel carry a test but are not retest weeks, and still run both checks (rules out deriving the retest flag from expect.tests)', () => {
+			for (const id of ['write-w04-home', 'write-w04-travel']) {
+				const s = scenario(id);
+				expect(s.expect.tests, id).toEqual(['mile-time-trial']);
+				expect(s.expect.retestWeek, id).toBeUndefined();
+				const ids = grade(s, acceptedAsWeek4()).map((c) => c.id);
+				expect(ids, id).toContain('main-lifts-once');
+				expect(ids, id).toContain('two-or-more-runs');
+			}
+		});
+
+		it('only write-w12-retest is flagged a retest week', () => {
+			expect(all.filter((s) => s.expect.retestWeek).map((s) => s.id)).toEqual(['write-w12-retest']);
 		});
 	});
 });
@@ -299,4 +368,44 @@ describe('claim 4: scenarios', () => {
 	it('revise-w01-unavailable sees exactly the time off it is about (rules out an injection that drops one of its days)', () => {
 		expect(scenario('revise-w01-unavailable').expect.offDates).toEqual(['2026-12-03', '2026-12-04']);
 	});
+});
+
+describe('claim 5: every scenario hands the coach the plan\'s tests exactly as coach-tick would', () => {
+	// why: computed from the source files, independently of plannedTests: a write takes every test of plan/week-NN.json, a revise every test of the current week on or after the change.
+	const sessionsWithTests = (sessions: readonly PlanSession[], from = '') =>
+		sessions.filter((s) => s.date >= from && (s.tests ?? []).length > 0).map((s) => ({ date: s.date, title: s.title, ids: s.tests }));
+	const planFile = (n: number) => `plan/week-${String(n).padStart(2, '0')}.json`;
+	const requestTests = (s: Scenario) => (s.request as { tests?: unknown }).tests;
+
+	it('write-w04-home is handed the mile test on Wed 2026-12-23, and expects it (rules out a write request with no tests, the gap this fixes)', () => {
+		const s = scenario('write-w04-home');
+		expect(requestTests(s)).toEqual([{ date: '2026-12-23', title: 'Mile test', ids: ['mile-time-trial'] }]);
+		expect(s.expect.tests).toEqual(['mile-time-trial']);
+	});
+
+	it('write-w12-retest is handed all three retests on their days (rules out tests taken from the live week, not the plan)', () => {
+		const s = scenario('write-w12-retest');
+		expect(requestTests(s)).toEqual([
+			{ date: '2027-02-15', title: 'CrossFit Total + Pull-up max', ids: ['crossfit-total', 'strict-pullups-max'] },
+			{ date: '2027-02-20', title: '10k', ids: ['run-10k'] }
+		]);
+		expect(s.expect.tests).toEqual(['crossfit-total', 'strict-pullups-max', 'run-10k']);
+	});
+
+	it('revise-w02-travel (from 2026-12-09) is handed only the plan tests still ahead, not Monday\'s Fran or Tuesday\'s max-hspu (rules out ignoring the change date, or reading the accepted coach week, which has none)', () => {
+		const s = scenario('revise-w02-travel');
+		expect(s.expect.from).toBe('2026-12-09');
+		expect(requestTests(s)).toEqual([{ date: '2026-12-10', title: 'Easy run + Ring dip and L-sit max', ids: ['max-ring-dips', 'max-l-sit'] }]);
+		expect(s.expect.tests).toEqual(['max-ring-dips', 'max-l-sit']);
+	});
+
+	for (const s of all) {
+		it(`${s.id}: request.tests matches the source week and expect.tests lists their ids (rules out a scenario built differently from production)`, () => {
+			const expected = s.request.mode === 'write' ? sessionsWithTests(PlanWeek.parse(JSON.parse(readFileSync(planFile(s.expect.week), 'utf8')))) : sessionsWithTests(s.original, s.expect.from);
+			expect(requestTests(s)).toEqual(expected);
+			const ids = [...new Set(expected.flatMap((t) => t.ids ?? []))];
+			if (ids.length) expect(s.expect.tests).toEqual(ids);
+			else expect(s.expect.tests).toBeUndefined();
+		});
+	}
 });

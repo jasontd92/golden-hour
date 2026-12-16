@@ -1,0 +1,8 @@
+{
+	"at": "2026-12-16T16:40:45.106Z",
+	"by": "verifier",
+	"result": "pass",
+	"tokens": 73825,
+	"pr": 105,
+	"detail": "light: PASS WITH GAPS 7/7; PR body misstated Terra's main-lift rate (17/20 was all properties; lift check 5/8), corrected in the description"
+}

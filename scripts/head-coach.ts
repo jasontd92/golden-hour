@@ -4,7 +4,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { LocationCalendar, calendarProblems, equipmentProblems, optionsFor } from '#lib/domain/locations.ts';
 import { PlanWeek, restProblems, sessionRpeProblems, type PlanSession } from '#lib/domain/plan.ts';
-import { addDays, buildMessage, coachNames, outputSchema, plannedTests, stamp, weekMonday, type CoachDocs, type CoachRequest, type PlannedTest } from './head-coach/context.ts';
+import { addDays, buildMessage, coachNames, liftsOf, timeTrials, outputSchema, plannedTests, stamp, weekMonday, type CoachDocs, type CoachRequest, type PlannedTest } from './head-coach/context.ts';
 import { implausibleLoads, weekDose } from './head-coach/dose.ts';
 import { runGateway, viaGateway } from './head-coach/gateway.ts';
 import { compactJson, weekFileName } from './plan-generate.ts';
@@ -20,13 +20,29 @@ export const readCalendar = (file = calendarFile): LocationCalendar =>
 export const weekDays = (monday: string, calendar: LocationCalendar) =>
 	[0, 1, 2, 3, 4, 5].map((n) => addDays(monday, n)).map((date) => ({ date, options: optionsFor(calendar, date) }));
 
+// why: a capped time trial would offer "Hit the cap" on a timed run, which the app's tests forbid, so the coach retries instead of failing the publish check
+
+export function timeTrialCapProblems(session: PlanSession): string[] {
+	const tests = session.tests ?? [];
+	if (tests.length === 0 || !tests.every((t) => (timeTrials as readonly string[]).includes(t))) return [];
+	const capped = session.blocks.flatMap((b) => b.prescriptions).some((p) => p.kind === 'forTime' && p.timeCapMinutes !== undefined);
+	return capped ? [`${session.date} ${session.title}: ${tests.join(', ')} is a time trial; remove timeCapMinutes`] : [];
+}
+
 export function validationProblems(sessions: PlanSession[], calendar: LocationCalendar): string[] {
-	return [...implausibleLoads(sessions), ...calendarProblems(sessions, calendar), ...sessions.flatMap(equipmentProblems), ...sessions.flatMap(restProblems), ...sessions.flatMap(sessionRpeProblems)];
+	return [...implausibleLoads(sessions), ...calendarProblems(sessions, calendar), ...sessions.flatMap(equipmentProblems), ...sessions.flatMap(restProblems), ...sessions.flatMap(sessionRpeProblems), ...sessions.flatMap(timeTrialCapProblems)];
 }
 // why: a week that loses a planned test would publish a plain session where the athlete's benchmark should be, so it fails validation and the model retries
 export function testProblems(tests: readonly PlannedTest[], sessions: readonly PlanSession[]): string[] {
 	const written = new Set(sessions.flatMap((s) => s.tests ?? []));
 	return tests.flatMap((t) => t.ids.filter((id) => !written.has(id)).map((id) => `${t.date} ${t.title}: test "${id}" is missing; keep it, with "tests" set to ["${id}"]`));
+}
+
+// why: an empty answer means every day ahead is off, where no lift can be kept
+export function liftProblems(keepLifts: readonly string[], sessions: readonly PlanSession[]): string[] {
+	if (sessions.length === 0) return [];
+	const written = new Set(sessions.flatMap(liftsOf));
+	return keepLifts.filter((lift) => !written.has(lift)).map((lift) => `main lift ${lift} is missing; keep it as percentSets on one of the days you return`);
 }
 
 export const promptFile = 'prompts/head-coach.md';
@@ -106,14 +122,25 @@ export async function coach(request: CoachRequest, docs: CoachDocs, calendar: Lo
 	let message = buildMessage(request, docs);
 	let costUsd = 0;
 	let seconds = 0;
+	// why: a revision publishes only the days from its change on, so a test or lift moved onto a day already behind the athlete is lost and must not count as kept
+	const ahead = (sessions: PlanSession[]) => (request.mode === 'revise' && request.from ? sessions.filter((s) => s.date >= request.from!) : sessions);
 	for (let attempt = 1; attempt <= 2; attempt++) {
-		const result = await runModel(message, { file: system }, schema, model);
+		let result: ClaudeResult;
+		try {
+			result = await runModel(message, { file: system }, schema, model);
+		} catch (error) {
+			const spent = error as { costUsd?: number; modelFault?: boolean; message?: string };
+			costUsd += spent.costUsd ?? 0;
+			if (!spent.modelFault) throw Object.assign(error as Error, { costUsd, seconds, attempts: attempt - 1 });
+			message += `\n\nYour last answer failed: ${spent.message ?? ''}\nReturn the week as one JSON object.`;
+			continue;
+		}
 		costUsd += result.costUsd;
 		seconds += result.seconds;
 		const sessions = (result.output as { sessions?: unknown }).sessions;
 		const raw = Array.isArray(sessions) ? sessions : [];
 		const parsed = PlanWeek.safeParse(stamp(evolution, raw));
-		const problems = parsed.success ? [...validationProblems(parsed.data, calendar), ...testProblems(request.tests ?? [], parsed.data)] : [parsed.error.message];
+		const problems = parsed.success ? [...validationProblems(parsed.data, calendar), ...testProblems(request.tests ?? [], ahead(parsed.data)), ...liftProblems(request.keepLifts ?? [], ahead(parsed.data))] : [parsed.error.message];
 		if (parsed.success && problems.length === 0) return { sessions: parsed.data, costUsd, seconds, attempts: attempt };
 		message += `\n\nYour last answer failed validation:\n${problems.join('\n')}\nReturn the corrected week.`;
 	}

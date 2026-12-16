@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -95,4 +96,6 @@ if (import.meta.main) {
 	);
 	await pool(jobs, Number(values.concurrency));
 	console.log(`done: $${spent.toFixed(2)} of $${budget}`);
+	// why: the leaderboard is the one place the athlete reads every round, so each run refreshes it
+	spawnSync('node', ['scripts/evals/coach-leaderboard.ts'], { stdio: 'inherit' });
 }

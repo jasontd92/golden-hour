@@ -13,7 +13,9 @@ export const markdownAllowlist = [
 	'team/**',
 	'profiles/**',
 	'prompts/**',
-	'.sprint/**'
+	'.sprint/**',
+	// why: generated from evals/coach/results.jsonl by every eval run, not written by hand; it is not gated fresh in pnpm check because the coach tick runs that gate and a published week re-grades old rounds
+	'evals/coach/LEADERBOARD.md'
 ];
 
 export function markdownProblems(files: string[]): string[] {

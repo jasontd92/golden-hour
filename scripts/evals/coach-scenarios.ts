@@ -6,7 +6,7 @@ import type { AnyRecord } from '#lib/domain/log.ts';
 import { PlanWeek, type PlanSession } from '#lib/domain/plan.ts';
 import { planSessions } from '#lib/domain/schedule.ts';
 import { blockStart, weekDays } from '../head-coach.ts';
-import { weekMonday, type CoachRequest } from '../head-coach/context.ts';
+import { liftsAhead, plannedTests, weekMonday, type CoachRequest } from '../head-coach/context.ts';
 import { weekFileName } from '../plan-generate.ts';
 import type { ScenarioExpect } from './coach-checks.ts';
 
@@ -36,14 +36,23 @@ const priorOf = (n: number, override: Record<number, PlanSession[]> = {}) =>
 const records = () => readJson(path.join(fixtureDir, 'records-2026-12-15.json')) as AnyRecord[];
 const realCalendar = () => readJson(path.join(fixtureDir, 'locations.json')) as LocationCalendar;
 
-function writeScenario(id: string, n: number, heldOut: boolean, calendar: LocationCalendar = {}, tests?: string[]): Scenario {
+const planWeek = (n: number) => {
+	const file = path.join('plan', weekFileName(n));
+	return existsSync(file) ? week(file) : [];
+};
+
+const testIds = (tests: ReturnType<typeof plannedTests>) => [...new Set(tests.flatMap((t) => t.ids))];
+
+// why: a new week is handed the block plan's tests, exactly as coach-tick hands them, so the eval grades the request production makes
+function writeScenario(id: string, n: number, heldOut: boolean, calendar: LocationCalendar = {}, retestWeek = false): Scenario {
 	const monday = weekMonday(blockStart, n);
+	const tests = plannedTests(planWeek(n));
 	return {
 		id,
 		heldOut,
 		calendar,
-		request: { mode: 'write', week: n, monday, days: weekDays(monday, calendar), prior: priorOf(n) },
-		expect: { job: 'rewrite-week', week: n, monday, ...(tests ? { tests } : {}) },
+		request: { mode: 'write', week: n, monday, days: weekDays(monday, calendar), prior: priorOf(n), tests },
+		expect: { job: 'rewrite-week', week: n, monday, ...(tests.length ? { tests: testIds(tests) } : {}), ...(retestWeek ? { retestWeek } : {}) },
 		original: liveWeek(n)
 	};
 }
@@ -58,13 +67,14 @@ function reviseScenario(id: string, today: string, current: PlanSession[], heldO
 	if (!decision || decision.action !== 'rewrite-days') throw new Error(`${id}: decide() returned no rewrite-days on ${today}`);
 	const monday = weekMonday(blockStart, n);
 	const offDates = decision.signals.flatMap((s) => (s.kind === 'timeOffAhead' ? s.days.map((d) => d.date) : []));
+	const tests = plannedTests(current, decision.from);
 	const missedLifts = decision.signals.flatMap((s) => (s.kind === 'missedMainLift' ? s.days.flatMap((d) => d.lifts as string[]) : []));
 	return {
 		id,
 		heldOut,
 		calendar: input.calendar,
-		request: { mode: 'revise', week: n, monday, days: weekDays(monday, input.calendar), prior: priorOf(n), current, note: decision.note },
-		expect: { job: 'rewrite-days', week: n, monday, from: decision.from, ...(offDates.length ? { offDates } : {}), ...(missedLifts.length ? { missedLifts } : {}) },
+		request: { mode: 'revise', from: decision.from, week: n, monday, days: weekDays(monday, input.calendar), prior: priorOf(n), current, tests, keepLifts: liftsAhead(current, decision.from, missedLifts), note: decision.note },
+		expect: { job: 'rewrite-days', week: n, monday, from: decision.from, ...(offDates.length ? { offDates } : {}), ...(missedLifts.length ? { missedLifts } : {}), ...(tests.length ? { tests: testIds(tests) } : {}) },
 		original: current
 	};
 }
@@ -78,13 +88,12 @@ export function scenarios(): Scenario[] {
 	const calendar = realCalendar();
 	const on = (today: string, inject: string[] = []) => ({ records: knownBy(all, today, inject), calendar });
 	const travel: LocationCalendar = { '2026-12-22': 'outdoor', '2026-12-23': 'globo', '2026-12-24': ['hotel', 'outdoor'] };
-	const retests = [...new Set(liveWeek(12).flatMap((s) => s.tests ?? []))];
 	return [
 		writeScenario('write-w04-home', 4, false),
 		writeScenario('write-w05-home', 5, false),
 		writeScenario('write-w04-travel', 4, false, travel),
 		writeScenario('write-w07-home', 7, true),
-		writeScenario('write-w12-retest', 12, true, {}, retests),
+		writeScenario('write-w12-retest', 12, true, {}, true),
 		reviseScenario('revise-w02-travel', '2026-12-08', week(path.join(fixtureDir, 'plan-week-02.json')), false, on('2026-12-08')),
 		reviseScenario('revise-w02-time-off', '2026-12-09', week(path.join(fixtureDir, 'coach-week-02.json')), false, on('2026-12-09', ['2026-12-10'])),
 		reviseScenario('revise-w03-missed-squat', '2026-12-15', liveWeek(3), false, on('2026-12-13')),

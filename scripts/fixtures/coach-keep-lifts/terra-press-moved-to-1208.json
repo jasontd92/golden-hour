@@ -1,0 +1,455 @@
+[
+	{
+		"id": "evo5-w02-tue",
+		"date": "2026-12-08",
+		"week": 2,
+		"title": "Press + Upper volume",
+		"why": "Globo today preserves the Wendler press and upper-body work; the easy run is dropped, not made up. This leaves two runs rather than FIRST's three, prioritizing three main lifts within the travel week.",
+		"rpe": 7,
+		"signedBy": [],
+		"location": "globo",
+		"blocks": [
+			{
+				"name": "Warm-up",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "5 minutes easy on a cardio machine, shoulder preparation, 12 broad jumps in sets of 3, then press warm-up sets from the empty bar."
+					}
+				],
+				"coach": "wendler"
+			},
+			{
+				"name": "Shoulder press",
+				"kind": "strength",
+				"minutes": 18,
+				"hard": false,
+				"restSeconds": 120,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "shoulder_press",
+						"trainingMax": 135,
+						"sets": [
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.75,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.85,
+								"reps": 5,
+								"amrap": true
+							}
+						],
+						"rateEffort": true
+					},
+					{
+						"kind": "percentSets",
+						"lift": "shoulder_press",
+						"trainingMax": 135,
+						"sets": [
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							}
+						],
+						"restSeconds": 60
+					}
+				],
+				"notes": "Top set is a rep PR attempt; leave one clean rep in the tank.",
+				"coach": "wendler"
+			},
+			{
+				"name": "Transition",
+				"kind": "skill",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Set up the pull-up station and dumbbell bench."
+					}
+				],
+				"coach": "glassman"
+			},
+			{
+				"name": "Pull-ups and DB bench",
+				"kind": "strength",
+				"minutes": 12,
+				"hard": false,
+				"alternate": true,
+				"restSeconds": 60,
+				"prescriptions": [
+					{
+						"kind": "fixedSets",
+						"movement": "pull_up",
+						"sets": 3,
+						"reps": 5,
+						"caption": "Strict"
+					},
+					{
+						"kind": "fixedSets",
+						"movement": "bench_press",
+						"name": "DB bench press",
+						"sets": 3,
+						"reps": 8,
+						"repsTo": 12,
+						"enterLoad": true,
+						"rateEffort": true
+					}
+				],
+				"notes": "Choose a bench load allowing 8–12 clean reps with 1–2 reps left; log pounds per hand.",
+				"coach": "bare"
+			},
+			{
+				"name": "DB row",
+				"kind": "strength",
+				"minutes": 10,
+				"hard": false,
+				"restSeconds": 60,
+				"prescriptions": [
+					{
+						"kind": "fixedSets",
+						"movement": "weighted_row",
+						"name": "One-arm DB row",
+						"sets": 3,
+						"reps": 8,
+						"repsTo": 12,
+						"enterLoad": true,
+						"rateEffort": true
+					}
+				],
+				"notes": "8–12 reps per side, with 1–2 reps left; log pounds per hand.",
+				"coach": "bare"
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Easy walk, then pec and lat stretches."
+					}
+				],
+				"coach": "glassman"
+			}
+		]
+	},
+	{
+		"id": "evo5-w02-wed",
+		"date": "2026-12-09",
+		"week": 2,
+		"title": "5 × 800 m",
+		"why": "FIRST speed work with Hinshaw's even splits, two days after Fran and two before deadlifts. With Thursday unavailable, this and Saturday are the only runs; their 50/50 session split is not Seiler's 80/20.",
+		"rpe": 8,
+		"signedBy": [],
+		"location": "outdoor",
+		"blocks": [
+			{
+				"name": "Warm-up",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Easy jog, leg swings and skips, then 4 relaxed 20-second strides building toward repeat pace."
+					}
+				],
+				"coach": "hinshaw"
+			},
+			{
+				"name": "800 m repeats",
+				"kind": "conditioning",
+				"minutes": 33,
+				"hard": true,
+				"prescriptions": [
+					{
+						"kind": "intervals",
+						"rounds": 5,
+						"restSeconds": 150,
+						"movements": [
+							{
+								"movement": "run",
+								"meters": 800
+							}
+						]
+					},
+					{
+						"kind": "freeText",
+						"text": "Use a flat, measured path. Jog approximately 400 m easily between repeats."
+					}
+				],
+				"notes": "Run each 800 m in 3:50–3:53. Match the first split on the fifth.",
+				"coach": "hinshaw"
+			},
+			{
+				"name": "Transition",
+				"kind": "skill",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Walk back from the measured stretch."
+					}
+				],
+				"coach": "hinshaw"
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Easy jog or walk, then stretch."
+					}
+				],
+				"coach": "seiler"
+			}
+		]
+	},
+	{
+		"id": "evo5-w02-fri",
+		"date": "2026-12-11",
+		"week": 2,
+		"title": "Deadlift + Triplet",
+		"why": "Wendler's 5s wave and FSL restore main-lift volume; Glassman's 20-minute triplet adds a longer mixed-modal effort. Placing it after deadlifts preserves Thursday off and leaves Saturday's run easy.",
+		"rpe": 8,
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warm-up",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Easy assault bike, hinge preparation, 12 box jumps in sets of 3 at 24 inches with step-downs, then deadlift warm-up sets."
+					}
+				],
+				"coach": "wendler"
+			},
+			{
+				"name": "Deadlift",
+				"kind": "strength",
+				"minutes": 18,
+				"hard": true,
+				"restSeconds": 120,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "deadlift",
+						"trainingMax": 280,
+						"sets": [
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.75,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.85,
+								"reps": 5,
+								"amrap": true
+							}
+						],
+						"rateEffort": true
+					},
+					{
+						"kind": "percentSets",
+						"lift": "deadlift",
+						"trainingMax": 280,
+						"sets": [
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							}
+						],
+						"restSeconds": 60
+					}
+				],
+				"notes": "Top set is a rep PR attempt; reset each rep and leave one clean rep in the tank.",
+				"coach": "wendler"
+			},
+			{
+				"name": "Transition",
+				"kind": "skill",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Set out the dumbbells and prepare the bike and pull-up bar."
+					}
+				],
+				"coach": "glassman"
+			},
+			{
+				"name": "Triplet AMRAP 20",
+				"kind": "metcon",
+				"minutes": 20,
+				"hard": true,
+				"prescriptions": [
+					{
+						"kind": "amrap",
+						"minutes": 20,
+						"movements": [
+							{
+								"movement": "bike",
+								"meters": 402.336
+							},
+							{
+								"movement": "toes_to_bar",
+								"reps": 10
+							},
+							{
+								"movement": "power_clean",
+								"hang": true,
+								"reps": 8
+							},
+							{
+								"movement": "power_clean",
+								"hang": true,
+								"reps": 8
+							}
+						]
+					}
+				],
+				"notes": "Bike 0.25 mi, 10 toes-to-bar, then 8 hang power cleans with two 35 lb dumbbells. Score rounds plus reps.",
+				"coach": "glassman"
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Easy walk, then hamstring and lat stretches."
+					}
+				],
+				"coach": "glassman"
+			}
+		]
+	},
+	{
+		"id": "evo5-w02-sat",
+		"date": "2026-12-12",
+		"week": 2,
+		"title": "Long run",
+		"why": "FIRST's long-run purpose at Seiler's easy intensity, rather than FIRST's faster long-run pace. Six miles stays below the roughly seven-mile recent longest run; Saturday is the longer session.",
+		"rpe": 3,
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warm-up",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Begin the six-mile run with 10 minutes of very easy running."
+					}
+				],
+				"coach": "first"
+			},
+			{
+				"name": "Long run",
+				"kind": "conditioning",
+				"minutes": 55,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "steady",
+						"movement": "run",
+						"minutes": 55
+					},
+					{
+						"kind": "freeText",
+						"text": "Complete 6 miles total, including the warm-up, on flat or rolling road or the treadmill at 1%. Log miles, time and average pace."
+					}
+				],
+				"notes": "Aim for 10:04 per mile or slower; maintain full-sentence conversation throughout.",
+				"coach": "seiler"
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Walk, then stretch calves, hips and hamstrings."
+					}
+				],
+				"coach": "first"
+			}
+		]
+	}
+]
