@@ -41,8 +41,9 @@ jobs:
           TODAY: ${{ inputs.today && format('--today={0}', inputs.today) || '' }}
         run: node scripts/coach-tick.ts --verify "pnpm check" $DRY_RUN $TODAY
       - name: publish the new plan and the decision log
+        if: ${{ !inputs.dry-run }}
         run: |
-          git add head-coach/weeks head-coach/decisions.jsonl head-coach/locations.json
+          git add -A head-coach
           if git diff --cached --quiet; then echo "nothing to publish"; exit 0; fi
           git config user.name "golden-hour coach"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
