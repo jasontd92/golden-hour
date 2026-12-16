@@ -1,0 +1,10 @@
+{
+	"at": "2026-12-16T07:05:08.506Z",
+	"by": "verifier",
+	"result": "pass",
+	"caught": 0,
+	"tokens": 55079,
+	"minutes": 2,
+	"pr": 103,
+	"detail": "light verifier: 7/8 reproduced; claim 5 worded inaccurately (fix still red on base)"
+}
