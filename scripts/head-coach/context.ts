@@ -1,6 +1,9 @@
 import { equipment } from '#lib/domain/locations.ts';
 import type { Location, PlanSession } from '#lib/domain/plan.ts';
 
+// why: a time trial is scored by its time and asks for splits, so it never carries a cap ("Hit the cap" on a timed run)
+export const timeTrials = ['mile-time-trial', 'run-400m', 'run-10k', 'row-5k', 'assault-bike-2mi'] as const;
+
 export const coachNames = ['wendler', 'nick-bare', 'glassman-crossfit', 'seiler', 'first-running-frequency', 'hinshaw'] as const;
 
 export interface CoachDocs {
@@ -61,7 +64,9 @@ export const plannedTests = (sessions: readonly PlanSession[], from = ''): Plann
 
 export function testsSection(tests: readonly PlannedTest[]): string {
 	const lines = tests.map((t) => `${t.date} (${weekday(t.date)}) ${t.title}: tests ${json(t.ids)}`);
-	return section('tests', `The plan tests on these days. Keep every test: write its session with "tests" set to exactly these ids, on its day, or on another open day of this week if that day is now off.\n${lines.join('\n')}`);
+	const trials = tests.flatMap((t) => t.ids).filter((id) => (timeTrials as readonly string[]).includes(id));
+	const trialLine = trials.length ? `\n${trials.join(', ')}: a time trial, scored by its time; its forTime prescription has no timeCapMinutes.` : '';
+	return section('tests', `The plan tests on these days. Keep every test: write its session with "tests" set to exactly these ids, on its day, or on another open day of this week if that day is now off.\n${lines.join('\n')}${trialLine}`);
 }
 
 export function buildMessage(request: CoachRequest, docs: CoachDocs): string {

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { LocationCalendar, calendarProblems, equipmentProblems, optionsFor } from '#lib/domain/locations.ts';
 import { PlanWeek, restProblems, sessionRpeProblems, type PlanSession } from '#lib/domain/plan.ts';
-import { addDays, buildMessage, coachNames, outputSchema, plannedTests, stamp, weekMonday, type CoachDocs, type CoachRequest, type PlannedTest } from './head-coach/context.ts';
+import { addDays, buildMessage, coachNames, timeTrials, outputSchema, plannedTests, stamp, weekMonday, type CoachDocs, type CoachRequest, type PlannedTest } from './head-coach/context.ts';
 import { implausibleLoads, weekDose } from './head-coach/dose.ts';
 import { runGateway, viaGateway } from './head-coach/gateway.ts';
 import { compactJson, weekFileName } from './plan-generate.ts';
@@ -20,8 +20,17 @@ export const readCalendar = (file = calendarFile): LocationCalendar =>
 export const weekDays = (monday: string, calendar: LocationCalendar) =>
 	[0, 1, 2, 3, 4, 5].map((n) => addDays(monday, n)).map((date) => ({ date, options: optionsFor(calendar, date) }));
 
+// why: a capped time trial would offer "Hit the cap" on a timed run, which the app's tests forbid, so the coach retries instead of failing the publish check
+
+export function timeTrialCapProblems(session: PlanSession): string[] {
+	const tests = session.tests ?? [];
+	if (tests.length === 0 || !tests.every((t) => (timeTrials as readonly string[]).includes(t))) return [];
+	const capped = session.blocks.flatMap((b) => b.prescriptions).some((p) => p.kind === 'forTime' && p.timeCapMinutes !== undefined);
+	return capped ? [`${session.date} ${session.title}: ${tests.join(', ')} is a time trial; remove timeCapMinutes`] : [];
+}
+
 export function validationProblems(sessions: PlanSession[], calendar: LocationCalendar): string[] {
-	return [...implausibleLoads(sessions), ...calendarProblems(sessions, calendar), ...sessions.flatMap(equipmentProblems), ...sessions.flatMap(restProblems), ...sessions.flatMap(sessionRpeProblems)];
+	return [...implausibleLoads(sessions), ...calendarProblems(sessions, calendar), ...sessions.flatMap(equipmentProblems), ...sessions.flatMap(restProblems), ...sessions.flatMap(sessionRpeProblems), ...sessions.flatMap(timeTrialCapProblems)];
 }
 // why: a week that loses a planned test would publish a plain session where the athlete's benchmark should be, so it fails validation and the model retries
 export function testProblems(tests: readonly PlannedTest[], sessions: readonly PlanSession[]): string[] {
