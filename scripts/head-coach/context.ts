@@ -36,7 +36,7 @@ interface Week {
 
 export type CoachRequest =
 	| (Week & { mode: 'write'; note?: string })
-	| (Week & { mode: 'revise'; current: PlanSession[]; note: string });
+	| (Week & { mode: 'revise'; current: PlanSession[]; note: string; from?: string });
 
 const dayMs = 86_400_000;
 
@@ -97,7 +97,7 @@ export function buildMessage(request: CoachRequest, docs: CoachDocs): string {
 	const task =
 		request.mode === 'write'
 			? `Write week ${request.week}: Monday ${request.monday} to Saturday ${saturday}. Every session has week = ${request.week}.`
-			: `Rewrite week ${request.week} (Monday ${request.monday} to Saturday ${saturday}) after this change. Return only the sessions from the change onward.\n\n${section('current_week', json(request.current))}`;
+			: `Rewrite week ${request.week} (Monday ${request.monday} to Saturday ${saturday}) after this change. Return only the sessions from ${request.from ?? 'the change'} onward${request.from ? '; the days before it are already behind the athlete and are kept as they are' : ''}.\n\n${section('current_week', json(request.current))}`;
 	const note = request.note ? `\n\n${section('change', request.note)}` : '';
 	return `${parts.join('\n\n')}\n\n${task}${note}\n\nReturn {"sessions": [...]} matching the schema.`;
 }

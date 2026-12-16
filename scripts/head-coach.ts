@@ -122,6 +122,8 @@ export async function coach(request: CoachRequest, docs: CoachDocs, calendar: Lo
 	let message = buildMessage(request, docs);
 	let costUsd = 0;
 	let seconds = 0;
+	// why: a revision publishes only the days from its change on, so a test or lift moved onto a day already behind the athlete is lost and must not count as kept
+	const ahead = (sessions: PlanSession[]) => (request.mode === 'revise' && request.from ? sessions.filter((s) => s.date >= request.from!) : sessions);
 	for (let attempt = 1; attempt <= 2; attempt++) {
 		let result: ClaudeResult;
 		try {
@@ -138,7 +140,7 @@ export async function coach(request: CoachRequest, docs: CoachDocs, calendar: Lo
 		const sessions = (result.output as { sessions?: unknown }).sessions;
 		const raw = Array.isArray(sessions) ? sessions : [];
 		const parsed = PlanWeek.safeParse(stamp(evolution, raw));
-		const problems = parsed.success ? [...validationProblems(parsed.data, calendar), ...testProblems(request.tests ?? [], parsed.data), ...liftProblems(request.keepLifts ?? [], parsed.data)] : [parsed.error.message];
+		const problems = parsed.success ? [...validationProblems(parsed.data, calendar), ...testProblems(request.tests ?? [], ahead(parsed.data)), ...liftProblems(request.keepLifts ?? [], ahead(parsed.data))] : [parsed.error.message];
 		if (parsed.success && problems.length === 0) return { sessions: parsed.data, costUsd, seconds, attempts: attempt };
 		message += `\n\nYour last answer failed validation:\n${problems.join('\n')}\nReturn the corrected week.`;
 	}

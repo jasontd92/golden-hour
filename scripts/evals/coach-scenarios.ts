@@ -73,7 +73,7 @@ function reviseScenario(id: string, today: string, current: PlanSession[], heldO
 		id,
 		heldOut,
 		calendar: input.calendar,
-		request: { mode: 'revise', week: n, monday, days: weekDays(monday, input.calendar), prior: priorOf(n), current, tests, keepLifts: liftsAhead(current, decision.from, missedLifts), note: decision.note },
+		request: { mode: 'revise', from: decision.from, week: n, monday, days: weekDays(monday, input.calendar), prior: priorOf(n), current, tests, keepLifts: liftsAhead(current, decision.from, missedLifts), note: decision.note },
 		expect: { job: 'rewrite-days', week: n, monday, from: decision.from, ...(offDates.length ? { offDates } : {}), ...(missedLifts.length ? { missedLifts } : {}), ...(tests.length ? { tests: testIds(tests) } : {}) },
 		original: current
 	};
