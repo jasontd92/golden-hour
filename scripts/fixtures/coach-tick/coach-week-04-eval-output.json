@@ -1,0 +1,629 @@
+[
+	{
+		"id": "evo5-w04-mon",
+		"date": "2026-12-21",
+		"week": 4,
+		"title": "Squat deload + easy bike",
+		"why": "Wendler's week-4 deload keeps the squat pattern while reducing fatigue for Wednesday's mile test. Seiler's easy bike adds aerobic work without another hard day.",
+		"rpe": 4,
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warm-up",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Easy bike, hip and ankle mobility, then squat warm-up sets with the empty bar."
+					}
+				],
+				"coach": "wendler"
+			},
+			{
+				"name": "Back squat deload",
+				"kind": "strength",
+				"minutes": 12,
+				"hard": false,
+				"restSeconds": 120,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "back_squat",
+						"trainingMax": 215,
+						"sets": [
+							{
+								"pct": 0.4,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.5,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.6,
+								"reps": 5,
+								"amrap": false
+							}
+						]
+					}
+				],
+				"notes": "Use 85, 110 and 130 lb. Crisp reps; no supplemental sets in the deload.",
+				"coach": "wendler"
+			},
+			{
+				"name": "Transition",
+				"kind": "skill",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Set up the bike and floor space."
+					}
+				],
+				"coach": "glassman"
+			},
+			{
+				"name": "Easy bike",
+				"kind": "conditioning",
+				"minutes": 20,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "steady",
+						"movement": "bike",
+						"minutes": 20
+					}
+				],
+				"notes": "Conversational throughout.",
+				"coach": "seiler"
+			},
+			{
+				"name": "Trunk",
+				"kind": "strength",
+				"minutes": 8,
+				"hard": false,
+				"alternate": true,
+				"restSeconds": 45,
+				"prescriptions": [
+					{
+						"kind": "fixedSets",
+						"movement": "sit_up",
+						"sets": 3,
+						"reps": 15,
+						"caption": "Ab-mat sit-ups"
+					},
+					{
+						"kind": "fixedSets",
+						"movement": "push_up",
+						"sets": 3,
+						"reps": 10
+					}
+				],
+				"notes": "Smooth, controlled reps.",
+				"coach": "glassman"
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Easy walk and gentle mobility."
+					}
+				],
+				"coach": "glassman"
+			}
+		]
+	},
+	{
+		"id": "evo5-w04-tue",
+		"date": "2026-12-22",
+		"week": 4,
+		"title": "Press deload + easy run",
+		"why": "Wendler's deload maintains the press; an easy run adds running frequency without compromising the mile test. Seiler's conversational intensity takes priority over FIRST's faster key-run model.",
+		"rpe": 4,
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warm-up",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Easy bike, shoulder mobility, band pull-aparts and empty-bar press practice."
+					}
+				],
+				"coach": "wendler"
+			},
+			{
+				"name": "Shoulder press deload",
+				"kind": "strength",
+				"minutes": 12,
+				"hard": false,
+				"restSeconds": 120,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "shoulder_press",
+						"trainingMax": 135,
+						"sets": [
+							{
+								"pct": 0.4,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.5,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.6,
+								"reps": 5,
+								"amrap": false
+							}
+						]
+					}
+				],
+				"notes": "Use 55, 70 and 80 lb. Clean reps; no supplemental sets in the deload.",
+				"coach": "wendler"
+			},
+			{
+				"name": "Strict pull-ups",
+				"kind": "skill",
+				"minutes": 7,
+				"hard": false,
+				"restSeconds": 75,
+				"prescriptions": [
+					{
+						"kind": "fixedSets",
+						"movement": "pull_up",
+						"sets": 3,
+						"reps": 5
+					}
+				],
+				"notes": "Dead hang to chin over bar; keep every rep crisp.",
+				"coach": "glassman"
+			},
+			{
+				"name": "Transition",
+				"kind": "skill",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Change shoes and set up the treadmill or running route."
+					}
+				],
+				"coach": "first"
+			},
+			{
+				"name": "Easy run",
+				"kind": "conditioning",
+				"minutes": 20,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "steady",
+						"movement": "run",
+						"minutes": 20
+					}
+				],
+				"notes": "About 10:00–11:00 per mile; full sentences throughout.",
+				"coach": "seiler"
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Walk and gentle mobility."
+					}
+				],
+				"coach": "first"
+			}
+		]
+	},
+	{
+		"id": "evo5-w04-wed",
+		"date": "2026-12-23",
+		"week": 4,
+		"title": "Mile time trial",
+		"why": "Hinshaw's mile test pairs with the 70-second 400 m to establish a fatigue factor. The deload and an easy Tuesday protect the test; the bike afterward adds easy volume without another hard effort.",
+		"label": "Mile test",
+		"tests": [
+			"mile-time-trial"
+		],
+		"rpe": 9,
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warm-up",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Easy jog for 10 minutes."
+					}
+				],
+				"coach": "hinshaw"
+			},
+			{
+				"name": "Run preparation",
+				"kind": "skill",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Leg swings, skips and 3 relaxed 15-second strides. Set up a measured one-mile route or treadmill."
+					}
+				],
+				"coach": "hinshaw"
+			},
+			{
+				"name": "Mile time trial",
+				"kind": "conditioning",
+				"minutes": 10,
+				"hard": true,
+				"prescriptions": [
+					{
+						"kind": "forTime",
+						"rounds": 1,
+						"movements": [
+							{
+								"movement": "run",
+								"meters": 1609.344
+							}
+						]
+					}
+				],
+				"notes": "Best sustainable mile effort. Record the time and each 400 m split.",
+				"coach": "hinshaw",
+				"detail": [
+					{
+						"label": "Fatigue factor",
+						"text": "Using times in seconds: FF = ln(mile time / 70) / ln(1609.344 / 400) − 1. Compare with Hinshaw's roughly 20–22% CrossFit reference."
+					}
+				]
+			},
+			{
+				"name": "Transition",
+				"kind": "skill",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Walk to the bike and set it up."
+					}
+				],
+				"coach": "seiler"
+			},
+			{
+				"name": "Easy bike",
+				"kind": "conditioning",
+				"minutes": 20,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "steady",
+						"movement": "bike",
+						"minutes": 20
+					}
+				],
+				"notes": "Conversational pace.",
+				"coach": "seiler"
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Easy walk and gentle mobility."
+					}
+				],
+				"coach": "seiler"
+			}
+		]
+	},
+	{
+		"id": "evo5-w04-thu",
+		"date": "2026-12-24",
+		"week": 4,
+		"title": "Easy run + upper-body practice",
+		"why": "An easy FIRST-purpose run builds frequency after the mile. It precedes Friday's lower-body lift despite Wendler's preference against conditioning the day before; Friday's deadlift is a three-set deload.",
+		"rpe": 4,
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warm-up",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Brisk walk, easy jog and leg swings."
+					}
+				],
+				"coach": "first"
+			},
+			{
+				"name": "Easy run",
+				"kind": "conditioning",
+				"minutes": 30,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "steady",
+						"movement": "run",
+						"minutes": 30
+					}
+				],
+				"notes": "About 10:00–11:00 per mile; full sentences throughout.",
+				"coach": "seiler"
+			},
+			{
+				"name": "Transition",
+				"kind": "skill",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Set up low rings and floor space."
+					}
+				],
+				"coach": "glassman"
+			},
+			{
+				"name": "Upper-body practice",
+				"kind": "skill",
+				"minutes": 10,
+				"hard": false,
+				"alternate": true,
+				"restSeconds": 60,
+				"prescriptions": [
+					{
+						"kind": "fixedSets",
+						"movement": "ring_row",
+						"sets": 3,
+						"reps": 8
+					},
+					{
+						"kind": "fixedSets",
+						"movement": "push_up",
+						"sets": 3,
+						"reps": 10
+					}
+				],
+				"notes": "Controlled reps with plenty left in reserve.",
+				"coach": "glassman"
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Walk and gentle mobility."
+					}
+				],
+				"coach": "first"
+			}
+		]
+	},
+	{
+		"id": "evo5-w04-fri",
+		"date": "2026-12-25",
+		"week": 4,
+		"title": "Deadlift deload + clean practice",
+		"why": "Wendler's deload maintains the hinge. Glassman clean practice keeps barbell skill in the week without a hard metcon: Wednesday's mile is the priority and Saturday's long run remains easy.",
+		"rpe": 4,
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warm-up",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Easy bike, hinge preparation and deadlift warm-up sets."
+					}
+				],
+				"coach": "wendler"
+			},
+			{
+				"name": "Deadlift deload",
+				"kind": "strength",
+				"minutes": 12,
+				"hard": false,
+				"restSeconds": 120,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "deadlift",
+						"trainingMax": 280,
+						"sets": [
+							{
+								"pct": 0.4,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.5,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.6,
+								"reps": 5,
+								"amrap": false
+							}
+						]
+					}
+				],
+				"notes": "Use 110, 140 and 170 lb. Reset each rep; no supplemental sets in the deload.",
+				"coach": "wendler"
+			},
+			{
+				"name": "Transition",
+				"kind": "skill",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Change barbell load and set up for clean practice."
+					}
+				],
+				"coach": "glassman"
+			},
+			{
+				"name": "Hang power clean practice",
+				"kind": "skill",
+				"minutes": 15,
+				"hard": false,
+				"restSeconds": 90,
+				"prescriptions": [
+					{
+						"kind": "fixedSets",
+						"movement": "power_clean",
+						"name": "Hang power clean",
+						"sets": 5,
+						"reps": 3,
+						"load": 75
+					}
+				],
+				"notes": "Fast turnover and consistent receiving position.",
+				"coach": "glassman"
+			},
+			{
+				"name": "Easy bike",
+				"kind": "conditioning",
+				"minutes": 13,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "steady",
+						"movement": "bike",
+						"minutes": 13
+					}
+				],
+				"notes": "Conversational pace.",
+				"coach": "seiler"
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Easy walk and gentle mobility."
+					}
+				],
+				"coach": "glassman"
+			}
+		]
+	},
+	{
+		"id": "evo5-w04-sat",
+		"date": "2026-12-26",
+		"week": 4,
+		"title": "Easy long run",
+		"why": "FIRST's long-run purpose is aerobic endurance. Seiler's conversational intensity overrides FIRST's faster long-run prescription; the distance stays within the recent roughly 7-mile longest run.",
+		"rpe": 4,
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warm-up",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Brisk walk and easy jog, gradually settling into running rhythm."
+					}
+				],
+				"coach": "first"
+			},
+			{
+				"name": "Transition",
+				"kind": "skill",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Set up the treadmill or begin the measured running route."
+					}
+				],
+				"coach": "first"
+			},
+			{
+				"name": "Long run",
+				"kind": "conditioning",
+				"minutes": 60,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "steady",
+						"movement": "run",
+						"minutes": 60
+					},
+					{
+						"kind": "freeText",
+						"text": "Aim for about 6 miles on flat or rolling ground; log distance and time."
+					}
+				],
+				"notes": "About 10:00–11:00 per mile; keep the entire run conversational.",
+				"coach": "seiler"
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Walk and gentle mobility."
+					}
+				],
+				"coach": "first"
+			}
+		]
+	}
+]
