@@ -3,6 +3,7 @@ import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSyn
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { decide, type Decision } from '#lib/domain/coach-decide.ts';
+import { changeId, type DecisionRecord, type WeekChange } from '#lib/domain/coach-updates.ts';
 import type { AnyRecord } from '#lib/domain/log.ts';
 import { PlanWeek, type PlanSession } from '#lib/domain/plan.ts';
 import { planSessions } from '#lib/domain/schedule.ts';
@@ -13,26 +14,12 @@ import { appUrl, loadEnv, pullRecords, syncCalendar } from './locations-pull.ts'
 import { compactJson, planDir, weekFileName } from './plan-generate.ts';
 
 export const decisionLog = 'head-coach/decisions.jsonl';
+export const changesDir = 'head-coach/changes';
 
 // why: chosen by `node scripts/evals/coach-report.ts --label round2` (revisions) and `--label round2b` (weeks, after time trials lost their cap), 2026-12-16: the cheapest models with no invariant failure and properties within noise of the best; Opus scored as well at ten times the cost, past the athlete's $5 a month; re-run the matrix before changing these
 export const defaultModels = { 'rewrite-days': 'openai/gpt-6.1-terra', 'rewrite-week': 'openai/gpt-6.1-terra' } as const;
 
-export interface DecisionRecord {
-	at: string;
-	today: string;
-	fingerprint: string;
-	action: Decision['action'];
-	week: number;
-	from?: string;
-	signals: Decision['signals'];
-	model: string;
-	outcome: 'applied' | 'failed';
-	costUsd: number;
-	seconds: number;
-	attempts?: number;
-	error?: string;
-	dose?: ReturnType<typeof weekDose>;
-}
+export type { DecisionRecord } from '#lib/domain/coach-updates.ts';
 
 export const readDecisions = (file = decisionLog): DecisionRecord[] =>
 	existsSync(file)
@@ -101,7 +88,14 @@ async function act(decision: Decision, today: string, model: string, verify: str
 			else writeFileSync(file, before);
 			return { ...record, outcome: 'failed', costUsd: run.costUsd, seconds: run.seconds, attempts: run.attempts, error: `checks failed: ${`${checked.stdout}${checked.stderr}`.slice(-500)}` };
 		}
-		return { ...record, outcome: 'applied', costUsd: run.costUsd, seconds: run.seconds, attempts: run.attempts, dose: weekDose(week) };
+		// why: the app shows the athlete exactly what this decision changed, so the week before and after are kept; the live week file is overwritten by the next decision
+		const id = changeId(today, decision.action, decision.week);
+		let change = id;
+		for (let n = 2; existsSync(path.join(changesDir, `${change}.json`)); n++) change = `${id}-${n}`;
+		const snapshot: WeekChange = { before: current, after: week };
+		mkdirSync(changesDir, { recursive: true });
+		writeFileSync(path.join(changesDir, `${change}.json`), `${compactJson(snapshot)}\n`);
+		return { ...record, outcome: 'applied', costUsd: run.costUsd, seconds: run.seconds, attempts: run.attempts, dose: weekDose(week), change };
 	} catch (error) {
 		return { ...record, outcome: 'failed', costUsd: 0, seconds: 0, error: error instanceof Error ? error.message.slice(0, 500) : String(error) };
 	}

@@ -33,3 +33,9 @@
 - name: sync
   route: /sync
   e2e: e2e/log.e2e.ts
+- name: coach
+  route: /coach
+  e2e: e2e/coach.e2e.ts
+- name: coach-update
+  route: /coach/[id]
+  e2e: e2e/coach.e2e.ts

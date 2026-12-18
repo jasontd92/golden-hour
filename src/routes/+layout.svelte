@@ -53,7 +53,7 @@
 {/snippet}
 
 {#snippet places(plan: boolean)}
-	{#if plan}<a class="quiet pressable slot" href={resolve('/rules')}>Rules</a>{/if}
+	{#if plan}<a class="quiet pressable slot" href={resolve('/coach')}>Coach</a><a class="quiet pressable slot" href={resolve('/rules')}>Rules</a>{/if}
 	{@const glyph = logSync.state !== 'synced' && page.route.id !== '/sync'}
 	{#if plan}
 		<!-- why: the glyph and the word share one grid cell, so the slot keeps its width and Rules beside it never shifts when sync state changes (§1.8) -->

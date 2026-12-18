@@ -12,7 +12,7 @@ export const tabRoots: (string | null)[] = ['/', '/week', '/progress'];
 
 export const tabLabels: Record<Tab, string> = { today: 'Today', plan: 'Plan', progress: 'Progress' };
 
-const planRoutes: ReadonlySet<string | null> = new Set(['/week', '/day/[date]', '/rules']);
+const planRoutes: ReadonlySet<string | null> = new Set(['/week', '/day/[date]', '/rules', '/coach', '/coach/[id]']);
 const isProgress = (routeId: string | null) => routeId === '/progress' || (routeId?.startsWith('/progress/') ?? false);
 
 export function tabOf(routeId: string | null): Tab | undefined {

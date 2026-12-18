@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { dayRecords, loggedSessions, trackLoggedSessions } from '#lib/features/log/effects.svelte.ts';
 	import { page } from '$app/state';
+	import CoachNotice from '#lib/features/coach/CoachNotice.svelte';
 	import DayActions from '#lib/features/log/DayActions.svelte';
 	import RecentDays from '#lib/features/log/RecentDays.svelte';
 	import Plan from '#lib/features/plan/Plan.svelte';
@@ -27,6 +28,7 @@
 		{#snippet under(date, session)}
 			<DayActions {date} {session} today={clock.today} part="secondary" />
 			<RecentDays plan={data.plan} today={clock.today} />
+			<CoachNotice latest={data.coachUpdate} today={clock.today} />
 		{/snippet}
 		{#snippet dock(date, session)}
 			<DayActions {date} {session} today={clock.today} part="primary" start={data.startEnabled} />

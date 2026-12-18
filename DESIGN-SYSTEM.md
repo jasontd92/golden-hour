@@ -16,19 +16,21 @@ New UI composes what is here, and a new state, token or component variant is a c
 
 | Destination | Phone | Desktop | Holds |
 |---|---|---|---|
-| **Today** | tab | the plan pane's default selection | today's session or the next one; the record's open items, as a strip of the last 7 days' marks (hidden when nothing is open) |
+| **Today** | tab | the plan pane's default selection | today's session or the next one; the record's open items, as a strip of the last 7 days' marks (hidden when nothing is open); the coach's newest update as one row, until it is opened (phone) |
 | **Plan** | tab (week view; `‹ Week N-1 · This week · Week N+1 ›` under the header, URL `/week?w=N`) | tab (13-week grid and pane) | days, weeks, phases, time off, locations |
 | **Progress** | tab | tab | benchmarks, lifts, history, charts |
 | **Day** | pushed from Plan or search | pane selection | one session, its log, its day actions |
 | **Session** (logging) | full-screen mode | the same mode in a centred phone column, for past days only | the guided log flow |
 | **Rules** | pushed, linked from every time-off state and from Plan | same | return rules |
 | **Sync** | pushed from the sync mark, or the quiet Sync link on Plan | same | token and pending count |
+| **Coach** | pushed from the quiet Coach link on Plan, or Today's coach row | same (the Coach link in the nav) | when the next week is written; each coach update, newest first, grouped by week; what the coach reads |
+| **Coach update** | pushed from Coach or Today's coach row | same | what the athlete's record raised, each changed day before and after with the coach's why one tap down, and the week's numbers before and after |
 
 Rules:
 - The same destination has the same name everywhere. Destinations both devices have use identical labels. Desktop has no Today tab: Today is Plan's default selection.
 - Desktop offers no Start or Continue for today: today is trained on the phone. Past days keep Log it and Continue, which fix the record.
 - A pushed screen has a back control at its top left: a chevron followed by the name of the screen it returns to. It returns to where it came from; opened from outside the app, it returns to its parent tab.
-- The highlighted tab on a pushed screen is where the destination lives (Day and Rules → Plan; Progress detail → Progress). The back label says where you came from, so the two may differ. Sync belongs to no tab and highlights the tab it was opened from.
+- The highlighted tab on a pushed screen is where the destination lives (Day, Rules and Coach → Plan; Progress detail → Progress). The back label says where you came from, so the two may differ. Sync belongs to no tab and highlights the tab it was opened from.
 - The active tab is marked by more than font weight: an indicator, or a filled icon.
 - **Session is a mode.** It has no tab bar. Exit is always the top-left back control, and Finish is always at the top right, quiet, from the first set to the saved screen. Before Save on the session step Finish is shown but unavailable; after Save it returns to Today. Every step's header carries a kicker (`<weekday> · <session>`) above the step title, and the step's primary sits in the bottom third.
 - Search sits in one fixed slot on every screen that offers it, shown as a field with a magnifier icon, not as a bare word: top right of the phone's top bar, and the end of the desktop nav bar. On desktop the nav bar spans the full width on every page; only page content may use the centred column.
@@ -62,6 +64,15 @@ The same action keeps the same verb in every context. The time-off entry is "Tim
 - Sets: one dot per set, hollow to do, filled done. The current set is the next hollow dot. The rounds of a for-time workout use the same dots.
 - Effort: a hard session or block carries the effort dot in `--effort`. It never shares a colour with done, today or action.
 - Data quality: a conflict between sources is a small hollow ring with a tooltip and a text alternative ("Sources disagree").
+
+### Coach update
+An update is one decision of the daily coach tick, computed from the week before and after it, never from model prose.
+- Applied: nothing (default). Its title says what it did: "Wrote week N" (the weekly write, from Friday) or "Rewrote <days>" (the days that changed).
+- Failed, still open: "Couldn't write week N" or "Couldn't rewrite <days>", with "Tries again tomorrow" in muted text; after the second failure for the same reason, "Stopped after two tries" in `--attention`. A failure the coach later answered leaves the feed: the update that answered it tells the story.
+- What the record raised is drawn with the day marks above: `off` with its reason glyph, `away` drawn broken (a stay the plan did not fit), `open` (a main-lift day not logged). The weekly write raises nothing and shows no mark.
+- A changed day says what it replaced in one caption: "Was <title>", "Moved from <weekday>", "New" or "Edited". A dropped day shows "Rest", muted. Unchanged days are not listed.
+- The week's numbers (sessions, hard sessions, minutes, steady running, running in workouts) show the new value, and the old one before an arrow when it moved; a list row carries only the changes ("−1 hard · −25 min").
+- New: the newest update not yet opened on this device, from the last 7 days. It is one row on Today ("Coach rewrote Wed–Sat") with its marks, and clears once Coach or the update is opened.
 
 ### Sync
 - Synced: nothing (default).
@@ -139,6 +150,7 @@ Shared components live in `src/lib/ui/`; CSS is not copied between features.
 
 ## 7. Words
 - Buttons: Start, Log it, Save, Undo. Status words come from §2 and nowhere else.
+- Coach updates are named by what the coach did, in the past tense: Wrote, Rewrote, Couldn't rewrite (§2).
 - Relative time for the recent past ("9 months ago"); the exact date is one tap or hover away. A value with no known date shows "Undated" where its recency would be.
 - Units: lb, reps, s, min, mi. A clock time (m:ss) shows min. A list of mixed units shows the unit on each row.
 - Coach caveats and contingencies go under More or in Rules.
