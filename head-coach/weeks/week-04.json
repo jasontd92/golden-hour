@@ -1,0 +1,477 @@
+[
+	{
+		"id": "evo5-w04-mon",
+		"date": "2026-12-21",
+		"week": 4,
+		"title": "Squat deload + easy bike",
+		"why": "Wendler's week-4 deload follows last week's 205×5. Easy bike adds aerobic work without another hard day before Wednesday's mile test.",
+		"rpe": 4,
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warm-up",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Easy movement, squat mobility, 10 box jumps at 20 inches, then bar-to-moderate squat warm-up sets." }
+				],
+				"coach": "wendler"
+			},
+			{
+				"name": "Back squat deload",
+				"kind": "strength",
+				"minutes": 14,
+				"hard": false,
+				"restSeconds": 120,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "back_squat",
+						"trainingMax": 215,
+						"sets": [
+							{ "pct": 0.4, "reps": 5, "amrap": false },
+							{ "pct": 0.5, "reps": 5, "amrap": false },
+							{ "pct": 0.6, "reps": 5, "amrap": false }
+						]
+					}
+				],
+				"notes": "40/50/60%: approximately 85, 110 and 130 lb.",
+				"coach": "wendler"
+			},
+			{
+				"name": "Strict pull-ups",
+				"kind": "strength",
+				"minutes": 8,
+				"hard": false,
+				"restSeconds": 75,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "pull_up", "sets": 4, "reps": 6 }
+				],
+				"notes": "Dead hang to chin over bar; consistent, controlled reps.",
+				"coach": "glassman"
+			},
+			{
+				"name": "Transition",
+				"kind": "skill",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Put away the bar and set up the assault bike." }
+				],
+				"coach": "glassman"
+			},
+			{
+				"name": "Easy assault bike",
+				"kind": "conditioning",
+				"minutes": 18,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "steady", "movement": "bike", "minutes": 18 }
+				],
+				"notes": "Conversational throughout; record distance.",
+				"coach": "seiler"
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Walk and stretch hips and calves." }
+				],
+				"coach": "glassman"
+			}
+		]
+	},
+	{
+		"id": "evo5-w04-tue",
+		"date": "2026-12-22",
+		"week": 4,
+		"title": "Press deload + easy run",
+		"why": "Wendler deloads the press after last week's full FSL work. FIRST's easy run builds running frequency without adding a hard effort before the mile test.",
+		"rpe": 4,
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warm-up",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Easy movement, shoulder preparation and press warm-up sets from the empty bar." }
+				],
+				"coach": "wendler"
+			},
+			{
+				"name": "Shoulder press deload",
+				"kind": "strength",
+				"minutes": 14,
+				"hard": false,
+				"restSeconds": 120,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "shoulder_press",
+						"trainingMax": 135,
+						"sets": [
+							{ "pct": 0.4, "reps": 5, "amrap": false },
+							{ "pct": 0.5, "reps": 5, "amrap": false },
+							{ "pct": 0.6, "reps": 5, "amrap": false }
+						]
+					}
+				],
+				"notes": "40/50/60%: approximately 55, 67.5 and 80 lb.",
+				"coach": "wendler"
+			},
+			{
+				"name": "Transition",
+				"kind": "skill",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Put away the bar and set up for the run." }
+				],
+				"coach": "glassman"
+			},
+			{
+				"name": "Easy run",
+				"kind": "conditioning",
+				"minutes": 25,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "steady", "movement": "run", "minutes": 25 }
+				],
+				"notes": "About 9:45–10:30 per mile; full sentences take priority over pace.",
+				"coach": "first"
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Walk and stretch calves and hips." }
+				],
+				"coach": "first"
+			}
+		]
+	},
+	{
+		"id": "evo5-w04-wed",
+		"date": "2026-12-23",
+		"week": 4,
+		"title": "Mile time trial",
+		"why": "Hinshaw's mile test pairs with the 70-second 400 m to establish a fatigue factor. It replaces interval volume this week; the recent 800s were a whole-session 10.",
+		"label": "Mile test",
+		"tests": [
+			"mile-time-trial"
+		],
+		"rpe": 9,
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warm-up",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Easy jog, leg swings and skips, then three relaxed 15-second strides." }
+				],
+				"coach": "hinshaw"
+			},
+			{
+				"name": "Test setup",
+				"kind": "skill",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Set the treadmill to 1% and prepare the timer." }
+				],
+				"coach": "hinshaw"
+			},
+			{
+				"name": "One-mile time trial",
+				"kind": "conditioning",
+				"minutes": 8,
+				"hard": true,
+				"prescriptions": [
+					{
+						"kind": "forTime",
+						"rounds": 1,
+						"movements": [
+							{ "movement": "run", "meters": 1609.344 }
+						]
+					}
+				],
+				"notes": "Run the fastest sustainable mile; start controlled and record the final time.",
+				"coach": "hinshaw"
+			},
+			{
+				"name": "Easy running",
+				"kind": "conditioning",
+				"minutes": 15,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "steady", "movement": "run", "minutes": 15 }
+				],
+				"notes": "Conversational pace.",
+				"coach": "seiler"
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Walk and stretch calves and hips." }
+				],
+				"coach": "hinshaw"
+			}
+		]
+	},
+	{
+		"id": "evo5-w04-thu",
+		"date": "2026-12-24",
+		"week": 4,
+		"title": "Clean practice + upper body",
+		"why": "Glassman technique practice has a specific coordination target, addressing the feedback on Thursday's skill work. Bare's upper-body work adds useful volume without conditioning before deadlifts.",
+		"rpe": 6,
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warm-up",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Easy movement, front-rack mobility, wrist preparation and empty-bar clean positions." }
+				],
+				"coach": "glassman"
+			},
+			{
+				"name": "Clean technique",
+				"kind": "skill",
+				"minutes": 8,
+				"hard": false,
+				"restSeconds": 60,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "power_clean", "name": "Hang power clean", "sets": 5, "reps": 3, "load": 45 }
+				],
+				"notes": "Practise a close bar path and fast elbows into a stable front rack.",
+				"coach": "glassman"
+			},
+			{
+				"name": "Push-ups and rows",
+				"kind": "strength",
+				"minutes": 14,
+				"hard": true,
+				"alternate": true,
+				"restSeconds": 90,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "push_up", "name": "Vest push-up", "sets": 4, "reps": 8, "repsTo": 12, "load": 20, "rateEffort": true },
+					{ "kind": "fixedSets", "movement": "weighted_row", "name": "Barbell row", "sets": 4, "reps": 8, "repsTo": 12, "load": 115, "rateEffort": true }
+				],
+				"notes": "Aim for 1–2 clean reps in reserve on the work sets.",
+				"coach": "bare"
+			},
+			{
+				"name": "Strict pull-ups",
+				"kind": "strength",
+				"minutes": 8,
+				"hard": false,
+				"restSeconds": 75,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "pull_up", "sets": 4, "reps": 6 }
+				],
+				"notes": "Use the same dead-hang standard as Monday.",
+				"coach": "glassman"
+			},
+			{
+				"name": "L-sit holds",
+				"kind": "strength",
+				"minutes": 6,
+				"hard": false,
+				"restSeconds": 60,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "l_sit", "sets": 4, "reps": 1, "caption": "15-second hold" }
+				],
+				"notes": "Straight legs and depressed shoulders.",
+				"coach": "glassman"
+			},
+			{
+				"name": "Transition",
+				"kind": "skill",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Put away equipment and prepare for the cool-down." }
+				],
+				"coach": "glassman"
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Walk and stretch chest, lats and forearms." }
+				],
+				"coach": "glassman"
+			}
+		]
+	},
+	{
+		"id": "evo5-w04-fri",
+		"date": "2026-12-25",
+		"week": 4,
+		"title": "Deadlift deload + couplet",
+		"why": "Wendler's 40/50/60% deload keeps the deadlift while reducing fatigue. Glassman's short bike-burpee couplet supplies a second hard conditioning day without repeating last week's hinge-heavy triplet.",
+		"rpe": 7,
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warm-up",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Easy bike, hinge preparation, 10 box jumps at 20 inches and deadlift warm-up sets." }
+				],
+				"coach": "wendler"
+			},
+			{
+				"name": "Deadlift deload",
+				"kind": "strength",
+				"minutes": 14,
+				"hard": false,
+				"restSeconds": 120,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "deadlift",
+						"trainingMax": 280,
+						"sets": [
+							{ "pct": 0.4, "reps": 5, "amrap": false },
+							{ "pct": 0.5, "reps": 5, "amrap": false },
+							{ "pct": 0.6, "reps": 5, "amrap": false }
+						]
+					}
+				],
+				"notes": "40/50/60%: approximately 110, 140 and 170 lb.",
+				"coach": "wendler"
+			},
+			{
+				"name": "Transition",
+				"kind": "skill",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Put away the bar and set up the assault bike." }
+				],
+				"coach": "glassman"
+			},
+			{
+				"name": "Bike and burpees",
+				"kind": "metcon",
+				"minutes": 12,
+				"hard": true,
+				"prescriptions": [
+					{
+						"kind": "forTime",
+						"rounds": 4,
+						"timeCapMinutes": 10,
+						"movements": [
+							{ "movement": "bike", "meters": 402.336 },
+							{ "movement": "burpee", "reps": 8 }
+						]
+					}
+				],
+				"notes": "Quarter-mile bike each round; push a repeatable pace and record the time.",
+				"coach": "glassman"
+			},
+			{
+				"name": "Rows and trunk",
+				"kind": "strength",
+				"minutes": 10,
+				"hard": false,
+				"alternate": true,
+				"restSeconds": 60,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "ring_row", "sets": 3, "reps": 10 },
+					{ "kind": "fixedSets", "movement": "sit_up", "sets": 3, "reps": 15 }
+				],
+				"notes": "Controlled movement through the full range.",
+				"coach": "bare"
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Walk and stretch hips and hamstrings." }
+				],
+				"coach": "glassman"
+			}
+		]
+	},
+	{
+		"id": "evo5-w04-sat",
+		"date": "2026-12-26",
+		"week": 4,
+		"title": "Easy long run",
+		"why": "FIRST's long run builds specific endurance. Seiler's conversational intensity takes priority over FIRST's faster long-run prescription; the duration stays near the recent six-mile run.",
+		"rpe": 4,
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warm-up",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Walk into an easy jog, with relaxed leg swings." }
+				],
+				"coach": "first"
+			},
+			{
+				"name": "Run setup",
+				"kind": "skill",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Set up the treadmill and timer." }
+				],
+				"coach": "first"
+			},
+			{
+				"name": "Long easy run",
+				"kind": "conditioning",
+				"minutes": 60,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "steady", "movement": "run", "minutes": 60 }
+				],
+				"notes": "About 10:15–10:45 per mile; maintain full-sentence conversation.",
+				"coach": "first"
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Walk and stretch calves and hips." }
+				],
+				"coach": "first"
+			}
+		]
+	}
+]
