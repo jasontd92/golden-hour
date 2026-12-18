@@ -61,7 +61,7 @@ const currentWeek = (week: number): PlanSession[] => {
 
 const missedLifts = (decision: Decision): string[] => decision.signals.flatMap((s) => (s.kind === 'missedMainLift' ? s.days.flatMap((d) => d.lifts as string[]) : []));
 
-async function act(decision: Decision, today: string, model: string, verify: string | undefined): Promise<DecisionRecord> {
+export async function act(decision: Decision, today: string, model: string, verify: string | undefined): Promise<DecisionRecord> {
 	const calendar = readCalendar();
 	const monday = weekMonday(blockStart, decision.week);
 	const base = { week: decision.week, monday, days: weekDays(monday, calendar), prior: priorWeeks(coachPlanDir, decision.week) };
