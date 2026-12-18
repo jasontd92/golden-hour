@@ -47,6 +47,7 @@ const clock = (seconds: number) => formatScore(seconds, 'time');
 export function quoteAthleteText(text: string, max = 500): string {
 	return text
 		.normalize('NFKC')
+		.replace(/[\u2028\u2029]/g, '\n')
 		.replace(/\p{Cf}/gu, '')
 		.replace(/\t/g, ' ')
 		.replace(/[\p{Cc}--[\n]]/gv, '')
@@ -146,7 +147,9 @@ export function athleteRecord({ plan, records, from, to, today }: RecordInput): 
 }
 
 // why: JSON keeps every quote and newline inside its string, and escaping < > & means no note can close the section or open a new one
-export const recordLine = (day: RecordDay) => JSON.stringify(day).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
+// why: JSON leaves U+2028 and U+2029 raw, and a reader that takes them as line breaks would see a forged record line
+export const recordLine = (day: RecordDay) =>
+	JSON.stringify(day).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 
 export const recordTag = 'athlete_record';
 
