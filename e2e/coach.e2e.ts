@@ -93,11 +93,17 @@ test.describe('the Coach feed', () => {
 		await expect(group(page, 2).getByRole('link')).toContainText('Tue Dec 8 · +43 min');
 	});
 
-	test('What the coach reads opens one tap down and says it does not read loads, reps, scores or effort', async ({ page }) => {
+	// why: the wording is proven against the tick's sources in coach-feed.spec.ts; this proves it is one tap down in a real browser, with its marks drawn
+	test("What the coach reads opens one tap down to 'Acts on', with the off, away and open marks, and 'Reads when it writes', naming loads, reps, effort and scores (rules out a disclosure that is not reachable, or one that still says the coach does not read the log)", async ({ page }) => {
 		await openOn(page, '2026-12-10', '/coach');
 		const summary = await openDisclosure(page, 'What the coach reads');
 		const body = summary.locator('xpath=..');
-		for (const word of ['not', 'loads', 'reps', 'scores', 'effort']) await expect(body).toContainText(word);
+		await expect(body.getByRole('heading', { name: 'Acts on' })).toBeVisible();
+		await expect(body.getByRole('heading', { name: 'Reads when it writes' })).toBeVisible();
+		for (const kind of ['off', 'away', 'open']) await expect(body.locator(`[data-mark="${kind}"]`)).toBeVisible();
+		const logged = body.getByRole('listitem').filter({ hasText: 'loads' });
+		await expect(logged).toHaveCount(1);
+		for (const word of ['logged', 'reps', 'effort', 'scores']) await expect(logged).toContainText(word);
 	});
 });
 
