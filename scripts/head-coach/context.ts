@@ -1,6 +1,7 @@
 import { equipment } from '#lib/domain/locations.ts';
 import { mainLifts } from '#lib/domain/evolution.ts';
 import type { Location, PlanSession } from '#lib/domain/plan.ts';
+import { recordSection, type RecordDay } from './record.ts';
 
 // why: a time trial is scored by its time and asks for splits, so it never carries a cap ("Hit the cap" on a timed run)
 export const timeTrials = ['mile-time-trial', 'run-400m', 'run-10k', 'row-5k', 'assault-bike-2mi'] as const;
@@ -32,6 +33,7 @@ interface Week {
 	prior: PlanSession[][];
 	tests?: PlannedTest[];
 	keepLifts?: string[];
+	record?: RecordDay[];
 }
 
 export type CoachRequest =
@@ -89,6 +91,7 @@ export function buildMessage(request: CoachRequest, docs: CoachDocs): string {
 		...Object.entries(docs.profiles).map(([name, text]) => section('profile', text, ` name="${name}"`)),
 		...(docs.extra ? [section('additional_guidance', docs.extra)] : []),
 		...request.prior.map((week) => section('written_week', json(week), ` number="${week[0]?.week ?? '?'}"`)),
+		...(request.record?.length ? [recordSection(request.record)] : []),
 		whereSection(request.days),
 		...(request.tests?.length ? [testsSection(request.tests)] : []),
 		...(request.keepLifts?.length ? [keepLiftsSection(request.keepLifts)] : [])
