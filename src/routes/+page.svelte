@@ -30,6 +30,8 @@
 		{#snippet under(date, session)}
 			<DayActions {date} {session} today={clock.today} part="secondary" />
 			<RecentDays plan={data.plan} today={clock.today} />
+		{/snippet}
+		{#snippet end()}
 			{#await coachNotice then { default: CoachNotice }}<CoachNotice latest={data.coachUpdate} today={clock.today} />{/await}
 		{/snippet}
 		{#snippet dock(date, session)}

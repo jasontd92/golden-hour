@@ -10,10 +10,10 @@
 	import ScreenHeader from '#lib/ui/ScreenHeader.svelte';
 	import { caption, changeCaption, shortDate, signalLines } from './words.ts';
 
-	let { update, blockStart }: { update: CoachUpdate; blockStart: string } = $props();
+	let { update, blockStart, today }: { update: CoachUpdate; blockStart: string; today: string } = $props();
 
 	const lines = $derived(signalLines(update.signals));
-	const status = $derived(caption(update));
+	const status = $derived(caption(update, today));
 	const minutes = (session: PlanSession) => session.blocks.reduce((t, b) => t + b.minutes, 0);
 	const doseRows: { key: keyof Dose; name: string; unit: string }[] = [
 		{ key: 'sessions', name: 'Sessions', unit: '' },

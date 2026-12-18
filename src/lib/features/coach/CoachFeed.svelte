@@ -46,11 +46,11 @@
 			<h2 id="coach-week-{group.week}">Week {group.week}</h2>
 			<div class="rows">
 				{#each group.updates as update (update.id)}
-					{@const line = caption(update)}
+					{@const line = caption(update, today)}
 					<Row tall href={resolve('/coach/[id]', { id: update.id })}>
 						<span class="text">
 							<span class="title">{updateTitle(update, blockStart)}</span>
-							<span class="caption" class:attention={update.retry === 'stopped'}>{shortDate(update.today)}{#if line} · {line}{/if}</span>
+							<span class="caption" class:attention={update.retry === 'stopped'}>{[shortDate(update.today), line].filter(Boolean).join(' · ')}</span>
 						</span>
 						{#snippet marks()}<SignalMarks signals={update.signals} />{/snippet}
 					</Row>
