@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Signal } from '#lib/domain/coach-decide.ts';
 	import Mark from '#lib/ui/Mark.svelte';
-	import { signalLines } from './words.ts';
+	import { signalLines } from './signal-lines.ts';
 
 	let { signals }: { signals: readonly Signal[] } = $props();
 

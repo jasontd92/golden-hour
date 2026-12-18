@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { dayRecords, loggedSessions, trackLoggedSessions } from '#lib/features/log/effects.svelte.ts';
 	import { page } from '$app/state';
-	import CoachNotice from '#lib/features/coach/CoachNotice.svelte';
 	import DayActions from '#lib/features/log/DayActions.svelte';
 	import RecentDays from '#lib/features/log/RecentDays.svelte';
 	import Plan from '#lib/features/plan/Plan.svelte';
@@ -17,6 +16,9 @@
 	const found = $derived(viewport.hydrated ? page.url.hash.slice(1) : '');
 
 	trackLoggedSessions();
+
+	// why: the coach row shows only once this device's seen state is read, after hydration, so it stays out of Today's first-load script
+	const coachNotice = import('#lib/features/coach/CoachNotice.svelte');
 </script>
 
 <svelte:head>
@@ -28,7 +30,7 @@
 		{#snippet under(date, session)}
 			<DayActions {date} {session} today={clock.today} part="secondary" />
 			<RecentDays plan={data.plan} today={clock.today} />
-			<CoachNotice latest={data.coachUpdate} today={clock.today} />
+			{#await coachNotice then { default: CoachNotice }}<CoachNotice latest={data.coachUpdate} today={clock.today} />{/await}
 		{/snippet}
 		{#snippet dock(date, session)}
 			<DayActions {date} {session} today={clock.today} part="primary" start={data.startEnabled} />
