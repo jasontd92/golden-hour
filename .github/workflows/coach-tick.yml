@@ -10,6 +10,10 @@ on:
         description: Print the decisions without calling a model
         type: boolean
         default: true
+      smoke:
+        description: Call the model on real infrastructure (writing next week if nothing is due), run the checks, and publish nothing
+        type: boolean
+        default: false
       today:
         description: Override today (YYYY-MM-DD), for replaying a day
         type: string
@@ -37,11 +41,13 @@ jobs:
         id: tick
         continue-on-error: true
         env:
-          DRY_RUN: ${{ inputs.dry-run && '--dry-run' || '' }}
+          DRY_RUN: ${{ inputs.dry-run && !inputs.smoke && '--dry-run' || '' }}
+          SMOKE: ${{ inputs.smoke && '--smoke' || '' }}
           TODAY: ${{ inputs.today && format('--today={0}', inputs.today) || '' }}
-        run: node scripts/coach-tick.ts --verify "pnpm check" $DRY_RUN $TODAY
+        run: node scripts/coach-tick.ts --verify "pnpm check" $DRY_RUN $SMOKE $TODAY
+      # why: only main's tick publishes; a run dispatched from a branch, a dry run or a smoke run must never push to main
       - name: publish the new plan and the decision log
-        if: ${{ !inputs.dry-run }}
+        if: ${{ github.ref == 'refs/heads/main' && !inputs.dry-run && !inputs.smoke }}
         run: |
           git add -A head-coach
           if git diff --cached --quiet; then echo "nothing to publish"; exit 0; fi

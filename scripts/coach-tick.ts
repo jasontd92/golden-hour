@@ -2,13 +2,15 @@ import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { decide, type Decision } from '#lib/domain/coach-decide.ts';
+import { decide, fingerprint, planWeeks, weekOf, type Decision } from '#lib/domain/coach-decide.ts';
 import type { AnyRecord } from '#lib/domain/log.ts';
 import { PlanWeek, type PlanSession } from '#lib/domain/plan.ts';
 import { planSessions } from '#lib/domain/schedule.ts';
-import { blockStart, calendarFile, coach, coachPlanDir, mergeRevision, priorWeeks, readCalendar, readDocs, readWeek, weekDays } from './head-coach.ts';
+import { blockStart, calendarFile, coach, coachPlanDir, mergeRevision, priorWeeks, promptFile, readCalendar, readDocs, readWeek, weekDays } from './head-coach.ts';
 import { liftsAhead, plannedTests, weekMonday, type CoachRequest } from './head-coach/context.ts';
 import { weekDose } from './head-coach/dose.ts';
+import type { ServiceTier } from './head-coach/gateway.ts';
+import { athleteRecord, recordWindow } from './head-coach/record.ts';
 import { appUrl, loadEnv, pullRecords, syncCalendar } from './locations-pull.ts';
 import { compactJson, planDir, weekFileName } from './plan-generate.ts';
 
@@ -32,6 +34,26 @@ export interface DecisionRecord {
 	attempts?: number;
 	error?: string;
 	dose?: ReturnType<typeof weekDose>;
+	serviceTier?: string;
+	recordDays?: number;
+}
+
+// why: flex is half the standard price for the same answer; latency costs the tick nothing, and a refused flex call falls back to the standard tier
+export const tickServiceTier = (env: Record<string, string | undefined> = process.env): ServiceTier | undefined => (env.COACH_SERVICE_TIER === 'standard' ? undefined : 'flex');
+
+export interface TickContext {
+	plan: readonly PlanSession[];
+	records: readonly AnyRecord[];
+	serviceTier?: ServiceTier;
+	// why: a smoke run proves the whole path on real infrastructure and then puts the week back, so nothing it wrote can be published
+	restore?: boolean;
+}
+
+// why: a smoke run needs a model call even on a day with nothing to decide, so it writes next week as the Friday tick would
+export function smokeDecision(today: string): Decision {
+	const week = Math.min(planWeeks, Math.max(1, weekOf(blockStart, today) + 1));
+	const signals: Decision['signals'] = [{ kind: 'nextWeekUnwritten', week }];
+	return { action: 'rewrite-week', week, signals, fingerprint: `smoke|${fingerprint('rewrite-week', week, signals)}` };
 }
 
 export const readDecisions = (file = decisionLog): DecisionRecord[] =>
@@ -74,19 +96,22 @@ const currentWeek = (week: number): PlanSession[] => {
 
 const missedLifts = (decision: Decision): string[] => decision.signals.flatMap((s) => (s.kind === 'missedMainLift' ? s.days.flatMap((d) => d.lifts as string[]) : []));
 
-async function act(decision: Decision, today: string, model: string, verify: string | undefined): Promise<DecisionRecord> {
+export async function act(decision: Decision, today: string, model: string, verify: string | undefined, context: TickContext): Promise<DecisionRecord> {
 	const calendar = readCalendar();
 	const monday = weekMonday(blockStart, decision.week);
-	const base = { week: decision.week, monday, days: weekDays(monday, calendar), prior: priorWeeks(coachPlanDir, decision.week) };
+	// why: the coach sees what the athlete logged over the weeks it is shown, and any time off already set in the week it writes
+	const record = athleteRecord({ plan: context.plan, records: context.records, today, ...recordWindow(monday, decision.week, blockStart) });
+	const base = { week: decision.week, monday, days: weekDays(monday, calendar), prior: priorWeeks(coachPlanDir, decision.week), record };
 	const current = currentWeek(decision.week);
 	// why: the block plan is the record of which tests a week holds, so a revision restores any the coach lost before, and demands only those still ahead of the change
 	const request: CoachRequest =
 		decision.action === 'rewrite-days'
 			? { ...base, mode: 'revise', current, from: decision.from, tests: plannedTests(planWeek(decision.week), decision.from), keepLifts: liftsAhead(current, decision.from, missedLifts(decision)), note: decision.note }
 			: { ...base, mode: 'write', tests: plannedTests(planWeek(decision.week)) };
-	const record = { at: new Date().toISOString(), today, fingerprint: decision.fingerprint, action: decision.action, week: decision.week, ...(decision.action === 'rewrite-days' ? { from: decision.from } : {}), signals: decision.signals, model };
+	const logged = { at: new Date().toISOString(), today, fingerprint: decision.fingerprint, action: decision.action, week: decision.week, ...(decision.action === 'rewrite-days' ? { from: decision.from } : {}), signals: decision.signals, model, recordDays: record.length };
 	try {
-		const run = await coach(request, readDocs('.'), calendar, model);
+		const run = await coach(request, readDocs('.'), calendar, model, promptFile, context.serviceTier ? { serviceTier: context.serviceTier } : {});
+		const tier = run.serviceTier ? { serviceTier: run.serviceTier } : {};
 		// why: a revision never rewrites a day already behind the athlete, whatever the model returns
 		const sessions = decision.action === 'rewrite-days' ? mergeRevision(current, run.sessions.filter((s) => s.date >= decision.from), decision.from) : run.sessions;
 		const week = PlanWeek.parse(sessions);
@@ -96,19 +121,21 @@ async function act(decision: Decision, today: string, model: string, verify: str
 		writeFileSync(file, `${compactJson(week)}\n`);
 		// why: the week goes live on push, so it must pass every check CI would run; on failure the old week stays and the cost is still recorded
 		const checked = verify ? spawnSync(verify, { shell: true, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }) : undefined;
+		const putBack = () => (before === undefined ? rmSync(file) : writeFileSync(file, before));
 		if (checked && checked.status !== 0) {
-			if (before === undefined) rmSync(file);
-			else writeFileSync(file, before);
-			return { ...record, outcome: 'failed', costUsd: run.costUsd, seconds: run.seconds, attempts: run.attempts, error: `checks failed: ${`${checked.stdout}${checked.stderr}`.slice(-500)}` };
+			putBack();
+			return { ...logged, ...tier, outcome: 'failed', costUsd: run.costUsd, seconds: run.seconds, attempts: run.attempts, error: `checks failed: ${`${checked.stdout}${checked.stderr}`.slice(-500)}` };
 		}
-		return { ...record, outcome: 'applied', costUsd: run.costUsd, seconds: run.seconds, attempts: run.attempts, dose: weekDose(week) };
+		if (context.restore) putBack();
+		return { ...logged, ...tier, outcome: 'applied', costUsd: run.costUsd, seconds: run.seconds, attempts: run.attempts, dose: weekDose(week) };
 	} catch (error) {
-		return { ...record, outcome: 'failed', costUsd: 0, seconds: 0, error: error instanceof Error ? error.message.slice(0, 500) : String(error) };
+		const spent = error as { costUsd?: number; seconds?: number; attempts?: number };
+		return { ...logged, outcome: 'failed', costUsd: spent.costUsd ?? 0, seconds: spent.seconds ?? 0, ...(spent.attempts !== undefined ? { attempts: spent.attempts } : {}), error: error instanceof Error ? error.message.slice(0, 500) : String(error) };
 	}
 }
 
 if (import.meta.main) {
-	const { values } = parseArgs({ options: { 'dry-run': { type: 'boolean', default: false }, today: { type: 'string' }, verify: { type: 'string' } } });
+	const { values } = parseArgs({ options: { 'dry-run': { type: 'boolean', default: false }, smoke: { type: 'boolean', default: false }, today: { type: 'string' }, verify: { type: 'string' } } });
 	loadEnv();
 	const token = process.env.SYNC_TOKEN;
 	if (!token) throw new Error('SYNC_TOKEN is not set');
@@ -118,17 +145,20 @@ if (import.meta.main) {
 	const records: AnyRecord[] = await pullRecords(process.env.GOLDEN_HOUR_URL ?? appUrl, token);
 	const { plan, coachWeeks } = readLivePlan();
 	const decisions = decide({ today, blockStart, plan, coachWeeks, records, calendar: readCalendar(), handled: handledFingerprints(readDecisions()) });
-	if (values['dry-run'] || decisions.length === 0) {
+	const smoke = values.smoke && !values['dry-run'];
+	const todo = smoke && decisions.length === 0 ? [smokeDecision(today)] : decisions;
+	if (values['dry-run'] || todo.length === 0) {
 		console.log(JSON.stringify({ today, decisions }, null, 2));
 		process.exit(0);
 	}
 	const results: DecisionRecord[] = [];
-	for (const decision of decisions) {
+	for (const decision of todo) {
 		const model = process.env[`COACH_MODEL_${decision.action.replace('-', '_').toUpperCase()}`] ?? defaultModels[decision.action];
-		const result = await act(decision, today, model, values.verify);
-		appendFileSync(decisionLog, `${JSON.stringify(result)}\n`);
+		const result = await act(decision, today, model, values.verify, { plan, records, serviceTier: tickServiceTier(), restore: smoke });
+		// why: a smoke run's answer is never applied, so it must not mark its decision handled
+		if (!smoke) appendFileSync(decisionLog, `${JSON.stringify(result)}\n`);
 		results.push(result);
 	}
-	console.log(JSON.stringify({ today, results: results.map(({ fingerprint, outcome, model, costUsd, error }) => ({ fingerprint, outcome, model, costUsd, error })) }, null, 2));
+	console.log(JSON.stringify({ today, smoke, results: results.map(({ fingerprint, outcome, model, serviceTier, recordDays, attempts, costUsd, seconds, error }) => ({ fingerprint, outcome, model, serviceTier, recordDays, attempts, costUsd, seconds, error })) }, null, 2));
 	process.exitCode = results.some((r) => r.outcome === 'failed') ? 1 : 0;
 }

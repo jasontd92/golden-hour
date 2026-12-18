@@ -5,7 +5,20 @@ export interface GatewayResult {
 	costUsd: number;
 	seconds: number;
 	generationId: string | undefined;
+	serviceTier?: string;
 }
+
+export type ServiceTier = 'flex';
+
+export interface GatewayOptions {
+	serviceTier?: ServiceTier;
+}
+
+// why: OpenAI's flex tier bills half the standard price for the same model and answer, at the cost of latency and, when OpenAI is short of capacity, a refusal; only OpenAI models offer it
+export const flexFor = (model: string, options: GatewayOptions = {}) => options.serviceTier === 'flex' && model.startsWith('openai/');
+
+// why: a flex request OpenAI cannot serve now comes back as 429 "resource unavailable", or as no provider left when OpenAI is down; the same request on the standard tier, routed anywhere, is answered at full price
+export const flexRefused = (error: unknown) => /429|unavailable|flex|capacity|no.{0,20}provider/i.test(error instanceof Error ? `${error.message} ${(error as { statusCode?: number }).statusCode ?? ''}` : String(error));
 
 // why: a gateway model id is provider/model ("anthropic/claude-opus-5.5"); a bare alias ("opus") stays on the local claude CLI, which costs nothing on the athlete's plan
 export const viaGateway = (model: string) => model.includes('/');
@@ -45,7 +58,8 @@ export function parseJson(text: string): unknown {
 // why: output the model wrote but that is not JSON is the model's failure, which the coach retries; a provider or network error is not
 const failure = (message: string, costUsd: number, modelFault = false) => Object.assign(new Error(message), { costUsd, modelFault });
 
-export async function runGateway(message: string, system: string, schema: object, model: string, schemaInPrompt = false): Promise<GatewayResult> {
+export async function runGateway(message: string, system: string, schema: object, model: string, schemaInPrompt = false, options: GatewayOptions = {}): Promise<GatewayResult> {
+	const flex = flexFor(model, options);
 	const started = Date.now();
 	const sent = anyOfOnly(schema) as Parameters<typeof jsonSchema>[0];
 	let streamError: unknown;
@@ -57,6 +71,8 @@ export async function runGateway(message: string, system: string, schema: object
 		output: schemaInPrompt ? Output.json() : Output.object({ schema: jsonSchema(sent) }),
 		maxOutputTokens,
 		maxRetries: 2,
+		// why: the gateway may route an OpenAI model to Azure or Bedrock, which ignore the tier and bill the full price, so a flex call goes to OpenAI only
+		...(flex ? { providerOptions: { openai: { serviceTier: 'flex' }, gateway: { only: ['openai'] } } } : {}),
 		onError: ({ error }) => {
 			streamError = error;
 		}
@@ -66,8 +82,10 @@ export async function runGateway(message: string, system: string, schema: object
 		return ['', 'error', undefined] as const;
 	});
 	const generationId = providerMetadata?.gateway?.generationId as string | undefined;
+	const serviceTier = (providerMetadata?.openai?.serviceTier ?? providerMetadata?.gateway?.serviceTier) as string | undefined;
 	if (streamError !== undefined) {
-		if (!schemaInPrompt && schemaRefused(streamError)) return runGateway(message, system, schema, model, true);
+		if (!schemaInPrompt && schemaRefused(streamError)) return runGateway(message, system, schema, model, true, options);
+		if (flex && flexRefused(streamError)) return runGateway(message, system, schema, model, schemaInPrompt, { ...options, serviceTier: undefined });
 		throw failure(`gateway: ${streamError instanceof Error ? streamError.message : String(streamError)} (finish: ${finishReason})`, await generationCost(generationId));
 	}
 	let output: unknown;
@@ -76,5 +94,5 @@ export async function runGateway(message: string, system: string, schema: object
 	} catch {
 		throw failure(`your answer was not parseable JSON (finish: ${finishReason}, ${text.length} chars)`, await generationCost(generationId), true);
 	}
-	return { output, costUsd: await generationCost(generationId), seconds: (Date.now() - started) / 1000, generationId };
+	return { output, costUsd: await generationCost(generationId), seconds: (Date.now() - started) / 1000, generationId, ...(serviceTier ? { serviceTier } : {}) };
 }
