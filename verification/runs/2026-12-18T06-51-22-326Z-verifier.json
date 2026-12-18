@@ -1,0 +1,9 @@
+{
+	"at": "2026-12-18T06:51:22.326Z",
+	"by": "verifier",
+	"result": "pass",
+	"caught": 1,
+	"tokens": 89060,
+	"pr": 107,
+	"detail": "check step: stale retry wording (High) and Today row layout shift (Medium), fixed in d9cab79"
+}

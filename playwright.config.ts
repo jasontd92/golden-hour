@@ -11,7 +11,8 @@ export default defineConfig({
 	outputDir: 'test-results',
 	forbidOnly: !!process.env.CI,
 	reporter: process.env.CI ? [['list'], ['github']] : 'list',
-	webServer: { command: 'pnpm build && pnpm preview --port 4173 --strictPort', port: 4173, env: e2eServerEnv },
+	// why: e2e/coach-history.vite.ts is the app's own config with the coach history frozen to e2e/fixtures/coach; `pnpm build` (CI's checks job, Vercel) still builds the live head-coach/ history
+	webServer: { command: 'vite build --config e2e/coach-history.vite.ts && vite preview --config e2e/coach-history.vite.ts --port 4173 --strictPort', port: 4173, env: e2eServerEnv },
 	use: { baseURL: 'http://localhost:4173', serviceWorkers: 'block', trace: 'retain-on-failure' },
 	projects: [
 		{ name: 'mobile-webkit', testIgnore: desktopSpecs, use: { ...devices['iPhone 15'] } },

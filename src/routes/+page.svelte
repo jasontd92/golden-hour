@@ -16,6 +16,9 @@
 	const found = $derived(viewport.hydrated ? page.url.hash.slice(1) : '');
 
 	trackLoggedSessions();
+
+	// why: the coach row shows only once this device's seen state is read, after hydration, so it stays out of Today's first-load script
+	const coachNotice = import('#lib/features/coach/CoachNotice.svelte');
 </script>
 
 <svelte:head>
@@ -27,6 +30,9 @@
 		{#snippet under(date, session)}
 			<DayActions {date} {session} today={clock.today} part="secondary" />
 			<RecentDays plan={data.plan} today={clock.today} />
+		{/snippet}
+		{#snippet end()}
+			{#await coachNotice then { default: CoachNotice }}<CoachNotice latest={data.coachUpdate} today={clock.today} />{/await}
 		{/snippet}
 		{#snippet dock(date, session)}
 			<DayActions {date} {session} today={clock.today} part="primary" start={data.startEnabled} />

@@ -14,6 +14,7 @@
 		plan,
 		today,
 		under,
+		end,
 		dock,
 		stateOn,
 		logOn,
@@ -24,6 +25,7 @@
 		plan: PlanSession[];
 		today: string;
 		under?: Snippet<[date: string, session: PlanSession | undefined]>;
+		end?: Snippet<[date: string, session: PlanSession | undefined]>;
 		dock?: Snippet<[date: string, session: PlanSession | undefined]>;
 		stateOn?: (date: string, session: PlanSession | undefined) => DayState;
 		logOn?: (date: string) => DayLog;
@@ -45,6 +47,7 @@
 	{@const session = pick.session}
 	{@const date = session.date}
 	{#snippet dayUnder()}{@render under?.(date, session)}{/snippet}
+	{#snippet dayEnd()}{@render end?.(date, session)}{/snippet}
 	{#snippet dayDock()}{@render dock?.(date, session)}{/snippet}
 	{#key date}
 		<SessionView
@@ -57,13 +60,14 @@
 			markDone={markDone && ((i: number) => markDone(session, i))}
 			{undoMark}
 			under={under && dayUnder}
+			end={end && dayEnd}
 			dock={dock && dayDock}
 		/>
 	{/key}
 {:else}
 	<div class="rest">
 		<ScreenHeader kicker={kicker(pick.date, weekdayName(pick.date))} title="Rest" />
-		<div class="under">{@render under?.(pick.date, undefined)}</div>
+		<div class="under">{@render under?.(pick.date, undefined)}{@render end?.(pick.date, undefined)}</div>
 		{#if dock}<div class="dock">{@render dock(pick.date, undefined)}</div>{/if}
 	</div>
 {/if}

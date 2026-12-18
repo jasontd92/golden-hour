@@ -53,7 +53,7 @@
 {/snippet}
 
 {#snippet places(plan: boolean)}
-	{#if plan}<a class="quiet pressable slot" href={resolve('/rules')}>Rules</a>{/if}
+	{#if plan}<a class="quiet pressable slot" href={resolve('/coach')}>Coach</a><a class="quiet pressable slot" href={resolve('/rules')}>Rules</a>{/if}
 	{@const glyph = logSync.state !== 'synced' && page.route.id !== '/sync'}
 	{#if plan}
 		<!-- why: the glyph and the word share one grid cell, so the slot keeps its width and Rules beside it never shifts when sync state changes (§1.8) -->
@@ -136,9 +136,10 @@
 		justify-content: flex-end;
 	}
 
-	/* why: Rules and Sync keep a fixed width, so neither moves when the font loads or the sync state changes (§1.8) */
+	/* why: Coach, Rules and Sync keep a fixed width, so none moves when the font loads or the sync state changes (§1.8); below about 360 px the three share what the gutters and the search slot leave, so the header still fits at 320 px */
 	.slot {
-		width: calc(var(--space-12) + var(--space-3));
+		width: min(calc(var(--space-12) + var(--space-3)), calc((100vw - 2 * var(--space-6) - 132px) / 3));
+		padding: 0;
 	}
 
 	.sync-slot {

@@ -21,6 +21,7 @@
 		last = [],
 		today,
 		under,
+		end,
 		dock,
 		markDone,
 		undoMark
@@ -33,6 +34,7 @@
 		last?: LastScore[];
 		today?: string;
 		under?: Snippet;
+		end?: Snippet;
 		dock?: Snippet;
 		markDone?: (blockIndex: number) => Promise<string[]>;
 		undoMark?: (ids: string[]) => Promise<void>;
@@ -103,6 +105,8 @@
 			{#if session.signedBy.length > 0}<p class="signed">Signed, {session.signedBy.map((coach) => coachNames[coach]).join(', ')}</p>{/if}
 		</Disclosure>
 		{#if hard && !nested}<p class="key"><span aria-hidden="true"><Mark kind="hard" /></span>Hard effort</p>{/if}
+		<!-- why: what arrives after hydration sits below the session, so it never moves the blocks the athlete is reading (DESIGN.md §1.8) -->
+		{#if end}{@render end()}{/if}
 	</svelte:element>
 	{#if dock}<div class="dock">{@render dock()}</div>{/if}
 </div>

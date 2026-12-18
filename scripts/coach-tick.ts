@@ -3,6 +3,7 @@ import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSyn
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { decide, fingerprint, planWeeks, weekOf, type Decision } from '#lib/domain/coach-decide.ts';
+import { changeId, type DecisionRecord, type WeekChange } from '#lib/domain/coach-updates.ts';
 import type { AnyRecord } from '#lib/domain/log.ts';
 import { PlanWeek, type PlanSession } from '#lib/domain/plan.ts';
 import { planSessions } from '#lib/domain/schedule.ts';
@@ -15,28 +16,12 @@ import { appUrl, loadEnv, pullRecords, syncCalendar } from './locations-pull.ts'
 import { compactJson, planDir, weekFileName } from './plan-generate.ts';
 
 export const decisionLog = 'head-coach/decisions.jsonl';
+export const changesDir = 'head-coach/changes';
 
 // why: chosen by `node scripts/evals/coach-report.ts --label round2` (revisions) and `--label round2b` (weeks, after time trials lost their cap), 2026-12-16: the cheapest models with no invariant failure and properties within noise of the best; Opus scored as well at ten times the cost, past the athlete's $5 a month; re-run the matrix before changing these
 export const defaultModels = { 'rewrite-days': 'openai/gpt-6.1-terra', 'rewrite-week': 'openai/gpt-6.1-terra' } as const;
 
-export interface DecisionRecord {
-	at: string;
-	today: string;
-	fingerprint: string;
-	action: Decision['action'];
-	week: number;
-	from?: string;
-	signals: Decision['signals'];
-	model: string;
-	outcome: 'applied' | 'failed';
-	costUsd: number;
-	seconds: number;
-	attempts?: number;
-	error?: string;
-	dose?: ReturnType<typeof weekDose>;
-	serviceTier?: string;
-	recordDays?: number;
-}
+export type { DecisionRecord } from '#lib/domain/coach-updates.ts';
 
 // why: flex is half the standard price for the same answer; latency costs the tick nothing, and a refused flex call falls back to the standard tier
 export const tickServiceTier = (env: Record<string, string | undefined> = process.env): ServiceTier | undefined => (env.COACH_SERVICE_TIER === 'standard' ? undefined : 'flex');
@@ -96,7 +81,8 @@ const currentWeek = (week: number): PlanSession[] => {
 
 const missedLifts = (decision: Decision): string[] => decision.signals.flatMap((s) => (s.kind === 'missedMainLift' ? s.days.flatMap((d) => d.lifts as string[]) : []));
 
-export async function act(decision: Decision, today: string, model: string, verify: string | undefined, context: TickContext): Promise<DecisionRecord> {
+// why: a caller with no record to hand (a test of the publish path) gets an empty one, as on a day before the athlete logged anything
+export async function act(decision: Decision, today: string, model: string, verify: string | undefined, context: TickContext = { plan: [], records: [] }): Promise<DecisionRecord> {
 	const calendar = readCalendar();
 	const monday = weekMonday(blockStart, decision.week);
 	// why: the coach sees what the athlete logged over the weeks it is shown, and any time off already set in the week it writes
@@ -126,8 +112,19 @@ export async function act(decision: Decision, today: string, model: string, veri
 			putBack();
 			return { ...logged, ...tier, outcome: 'failed', costUsd: run.costUsd, seconds: run.seconds, attempts: run.attempts, error: `checks failed: ${`${checked.stdout}${checked.stderr}`.slice(-500)}` };
 		}
-		if (context.restore) putBack();
-		return { ...logged, ...tier, outcome: 'applied', costUsd: run.costUsd, seconds: run.seconds, attempts: run.attempts, dose: weekDose(week) };
+		// why: a smoke run puts the week back, so it leaves no change for the app to show either
+		if (context.restore) {
+			putBack();
+			return { ...logged, ...tier, outcome: 'applied', costUsd: run.costUsd, seconds: run.seconds, attempts: run.attempts, dose: weekDose(week) };
+		}
+		// why: the app shows the athlete exactly what this decision changed, so the week before and after are kept; the live week file is overwritten by the next decision
+		const id = changeId(today, decision.action, decision.week);
+		let change = id;
+		for (let n = 2; existsSync(path.join(changesDir, `${change}.json`)); n++) change = `${id}-${n}`;
+		const snapshot: WeekChange = { before: current, after: week };
+		mkdirSync(changesDir, { recursive: true });
+		writeFileSync(path.join(changesDir, `${change}.json`), `${compactJson(snapshot)}\n`);
+		return { ...logged, ...tier, outcome: 'applied', costUsd: run.costUsd, seconds: run.seconds, attempts: run.attempts, dose: weekDose(week), change };
 	} catch (error) {
 		const spent = error as { costUsd?: number; seconds?: number; attempts?: number };
 		return { ...logged, outcome: 'failed', costUsd: spent.costUsd ?? 0, seconds: spent.seconds ?? 0, ...(spent.attempts !== undefined ? { attempts: spent.attempts } : {}), error: error instanceof Error ? error.message.slice(0, 500) : String(error) };
