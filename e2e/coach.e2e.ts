@@ -56,7 +56,8 @@ test.describe('the Coach feed', () => {
 		await expect(group(page, 2)).not.toContainText("Couldn't");
 	});
 
-	test('Week 1 shows the weekly write stopped after two tries, with no mark, and the open failure trying again tomorrow with its time-off mark (rules out marking the default weekly write, or one row per failure)', async ({ page }) => {
+	// why: corrected by the oracle: this test asserted "Tries again tomorrow" for the 12-02 failure seen on 12-10, a promise the next tick does not keep unless the reason still stands; eight days on it is "Not applied"
+	test('Week 1 shows the weekly write stopped after two tries, with no mark, and the 12-02 open failure as not applied on 12-10, with its time-off mark (rules out marking the default weekly write, one row per failure, or a retry promised forever)', async ({ page }) => {
 		await openOn(page, '2026-12-10', '/coach');
 		const rows = group(page, 1).getByRole('link');
 		await expect(rows).toHaveCount(2);
@@ -64,8 +65,32 @@ test.describe('the Coach feed', () => {
 		await expect(rows.nth(0)).toContainText('Stopped after two tries');
 		await expect(rows.nth(0).getByRole('img')).toHaveCount(0);
 		await expect(rows.nth(1)).toContainText(/Couldn't rewrite Thu/);
-		await expect(rows.nth(1)).toContainText('Tries again tomorrow');
+		await expect(rows.nth(1)).toContainText('Wed Dec 2 · Not applied');
+		await expect(rows.nth(1)).not.toContainText('Tries again');
 		await expect(rows.nth(1).getByRole('img')).toHaveCount(1);
+	});
+
+	test('the 12-02 open failure says "Tries again tomorrow" in the feed and on its page on 12-02, and "Not applied" in both on 12-03 (rules out a caption that ignores the athlete\'s date, or a page that disagrees with the feed)', async ({ page }) => {
+		for (const [date, status, not] of [
+			['2026-12-02', 'Tries again tomorrow', 'Not applied'],
+			['2026-12-03', 'Not applied', 'Tries again']
+		] as const) {
+			await openOn(page, date, '/coach');
+			const row = group(page, 1).getByRole('link').filter({ hasText: /Couldn't rewrite Thu/ });
+			await expect(row, date).toContainText(`Wed Dec 2 · ${status}`);
+			await expect(row, date).not.toContainText(not);
+			await row.click();
+			await expect(page.getByRole('heading', { level: 1, name: /Couldn't rewrite Thu/ })).toBeVisible();
+			// why: the status sits in the screen header's meta line, above main
+			const header = page.locator('header').filter({ has: page.getByRole('heading', { level: 1 }) });
+			await expect(header, date).toContainText(status);
+			await expect(page.locator('body'), date).not.toContainText(not);
+		}
+	});
+
+	test('the feed caption of the rewrite has a space on both sides of the middle dot: "Tue Dec 8 · +43 min" (rules out "Tue Dec 8· +43 min")', async ({ page }) => {
+		await openOn(page, '2026-12-10', '/coach');
+		await expect(group(page, 2).getByRole('link')).toContainText('Tue Dec 8 · +43 min');
 	});
 
 	test('What the coach reads opens one tap down and says it does not read loads, reps, scores or effort', async ({ page }) => {
@@ -157,6 +182,68 @@ test.describe('Today\'s coach row', () => {
 		await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 		await expect(todayRow(page)).toHaveCount(0);
 	});
+
+	test('on Fri 12-11, a hard day, the row comes after every block, the Why disclosure and the Hard effort key, in reading order and on screen (rules out the row left in the slot under the header, above the blocks)', async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await openOn(page, '2026-12-11', '/');
+		await expect(todayRow(page)).toHaveCount(1);
+		const why = disclosure(page, 'Why this session');
+		const key = shown(page.getByText('Hard effort', { exact: true }));
+		await expect(key).toHaveCount(1);
+		const blocks = shown(page.locator('main details > summary:first-of-type')).filter({ hasNotText: 'Why this session' });
+		expect(await blocks.count()).toBeGreaterThan(0);
+		const row = (await todayRow(page).boundingBox())!;
+		for (const before of [blocks.last(), why, key]) {
+			const box = (await before.boundingBox())!;
+			expect(row.y, 'the coach row sits below it').toBeGreaterThanOrEqual(box.y + box.height - 1);
+			// why: DOCUMENT_POSITION_FOLLOWING (4): the row follows it for a screen reader too, not only visually
+			expect(await before.evaluate((el, r) => el.compareDocumentPosition(r!) & 4, await todayRow(page).elementHandle())).toBe(4);
+		}
+	});
+
+	// why: every heading, disclosure, button and link on the page except the row, with its top edge, read until two reads 300 ms apart agree: the day's actions and the 7-day strip also load after hydration, and this compares settled layouts, not the moment each arrives
+	async function settledLayout(page: Page): Promise<string[]> {
+		const read = () =>
+			shown(page.locator('h1, details > summary:first-of-type, button, a'))
+				.filter({ hasNotText: /^Coach / })
+				.evaluateAll((els) => els.map((el) => `${el.textContent?.trim().slice(0, 30)}@${Math.round(el.getBoundingClientRect().y)}`));
+		let last: string[] = [];
+		await expect
+			.poll(
+				async () => {
+					const now = await read();
+					const same = JSON.stringify(now) === JSON.stringify(last);
+					last = now;
+					return same;
+				},
+				{ intervals: [300] }
+			)
+			.toBe(true);
+		return last;
+	}
+
+	for (const [date, kind] of [
+		['2026-12-10', 'a session day'],
+		['2026-12-11', 'a hard day'],
+		['2026-12-13', 'a rest day']
+	] as const) {
+		test(`on ${kind} (${date}) at 390 × 844, the header, every block and the day's actions sit exactly where they sit once the row is gone (rules out a row that pushes the session down when it arrives)`, async ({ page }) => {
+			await page.setViewportSize({ width: 390, height: 844 });
+			await openOn(page, date, '/');
+			await expect(todayRow(page)).toHaveCount(1);
+			const withRow = await settledLayout(page);
+			expect(withRow.length).toBeGreaterThan(3);
+
+			// why: opening Coach marks the update seen on this device, so the same day renders again without the row
+			await page.goto('/coach');
+			await expect(group(page, 2)).toBeVisible();
+			await page.goto('/');
+			await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+			const without = await settledLayout(page);
+			await expect(todayRow(page)).toHaveCount(0);
+			expect(without).toEqual(withRow);
+		});
+	}
 
 	test('the row shows for 7 days: still on Tue 12-15, gone on Wed 12-16 (rules out news that never expires on a new device)', async ({ page }) => {
 		await openOn(page, '2026-12-15', '/');
