@@ -6,7 +6,7 @@ import { LocationCalendar, calendarProblems, equipmentProblems, optionsFor } fro
 import { PlanWeek, restProblems, sessionRpeProblems, type PlanSession } from '#lib/domain/plan.ts';
 import { addDays, buildMessage, coachNames, liftsOf, timeTrials, outputSchema, plannedTests, stamp, weekMonday, type CoachDocs, type CoachRequest, type PlannedTest } from './head-coach/context.ts';
 import { implausibleLoads, weekDose } from './head-coach/dose.ts';
-import { runGateway, viaGateway } from './head-coach/gateway.ts';
+import { runGateway, viaGateway, type GatewayOptions } from './head-coach/gateway.ts';
 import { compactJson, weekFileName } from './plan-generate.ts';
 
 export const blockStart = '2026-11-30';
@@ -51,6 +51,7 @@ export interface ClaudeResult {
 	output: unknown;
 	costUsd: number;
 	seconds: number;
+	serviceTier?: string;
 }
 
 export type SystemPrompt = { file: string } | { text: string };
@@ -81,10 +82,10 @@ export function runClaude(message: string, system: SystemPrompt, schema: object,
 }
 
 // why: one entry point for every model; a provider/model id goes through the AI Gateway, a bare alias through the local claude CLI
-export async function runModel(message: string, system: SystemPrompt, schema: object, model: string): Promise<ClaudeResult> {
+export async function runModel(message: string, system: SystemPrompt, schema: object, model: string, options: GatewayOptions = {}): Promise<ClaudeResult> {
 	if (!viaGateway(model)) return runClaude(message, system, schema, model);
 	const text = 'file' in system ? readFileSync(system.file, 'utf8') : system.text;
-	return runGateway(message, text, schema, model);
+	return runGateway(message, text, schema, model, false, options);
 }
 
 export function readDocs(root: string, options: { brief?: string; extra?: string } = {}): CoachDocs {
@@ -115,9 +116,11 @@ export interface CoachRun {
 	costUsd: number;
 	seconds: number;
 	attempts: number;
+	serviceTier?: string;
 }
 
-export async function coach(request: CoachRequest, docs: CoachDocs, calendar: LocationCalendar, model: string, system = promptFile): Promise<CoachRun> {
+// why: options.serviceTier is chosen by the caller; evals leave it out so their costs stay comparable round to round
+export async function coach(request: CoachRequest, docs: CoachDocs, calendar: LocationCalendar, model: string, system = promptFile, options: GatewayOptions = {}): Promise<CoachRun> {
 	const schema = outputSchema(JSON.parse(readFileSync('schemas/plan-week.json', 'utf8')) as Record<string, unknown>);
 	let message = buildMessage(request, docs);
 	let costUsd = 0;
@@ -127,7 +130,7 @@ export async function coach(request: CoachRequest, docs: CoachDocs, calendar: Lo
 	for (let attempt = 1; attempt <= 2; attempt++) {
 		let result: ClaudeResult;
 		try {
-			result = await runModel(message, { file: system }, schema, model);
+			result = await runModel(message, { file: system }, schema, model, options);
 		} catch (error) {
 			const spent = error as { costUsd?: number; modelFault?: boolean; message?: string };
 			costUsd += spent.costUsd ?? 0;
@@ -141,7 +144,7 @@ export async function coach(request: CoachRequest, docs: CoachDocs, calendar: Lo
 		const raw = Array.isArray(sessions) ? sessions : [];
 		const parsed = PlanWeek.safeParse(stamp(evolution, raw));
 		const problems = parsed.success ? [...validationProblems(parsed.data, calendar), ...testProblems(request.tests ?? [], ahead(parsed.data)), ...liftProblems(request.keepLifts ?? [], ahead(parsed.data))] : [parsed.error.message];
-		if (parsed.success && problems.length === 0) return { sessions: parsed.data, costUsd, seconds, attempts: attempt };
+		if (parsed.success && problems.length === 0) return { sessions: parsed.data, costUsd, seconds, attempts: attempt, ...(result.serviceTier ? { serviceTier: result.serviceTier } : {}) };
 		message += `\n\nYour last answer failed validation:\n${problems.join('\n')}\nReturn the corrected week.`;
 	}
 	// why: a failed run still cost money; evals count it against the model that failed

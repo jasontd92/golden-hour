@@ -20,6 +20,8 @@ export interface DecisionRecord {
 	attempts?: number;
 	error?: string;
 	dose?: WeekDose;
+	serviceTier?: string;
+	recordDays?: number;
 	// why: names the file under head-coach/changes that keeps the week before and after, since the live week is overwritten by the next decision
 	change?: string;
 }

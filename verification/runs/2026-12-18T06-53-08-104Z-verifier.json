@@ -1,0 +1,10 @@
+{
+	"at": "2026-12-18T06:53:08.104Z",
+	"by": "verifier",
+	"result": "pass",
+	"caught": 0,
+	"tokens": 288521,
+	"minutes": 16,
+	"pr": 108,
+	"detail": "full mode: 17/20, no failed claims; gaps are judgment calls (record window, station grid, fallback breadth)"
+}
