@@ -63,13 +63,18 @@
 
 	<Disclosure>
 		{#snippet summary()}What the coach reads{/snippet}
+		<h3>Acts on</h3>
 		<ul class="reads">
 			<li><span class="slot"><Mark kind="off" label="Time off" /></span>Time off you set ahead</li>
 			<li><span class="slot"><Mark kind="away" pending label="Away, plan not yet updated" /></span>Days away the plan does not fit yet</li>
 			<li><span class="slot"><Mark kind="open" /></span>Main-lift days this week not logged</li>
+			<li><span class="slot"></span>Fridays: next week, if it is not written</li>
+		</ul>
+		<h3>Reads when it writes</h3>
+		<ul class="reads">
+			<li><span class="slot"></span>What you logged in the last three weeks: sets, loads, reps, effort, scores, runs and notes</li>
 			<li><span class="slot"></span>The block plan and the last three weeks it wrote</li>
 		</ul>
-		<p class="not">It does not read the loads, reps, scores or effort you log.</p>
 	</Disclosure>
 </main>
 
@@ -173,10 +178,10 @@
 		justify-content: center;
 	}
 
-	.not {
-		margin: var(--space-3) 0 0;
-		padding: 0 var(--space-2);
-		font-size: var(--type-secondary);
+	h3 {
+		margin: var(--space-3) var(--space-2) var(--space-2);
+		font-size: var(--type-caption);
+		font-weight: 400;
 		color: var(--text-muted);
 	}
 </style>

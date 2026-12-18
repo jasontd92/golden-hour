@@ -23,7 +23,7 @@ New UI composes what is here, and a new state, token or component variant is a c
 | **Session** (logging) | full-screen mode | the same mode in a centred phone column, for past days only | the guided log flow |
 | **Rules** | pushed, linked from every time-off state and from Plan | same | return rules |
 | **Sync** | pushed from the sync mark, or the quiet Sync link on Plan | same | token and pending count |
-| **Coach** | pushed from the quiet Coach link on Plan, or Today's coach row | same (the Coach link in the nav) | when the next week is written; each coach update, newest first, grouped by week; what the coach reads |
+| **Coach** | pushed from the quiet Coach link on Plan, or Today's coach row | same (the Coach link in the nav) | when the next week is written; each coach update, newest first, grouped by week; what makes the coach act and what it reads when it writes |
 | **Coach update** | pushed from Coach or Today's coach row | same | what the athlete's record raised, each changed day before and after with the coach's why one tap down, and the week's numbers before and after |
 
 Rules:
