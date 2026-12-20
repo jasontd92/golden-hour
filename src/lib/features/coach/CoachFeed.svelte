@@ -172,6 +172,7 @@
 	}
 
 	.slot {
+		flex: none;
 		width: 18px;
 		display: inline-flex;
 		justify-content: center;
