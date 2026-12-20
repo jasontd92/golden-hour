@@ -176,19 +176,27 @@ describe('claim 10: only a start between 00:00 and 05:00 where the athlete is ac
 		});
 	});
 	it('however late GitHub starts it, from on time to 12 hours, some start falls in every night of winter, summer and both clock changes (rules out the old single 13:00 UTC, or hours that miss the night in one season)', () => {
+		// why: building a date formatter is the cost here, so each instant is judged once, and a night tries the starts nearest its middle first; a night called missed has tried them all
+		const judged = new Map<number, string | undefined>();
+		const nightOf = (start: number) => {
+			if (!judged.has(start)) judged.set(start, isNight(denver, new Date(start)) ? localDate(denver, new Date(start)) : undefined);
+			return judged.get(start);
+		};
 		const missed: string[] = [];
+		let checked = 0;
 		for (const first of ['2026-12-18', '2027-07-01', '2027-03-12', '2027-11-05']) {
+			const onTime = [-1, 0, 1, 2, 3, 4, 5].flatMap((day) => asked.map((minute) => Date.parse(`${addDays(first, day)}T00:00:00Z`) + minute * 60_000));
 			for (let late = 0; late <= 12 * 60; late += 5) {
-				const nights = new Set<string>();
-				for (let day = -1; day <= 5; day++) {
-					for (const minute of asked) {
-						const start = new Date(Date.parse(`${addDays(first, day)}T00:00:00Z`) + (minute + late) * 60_000);
-						if (isNight(denver, start)) nights.add(localDate(denver, start));
-					}
+				const starts = onTime.map((at) => at + late * 60_000);
+				for (let day = 0; day < 5; day++) {
+					const date = addDays(first, day);
+					const middle = Date.parse(`${date}T09:00:00Z`);
+					checked++;
+					if (!starts.toSorted((a, b) => Math.abs(a - middle) - Math.abs(b - middle)).some((start) => nightOf(start) === date)) missed.push(`${date}, ${late} min late`);
 				}
-				for (let day = 0; day < 5; day++) if (!nights.has(addDays(first, day))) missed.push(`${addDays(first, day)}, ${late} min late`);
 			}
 		}
+		expect(checked, 'four seasons, 145 delays, five nights').toBe(4 * 145 * 5);
 		expect(missed.slice(0, 5)).toEqual([]);
 	});
 });

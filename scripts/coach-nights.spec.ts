@@ -89,22 +89,21 @@ describe('claim 5: a batch of days off told at once costs one night', () => {
 		expect(summary(a.nights('2026-12-17', '2026-12-31'))).toEqual([['2026-12-17', 'rewrite-days 3', 'rewrite-days 4'], ['2026-12-25', 'rewrite-week 5']]);
 	});
 
-	it('every batch of one to thirteen days inside weeks 3 and 4, told on every day of week 3, costs at most one night beside the regular write of week 5, and no day is named twice (rules out a day that slips to a later run, or is asked again once it has passed)', () => {
+	// why: one test for each day of week 3, 399 batches in all, so no test comes near the time limit on a slow runner
+	it.each([0, 1, 2, 3, 4, 5, 6].map((i) => ({ told: addDays('2026-12-14', i), left: 13 - i })))('every batch of one to $left days inside weeks 3 and 4, told on $told, costs at most one night beside the regular write of week 5, and no day is named twice (rules out a day that slips to a later run, or is asked again once it has passed)', ({ told, left }) => {
 		const wrong: string[] = [];
 		let batches = 0;
-		for (let told = '2026-12-14'; told <= '2026-12-20'; told = addDays(told, 1)) {
-			for (let from = told; from <= '2026-12-26'; from = addDays(from, 1)) {
-				for (let to = from; to <= '2026-12-26'; to = addDays(to, 1)) {
-					const a = new Athlete([3, 4]).trainedUntil(told);
-					a.records.push(off(from, to));
-					const asked = a.nights(told, '2026-12-27');
-					const named = asked.flatMap(({ decisions }) => [...missed(decisions), ...daysOff(decisions)]);
-					batches++;
-					if (asked.filter(({ decisions }) => decisions.some((d) => d.action === 'rewrite-days')).length > 1 || new Set(named).size !== named.length) wrong.push(`told ${told}, ${from} to ${to}: ${JSON.stringify(summary(asked))} naming ${named}`);
-				}
+		for (let from = told; from <= '2026-12-26'; from = addDays(from, 1)) {
+			for (let to = from; to <= '2026-12-26'; to = addDays(to, 1)) {
+				const a = new Athlete([3, 4]).trainedUntil(told);
+				a.records.push(off(from, to));
+				const asked = a.nights(told, '2026-12-27');
+				const named = asked.flatMap(({ decisions }) => [...missed(decisions), ...daysOff(decisions)]);
+				batches++;
+				if (asked.filter(({ decisions }) => decisions.some((d) => d.action === 'rewrite-days')).length > 1 || new Set(named).size !== named.length) wrong.push(`told ${told}, ${from} to ${to}: ${JSON.stringify(summary(asked))} naming ${named}`);
 			}
 		}
-		expect(batches).toBeGreaterThan(300);
+		expect(batches).toBe((left * (left + 1)) / 2);
 		expect(wrong.slice(0, 5)).toEqual([]);
 	});
 
@@ -246,26 +245,26 @@ const liftDays = (n: number) => blockPlan.get(n)!.filter((s) => liftsOn(s).lengt
 
 describe('a week\'s write names every day off in it, and a week off from Monday to Saturday is not written', () => {
 	const reasons: TimeOffReason[] = ['sick', 'hurt', 'travel', 'other_activity', 'unavailable'];
-	it.each([['as planned', undefined], ['with Wednesday a rest day', 2]])('weeks 2 to 13 %s, every set of days off from Monday to Saturday: the Friday write names exactly those days with their reasons, and nothing more is asked until the next Friday; with all six off there is no write, and the lifts of that week go with the next one (rules out naming only days with a session, a Monday that asks again, or a write for a week with no day to train)', (_, rest) => {
+	// why: one test for each week, so none comes near the time limit on a slow runner
+	const written = weekNumbers.slice(1).flatMap((n) => [{ n, shape: 'as planned', rest: undefined }, { n, shape: 'with Wednesday a rest day', rest: 2 }]);
+	it.each(written)('week $n $shape, every set of days off from Monday to Saturday: the Friday write names exactly those days with their reasons, and nothing more is asked until the next Friday; with all six off there is no write, and the lifts of that week go with the next one (rules out naming only days with a session, a Monday that asks again, or a write for a week with no day to train)', ({ n, rest }) => {
 		const wrong: string[] = [];
-		for (const n of weekNumbers.slice(1)) {
-			const days = [0, 1, 2, 3, 4, 5].map((i) => addDays(mondayOf(n), i));
-			for (let set = 0; set < 64; set++) {
-				const a = new Told(weekNumbers.filter((w) => w < n)).trainedUntil(mondayOf(n));
-				if (rest !== undefined) a.weeks.set(n, a.weeks.get(n)!.filter((s) => s.date !== days[rest]));
-				const chosen = days.flatMap((date, i) => ((set >> i) & 1 ? [{ date, reason: reasons[(i + n) % 5]! }] : []));
-				for (const { date, reason } of chosen) a.records.push(off(date, date, reason));
-				const lost = chosen.map((d) => d.date).filter((date) => liftDays(n).includes(date) && a.weeks.get(n)!.some((s) => s.date === date));
-				const asked = a.nights(addDays(mondayOf(n), -3), days[5]!);
-				const all = chosen.length === 6;
-				const nextFriday = n < 13 ? [[days[4], `rewrite-week ${n + 1}`]] : [];
-				const ok =
-					JSON.stringify(summary(asked)) === JSON.stringify([...(all ? [] : [[addDays(mondayOf(n), -3), `rewrite-week ${n}`]]), ...nextFriday]) &&
-					(all || JSON.stringify(signal(asked[0]!.decisions[0], 'timeOffAhead')?.days ?? []) === JSON.stringify(chosen)) &&
-					(all || chosen.every(({ date }) => asked[0]!.decisions[0]!.note?.includes(date))) &&
-					(n === 13 || JSON.stringify(missed(asked.at(-1)!.decisions)) === JSON.stringify(all ? lost : []));
-				if (!ok) wrong.push(`week ${n}, off ${chosen.map((d) => d.date.slice(5)).join(' ')}: ${JSON.stringify(summary(asked))} naming ${daysOff(asked[0]?.decisions ?? [])}, missed ${missed(asked.at(-1)?.decisions ?? [])}`);
-			}
+		const days = [0, 1, 2, 3, 4, 5].map((i) => addDays(mondayOf(n), i));
+		for (let set = 0; set < 64; set++) {
+			const a = new Told(weekNumbers.filter((w) => w < n)).trainedUntil(mondayOf(n));
+			if (rest !== undefined) a.weeks.set(n, a.weeks.get(n)!.filter((s) => s.date !== days[rest]));
+			const chosen = days.flatMap((date, i) => ((set >> i) & 1 ? [{ date, reason: reasons[(i + n) % 5]! }] : []));
+			for (const { date, reason } of chosen) a.records.push(off(date, date, reason));
+			const lost = chosen.map((d) => d.date).filter((date) => liftDays(n).includes(date) && a.weeks.get(n)!.some((s) => s.date === date));
+			const asked = a.nights(addDays(mondayOf(n), -3), days[5]!);
+			const all = chosen.length === 6;
+			const nextFriday = n < 13 ? [[days[4], `rewrite-week ${n + 1}`]] : [];
+			const ok =
+				JSON.stringify(summary(asked)) === JSON.stringify([...(all ? [] : [[addDays(mondayOf(n), -3), `rewrite-week ${n}`]]), ...nextFriday]) &&
+				(all || JSON.stringify(signal(asked[0]!.decisions[0], 'timeOffAhead')?.days ?? []) === JSON.stringify(chosen)) &&
+				(all || chosen.every(({ date }) => asked[0]!.decisions[0]!.note?.includes(date))) &&
+				(n === 13 || JSON.stringify(missed(asked.at(-1)!.decisions)) === JSON.stringify(all ? lost : []));
+			if (!ok) wrong.push(`week ${n}, off ${chosen.map((d) => d.date.slice(5)).join(' ')}: ${JSON.stringify(summary(asked))} naming ${daysOff(asked[0]?.decisions ?? [])}, missed ${missed(asked.at(-1)?.decisions ?? [])}`);
 		}
 		expect(wrong.slice(0, 5)).toEqual([]);
 	});
