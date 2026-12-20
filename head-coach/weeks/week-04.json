@@ -4,7 +4,7 @@
 		"date": "2026-12-21",
 		"week": 4,
 		"title": "Squat deload + easy bike",
-		"why": "Wendler's week-4 deload follows last week's 205×5. Easy bike adds aerobic work without another hard day before Wednesday's mile test.",
+		"why": "Wendler's week-4 deload follows 205×5. Easy bike adds aerobic work without another hard day before Wednesday's mile test.",
 		"rpe": 4,
 		"signedBy": [],
 		"location": "home",
@@ -49,7 +49,7 @@
 				"prescriptions": [
 					{ "kind": "fixedSets", "movement": "pull_up", "sets": 4, "reps": 6 }
 				],
-				"notes": "Dead hang to chin over bar; consistent, controlled reps.",
+				"notes": "Dead hang to chin over bar; controlled reps.",
 				"coach": "glassman"
 			},
 			{
@@ -90,7 +90,7 @@
 		"date": "2026-12-22",
 		"week": 4,
 		"title": "Press deload + easy run",
-		"why": "Wendler deloads the press after last week's full FSL work. FIRST's easy run builds running frequency without adding a hard effort before the mile test.",
+		"why": "Wendler deloads the press after last week's completed work. FIRST's easy run maintains frequency; Seiler's conversational intensity takes priority over FIRST's faster pacing before the mile test.",
 		"rpe": 4,
 		"signedBy": [],
 		"location": "home",
@@ -238,7 +238,7 @@
 		"date": "2026-12-24",
 		"week": 4,
 		"title": "Clean practice + upper body",
-		"why": "Glassman technique practice has a specific coordination target, addressing the feedback on Thursday's skill work. Bare's upper-body work adds useful volume without conditioning before deadlifts.",
+		"why": "Glassman technique practice has a specific coordination target, addressing the skill-work feedback. Bare's upper-body work adds volume without conditioning before deadlifts.",
 		"rpe": 6,
 		"signedBy": [],
 		"location": "home",
@@ -330,7 +330,7 @@
 		"date": "2026-12-25",
 		"week": 4,
 		"title": "Deadlift deload + couplet",
-		"why": "Wendler's 40/50/60% deload keeps the deadlift while reducing fatigue. Glassman's short bike-burpee couplet supplies a second hard conditioning day without repeating last week's hinge-heavy triplet.",
+		"why": "Wendler's 40/50/60% deload stays in place; the missed deadlift is not made up. Glassman's short bike-burpee couplet supplies a second hard conditioning day without another hinge-heavy triplet.",
 		"rpe": 7,
 		"signedBy": [],
 		"location": "home",
