@@ -42,11 +42,21 @@ const mainLifts = (session: PlanSession): MovementId[] => [
 const stateOf = (input: DecideInput) => {
 	const timeOff = input.records.filter(isTimeOffRecord);
 	const logged = input.records.filter((r) => isSessionRecord(r) || isSetRecord(r));
-	return (s: PlanSession) => dayState(s.date, s, dayLog(logged, s.date), timeOff, input.today);
+	const on = (date: string, session: PlanSession | undefined) => dayState(date, session, dayLog(logged, date), timeOff, input.today);
+	return { on, of: (s: PlanSession) => on(s.date, s) };
+};
+
+// why: a day with no session still counts, because the coach may move a lost lift or test onto it; once every day to Saturday is off or trained there is nothing to rewrite, and a coach asked anyway must invent a session for a day off
+const trainingDayLeft = (input: DecideInput, monday: string) => {
+	const state = stateOf(input);
+	return [0, 1, 2, 3, 4, 5]
+		.map((n) => addDays(monday, n))
+		.some((date) => date >= input.today && ['planned', 'rest'].includes(state.on(date, input.plan.find((s) => s.date === date)).kind));
 };
 
 const openAhead = (input: DecideInput, monday: string) => {
-	const state = stateOf(input);
+	if (!trainingDayLeft(input, monday)) return [];
+	const state = stateOf(input).of;
 	return input.plan.filter((s) => s.date >= input.today && s.date <= addDays(monday, 6) && ['planned', 'off'].includes(state(s).kind));
 };
 
@@ -56,7 +66,7 @@ export function signals(input: DecideInput): Signal[] {
 	if (week < 1 || week > planWeeks) return [];
 	const monday = addDays(blockStart, (week - 1) * 7);
 	const thisWeek = plan.filter((s) => s.date >= monday && s.date <= addDays(monday, 6));
-	const state = stateOf(input);
+	const state = stateOf(input).of;
 	const ahead = openAhead(input, monday);
 	const found: Signal[] = [];
 
