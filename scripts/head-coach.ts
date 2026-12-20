@@ -1,13 +1,14 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { LocationCalendar, calendarProblems, equipmentProblems, optionsFor } from '#lib/domain/locations.ts';
 import { PlanWeek, restProblems, sessionRpeProblems, type PlanSession } from '#lib/domain/plan.ts';
+import { servePlan } from '#lib/domain/serve-plan.ts';
 import { addDays, buildMessage, coachNames, liftsOf, timeTrials, outputSchema, plannedTests, stamp, weekMonday, type CoachDocs, type CoachRequest, type PlannedTest } from './head-coach/context.ts';
 import { implausibleLoads, weekDose } from './head-coach/dose.ts';
 import { runGateway, viaGateway, type GatewayOptions } from './head-coach/gateway.ts';
-import { compactJson, weekFileName } from './plan-generate.ts';
+import { compactJson, planDir, weekFileName } from './plan-generate.ts';
 
 export const blockStart = '2026-11-30';
 export const evolution = 5;
@@ -102,6 +103,21 @@ export function readWeek(file: string): PlanSession[] {
 	return PlanWeek.parse(JSON.parse(readFileSync(file, 'utf8')));
 }
 
+const weeksIn = (dir: string) => (existsSync(dir) ? readdirSync(dir).filter((name) => /^week-\d+\.json$/.test(name)).map((name) => readWeek(path.join(dir, name))) : []);
+
+// why: a revision keeps the days before its change whatever the model returns, so only the days from it on are the coach's answer
+const answered = (request: CoachRequest, sessions: PlanSession[]) => (request.mode === 'revise' && request.from ? sessions.filter((s) => s.date >= request.from!) : sessions);
+
+export const publishedWeek = (request: CoachRequest, sessions: PlanSession[]): PlanSession[] =>
+	request.mode === 'revise' ? mergeRevision(request.current, answered(request, sessions), request.from) : sessions;
+
+// why: judged as the app would serve it, among every other live week, so the model hears now what the app's build would refuse later
+export function publishProblems(request: CoachRequest, sessions: PlanSession[]): string[] {
+	const week = PlanWeek.safeParse(publishedWeek(request, sessions));
+	if (!week.success) return [week.error.message];
+	return servePlan(weeksIn(planDir), [...weeksIn(coachPlanDir).filter((w) => w[0]?.week !== request.week), week.data]).problems;
+}
+
 export function priorWeeks(dir: string, week: number, keep = 3): PlanSession[][] {
 	const weeks: PlanSession[][] = [];
 	for (let n = Math.max(1, week - keep); n < week; n++) {
@@ -125,8 +141,6 @@ export async function coach(request: CoachRequest, docs: CoachDocs, calendar: Lo
 	let message = buildMessage(request, docs);
 	let costUsd = 0;
 	let seconds = 0;
-	// why: a revision publishes only the days from its change on, so a test or lift moved onto a day already behind the athlete is lost and must not count as kept
-	const ahead = (sessions: PlanSession[]) => (request.mode === 'revise' && request.from ? sessions.filter((s) => s.date >= request.from!) : sessions);
 	for (let attempt = 1; attempt <= 2; attempt++) {
 		let result: ClaudeResult;
 		try {
@@ -143,7 +157,9 @@ export async function coach(request: CoachRequest, docs: CoachDocs, calendar: Lo
 		const sessions = (result.output as { sessions?: unknown }).sessions;
 		const raw = Array.isArray(sessions) ? sessions : [];
 		const parsed = PlanWeek.safeParse(stamp(evolution, raw));
-		const problems = parsed.success ? [...validationProblems(parsed.data, calendar), ...testProblems(request.tests ?? [], ahead(parsed.data)), ...liftProblems(request.keepLifts ?? [], ahead(parsed.data))] : [parsed.error.message];
+		// why: a test or lift moved onto a day already behind the athlete is lost and must not count as kept, and a fault on such a day is thrown away with it
+		const ahead = parsed.success ? answered(request, parsed.data) : [];
+		const problems = parsed.success ? [...new Set([...validationProblems(ahead, calendar), ...testProblems(request.tests ?? [], ahead), ...liftProblems(request.keepLifts ?? [], ahead), ...publishProblems(request, parsed.data)])] : [parsed.error.message];
 		if (parsed.success && problems.length === 0) return { sessions: parsed.data, costUsd, seconds, attempts: attempt, ...(result.serviceTier ? { serviceTier: result.serviceTier } : {}) };
 		message += `\n\nYour last answer failed validation:\n${problems.join('\n')}\nReturn the corrected week.`;
 	}
@@ -195,7 +211,7 @@ if (import.meta.main) {
 			: { ...base, mode, current: currentSessions, tests: plannedTests(currentSessions), note: values.note ?? '' };
 	const docs = readDocs('.', { ...(values.brief ? { brief: values.brief } : {}), ...(values.extra ? { extra: values.extra } : {}) });
 	const run = await coach(request, docs, calendar, values.model, values.system);
-	const sessions = request.mode === 'revise' ? mergeRevision(request.current, run.sessions) : run.sessions;
+	const sessions = publishedWeek(request, run.sessions);
 	mkdirSync(values.out, { recursive: true });
 	writeFileSync(file, `${compactJson(PlanWeek.parse(sessions))}\n`);
 	console.log(JSON.stringify({ file, costUsd: run.costUsd, seconds: run.seconds, attempts: run.attempts, dose: weekDose(sessions) }, null, 2));
