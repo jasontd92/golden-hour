@@ -216,6 +216,18 @@ describe('coachUpdates', () => {
 			expect(again('rewrite-days|w2|off:2026-12-11=sick')).toEqual(['2026-12-09', '2026-12-08']);
 		});
 
+		it('a later failed weekly write clears a rewrite only when it carries every day the rewrite asked about, for the same reason; a failed write is cleared by another try at the same week, not by a rewrite of the days it carried (rules out clearing on an unrelated write, on a day whose reason changed, or on what went beside the write)', () => {
+			const rewrite = failed({ fingerprint: 'rewrite-days|w2|missed:2026-12-08=sick|off:2026-12-11=sick' });
+			const write = (carried: string, week = 3) => failed({ action: 'rewrite-week', week, today: '2026-12-11', fingerprint: `rewrite-week|w${week}|${carried}next:${week}` });
+			const left = (...log: DecisionRecord[]) => shown(...log).map(([today]) => today);
+			expect(left(rewrite, write('missed:2026-12-08=sick,2026-12-11=sick|'))).toEqual(['2026-12-11']);
+			for (const carried of ['', 'missed:2026-12-08=sick|', 'missed:2026-12-08=sick,2026-12-11=hurt|', 'missed:2026-12-07=sick|']) expect(left(rewrite, write(carried)), carried).toEqual(['2026-12-11', '2026-12-08']);
+			const monday = failed({ week: 3, today: '2026-12-14', fingerprint: 'rewrite-days|w3|missed:2026-12-08=sick' });
+			expect(left(write('missed:2026-12-08=sick|'), monday)).toEqual(['2026-12-14', '2026-12-11']);
+			expect(left(write('missed:2026-12-08=sick|'), { ...write(''), today: '2026-12-12' })).toEqual(['2026-12-12']);
+			expect(left(write(''), { ...write('', 4), today: '2026-12-18' })).toEqual(['2026-12-18', '2026-12-11']);
+		});
+
 		it('it says it stopped only when everything it asked has failed twice, as the tick counts it (rules out a screen that says "stopped" while tomorrow\'s run will ask again, or the other way round)', () => {
 			const one = failed({ fingerprint: 'rewrite-days|w2|missed:2026-12-07=sick' });
 			const two = failed({ fingerprint: 'rewrite-days|w2|missed:2026-12-07=sick|off:2026-12-11=sick', today: '2026-12-09' });

@@ -3,12 +3,13 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
-import { signals, type Signal } from '#lib/domain/coach-decide.ts';
+import { changeNote, signals, type Signal } from '#lib/domain/coach-decide.ts';
 import { coachUpdates, type DecisionRecord, type WeekChange } from '#lib/domain/coach-updates.ts';
 import { PlanWeek } from '#lib/domain/plan.ts';
 import { priorWeeks } from '../../../../scripts/head-coach.ts';
 import { recordWindow, type RecordBlock, type RecordDay, type RecordSet } from '../../../../scripts/head-coach/record.ts';
 import CoachFeed from './CoachFeed.svelte';
+import CoachUpdate from './CoachUpdate.svelte';
 import SignalMarks from './SignalMarks.svelte';
 import { signalLines } from './signal-lines.ts';
 
@@ -189,6 +190,30 @@ describe('a missed lift in an update', () => {
 		const { body } = render(SignalMarks, { props: { signals: [{ kind: 'missedMainLift', days }] } });
 		expect([...body.matchAll(/data-mark="off"/g)]).toHaveLength(1);
 		expect(body).toMatch(/Tue, Fri/);
+	});
+});
+
+describe('where the athlete is, in an update', () => {
+	const mixed: Signal = { kind: 'awayUnplanned', dates: ['2026-12-17', '2026-12-18', '2026-12-19'], places: ['home', 'rec', 'home'] };
+	const shown = (signal: Signal) => {
+		const base = records.find((r) => r.outcome === 'applied')!;
+		const [update] = coachUpdates([{ ...base, change: undefined, signals: [signal] }], {});
+		return { feed: html({ updates: [update!] }), page: render(CoachUpdate, { props: { update: update!, blockStart: '2026-11-30', today: '2026-12-16' } }).body };
+	};
+	const marks = (body: string) => [...outsideDetails(body).matchAll(/<[^>]*data-mark="away"[^>]*>/g)].map((m) => /aria-label="([^"]*)"/.exec(m[0])?.[1]);
+
+	it('a trip cut short on one day and moved on another shows both, "Away" and "Home again", each with its own days, in the feed and on its page (rules out one away mark that stands for both)', () => {
+		const { feed, page } = shown(mixed);
+		expect(marks(feed)).toEqual(['Away: Fri', 'Home again: Thu, Sat']);
+		expect(marks(page)).toEqual(['Away', 'Home again']);
+		expect(text(page)).toMatch(/Fri\s+Away\s+Thu, Sat\s+Home again/);
+	});
+
+	it('a decision logged before places were kept reads as away, on the screen and in the note (rules out taking a missing place for home)', () => {
+		const old: Signal = { kind: 'awayUnplanned', dates: ['2026-12-08', '2026-12-09'] };
+		expect(marks(shown(old).feed)).toEqual(['Away: Tue, Wed']);
+		expect(text(shown(old).page)).not.toContain('Home again');
+		expect(changeNote([old])).toMatch(/^Away from home on 2026-12-08, 2026-12-09;[^\n]*$/);
 	});
 });
 

@@ -7,6 +7,7 @@ import { optionsFor, type LocationCalendar } from '#lib/domain/locations.ts';
 import type { AnyRecord } from '#lib/domain/log.ts';
 import { PlanWeek, type PlanSession } from '#lib/domain/plan.ts';
 import type { TimeOffReason } from '#lib/domain/time-off.ts';
+import { signalLines } from '#lib/features/coach/signal-lines.ts';
 import { handledFingerprints } from './coach-tick.ts';
 import { mergeRevision } from './head-coach.ts';
 
@@ -49,7 +50,7 @@ class Athlete {
 	}
 
 	// why: a judge that answers does the least a valid answer must: no session on a day off, every session where the athlete will be
-	private answer(d: Decision) {
+	protected answer(d: Decision) {
 		const current = this.weeks.get(d.week)!;
 		const from = d.action === 'rewrite-days' ? d.from : mondayOf(d.week);
 		const days = current.filter((s) => s.date >= from && !this.isOff(s.date)).map((s) => ({ ...s, location: optionsFor(this.calendar, s.date)[0]! }));
@@ -228,6 +229,131 @@ describe('claim 8: the Coach screen after those nights', () => {
 		expect(a.shown()).toEqual([['2026-12-19', 'rewrite-week', 4, 'failed', 'stopped']]);
 		a.night('2026-12-21');
 		expect(a.shown()).toEqual([['2026-12-21', 'rewrite-days', 4, 'applied', undefined]]);
+	});
+});
+
+// why: this judge knows only what the question names and where the athlete will be, and trains on every day it was not told is off, so a day off left out of the question gets a session and is asked about again
+class Told extends Athlete {
+	protected override answer(d: Decision) {
+		const current = this.weeks.get(d.week)!;
+		const from = d.action === 'rewrite-days' ? d.from : mondayOf(d.week);
+		const free = [0, 1, 2, 3, 4, 5].map((i) => addDays(mondayOf(d.week), i)).filter((date) => date >= from && !daysOff([d]).includes(date));
+		this.weeks.set(d.week, mergeRevision(current, free.map((date) => ({ ...(current.find((s) => s.date === date) ?? current[0]!), date, location: optionsFor(this.calendar, date)[0]! })), from));
+		this.written.add(d.week);
+	}
+}
+const liftDays = (n: number) => blockPlan.get(n)!.filter((s) => liftsOn(s).length > 0).map((s) => s.date);
+
+describe('a week\'s write names every day off in it, and a week off from Monday to Saturday is not written', () => {
+	const reasons: TimeOffReason[] = ['sick', 'hurt', 'travel', 'other_activity', 'unavailable'];
+	it.each([['as planned', undefined], ['with Wednesday a rest day', 2]])('weeks 2 to 13 %s, every set of days off from Monday to Saturday: the Friday write names exactly those days with their reasons, and nothing more is asked until the next Friday; with all six off there is no write, and the lifts of that week go with the next one (rules out naming only days with a session, a Monday that asks again, or a write for a week with no day to train)', (_, rest) => {
+		const wrong: string[] = [];
+		for (const n of weekNumbers.slice(1)) {
+			const days = [0, 1, 2, 3, 4, 5].map((i) => addDays(mondayOf(n), i));
+			for (let set = 0; set < 64; set++) {
+				const a = new Told(weekNumbers.filter((w) => w < n)).trainedUntil(mondayOf(n));
+				if (rest !== undefined) a.weeks.set(n, a.weeks.get(n)!.filter((s) => s.date !== days[rest]));
+				const chosen = days.flatMap((date, i) => ((set >> i) & 1 ? [{ date, reason: reasons[(i + n) % 5]! }] : []));
+				for (const { date, reason } of chosen) a.records.push(off(date, date, reason));
+				const lost = chosen.map((d) => d.date).filter((date) => liftDays(n).includes(date) && a.weeks.get(n)!.some((s) => s.date === date));
+				const asked = a.nights(addDays(mondayOf(n), -3), days[5]!);
+				const all = chosen.length === 6;
+				const nextFriday = n < 13 ? [[days[4], `rewrite-week ${n + 1}`]] : [];
+				const ok =
+					JSON.stringify(summary(asked)) === JSON.stringify([...(all ? [] : [[addDays(mondayOf(n), -3), `rewrite-week ${n}`]]), ...nextFriday]) &&
+					(all || JSON.stringify(signal(asked[0]!.decisions[0], 'timeOffAhead')?.days ?? []) === JSON.stringify(chosen)) &&
+					(all || chosen.every(({ date }) => asked[0]!.decisions[0]!.note?.includes(date))) &&
+					(n === 13 || JSON.stringify(missed(asked.at(-1)!.decisions)) === JSON.stringify(all ? lost : []));
+				if (!ok) wrong.push(`week ${n}, off ${chosen.map((d) => d.date.slice(5)).join(' ')}: ${JSON.stringify(summary(asked))} naming ${daysOff(asked[0]?.decisions ?? [])}, missed ${missed(asked.at(-1)?.decisions ?? [])}`);
+			}
+		}
+		expect(wrong.slice(0, 5)).toEqual([]);
+	});
+
+	it('off from Tuesday of week 3 through all of week 4, back early on each day of week 4: that night, and no earlier, every lift missed in both weeks goes to the judge, once; week 5 is written on Friday (rules out lifts lost with the week that was not written, or asked while nobody can train)', () => {
+		for (const back of ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26']) {
+			const a = new Told([3]).trainedUntil('2026-12-15');
+			a.records.push(off('2026-12-15', '2026-12-26'));
+			const away = a.nights('2026-12-15', addDays(back, -1));
+			a.records = [...a.records.slice(0, -1), off('2026-12-15', addDays(back, -1))];
+			const asked = a.nights(back, '2026-12-27');
+			const lost = [...liftDays(3), ...liftDays(4)].filter((date) => date >= '2026-12-15' && date < back);
+			const all = [...liftDays(3), ...liftDays(4)].filter((date) => date >= '2026-12-15');
+			// why: on Saturday the Friday write has already taken them
+			const onFriday = back === '2026-12-26';
+			expect(summary(away), back).toEqual(onFriday ? [['2026-12-25', 'rewrite-week 5']] : []);
+			expect(summary(asked), back).toEqual(onFriday ? [] : back === '2026-12-25' ? [[back, 'rewrite-days 4', 'rewrite-week 5']] : [[back, 'rewrite-days 4'], ['2026-12-25', 'rewrite-week 5']]);
+			expect(missed([...away, ...asked].flatMap((x) => x.decisions)), back).toEqual(onFriday ? all : lost);
+			if (!onFriday) expect(missed([asked[0]!.decisions[0]!]), back).toEqual(lost);
+		}
+	});
+
+	it('sick with no end date from Thursday of week 3: no night asks anything until the athlete is back on Tuesday of week 5, and then the lifts of weeks 4 and 5 are named, not week 3\'s; week 6 is written that Friday (rules out a weekly write for someone who has not said when they return)', () => {
+		const a = new Told([3]).trainedUntil('2026-12-17');
+		const sick = { kind: 'timeOff', from: '2026-12-17', reason: 'sick', ...stamp() } as AnyRecord;
+		a.records.push(sick);
+		expect(a.nights('2026-12-17', '2026-12-28')).toEqual([]);
+		a.records = [...a.records.filter((r) => r !== sick), off('2026-12-17', '2026-12-28', 'sick')];
+		const asked = a.nights('2026-12-29', '2027-01-02');
+		expect(summary(asked)).toEqual([['2026-12-29', 'rewrite-days 5'], ['2027-01-01', 'rewrite-week 6']]);
+		expect(missed(asked[0]!.decisions)).toEqual([...liftDays(4), '2026-12-28']);
+	});
+});
+
+describe('a trip cancelled or shortened: the judge and the Coach screen say home', () => {
+	const told = (d: Decision | undefined, opening: string) => (d?.note ?? '').split('\n').filter((line) => line.startsWith(opening)).flatMap((line) => line.match(/\d{4}-\d\d-\d\d/g) ?? []);
+	it('a stay planned for Thursday to Saturday, each day then kept, moved or back at home, in every mix: the days at home are told as home and drawn "Home again", the moved ones as away, both when there are both (rules out one sentence for the whole trip, or going by the first or last day)', () => {
+		const days = ['2026-12-17', '2026-12-18', '2026-12-19'];
+		const weekday = (date: string) => ['Thu', 'Fri', 'Sat'][days.indexOf(date)]!;
+		const now = ['globo', 'rec', undefined] as const;
+		for (const x of now) for (const y of now) for (const z of now) {
+			const a = new Athlete([3, 4]).trainedUntil('2026-12-15');
+			a.calendar = Object.fromEntries(days.map((date) => [date, 'globo']));
+			expect(told(a.night('2026-12-15')[0], 'Away from home')).toEqual(days);
+			const places = [x, y, z];
+			a.calendar = Object.fromEntries(days.flatMap((date, i) => (places[i] ? [[date, places[i]]] : [])));
+			const [d] = a.night('2026-12-16');
+			const home = days.filter((_, i) => places[i] === undefined);
+			const moved = days.filter((_, i) => places[i] === 'rec');
+			const name = places.map((p) => p ?? 'home').join();
+			expect(told(d, 'At home'), name).toEqual(home);
+			expect(told(d, 'Away from home'), name).toEqual(moved);
+			expect(signalLines(d?.signals ?? []).map((l) => [l.mark, l.label, l.days]), name).toEqual([...(moved.length > 0 ? [['away', 'Away', moved.map(weekday).join(', ')]] : []), ...(home.length > 0 ? [['away', 'Home again', home.map(weekday).join(', ')]] : [])]);
+		}
+	});
+});
+
+describe('a failed rewrite leaves the Coach screen when a week\'s write asks all of it again', () => {
+	// why: asked on Wednesday and failed; then the rest of week 3 is marked off, so from Friday what it asked goes with the write of week 4
+	const thenOffToSaturday = (wednesday: AnyRecord[]) => {
+		const a = new Athlete([3]).trainedUntil('2026-12-16', ['2026-12-15']);
+		a.records.push(off('2026-12-15'), ...wednesday);
+		expect(summary([{ today: '2026-12-16', decisions: a.night('2026-12-16', 'failed') }])).toEqual([['2026-12-16', 'rewrite-days 3']]);
+		a.records.push(off('2026-12-16', '2026-12-19'));
+		expect(a.nights('2026-12-17', '2026-12-17', 'failed')).toEqual([]);
+		return a;
+	};
+
+	it('the write of week 4 carries the lift and fails too: only the write is shown (rules out waiting for a success, or comparing a write by its week alone)', () => {
+		const a = thenOffToSaturday([]);
+		expect(missed(a.night('2026-12-18', 'failed'))).toEqual(['2026-12-15', '2026-12-18']);
+		expect(a.shown()).toEqual([['2026-12-18', 'rewrite-week', 4, 'failed', 'tomorrow']]);
+	});
+
+	it('the rewrite had also asked about a Wednesday with no lift, which the write does not carry: both are shown (rules out clearing on any overlap)', () => {
+		const a = thenOffToSaturday([off('2026-12-16')]);
+		a.night('2026-12-18', 'failed');
+		expect(a.shown()).toEqual([
+			['2026-12-18', 'rewrite-week', 4, 'failed', 'tomorrow'],
+			['2026-12-16', 'rewrite-days', 3, 'failed', 'tomorrow']
+		]);
+	});
+
+	it('the tries stay as they were: after one failed rewrite and two failed writes, the Tuesday lift has one try left and the Friday lift two (rules out counting what goes with a write as a try of its own, or clearing the count with the entry)', () => {
+		const a = thenOffToSaturday([]);
+		const asked = a.nights('2026-12-18', '2026-12-24', 'failed');
+		expect(summary(asked)).toEqual([['2026-12-18', 'rewrite-week 4'], ['2026-12-19', 'rewrite-week 4'], ['2026-12-21', 'rewrite-days 4'], ['2026-12-22', 'rewrite-days 4']]);
+		expect(asked.map((x) => missed(x.decisions))).toEqual([['2026-12-15', '2026-12-18'], ['2026-12-15', '2026-12-18'], ['2026-12-15', '2026-12-18'], ['2026-12-18']]);
 	});
 });
 
