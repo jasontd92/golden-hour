@@ -2,5 +2,10 @@
 	"at": "2026-12-16T14:49:26.091Z",
 	"what": "The head coach's week 2 lost 3 of its 4 tests (max-hspu, max-ring-dips, max-l-sit): the coach was never given test ids and nothing checked them",
 	"found_by": "claude",
-	"should_have_caught": "none"
+	"should_have_caught": "none",
+	"on": "coach-tick",
+	"closed": {
+		"at": "2026-12-16T15:07:21Z",
+		"fixed_by": "#104; head-coach-tests.spec.ts"
+	}
 }

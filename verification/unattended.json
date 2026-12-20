@@ -1,0 +1,49 @@
+{
+	"coach-tick": {
+		"does": "Once a day a model writes or rewrites the athlete's training week, and the result goes live in the app with nobody reading it first.",
+		"risk": "high",
+		"why": "The athlete trains from whatever it publishes, hours later, so a bad week costs a real session or an injury, and a broken one stops the app building. Until 2026-12-16 a person ran it locally and read the answer; now only checks stand between the model and the athlete.",
+		"reviewed": "2026-12-19",
+		"workflow": ".github/workflows/coach-tick.yml",
+		"triggers": [
+			"schedule 0 13 * * *",
+			"workflow_dispatch"
+		],
+		"writes": [
+			"contents",
+			"pull-requests"
+		],
+		"secrets": [
+			"AI_GATEWAY_API_KEY",
+			"SYNC_TOKEN"
+		],
+		"files": [
+			".github/workflows/ci.yml",
+			".github/workflows/coach-tick.yml",
+			"prompts/head-coach.md",
+			"schemas/plan-week.json",
+			"scripts/coach-publish.ts",
+			"scripts/coach-tick.ts",
+			"scripts/escapes.ts",
+			"scripts/head-coach.ts",
+			"scripts/head-coach/**",
+			"scripts/ledger.ts",
+			"scripts/locations-pull.ts",
+			"scripts/plan-generate.ts",
+			"scripts/unattended.ts",
+			"src/lib/domain/**",
+			"src/lib/server/plan.ts",
+			"verification/unattended.json"
+		],
+		"proofs": {
+			"closure": {
+				"file": "src/lib/server/coach-tick-kept-days.spec.ts",
+				"test": "every signed week, revised on every day, loads with the days behind the athlete word for word"
+			},
+			"satisfiable": {
+				"file": "src/lib/server/coach-tick-kept-days.spec.ts",
+				"test": "every rewrite-days keeps at least one day the coach may write on once the tick has dropped the days before from"
+			}
+		}
+	}
+}

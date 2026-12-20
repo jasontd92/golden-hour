@@ -7,7 +7,7 @@ import { changeId, type DecisionRecord, type WeekChange } from '#lib/domain/coac
 import type { AnyRecord } from '#lib/domain/log.ts';
 import { PlanWeek, type PlanSession } from '#lib/domain/plan.ts';
 import { planSessions } from '#lib/domain/schedule.ts';
-import { blockStart, calendarFile, coach, coachPlanDir, mergeRevision, priorWeeks, promptFile, readCalendar, readDocs, readWeek, weekDays } from './head-coach.ts';
+import { blockStart, calendarFile, coach, coachPlanDir, priorWeeks, promptFile, publishedWeek, readCalendar, readDocs, readWeek, weekDays } from './head-coach.ts';
 import { liftsAhead, plannedTests, weekMonday, type CoachRequest } from './head-coach/context.ts';
 import { weekDose } from './head-coach/dose.ts';
 import type { ServiceTier } from './head-coach/gateway.ts';
@@ -25,6 +25,15 @@ export type { DecisionRecord } from '#lib/domain/coach-updates.ts';
 
 // why: flex is half the standard price for the same answer; latency costs the tick nothing, and a refused flex call falls back to the standard tier
 export const tickServiceTier = (env: Record<string, string | undefined> = process.env): ServiceTier | undefined => (env.COACH_SERVICE_TIER === 'standard' ? undefined : 'flex');
+
+// why: the last lines of a failed check are pnpm's own ("ELIFECYCLE"); the lines that name the failure come earlier, and a log without them sends the next person to reproduce the run
+export function failureReason(output: string, limit = 1500): string {
+	const esc = String.fromCharCode(27);
+	const lines = output.replaceAll(new RegExp(`${esc}\\[[0-9;]*m`, 'g'), '').split('\n').map((line) => line.trim()).filter(Boolean);
+	const verdicts = lines.filter((line) => /^(FAIL|×|✖)/.test(line));
+	const named = [...new Set([...verdicts, ...lines.filter((line) => /\w*Error\b|\berror\b/.test(line))])];
+	return (named.length > 0 ? named.join('\n').slice(0, limit) : lines.join('\n').slice(-limit)).trim();
+}
 
 export interface TickContext {
 	plan: readonly PlanSession[];
@@ -98,9 +107,7 @@ export async function act(decision: Decision, today: string, model: string, veri
 	try {
 		const run = await coach(request, readDocs('.'), calendar, model, promptFile, context.serviceTier ? { serviceTier: context.serviceTier } : {});
 		const tier = run.serviceTier ? { serviceTier: run.serviceTier } : {};
-		// why: a revision never rewrites a day already behind the athlete, whatever the model returns
-		const sessions = decision.action === 'rewrite-days' ? mergeRevision(current, run.sessions.filter((s) => s.date >= decision.from), decision.from) : run.sessions;
-		const week = PlanWeek.parse(sessions);
+		const week = PlanWeek.parse(publishedWeek(request, run.sessions));
 		const file = path.join(coachPlanDir, weekFileName(decision.week));
 		const before = existsSync(file) ? readFileSync(file, 'utf8') : undefined;
 		mkdirSync(coachPlanDir, { recursive: true });
@@ -109,8 +116,9 @@ export async function act(decision: Decision, today: string, model: string, veri
 		const checked = verify ? spawnSync(verify, { shell: true, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }) : undefined;
 		const putBack = () => (before === undefined ? rmSync(file) : writeFileSync(file, before));
 		if (checked && checked.status !== 0) {
+			console.error(`${checked.stdout}${checked.stderr}`);
 			putBack();
-			return { ...logged, ...tier, outcome: 'failed', costUsd: run.costUsd, seconds: run.seconds, attempts: run.attempts, error: `checks failed: ${`${checked.stdout}${checked.stderr}`.slice(-500)}` };
+			return { ...logged, ...tier, outcome: 'failed', costUsd: run.costUsd, seconds: run.seconds, attempts: run.attempts, error: `checks failed: ${failureReason(`${checked.stdout}${checked.stderr}`)}` };
 		}
 		// why: a smoke run puts the week back, so it leaves no change for the app to show either
 		if (context.restore) {

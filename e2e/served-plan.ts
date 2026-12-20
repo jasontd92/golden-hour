@@ -1,19 +1,27 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { PlanWeek, planWeeks, type PlanSession } from '../src/lib/domain/plan.ts';
+import { globSync, readFileSync } from 'node:fs';
+import { PlanWeek, type PlanSession } from '../src/lib/domain/plan.ts';
+import { frozenDirs } from './frozen-plan.ts';
 
-// why: head-coach/weeks/week-NN.json replaces plan/week-NN.json over time, so specs find a kind of session in what the app serves, not a fixed date
-const file = (week: number) => {
-	const name = `week-${String(week).padStart(2, '0')}.json`;
-	return [`head-coach/weeks/${name}`, `plan/${name}`].find((f) => existsSync(f));
-};
+const weeksIn = (dir: string): PlanWeek[] =>
+	globSync(`${dir}week-*.json`)
+		.sort()
+		.map((file) => PlanWeek.parse(JSON.parse(readFileSync(file, 'utf8'))));
 
-export const servedPlan: PlanSession[] = Array.from({ length: planWeeks }, (_, i) => file(i + 1))
-	.filter((f): f is string => f !== undefined)
-	.flatMap((f) => PlanWeek.parse(JSON.parse(readFileSync(f, 'utf8'))));
+// why: a head-coach week replaces the plan/ week of the same number, as the app's loadPlan does
+export function weeksServed(planDir: string, coachDir: string): { coach: PlanWeek[]; plan: PlanWeek[] } {
+	const coach = weeksIn(`${coachDir}weeks/`);
+	const replaced = new Set(coach.map((week) => week[0]?.week));
+	return { coach, plan: weeksIn(planDir).filter((week) => !replaced.has(week[0]?.week)) };
+}
+
+const frozen = weeksServed(`.${frozenDirs['/plan/']}`, `.${frozenDirs['/head-coach/']}`);
+
+// why: the specs pick a kind of session, not a date, from the frozen copy their build serves; no live week can change the pick
+export const servedPlan: PlanSession[] = [...frozen.coach, ...frozen.plan].flat().toSorted((a, b) => a.date.localeCompare(b.date));
 
 export function servedSession(what: string, match: (session: PlanSession) => boolean): PlanSession {
 	const found = servedPlan.find(match);
-	if (!found) throw new Error(`no served session has ${what}; the head coach removed it, so re-point this spec`);
+	if (!found) throw new Error(`no served session has ${what}; re-point this spec, or update e2e/fixtures`);
 	return found;
 }
 

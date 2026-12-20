@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, globSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, globSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -429,6 +429,54 @@ describe('guard hook (stdin JSON, exit 2 blocks with the reason on stderr)', () 
 			expect(hook('gh pr merge --squash').status).toBe(0);
 			expect(ghArgs()).toBe('pr checks --json name,bucket');
 		});
+	});
+});
+
+// why: Claude Code blocks only on exit 2, so a guard that dies on an import it cannot resolve exits 1 and waves every command through; the other tests run it beside node_modules, where that can't be seen
+describe('the guard in a checkout with nothing installed', () => {
+	const dir = mkdtempSync(path.join(tmpdir(), 'guard-bare-'));
+	afterAll(() => rmSync(dir, { recursive: true, force: true }));
+	const bare = path.join(dir, 'checkout');
+	const bin = path.join(dir, 'bin');
+	for (const item of ['scripts', 'src/lib', 'package.json', 'verification/unattended.json']) cpSync(path.resolve(item), path.join(bare, item), { recursive: true });
+	execFileSync('mkdir', ['-p', bin]);
+	writeFileSync(path.join(bin, 'gh'), `#!/bin/sh\n[ "$2" = checks ] && cat "${dir}/checks" || echo README.md\n`);
+	chmodSync(path.join(bin, 'gh'), 0o755);
+	const git = (...args: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args], { cwd: bare, encoding: 'utf8' });
+	git('init', '-q');
+	git('add', '-A');
+	git('commit', '-q', '-m', 'init');
+	const settings = JSON.parse(readFileSync('.claude/settings.json', 'utf8')) as { hooks: { PreToolUse: { matcher: string; hooks: { command: string }[] }[] } };
+	const command = settings.hooks.PreToolUse.find(({ matcher }) => matcher === 'Bash')!.hooks[0]!.command;
+	// why: the command Claude Code itself runs, from settings.json
+	const hook = (typed: string) => {
+		const { ROLE: _role, NODE_PATH: _path, ...env } = process.env;
+		return spawnSync('sh', ['-c', command], { input: JSON.stringify({ cwd: bare, tool_input: { command: typed } }), encoding: 'utf8', env: { ...env, CLAUDE_PROJECT_DIR: bare, PATH: `${bin}:${process.env.PATH}` } });
+	};
+
+	it('control: a package really cannot be imported there (rules out the claims below passing because node found this repo\'s node_modules)', () => {
+		expect(spawnSync('node', ['--input-type=module', '-e', "await import('zod')"], { cwd: bare, encoding: 'utf8' }).stderr).toContain('ERR_MODULE_NOT_FOUND');
+	});
+
+	it('refuses a commit of a test with exit 2 and the reason, and allows one of source with exit 0 (rules out ledger.ts importing a package at load, which exits 1 for both)', () => {
+		writeFileSync(path.join(bare, 'scripts/new.spec.ts'), 'x\n');
+		const refused = hook('git add -A && git commit -m "fix: x"');
+		expect(refused.status, refused.stderr).toBe(2);
+		expect(refused.stderr).toContain('scripts/new.spec.ts');
+		expect(globSync(`${bare}/verification/runs/*-guard.json`), 'the block is recorded').toHaveLength(1);
+		git('clean', '-fdq');
+		writeFileSync(path.join(bare, 'scripts/new.ts'), 'x\n');
+		const allowed = hook('git add -A && git commit -m "fix: x"');
+		expect(allowed.status, allowed.stderr).toBe(0);
+		git('clean', '-fdq');
+	});
+
+	it('refuses a red merge with exit 2 and allows a green one (rules out a guard whose merge path alone needs a package)', () => {
+		for (const [pr, status] of [['35', 2], ['27', 0]] as const) {
+			writeFileSync(path.join(dir, 'checks'), JSON.stringify(fixture(`pr-checks-${pr}.json`)));
+			const result = hook(`gh pr merge ${pr} --squash`);
+			expect(result.status, result.stderr).toBe(status);
+		}
 	});
 });
 

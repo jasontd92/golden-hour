@@ -2,5 +2,10 @@
 	"at": "2026-12-18T06:24:50.813Z",
 	"what": "a mid-week revision of a committee-written week fails the tick's publish check: the days kept before the change carry rest in detail text, which plan/ allows and head-coach/weeks refuses",
 	"found_by": "smoke-run",
-	"should_have_caught": "evals"
+	"should_have_caught": "evals",
+	"on": "coach-tick",
+	"closed": {
+		"at": "2026-12-20T01:42:54Z",
+		"fixed_by": "#109; coach-tick-kept-days.spec.ts, closure"
+	}
 }

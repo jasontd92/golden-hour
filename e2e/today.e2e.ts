@@ -203,7 +203,7 @@ test("today's date picks the session, and a day without one is rest", async ({ p
 	}
 });
 
-const rules = (JSON.parse(readFileSync('plan/rules.json', 'utf8')) as { sections: { title: string; lines: string[] }[] }).sections;
+const rules = (JSON.parse(readFileSync('e2e/fixtures/plan/rules.json', 'utf8')) as { sections: { title: string; lines: string[] }[] }).sections;
 const oldReturnParagraph = 'Days off 1-2: the next planned hard day; 3-6: back day 2; 7-13: day 4; 14 or more: day 8.';
 const everyReturn = ['Start here', 'Runs: every reason', 'Hard days', 'Lifting', 'Metcons and skills', 'Tests'];
 const returnTitles = (extra: string[]) => rules.map((s) => s.title).filter((title) => everyReturn.includes(title) || extra.includes(title));
@@ -212,7 +212,7 @@ const returnTitles = (extra: string[]) => rules.map((s) => s.title).filter((titl
 test('no session shows the always-on pain line or a "Read this first" link, and the Rules page has the pain rules (rules out the line kept on some days, the old link left in, or pain rules lost entirely)', async ({ page }) => {
 	test.slow();
 	const dates = Array.from({ length: 13 }, (_, i) => i + 1).flatMap((week) =>
-		(JSON.parse(readFileSync(`plan/week-${String(week).padStart(2, '0')}.json`, 'utf8')) as { date: string }[]).map((s) => s.date)
+		(JSON.parse(readFileSync(`e2e/fixtures/plan/week-${String(week).padStart(2, '0')}.json`, 'utf8')) as { date: string }[]).map((s) => s.date)
 	);
 	expect(dates.length).toBeGreaterThan(70);
 	const painRules = rules.flatMap((s) => s.lines).filter((line) => /\bpain\b/i.test(line));

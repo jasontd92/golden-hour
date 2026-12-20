@@ -55,8 +55,8 @@ describe('changesRendering (the full suite still runs)', () => {
 		expect(changesRendering(['scripts/canary.ts', '.github/workflows/ci.yml', 'src/routes/api/sync/+server.ts', 'src/lib/server/sync.ts', 'src/env.ts', 'src/lib/domain/plan.spec.ts', 'src/lib/domain/plan.test.ts'])).toBe(false);
 	});
 
-	it('runs e2e when a page, feature, shared UI, data, plan or e2e file changed', () => {
-		for (const file of ['src/routes/+page.svelte', 'src/lib/features/log/steps.ts', 'src/lib/ui/tokens.css', 'data/curated/results.json', 'data/normalized/benchmarks.json', 'static/manifest.webmanifest', 'plan/week-01.json', 'e2e/test.ts', 'playwright.config.ts']) {
+	it('runs e2e when a page, feature, shared UI, data, plan, coach week or e2e file changed', () => {
+		for (const file of ['src/routes/+page.svelte', 'src/lib/features/log/steps.ts', 'src/lib/ui/tokens.css', 'data/curated/results.json', 'data/normalized/benchmarks.json', 'static/manifest.webmanifest', 'plan/week-01.json', 'head-coach/weeks/week-04.json', 'e2e/test.ts', 'playwright.config.ts']) {
 			expect(changesRendering([file]), file).toBe(true);
 		}
 	});

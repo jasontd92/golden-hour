@@ -18,7 +18,7 @@
 		"check": "pnpm typecheck && pnpm lint && pnpm policy && pnpm test:unit",
 		"typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && tsc -p src/service-worker",
 		"lint": "eslint . --max-warnings 0",
-		"policy": "node scripts/check-md.ts && node scripts/check-features.ts && node scripts/check-tokens.ts && node scripts/plan-check.ts && node scripts/coach.ts check && node scripts/coach.ts lint > /dev/null && node scripts/bench/leak-check.ts",
+		"policy": "node scripts/check-md.ts && node scripts/check-features.ts && node scripts/check-tokens.ts && node scripts/unattended.ts && node scripts/plan-check.ts && node scripts/coach.ts check && node scripts/coach.ts lint > /dev/null && node scripts/bench/leak-check.ts",
 		"test:unit": "vitest --run",
 		"test:e2e": "playwright test",
 		"e2e:local": "node scripts/ledger.ts run e2e-local -- node scripts/e2e-local.ts",

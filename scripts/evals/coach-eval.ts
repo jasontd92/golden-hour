@@ -3,7 +3,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import type { PlanSession } from '#lib/domain/plan.ts';
-import { coach, mergeRevision, readDocs } from '../head-coach.ts';
+import { coach, mergeRevision, publishProblems, readDocs } from '../head-coach.ts';
 import { loadEnv } from '../locations-pull.ts';
 import { checkWeek, type CheckResult } from './coach-checks.ts';
 import { scenarios, type Scenario } from './coach-scenarios.ts';
@@ -39,7 +39,12 @@ export function grade(scenario: Scenario, output: PlanSession[]): CheckResult[] 
 	const from = scenario.expect.from;
 	const returned = scenario.expect.job === 'rewrite-days' && from ? output.filter((s) => s.date >= from) : output;
 	const merged = scenario.expect.job === 'rewrite-days' ? mergeRevision(scenario.original, returned, from) : returned;
-	return checkWeek(scenario.expect, returned, merged, scenario.original);
+	const refused = publishProblems(scenario.request, output);
+	return [
+		...checkWeek(scenario.expect, returned, merged, scenario.original),
+		// why: a week the app refuses is worth nothing however good its training is, and 152 revisions were once graded without anyone loading one
+		{ id: 'app-serves-it', tier: 'invariant', source: 'servePlan, as the app builds', pass: refused.length === 0, ...(refused.length > 0 ? { detail: refused.join('; ').slice(0, 300) } : {}) }
+	];
 }
 
 async function runOne(scenario: Scenario, model: string, sample: number): Promise<EvalResult> {

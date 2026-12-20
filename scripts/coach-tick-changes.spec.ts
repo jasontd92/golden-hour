@@ -7,7 +7,7 @@ import type { DecisionRecord, WeekChange } from '#lib/domain/coach-updates.ts';
 import { LocationCalendar } from '#lib/domain/locations.ts';
 import type { AnyRecord } from '#lib/domain/log.ts';
 import { PlanWeek, type PlanSession } from '#lib/domain/plan.ts';
-import type { TickContext } from './coach-tick.ts';
+import { failureReason, type TickContext } from './coach-tick.ts';
 import { coach } from './head-coach.ts';
 import { recordWindow } from './head-coach/record.ts';
 
@@ -132,6 +132,38 @@ describe('claim (1): every applied decision keeps the week before and after', ()
 		expect(record.change).toBeUndefined();
 		expect(changeFiles()).toEqual([]);
 		expect(existsSync('head-coach/weeks/week-02.json')).toBe(false);
+	});
+});
+
+describe('claim (3): the log entry of a failed check names what failed', () => {
+	// why: cut from what `pnpm check` really printed on 2026-12-19 for a coach week the app refuses to load, colours included; the passing lines around the failures are repeated to its real length
+	const captured = readFileSync(path.join(repo, 'scripts/fixtures/oracle/failed-check.txt'), 'utf8');
+	const passing = captured.split('\n').filter((line) => line.includes('✓')).join('\n');
+	const padding = `${passing}\n`.repeat(Math.ceil(100_000 / passing.length));
+	const firstFailure = 'by default, every file in head-coach/weeks is served in place of its generated week';
+
+	it('the fixture is what it should be: it ends in pnpm\'s own lines, which name nothing (rules out a fixture any tail would pass)', () => {
+		expect(captured.trimEnd().slice(-200)).toContain('ELIFECYCLE');
+		expect(captured.slice(-500)).not.toContain(firstFailure);
+	});
+
+	it('act logs the failing test of a check that printed 200,000 characters, with no colour codes and not pnpm\'s closing lines, in a line short enough to read (rules out the last 500 characters, which named nothing on 2026-12-19, or the first error-like line, which a passing test may print)', async () => {
+		writeFileSync('output.txt', `Error: printed by a test that passes\n`.repeat(60) + padding + captured + padding + '[ELIFECYCLE] Command failed with exit code 1.\n');
+		model.answers = [{ sessions: coachWeek2 }];
+		const record = await act(writeWeek, '2026-12-11', 'fake', 'cat output.txt >&2; exit 1');
+		expect(record.outcome).toBe('failed');
+		expect(record.error).toContain(firstFailure);
+		expect(record.error).not.toContain('ELIFECYCLE');
+		expect(record.error).not.toContain(String.fromCharCode(27));
+		expect(record.error!.length).toBeLessThan(2_000);
+	});
+
+	it.each([
+		['typecheck', "/repo/src/lib/a.ts:1:14\nError: Type 'string' is not assignable to type 'number'. \n\n====================================\nsvelte-check found 1 error and 0 warnings in 1 file\n", "Type 'string' is not assignable to type 'number'"],
+		['lint', "/repo/src/lib/a.ts\n  1:7  error  'unused' is assigned a value but never used  @typescript-eslint/no-unused-vars\n\n✖ 1 problem (1 error, 0 warnings)\n", "'unused' is assigned a value but never used"],
+		['policy', '.github/workflows/canary.yml: runs unattended (schedule 23 */6 * * *, status) and can write (contents)\n', 'canary.yml: runs unattended']
+	])('a real %s failure, which comes before any test runs, is named too (rules out reading only a test runner\'s output)', (_, output, named) => {
+		expect(failureReason(`${'check-md: ok\n'.repeat(5_000)}${output}[ELIFECYCLE] Command failed with exit code 1.\n[ELIFECYCLE] Command failed with exit code 1.\n`)).toContain(named);
 	});
 });
 
