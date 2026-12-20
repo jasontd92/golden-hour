@@ -86,6 +86,12 @@ export function itemsOf(print: string): string[] {
 	return ids.length > 0 ? ids : [print];
 }
 
+// why: a later try that raised all of an earlier one stands in for it, even when it went out with a week's write
+export const raises = (later: string, earlier: string): boolean => {
+	const all = new Set([...later.split('|').flatMap(keyOf).map((item) => `${item.id}=${item.value}`), ...itemsOf(later)]);
+	return itemsOf(earlier).every((item) => all.has(item));
+};
+
 export interface Asked {
 	fingerprint: string;
 	outcome: 'applied' | 'failed';
@@ -156,8 +162,14 @@ export function changeNote(found: readonly Signal[]): string {
 	return found
 		.flatMap((s) => {
 			switch (s.kind) {
-				case 'awayUnplanned':
-					return [`Away from home on ${s.dates.join(', ')}; the plan does not fit where the athlete will be.`];
+				case 'awayUnplanned': {
+					const home = s.dates.filter((_, i) => s.places?.[i] === 'home');
+					const away = s.dates.filter((_, i) => s.places?.[i] !== 'home');
+					return [
+						...(away.length > 0 ? [`Away from home on ${away.join(', ')}; the plan does not fit where the athlete will be.`] : []),
+						...(home.length > 0 ? [`At home on ${home.join(', ')}, where the plan still has the athlete away.`] : [])
+					];
+				}
 				case 'timeOffAhead':
 					return [`Time off: ${s.days.map((d) => `${d.date} (${reasonWords[d.reason]})`).join(', ')}. No session on those days.`];
 				case 'missedMainLift':
@@ -217,9 +229,18 @@ export function decide(input: DecideInput): Decision[] {
 
 	// why: the weekly floor; from Friday the coach writes next week, so the athlete sees it before Monday
 	const next: Signal = { kind: 'nextWeekUnwritten', week: week + 1 };
-	if (today >= addDays(monday, 4) && week < planWeeks && !nextWritten && news(next)) {
-		// why: the week being written answers the days off already set in it too, or Monday would ask about them again
-		const carried = daysSignals(input, openAhead(input, addDays(monday, 7)), false, missed);
+	const nextMonday = addDays(monday, 7);
+	// why: a week that is off from Monday to Saturday has nothing to write; the block plan stands until the athlete is back
+	if (today >= addDays(monday, 4) && week < planWeeks && !nextWritten && news(next) && trainingDayLeft(input, nextMonday, nextMonday)) {
+		const state = stateOf(input);
+		const off = [0, 1, 2, 3, 4, 5]
+			.map((n) => addDays(nextMonday, n))
+			.flatMap((date) => {
+				const day = state.on(date, input.plan.find((s) => s.date === date));
+				return day.kind === 'off' ? [{ date, reason: day.timeOff.reason }] : [];
+			});
+		// why: the week being written answers every day off already set in it, a planned rest day included, or a session could land on one and Monday would ask again
+		const carried: Signal[] = [...(off.length > 0 ? [{ kind: 'timeOffAhead' as const, days: off }] : []), ...(missed.length > 0 ? [{ kind: 'missedMainLift' as const, days: missed }] : [])];
 		const found = [next, ...carried];
 		decisions.push({ action: 'rewrite-week', week: week + 1, signals: found, ...(carried.length > 0 ? { note: changeNote(carried) } : {}), fingerprint: fingerprint('rewrite-week', week + 1, found) });
 	}

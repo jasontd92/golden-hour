@@ -1,5 +1,5 @@
 import { addDays, weekdayShort } from './calendar.ts';
-import { itemsOf, planWeeks, spentItems, weekOf, type Decision, type Signal } from './coach-decide.ts';
+import { itemsOf, planWeeks, raises, spentItems, weekOf, type Decision, type Signal } from './coach-decide.ts';
 import { weekDose, type WeekDose } from './dose.ts';
 import type { PlanSession } from './plan.ts';
 
@@ -134,10 +134,7 @@ export function coachUpdates(records: readonly DecisionRecord[], changes: Readon
 		const seen = ids.get(base) ?? 0;
 		ids.set(base, seen + 1);
 		const id = seen === 0 ? base : `${base}-${seen + 1}`;
-		const later = records.slice(i + 1).some((next) => {
-			const items = new Set(itemsOf(next.fingerprint));
-			return itemsOf(r.fingerprint).every((item) => items.has(item)) || (next.outcome === 'applied' && next.today > r.today && next.week >= r.week);
-		});
+		const later = records.slice(i + 1).some((next) => raises(next.fingerprint, r.fingerprint) || (next.outcome === 'applied' && next.today > r.today && next.week >= r.week));
 		if (r.outcome === 'failed' && later) return [];
 		const spent = spentItems(records.slice(0, i + 1));
 		const change = r.change ? changes[r.change] : undefined;
