@@ -41,8 +41,8 @@
 				"test": "every signed week, revised on every day, loads with the days behind the athlete word for word"
 			},
 			"satisfiable": {
-				"file": "src/lib/server/coach-tick-kept-days.spec.ts",
-				"test": "every rewrite-days keeps at least one day the coach may write on once the tick has dropped the days before from"
+				"file": "scripts/coach-tick-answerable.spec.ts",
+				"test": "every question the tick can raise over trips and days off, in any week, has an answer its validators accept the first time"
 			}
 		}
 	}
