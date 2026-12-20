@@ -23,10 +23,16 @@ export function signalLines(signals: readonly Signal[]): SignalLine[] {
 				const reasons = [...new Set(s.days.map((d) => d.reason))];
 				return reasons.map((reason) => ({ mark: 'off', reason, label: timeOffLabels[reason], days: days(s.days.filter((d) => d.reason === reason).map((d) => d.date)) }));
 			}
-			case 'awayUnplanned':
-				return [{ mark: 'away', label: 'Away', days: days(s.dates) }];
+			case 'awayUnplanned': {
+				const home = s.dates.filter((_, i) => s.places?.[i] === 'home');
+				const away = s.dates.filter((_, i) => s.places?.[i] !== 'home');
+				return [
+					...(away.length > 0 ? [{ mark: 'away' as const, label: 'Away', days: days(away) }] : []),
+					...(home.length > 0 ? [{ mark: 'away' as const, label: 'Home again', days: days(home) }] : [])
+				];
+			}
 			case 'missedMainLift':
-				return s.days.map((d) => ({ mark: 'open', label: 'Not logged', days: weekdayShort(d.date), detail: capitalized(d.lifts.map((l) => movementLabels[l][0]).join(', ')) }));
+				return s.days.map((d) => ({ ...(d.reason ? { mark: 'off', reason: d.reason, label: timeOffLabels[d.reason] } : { mark: 'open', label: 'Not logged' }), days: weekdayShort(d.date), detail: capitalized(d.lifts.map((l) => movementLabels[l][0]).join(', ')) }));
 			case 'nextWeekUnwritten':
 				return [];
 		}

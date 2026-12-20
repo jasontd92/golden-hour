@@ -1,0 +1,9 @@
+{
+	"at": "2026-12-20T16:40:35.424Z",
+	"by": "verifier",
+	"result": "pass",
+	"caught": 5,
+	"tokens": 480021,
+	"minutes": 27,
+	"detail": "coach trigger rework: tries counted per date only, a lift asked twice, a note that promised too much, a schedule that would not run overnight, stale words"
+}

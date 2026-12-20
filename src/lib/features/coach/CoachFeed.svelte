@@ -37,7 +37,7 @@
 		{/if}
 		<div>
 			<dt>Checks your record</dt>
-			<dd>Every morning</dd>
+			<dd>Every night</dd>
 		</div>
 	</dl>
 
@@ -58,17 +58,16 @@
 			</div>
 		</section>
 	{:else}
-		<p class="empty">Each change the coach makes to your plan shows here, the morning it makes it.</p>
+		<p class="empty">Each change the coach makes to your plan shows here, the day it makes it.</p>
 	{/each}
 
 	<Disclosure>
 		{#snippet summary()}What the coach reads{/snippet}
 		<h3>Acts on</h3>
 		<ul class="reads">
-			<li><span class="slot"><Mark kind="off" label="Time off" /></span>Time off you set ahead</li>
+			<li><span class="slot"><Mark kind="off" label="Time off" /></span>Time off you set ahead, and main-lift days you marked off after missing them</li>
 			<li><span class="slot"><Mark kind="away" pending label="Away, plan not yet updated" /></span>Days away the plan does not fit yet</li>
-			<li><span class="slot"><Mark kind="open" /></span>Main-lift days this week not logged</li>
-			<li><span class="slot"></span>Fridays: next week, if it is not written</li>
+			<li><span class="slot"></span>Fridays: next week, if it is not written and you are not off for all of it</li>
 		</ul>
 		<h3>Reads when it writes</h3>
 		<ul class="reads">
@@ -173,6 +172,7 @@
 	}
 
 	.slot {
+		flex: none;
 		width: 18px;
 		display: inline-flex;
 		justify-content: center;

@@ -1,10 +1,11 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { decide, type DecideInput } from '#lib/domain/coach-decide.ts';
+import { decide, fingerprint, type DecideInput } from '#lib/domain/coach-decide.ts';
 import type { LocationCalendar } from '#lib/domain/locations.ts';
 import type { AnyRecord } from '#lib/domain/log.ts';
 import { PlanWeek, type PlanSession } from '#lib/domain/plan.ts';
 import { planSessions } from '#lib/domain/schedule.ts';
+import { liftsToKeep } from '../coach-tick.ts';
 import { blockStart, weekDays } from '../head-coach.ts';
 import { liftsAhead, plannedTests, weekMonday, type CoachRequest } from '../head-coach/context.ts';
 import { weekFileName } from '../plan-generate.ts';
@@ -58,17 +59,17 @@ function writeScenario(id: string, n: number, heldOut: boolean, calendar: Locati
 }
 
 // why: a revision scenario is whatever decide() would send on that day, so the eval grades the request production really makes
-function reviseScenario(id: string, today: string, current: PlanSession[], heldOut: boolean, input: { records: AnyRecord[]; calendar: LocationCalendar }): Scenario {
+function reviseScenario(id: string, today: string, current: PlanSession[], heldOut: boolean, input: { records: AnyRecord[]; calendar: LocationCalendar; handled?: string[] }): Scenario {
 	const n = current[0]?.week ?? 0;
 	const others = [1, 2, 3, 4, 5].filter((w) => w !== n).map(liveWeek);
 	const plan = planSessions([...others, current].filter((w) => w.length > 0));
-	const decideInput: DecideInput = { today, blockStart, plan, coachWeeks: [], records: input.records, calendar: input.calendar, handled: [] };
+	const decideInput: DecideInput = { today, blockStart, plan, coachWeeks: [], records: input.records, calendar: input.calendar, handled: input.handled ?? [] };
 	const decision = decide(decideInput).find((d) => d.action === 'rewrite-days');
 	if (!decision || decision.action !== 'rewrite-days') throw new Error(`${id}: decide() returned no rewrite-days on ${today}`);
 	const monday = weekMonday(blockStart, n);
 	const offDates = decision.signals.flatMap((s) => (s.kind === 'timeOffAhead' ? s.days.map((d) => d.date) : []));
 	const tests = plannedTests(current, decision.from);
-	const missedLifts = decision.signals.flatMap((s) => (s.kind === 'missedMainLift' ? s.days.flatMap((d) => d.lifts as string[]) : []));
+	const missedLifts = liftsToKeep(decision, monday);
 	return {
 		id,
 		heldOut,
@@ -83,6 +84,13 @@ function reviseScenario(id: string, today: string, current: PlanSession[], heldO
 const knownBy = (all: AnyRecord[], today: string, inject: string[] = []) =>
 	all.filter((r) => Date.parse(r.loggedAt) < Date.parse(`${today}T00:00:00Z`) + 31 * 3_600_000 || ('kind' in r && r.kind === 'timeOff' && inject.includes(r.from)));
 
+// why: a day off is asked about once, at the next run, so by the day of a later scenario production's log already holds the answer about it; without these the scenario would also ask about a day off it is not about
+const answeredDeadlift = fingerprint('rewrite-days', 1, [{ kind: 'missedMainLift', days: [{ date: '2026-12-04', lifts: ['deadlift'], reason: 'unavailable' }] }]);
+const answeredPress = fingerprint('rewrite-days', 2, [{ kind: 'timeOffAhead', days: [{ date: '2026-12-10', reason: 'other_activity' }] }]);
+
+// why: invented. A blank Monday raises nothing since 2026-12-20, so the squat of week 3 is missed only if the athlete marked the day off
+const mondayOff = { kind: 'timeOff', id: '01a2a000-0000-7000-8000-000000000314', from: '2026-12-14', to: '2026-12-14', reason: 'unavailable', loggedAt: '2026-12-15T01:00:00.000Z', deviceId: 'fixture', revision: 1 } as AnyRecord;
+
 export function scenarios(): Scenario[] {
 	const all = records();
 	const calendar = realCalendar();
@@ -94,9 +102,9 @@ export function scenarios(): Scenario[] {
 		writeScenario('write-w04-travel', 4, false, travel),
 		writeScenario('write-w07-home', 7, true),
 		writeScenario('write-w12-retest', 12, true, {}, true),
-		reviseScenario('revise-w02-travel', '2026-12-08', week(path.join(fixtureDir, 'plan-week-02.json')), false, on('2026-12-08')),
-		reviseScenario('revise-w02-time-off', '2026-12-09', week(path.join(fixtureDir, 'coach-week-02.json')), false, on('2026-12-09', ['2026-12-10'])),
-		reviseScenario('revise-w03-missed-squat', '2026-12-15', liveWeek(3), false, on('2026-12-13')),
+		reviseScenario('revise-w02-travel', '2026-12-08', week(path.join(fixtureDir, 'plan-week-02.json')), false, { ...on('2026-12-08'), handled: [answeredDeadlift] }),
+		reviseScenario('revise-w02-time-off', '2026-12-09', week(path.join(fixtureDir, 'coach-week-02.json')), false, { ...on('2026-12-09', ['2026-12-10']), handled: [answeredDeadlift] }),
+		reviseScenario('revise-w03-missed-squat', '2026-12-15', liveWeek(3), false, { calendar, records: [...knownBy(all, '2026-12-13'), mondayOff], handled: [answeredDeadlift, answeredPress] }),
 		reviseScenario('revise-w01-unavailable', '2026-12-02', week(path.join(fixtureDir, 'plan-week-01.json')), true, on('2026-12-02', ['2026-12-03', '2026-12-04']))
 	];
 }

@@ -1,12 +1,12 @@
 {
 	"coach-tick": {
-		"does": "Once a day a model writes or rewrites the athlete's training week, and the result goes live in the app with nobody reading it first.",
+		"does": "Once a night a model writes or rewrites the athlete's training week, and the result goes live in the app with nobody reading it first.",
 		"risk": "high",
 		"why": "The athlete trains from whatever it publishes, hours later, so a bad week costs a real session or an injury, and a broken one stops the app building. Until 2026-12-16 a person ran it locally and read the answer; now only checks stand between the model and the athlete.",
-		"reviewed": "2026-12-19",
+		"reviewed": "2026-12-20",
 		"workflow": ".github/workflows/coach-tick.yml",
 		"triggers": [
-			"schedule 0 13 * * *",
+			"schedule 17 0-11,22,23 * * *",
 			"workflow_dispatch"
 		],
 		"writes": [
@@ -41,8 +41,8 @@
 				"test": "every signed week, revised on every day, loads with the days behind the athlete word for word"
 			},
 			"satisfiable": {
-				"file": "src/lib/server/coach-tick-kept-days.spec.ts",
-				"test": "every rewrite-days keeps at least one day the coach may write on once the tick has dropped the days before from"
+				"file": "scripts/coach-tick-answerable.spec.ts",
+				"test": "every question the tick can raise over trips and days off, in any week, has an answer its validators accept the first time"
 			}
 		}
 	}

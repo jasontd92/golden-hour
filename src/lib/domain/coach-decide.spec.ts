@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { addDays } from './calendar.ts';
 import { changeNote, decide, weekOf, type DecideInput, type Decision, type Signal } from './coach-decide.ts';
 import type { LocationCalendar } from './locations.ts';
 import type { AnyRecord } from './log.ts';
@@ -119,9 +120,9 @@ describe('claim 3: time off recorded on a planned day from today on', () => {
 		const out = decide(input({ today: '2026-12-16', records: [...doneBefore('2026-12-16'), off('2026-12-16', '2026-12-16')] }));
 		expect(signal(out[0], 'timeOffAhead')?.days.map((d) => d.date)).toEqual(['2026-12-16']);
 	});
-	it('time off on past days decides nothing (rules out reacting to every time-off record)', () => {
-		const records = [saved('2026-12-14'), off('2026-12-15', '2026-12-15')];
-		expect(decide(input({ today: '2026-12-16', records }))).toEqual([]);
+	it('time off on a past day with no main lift (Wed 12-16) decides nothing (rules out reacting to every time-off record)', () => {
+		const records = [...doneBefore('2026-12-17', ['2026-12-16']), off('2026-12-16', '2026-12-16')];
+		expect(decide(input({ today: '2026-12-17', records }))).toEqual([]);
 	});
 	it('a span that started in the past names only its days from today on', () => {
 		const records = [saved('2026-12-14'), off('2026-12-15', '2026-12-17')];
@@ -137,49 +138,83 @@ describe('claim 3: time off recorded on a planned day from today on', () => {
 	});
 });
 
-describe('claim 4: a missed main-lift day, while a planned session remains later in the week', () => {
-	it('Tuesday 12-15 (percentSets) not logged, seen on Wednesday, decides rewrite-days for week 3 naming 12-15', () => {
-		const out = decide(input({ today: '2026-12-16', records: doneBefore('2026-12-16', ['2026-12-15']) }));
+// why: until 2026-12-20 a blank main-lift day raised this and one marked off never did; the athlete reversed it ("maybe i did the day, but just hadn't logged yet"), so each test here that once left a day blank now marks it off
+describe('claim 4: a main-lift day the athlete marked off goes to the judge at the next run, a blank one never does', () => {
+	const markedOff = (today: string, date: string, reason: TimeOffReason = 'sick') => [...doneBefore(today, [date]), off(date, date, reason)];
+	it('Tuesday 12-15 marked off, seen on Wednesday, decides rewrite-days for week 3 naming the day, its lift and the reason, in the signal and in the note (rules out a tick that still ignores days off behind it, or one that drops the reason)', () => {
+		const out = decide(input({ today: '2026-12-16', records: markedOff('2026-12-16', '2026-12-15', 'hurt') }));
 		expect(out).toHaveLength(1);
 		expect(out[0]).toMatchObject({ action: 'rewrite-days', week: 3, from: '2026-12-16' });
-		expect(signal(out[0], 'missedMainLift')?.days.map((d) => d.date)).toEqual(['2026-12-15']);
-		expect(signal(out[0], 'missedMainLift')?.days[0]?.lifts.length).toBeGreaterThan(0);
+		expect(out[0]!.signals).toEqual([{ kind: 'missedMainLift', days: [{ date: '2026-12-15', lifts: ['shoulder_press'], reason: 'hurt' }] }]);
+		for (const word of ['2026-12-15', 'shoulder_press', 'hurt']) expect(out[0]!.note).toContain(word);
 	});
-	it('a missed Monday main lift (12-14), seen Tuesday, counts as this week (rules out a week that starts after Monday)', () => {
-		const out = decide(input({ today: '2026-12-15', records: [] }));
+	it('every blank main-lift day of the week, on every later day of it, decides nothing (rules out the old trigger, or one kept for days older than yesterday)', () => {
+		for (const today of ['2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20']) expect(decide(input({ today, records: [] })), today).toEqual([]);
+	});
+	it('a blank day beside one marked off is not called missed (rules out one day off turning every unlogged day into a miss)', () => {
+		const out = decide(input({ today: '2026-12-16', records: [off('2026-12-15', '2026-12-15')] }));
+		expect(signal(out[0], 'missedMainLift')?.days.map((d) => d.date)).toEqual(['2026-12-15']);
+		expect(out[0]!.note).not.toContain('2026-12-14');
+	});
+	it('Monday 12-14 marked off, seen Tuesday, counts as this week (rules out a week that starts after Monday)', () => {
+		const out = decide(input({ today: '2026-12-15', records: markedOff('2026-12-15', '2026-12-14') }));
 		expect(out).toEqual([expect.objectContaining({ action: 'rewrite-days', week: 3, from: '2026-12-15' })]);
 		expect(signal(out[0], 'missedMainLift')?.days.map((d) => d.date)).toEqual(['2026-12-14']);
 	});
-	it('a missed day with no main lift (Wednesday 12-16) decides nothing (rules out reacting to every not-logged day)', () => {
-		expect(decide(input({ today: '2026-12-17', records: doneBefore('2026-12-17', ['2026-12-16']) }))).toEqual([]);
-	});
-	it('a main-lift day with sets but no save is in progress, not missed (rules out "no saved session" alone)', () => {
-		const records = [...doneBefore('2026-12-16', ['2026-12-15']), set('2026-12-15')];
+	it('a main-lift day marked off on which sets were logged anyway is not missed (rules out reading the time-off record without the log)', () => {
+		const records = [...markedOff('2026-12-16', '2026-12-15'), set('2026-12-15')];
 		expect(decide(input({ today: '2026-12-16', records }))).toEqual([]);
 	});
-	it('a main-lift day covered by time off is off, not missed (rules out ignoring time off)', () => {
-		const records = [...doneBefore('2026-12-16', ['2026-12-15']), off('2026-12-15', '2026-12-15')];
-		expect(decide(input({ today: '2026-12-16', records }))).toEqual([]);
+	it('a lift trained later the same week is not missed; planned later but blank, or trained only earlier, it still is (rules out ignoring the later session, or counting a session nobody logged)', () => {
+		const squats = realPlan.find((s) => s.date === '2026-12-14')!;
+		const plan = realPlan.map((s) => (s.date === '2026-12-16' ? { ...squats, date: s.date } : s));
+		const days = (records: AnyRecord[]) => decide(input({ today: '2026-12-17', plan, records })).flatMap((d) => signal(d, 'missedMainLift')?.days ?? []).map((d) => d.date);
+		expect(days([off('2026-12-14', '2026-12-14'), saved('2026-12-15'), saved('2026-12-16')])).toEqual([]);
+		expect(days([off('2026-12-14', '2026-12-14'), saved('2026-12-15')])).toEqual(['2026-12-14']);
+		expect(days([saved('2026-12-14'), saved('2026-12-15'), off('2026-12-16', '2026-12-16')])).toEqual(['2026-12-16']);
 	});
-	it('with no planned session left later in the week, a missed main lift decides nothing, even though next week has sessions (rules out looking past the week)', () => {
-		const plan = realPlan.filter((s) => s.date !== '2026-12-19');
-		const today = '2026-12-19';
-		const records = plan.filter((s) => s.date < today && s.date !== '2026-12-18').map((s) => saved(s.date));
-		expect(decide(input({ today, plan, records }))).toEqual([]);
+	it('with no training day left in the week, the lift goes to next week: as a rewrite of it from its Monday if it is written, with its write if it is not (rules out dropping it, or rewriting a week that is over)', () => {
+		const today = '2026-12-20';
+		const records = markedOff(today, '2026-12-18', 'travel');
+		const day = { date: '2026-12-18', lifts: ['deadlift'], reason: 'travel' };
+		const rewrite = decide(input({ today, records }));
+		expect(rewrite).toEqual([expect.objectContaining({ action: 'rewrite-days', week: 4, from: '2026-12-21', signals: [{ kind: 'missedMainLift', days: [day] }] })]);
+		const write = decide(input({ today, records, coachWeeks: [1, 2, 3] }));
+		expect(write).toEqual([expect.objectContaining({ action: 'rewrite-week', week: 4, signals: [{ kind: 'nextWeekUnwritten', week: 4 }, { kind: 'missedMainLift', days: [day] }] })]);
+		for (const [d] of [rewrite, write]) for (const word of ['2026-12-18', 'deadlift', 'traveling']) expect(d!.note).toContain(word);
 	});
-	it('when the only day left is time off, the rewrite is for the time off and the missed lift is not in its signals (rules out "an open day remains" standing in for "a planned session remains")', () => {
+	it('before Friday, with every day left marked off and next week unwritten, nothing is asked until Friday, and then every lift goes with the write (rules out an extra run for what the write will carry)', () => {
+		const records = [saved('2026-12-14'), off('2026-12-15', '2026-12-19')];
+		const at = (today: string) => decide(input({ today, records, coachWeeks: [1, 2, 3] }));
+		for (const today of ['2026-12-15', '2026-12-16', '2026-12-17']) expect(at(today), today).toEqual([]);
+		const [write, ...more] = at('2026-12-18');
+		expect(more).toEqual([]);
+		expect(write).toMatchObject({ action: 'rewrite-week', week: 4 });
+		expect(signal(write, 'missedMainLift')?.days.map((d) => d.date)).toEqual(['2026-12-15', '2026-12-18']);
+	});
+	it('a day off today and a lift missed on Tuesday are one decision, each day named once (rules out today counted both as time off ahead and as missed)', () => {
 		const plan = realPlan.filter((s) => s.date !== '2026-12-19');
-		const today = '2026-12-18';
-		// why: Tue 12-15 (main lift) missed, today 12-18 off and Saturday removed, so nothing is left to train this week
-		const records = [...plan.filter((s) => s.date < today && s.date !== '2026-12-15').map((s) => saved(s.date)), off('2026-12-18', '2026-12-18')];
-		const out = decide(input({ today, plan, records }));
+		const records = [...plan.filter((s) => s.date < '2026-12-18' && s.date !== '2026-12-15').map((s) => saved(s.date)), off('2026-12-15', '2026-12-15'), off('2026-12-18', '2026-12-18')];
+		const out = decide(input({ today: '2026-12-18', plan, records }));
 		expect(out).toHaveLength(1);
-		expect(kinds(out[0]!)).toEqual(['timeOffAhead']);
+		expect(signal(out[0], 'timeOffAhead')?.days.map((d) => d.date)).toEqual(['2026-12-18']);
+		expect(signal(out[0], 'missedMainLift')?.days.map((d) => d.date)).toEqual(['2026-12-15']);
 	});
-	it('a main lift missed last week is not carried into this week (rules out scanning every past day)', () => {
-		const plan = planSessions([week('coach-week-02.json'), week('plan-week-03.json')]);
-		const records = plan.filter((s) => s.date < '2026-12-15' && s.date !== '2026-12-11').map((s) => saved(s.date));
-		expect(decide(input({ today: '2026-12-15', plan, records }))).toEqual([]);
+	it('marked late: each main-lift day of week 3, marked off one to seven days after it, is asked about at that run; ten days late it is not (rules out looking only at the current week, or at every past day)', () => {
+		for (const date of ['2026-12-14', '2026-12-15', '2026-12-18']) {
+			for (let late = 1; late <= 7; late++) {
+				const today = addDays(date, late);
+				const days = decide(input({ today, records: markedOff(today, date) })).flatMap((d) => signal(d, 'missedMainLift')?.days ?? []);
+				expect(days.map((d) => d.date), `${date} marked ${late} days late`).toEqual([date]);
+			}
+		}
+		expect(decide(input({ today: '2026-12-28', records: markedOff('2026-12-28', '2026-12-18') }))).toEqual([]);
+	});
+	it('a lift missed last week may change nothing in this one, and the note says so only of a week the coach wrote (rules out a note that reads as an order to add the lift, or one promising that signed plan text passes unchanged)', () => {
+		const late = (coachWeeks: number[]) => decide(input({ today: '2026-12-22', records: markedOff('2026-12-22', '2026-12-18'), coachWeeks }))[0]!.note;
+		expect(late([3, 4])).toMatch(/leaving it as it is is a valid answer/);
+		expect(late([3])).not.toMatch(/valid answer/);
+		expect(decide(input({ today: '2026-12-16', records: markedOff('2026-12-16', '2026-12-15') }))[0]!.note).not.toMatch(/valid answer/);
 	});
 });
 
@@ -228,7 +263,7 @@ describe('claim 5: determinism and idempotency', () => {
 		const handledAway = decide(away('2026-12-17')).map((d) => d.fingerprint);
 		expect(decide({ ...away('2026-12-18'), handled: handledAway })).toHaveLength(1);
 
-		const missed = (date: string) => input({ today: '2026-12-16', records: doneBefore('2026-12-16', [date]) });
+		const missed = (date: string) => input({ today: '2026-12-16', records: [...doneBefore('2026-12-16', [date]), off(date, date)] });
 		const handledMissed = decide(missed('2026-12-14')).map((d) => d.fingerprint);
 		expect(decide({ ...missed('2026-12-15'), handled: handledMissed })).toHaveLength(1);
 	});

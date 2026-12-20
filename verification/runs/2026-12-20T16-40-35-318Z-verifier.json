@@ -1,0 +1,9 @@
+{
+	"at": "2026-12-20T16:40:35.318Z",
+	"by": "verifier",
+	"result": "pass",
+	"caught": 0,
+	"tokens": 336892,
+	"minutes": 18,
+	"detail": "coach trigger, first design: two failed rounds (repeat asks, changed trips not replanned); the design was dropped, so no fix commit"
+}

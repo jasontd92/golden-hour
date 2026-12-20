@@ -184,12 +184,56 @@ describe('coachUpdates', () => {
 		expect(out[0]!.outcome).toBe('applied');
 	});
 
-	it('a failure followed by a record with another fingerprint stays open (rules out dropping every failure that is not the newest)', () => {
-		const out = coachUpdates([record({ fingerprint: 'x', outcome: 'failed' }), record({ fingerprint: 'y', at: '2026-12-09T15:00:00.000Z', today: '2026-12-09' })], {});
-		expect(out.map((u) => [u.outcome, u.retry])).toEqual([
-			['applied', undefined],
-			['failed', 'tomorrow']
-		]);
+	// why: until 2026-12-20 only the same fingerprint cleared a failure, so "Couldn't write week 4" stood beside the week 4 that replaced it; the athlete asked for "failed runs [to] be cleaned up on the next successful one that replaces it, in effect"
+	describe('claim 8: what clears a failed entry', () => {
+		const failed = (over: Partial<DecisionRecord> = {}) => record({ outcome: 'failed', fingerprint: 'rewrite-days|w2|off:2026-12-11=sick', ...over });
+		const shown = (...records: DecisionRecord[]) => coachUpdates(records, {}).filter((u) => u.outcome === 'failed').map((u) => [u.today, u.retry]);
+		const success = (over: Partial<DecisionRecord>) => record({ fingerprint: 'rewrite-days|w2|off:2026-12-12=travel', today: '2026-12-09', at: '2026-12-09T07:17:00.000Z', ...over });
+
+		it('a later night\'s success for its week or a later one clears it, whatever it was for (rules out clearing only on the same question, as before)', () => {
+			expect(shown(failed(), success({ week: 2 }))).toEqual([]);
+			expect(shown(failed(), success({ week: 3 }))).toEqual([]);
+		});
+
+		it('a later success for an earlier week does not: the failed week still stands as it was (rules out any success clearing every failure)', () => {
+			expect(shown(failed({ action: 'rewrite-week', week: 3, fingerprint: 'rewrite-week|w3|next:3' }), success({ week: 2 }))).toEqual([['2026-12-08', 'tomorrow']]);
+		});
+
+		it('a success for something else the same night does not, logged after it or before it (rules out comparing the order of the log, where that night\'s other decision hides the failure at once)', () => {
+			const same = success({ today: '2026-12-08', week: 3 });
+			expect(shown(failed(), same)).toEqual([['2026-12-08', 'tomorrow']]);
+			expect(shown(same, failed())).toEqual([['2026-12-08', 'tomorrow']]);
+		});
+
+		it('a later failure for something else does not (rules out treating any later try as a replacement)', () => {
+			expect(shown(failed(), success({ outcome: 'failed' }))).toEqual([['2026-12-09', 'tomorrow'], ['2026-12-08', 'tomorrow']]);
+		});
+
+		it('a later try at the same day clears it though more was asked with it, or the day has passed and is now a missed lift; a try at only part of it does not (rules out comparing whole fingerprints, or clearing on any overlap)', () => {
+			const again = (fingerprint: string) => shown(failed({ fingerprint: 'rewrite-days|w2|off:2026-12-08=sick,2026-12-11=sick' }), failed({ fingerprint, today: '2026-12-09' })).map(([today]) => today);
+			expect(again('rewrite-days|w2|off:2026-12-08=sick,2026-12-11=sick,2026-12-12=sick')).toEqual(['2026-12-09']);
+			expect(again('rewrite-days|w2|missed:2026-12-08=sick|off:2026-12-11=sick')).toEqual(['2026-12-09']);
+			expect(again('rewrite-days|w2|off:2026-12-11=sick')).toEqual(['2026-12-09', '2026-12-08']);
+		});
+
+		it('a later failed weekly write clears a rewrite only when it carries every day the rewrite asked about, for the same reason; a failed write is cleared by another try at the same week, not by a rewrite of the days it carried (rules out clearing on an unrelated write, on a day whose reason changed, or on what went beside the write)', () => {
+			const rewrite = failed({ fingerprint: 'rewrite-days|w2|missed:2026-12-08=sick|off:2026-12-11=sick' });
+			const write = (carried: string, week = 3) => failed({ action: 'rewrite-week', week, today: '2026-12-11', fingerprint: `rewrite-week|w${week}|${carried}next:${week}` });
+			const left = (...log: DecisionRecord[]) => shown(...log).map(([today]) => today);
+			expect(left(rewrite, write('missed:2026-12-08=sick,2026-12-11=sick|'))).toEqual(['2026-12-11']);
+			for (const carried of ['', 'missed:2026-12-08=sick|', 'missed:2026-12-08=sick,2026-12-11=hurt|', 'missed:2026-12-07=sick|']) expect(left(rewrite, write(carried)), carried).toEqual(['2026-12-11', '2026-12-08']);
+			const monday = failed({ week: 3, today: '2026-12-14', fingerprint: 'rewrite-days|w3|missed:2026-12-08=sick' });
+			expect(left(write('missed:2026-12-08=sick|'), monday)).toEqual(['2026-12-14', '2026-12-11']);
+			expect(left(write('missed:2026-12-08=sick|'), { ...write(''), today: '2026-12-12' })).toEqual(['2026-12-12']);
+			expect(left(write(''), { ...write('', 4), today: '2026-12-18' })).toEqual(['2026-12-18', '2026-12-11']);
+		});
+
+		it('it says it stopped only when everything it asked has failed twice, as the tick counts it (rules out a screen that says "stopped" while tomorrow\'s run will ask again, or the other way round)', () => {
+			const one = failed({ fingerprint: 'rewrite-days|w2|missed:2026-12-07=sick' });
+			const two = failed({ fingerprint: 'rewrite-days|w2|missed:2026-12-07=sick|off:2026-12-11=sick', today: '2026-12-09' });
+			expect(shown(one, two)).toEqual([['2026-12-09', 'tomorrow']]);
+			expect(shown(one, two, { ...two, today: '2026-12-10' })).toEqual([['2026-12-10', 'stopped']]);
+		});
 	});
 
 	it('an open first failure retries tomorrow; after its second failure it is stopped, shown once (rules out a global failure count, or showing both failures)', () => {

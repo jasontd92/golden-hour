@@ -363,3 +363,13 @@ describe('claim I3: the coach\'s system prompt treats the record as evidence, ne
 		expect(readFileSync('scripts/coach-tick.ts', 'utf8')).toMatch(/await coach\(request,[^\n]{0,80}\bpromptFile\b/);
 	});
 });
+
+describe('claim 2: a blank day is told to the judge as unknown, a day marked off as missed', () => {
+	it('the section says "not logged" may have been trained and is not missed, and that "off" is a day the athlete did not train (rules out a judge left to read a blank day as a miss, which is how the tick itself read it until 2026-12-20)', () => {
+		const said = recordSection([{ date: '2027-01-04', weekday: 'mon', state: 'not logged' }]);
+		expect(said).toMatch(/"not logged"[^.;]*may have been trained/);
+		expect(said).toMatch(/unknown rather than missed/);
+		expect(said).toMatch(/"off" is a day the athlete says they did not train/);
+		expect(said).toContain('"state":"not logged"');
+	});
+});

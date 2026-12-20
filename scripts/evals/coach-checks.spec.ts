@@ -362,6 +362,21 @@ describe('claim 4: scenarios', () => {
 		expect(s.expect.from).toBe('2026-12-15');
 	});
 
+	it('each revision is asked about its own change and no day off from another week: the note names exactly these dates (rules out the week-1 deadlift or the 12-10 press, both answered by then, joining the question)', () => {
+		const named = (id: string) => [...new Set(((scenario(id).request as { note?: string }).note ?? '').match(/\d{4}-\d{2}-\d{2}/g))];
+		expect(named('revise-w02-travel')).toEqual(['2026-12-08', '2026-12-09', '2026-12-10'].filter((date) => date >= scenario('revise-w02-travel').expect.from!));
+		expect(named('revise-w02-time-off')).toEqual(['2026-12-10']);
+		expect(named('revise-w03-missed-squat')).toEqual(['2026-12-14']);
+		expect(named('revise-w01-unavailable')).toEqual(['2026-12-03', '2026-12-04']);
+	});
+
+	it('the missed squat is a day marked off, with its reason in the note, and the request demands that lift and those still ahead, as the tick does (rules out a scenario resting on a blank Monday, which no longer asks anything)', () => {
+		const request = scenario('revise-w03-missed-squat').request as { note?: string; keepLifts?: string[] };
+		expect(request.note).toMatch(/2026-12-14 \(back_squat; unavailable\)/);
+		expect(request.keepLifts?.toSorted()).toEqual(['back_squat', 'deadlift', 'shoulder_press']);
+		for (const id of ['revise-w02-travel', 'revise-w02-time-off']) expect(scenario(id).expect.missedLifts, id).toBeUndefined();
+	});
+
 	it('revise-w02-travel, built on 2026-12-08, sees no time off (rules out the 2026-12-10 time off logged on 2026-12-11 leaking in)', () => {
 		expect(travel().expect.offDates).toBeUndefined();
 	});
