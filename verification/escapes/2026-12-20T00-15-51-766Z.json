@@ -1,0 +1,7 @@
+{
+	"at": "2026-12-20T00:15:51.766Z",
+	"what": "coach tick: decide() asked for a rewrite when every day left in the week was off; plan-week needs at least one session, so the model invented one for the day off (evidence: coach-tick run 50517356357; confidence: high)",
+	"found_by": "scheduled-run",
+	"should_have_caught": "oracle",
+	"introduced_in": 101
+}

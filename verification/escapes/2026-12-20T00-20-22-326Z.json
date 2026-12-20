@@ -1,0 +1,7 @@
+{
+	"at": "2026-12-20T00:20:22.326Z",
+	"what": "the coach's week 4 (tick commit 162d86b) broke e2e on main: two-score-grouping finds the live Mile block by a capitalised name; no CI runs on the tick's own pushes, so main stayed silently red until PR 109 (evidence: run 50558303573; confidence: high)",
+	"found_by": "e2e",
+	"should_have_caught": "none",
+	"introduced_in": 101
+}

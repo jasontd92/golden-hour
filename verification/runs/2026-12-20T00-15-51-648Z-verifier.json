@@ -1,0 +1,9 @@
+{
+	"at": "2026-12-20T00:15:51.648Z",
+	"by": "verifier",
+	"result": "pass",
+	"caught": 0,
+	"tokens": 110865,
+	"minutes": 13,
+	"detail": "coach-tick kept days and open days: passed the first version; its differential shared that version's wrong definition of an open day, which the oracle then caught"
+}

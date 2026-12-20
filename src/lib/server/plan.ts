@@ -14,9 +14,12 @@ const parseWeeks = (files: Record<string, unknown>) =>
 
 export function loadPlan(files: Record<string, unknown> = planFiles, coach: Record<string, unknown> = coachFiles): PlanSession[] {
 	const coachWeeks = parseWeeks(coach);
-	const problems = coachWeeks.flat().flatMap(restProblems);
+	const generated = parseWeeks(files);
+	// why: a mid-week revision keeps the days already behind the athlete word for word, so a coach week can hold plan/ days, whose signed text may state rest; the rule is for what the coach wrote
+	const signed = new Set(generated.flat().map((session) => JSON.stringify(session)));
+	const problems = coachWeeks.flat().filter((session) => !signed.has(JSON.stringify(session))).flatMap(restProblems);
 	if (problems.length > 0) throw new Error(`head-coach/weeks:\n${problems.join('\n')}`);
 	const replaced = new Set(coachWeeks.map((week) => week[0]?.week));
-	const weeks = parseWeeks(files).filter((week) => !replaced.has(week[0]?.week));
+	const weeks = generated.filter((week) => !replaced.has(week[0]?.week));
 	return planSessions([...weeks, ...coachWeeks]);
 }
