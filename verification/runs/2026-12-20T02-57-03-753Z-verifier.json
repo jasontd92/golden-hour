@@ -1,0 +1,8 @@
+{
+	"at": "2026-12-20T02:57:03.753Z",
+	"by": "verifier",
+	"result": "pass",
+	"caught": 8,
+	"tokens": 205895,
+	"detail": "unattended gates: guard failing open without packages, a gate that hung on a circular import, policy evasions, malformed escapes releasing a path, CI timeouts unlogged"
+}

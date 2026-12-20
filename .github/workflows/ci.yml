@@ -6,15 +6,21 @@ on:
       - '.sprint/**'
       - 'team/**'
       - 'profiles/**'
-      - 'prompts/**'
       - 'README.md'
       - 'data/README.md'
   push:
     branches: [main]
     paths-ignore: *docs-only
+  # why: the coach tick's own pushes start no workflow, so it calls this one on its commit before that commit can reach main
+  workflow_call:
+    inputs:
+      ref:
+        description: The commit to check
+        type: string
+        required: true
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ inputs.ref || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -32,12 +38,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ inputs.ref }}
           fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
       - id: setup
         uses: ./.github/actions/setup
       - name: tests come from the oracle
         if: ${{ !cancelled() && github.event_name == 'pull_request' && steps.setup.outcome == 'success' }}
         run: node scripts/provenance.ts "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+      - name: no open escape on an unattended path this PR changes
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && steps.setup.outcome == 'success' }}
+        run: node scripts/ledger.ts gate --changed "${{ github.event.pull_request.base.sha }}...${{ github.event.pull_request.head.sha }}"
       - name: typecheck
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: pnpm typecheck
@@ -73,13 +83,15 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
       - uses: ./.github/actions/setup
       - run: pnpm build
       - run: node scripts/budgets.ts
 
   e2e:
     needs: checks
-    if: ${{ !cancelled() && (github.event_name == 'push' || needs.checks.outputs.e2e != '') }}
+    if: ${{ !cancelled() && (github.event_name == 'push' || inputs.ref || needs.checks.outputs.e2e != '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
@@ -89,6 +101,8 @@ jobs:
       options: --ipc=host
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
       - uses: ./.github/actions/setup
         with:
           setup-node: 'false'

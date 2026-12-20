@@ -35,7 +35,7 @@ A failure fixed while the author was still writing counts as a catch only if the
 
 ## Record
 Use the ledger, as `AGENTS.md` describes:
-- **Each real mistake found after merge:** `node scripts/ledger.ts escape "<what> (evidence: <PR, commit, run or session>; confidence: high|medium|low)" --found-by <who> --should-have-caught <check|none> [--introduced-in <pr>]`
+- **Each real mistake found after merge:** `node scripts/ledger.ts escape "<what> (evidence: <PR, commit, run or session>; confidence: high|medium|low)" --found-by <who> --should-have-caught <check|none> --on <name in verification/unattended.json|none> [--introduced-in <pr>]`. An open escape on an unattended path stops it, so say which path; close one that is already fixed with `node scripts/ledger.ts close <file> --fixed-by "<PR and test>"`
 - **Real catches by local scripts before merge:** one record per script with catches, `node scripts/ledger.ts agent local:<script> --caught N --minutes <its local minutes from the digest> --detail "<window>: <one line per catch>"`
 - Don't record CI catches. `pnpm ledger report` already counts them from GitHub; judge them in the report instead.
 - **This repo is public, and so is everything the wrapper commits** (the ledger entries and the PR body). Describe each mistake by its code, check, PR or commit. From the user's messages, say only that the user found it and what was wrong with the software. Never write personal details, schedules, health or training data, accounts, usage or quotas, quotes, or anything secret.

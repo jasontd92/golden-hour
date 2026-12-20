@@ -1,9 +1,11 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { globSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { escapesDir, holding, openEscapes, type Escape } from './escapes.ts';
+
+export { escapesDir, type Escape } from './escapes.ts';
 
 export const runsDir = 'verification/runs';
-export const escapesDir = 'verification/escapes';
 
 export interface Catch {
 	by: string;
@@ -35,14 +37,6 @@ export interface RunRecord {
 	pr?: number;
 	caught?: number;
 	detail?: string;
-}
-
-export interface Escape {
-	at: string;
-	what: string;
-	found_by: string;
-	should_have_caught: string;
-	introduced_in?: number;
 }
 
 // why: a check must earn its cost; GitHub bills each job rounded up to a whole minute
@@ -166,9 +160,11 @@ if (import.meta.main) {
 	const argv = process.argv.slice(2);
 	const mode = argv[0] === undefined || argv[0].startsWith('--') ? 'report' : argv[0];
 	const args = mode === 'report' && argv[0] !== 'report' ? argv : argv.slice(1);
-	if (!['run', 'agent', 'escape', 'report'].includes(mode)) throw new Error(`unknown mode "${mode}": use run, agent, escape or report`);
+	if (!['run', 'agent', 'escape', 'close', 'gate', 'report'].includes(mode)) throw new Error(`unknown mode "${mode}": use run, agent, escape, close, gate or report`);
 	const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
 	const at = new Date().toISOString();
+	// why: the guard hook imports this file and must work in a checkout with nothing installed, so the list's parser loads only where it is used
+	const unattended = () => import('./unattended.ts');
 	if (mode === 'run') {
 		const [by, separator, command, ...rest] = args;
 		if (!by || separator !== '--' || !command) throw new Error('usage: node scripts/ledger.ts run <name> -- <command...>');
@@ -188,18 +184,48 @@ if (import.meta.main) {
 		const [what] = args;
 		const foundBy = flag(args, 'found-by');
 		const shouldHave = flag(args, 'should-have-caught');
-		if (!what || !foundBy || !shouldHave) throw new Error('usage: node scripts/ledger.ts escape "<what>" --found-by <who> --should-have-caught <check> [--introduced-in <pr>]');
-		const escape: Escape = { at, what, found_by: foundBy, should_have_caught: shouldHave, ...(args.includes('--introduced-in') ? { introduced_in: number(args, 'introduced-in') } : {}) };
+		if (!what || !foundBy || !shouldHave) throw new Error('usage: node scripts/ledger.ts escape "<what>" --found-by <who> --should-have-caught <check> [--on <unattended path|none>] [--introduced-in <pr>]');
+		const on = flag(args, 'on');
+		if (args.includes('--on') && on !== 'none') {
+			const { readUnattended, unattendedFile } = await unattended();
+			if (on === undefined || !(on in readUnattended(root))) throw new Error(`--on needs "none" or a name in ${unattendedFile}, got ${JSON.stringify(on ?? '')}`);
+		}
+		const escape: Escape = { at, what, found_by: foundBy, should_have_caught: shouldHave, ...(args.includes('--introduced-in') ? { introduced_in: number(args, 'introduced-in') } : {}), ...(on ? { on } : {}) };
 		const file = path.join(root, escapesDir, `${stamp(at)}.json`);
 		mkdirSync(path.dirname(file), { recursive: true });
 		writeFileSync(file, JSON.stringify(escape, null, '\t') + '\n');
 		console.log(`recorded ${path.relative(root, file)}`);
+		if (on !== 'none') console.log(`${on ?? 'every unattended path'} is held until it is closed${on ? '' : '; say where it is with --on'}`);
+	} else if (mode === 'close') {
+		const [name] = args;
+		const fixedBy = flag(args, 'fixed-by');
+		const accepted = flag(args, 'accepted');
+		const file = path.join(root, escapesDir, `${path.basename(name ?? '', '.json')}.json`);
+		if (!name || name.startsWith('--') || Boolean(fixedBy) === Boolean(accepted)) throw new Error('usage: node scripts/ledger.ts close <escape file name> --fixed-by "<commit or PR, and the test that proves it>" | --accepted "<why the athlete accepts it>"');
+		const escape = JSON.parse(readFileSync(file, 'utf8')) as Escape;
+		if (escape.closed) throw new Error(`${path.relative(root, file)} is already closed`);
+		writeFileSync(file, JSON.stringify({ ...escape, closed: { at, ...(fixedBy ? { fixed_by: fixedBy } : { accepted }) } }, null, '\t') + '\n');
+		console.log(`closed ${path.relative(root, file)}`);
+	} else if (mode === 'gate') {
+		const { pathsTouching, readUnattended, unattendedFile } = await unattended();
+		const paths = readUnattended(root);
+		const range = flag(args, 'changed');
+		if (args.includes('--changed') ? !range : !(args[0] !== undefined && args[0] in paths)) throw new Error(`usage: node scripts/ledger.ts gate <name in ${unattendedFile}> | gate --changed <base>...<head>`);
+		const names = range ? pathsTouching(paths, execFileSync('git', ['diff', '--name-only', range], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean)) : [args[0]!];
+		const escapes = globSync(path.join(root, escapesDir, '*.json')).map((file) => ({ file: path.relative(root, file), ...(JSON.parse(readFileSync(file, 'utf8')) as Escape) }));
+		const held = names.flatMap((name) => holding(escapes, name, Object.keys(paths)).map((escape) => `${name} is held by ${(escape as Escape & { file: string }).file}: ${escape.what}`));
+		for (const line of held) console.error(line);
+		if (held.length > 0) {
+			console.error('Fix it and close it with "pnpm ledger close <file> --fixed-by ...", or propose living with it (--accepted), in a pull request held with ceo-review.');
+			process.exitCode = 1;
+		} else console.log(`gate: ${names.length === 0 ? 'no unattended path changed' : `${names.join(', ')} clear`}`);
 	} else {
 		const prs = Number(flag(args, 'prs') ?? 30);
 		const { catches, costs } = ciHistory(prs);
 		const records = readAll<RunRecord>(path.join(root, runsDir));
 		const escapes = readAll<Escape>(path.join(root, escapesDir));
-		console.log(`CI: last ${prs} merged PRs. Local and agent runs: ${records.length}. Escapes: ${escapes.length}.`);
+		console.log(`CI: last ${prs} merged PRs. Local and agent runs: ${records.length}. Escapes: ${escapes.length}, ${openEscapes(escapes).length} open.`);
+		for (const { on, what } of openEscapes(escapes)) console.log(`open (${on ?? 'path not stated, holds all'}): ${what}`);
 		console.log('catches: CI = runs of failures fixed by a later commit; agents = findings that led to a fix.');
 		console.log('check | catches | runs | failed | blocked | minutes | tokens | usd | escapes');
 		for (const t of summarize(catches, costs, records, escapes)) {

@@ -3,5 +3,10 @@
 	"what": "App conversion of the coaches' plan dropped stop rules, conditions, load rules and a block; coaches were not asked to check the app text",
 	"found_by": "coaches, after the user asked for consultation",
 	"should_have_caught": "oracle",
-	"introduced_in": 41
+	"introduced_in": 41,
+	"on": "none",
+	"closed": {
+		"at": "2026-12-02T02:36:18Z",
+		"fixed_by": "#48: coaches sign the exact app text, and pnpm check fails on unsigned text"
+	}
 }

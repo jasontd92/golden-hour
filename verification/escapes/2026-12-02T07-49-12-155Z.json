@@ -3,5 +3,10 @@
 	"what": "plan-fixes read data/curated/movements.json relative to cwd; set lines failed to generate outside the repo root",
 	"found_by": "implementer",
 	"should_have_caught": "oracle",
-	"introduced_in": 53
+	"introduced_in": 53,
+	"on": "none",
+	"closed": {
+		"at": "2026-12-02T12:56:19Z",
+		"fixed_by": "scripts/plan-fixes.ts resolves the file from its own location, not the cwd"
+	}
 }

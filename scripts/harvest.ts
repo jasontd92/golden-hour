@@ -395,7 +395,7 @@ export const reviewAllowed = [
 	'Edit(reports/harvest/**)',
 	'Edit(verification/**)',
 	...['git log', 'git show', 'git diff', 'git blame', 'git status', 'git rev-parse', 'gh pr view', 'gh pr list', 'gh pr diff', 'gh pr checks', 'gh run view', 'gh run list'].map((command) => `Bash(${command}:*)`),
-	...['escape', 'agent', 'report'].flatMap((mode) => [`node scripts/ledger.ts ${mode}`, `pnpm ledger ${mode}`]).map((command) => `Bash(${command}:*)`),
+	...['escape', 'close', 'agent', 'report'].flatMap((mode) => [`node scripts/ledger.ts ${mode}`, `pnpm ledger ${mode}`]).map((command) => `Bash(${command}:*)`),
 	...['pnpm bench:escapes', 'jq', 'grep', 'ls', 'head', 'tail', 'wc', 'cat'].map((command) => `Bash(${command}:*)`)
 ];
 export const reviewDenied = ['Bash(git push:*)', 'Bash(git commit:*)', 'Bash(git config:*)', 'Bash(git remote:*)', 'Bash(gh pr create:*)', 'Bash(gh pr merge:*)', 'Bash(gh pr edit:*)', 'Bash(gh pr comment:*)', 'Bash(gh issue:*)', 'Bash(gh api:*)', 'Bash(pnpm harvest:*)', 'WebFetch', 'WebSearch', 'Agent'];

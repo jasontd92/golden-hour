@@ -3,5 +3,10 @@
 	"what": "coach-tick workflow: publish step failed on first run (missing decisions.jsonl pathspec) and would have published on dry runs",
 	"found_by": "claude",
 	"should_have_caught": "none",
-	"introduced_in": 101
+	"introduced_in": 101,
+	"on": "coach-tick",
+	"closed": {
+		"at": "2026-12-16T05:51:05Z",
+		"fixed_by": "#102; coach-tick-smoke.spec.ts claim W1 evaluates the publish conditions"
+	}
 }

@@ -16,14 +16,28 @@ The agent that implements a change does not write, choose or weaken the tests th
 - **Tests or verification tooling:** yes, and the PR is held with `ceo-review`.
 - **Docs, data, dependency bumps, or a refactor that leaves every test unchanged:** no. The unchanged suite is the proof.
 
+- **Anything that acts unattended** (see below): the brief also asks for the two proofs, composed across the real steps and exhaustive within stated bounds, not one function at a time.
+
 A reviewer flags a behaviour change that skipped the oracle, and tests that would pass on a plausible wrong implementation.
 
 ## Every check must earn its cost
 `pnpm ledger` reports, per check, what it caught, what it cost and what got past it. A check that keeps catching nothing real, at real cost, is a candidate for removal, including the oracle and the reviewers.
 - **CI checks** need nothing stored: the report reads their history from GitHub and counts one catch per run of failing commits ended by a passing one.
 - **Local and agent checks** leave nothing behind unless they record a run in `verification/runs/`. `pnpm mutate`, `pnpm proof:sync`, `pnpm e2e:local` and `pnpm oracle` do it automatically, and the guard hook records each block. After any other agent verification (`/code-review`, Codex, a verifier), record it: `pnpm ledger agent <name> --tokens N [--caught N] [--usd X] [--minutes M] [--pr N] [--detail "..."]`, where `--caught` counts only findings that led to a fix commit, so the evidence is the fix, not the agent's own grading.
-- **Escapes:** every mistake found after merge (on main, by the canary, or by you) gets `pnpm ledger escape "<what>" --found-by <who> --should-have-caught <check> [--introduced-in <pr>]`. Escapes are the outcome that matters.
+- **Escapes:** every mistake found after merge (on main, by the canary, or by you) gets `pnpm ledger escape "<what>" --found-by <who> --should-have-caught <check> --on <unattended path|none> [--introduced-in <pr>]`. Escapes are the outcome that matters.
+- **An escape is open until it is closed.** `pnpm ledger close <file> --fixed-by "<PR, and the test that proves it>"` goes in the pull request with the fix. An open one on an unattended path holds that path: its workflow won't publish, and CI fails a pull request that changes the path's files and leaves it open. Without `--on` it holds every path. Only the athlete decides to live with a defect: a pull request that accepts one (`--accepted`), or deletes or re-files an open one, is held with `ceo-review`.
 - Commit the new files under `verification/` with the PR they belong to.
+
+## Unattended paths
+`verification/unattended.json` lists everything that acts with nobody watching: what it does, how bad its worst mistake is, what it can reach, and its proofs. `pnpm check` fails when a workflow runs on a schedule or event and can write or use secrets without being listed, and when a listed one's triggers, writes or secrets change. Either one means **judge the risk again**: cheap checks that were enough while a person read the result are not enough once nobody does.
+
+Anything that writes unattended has two proofs, named in the list and written by the oracle:
+- **Closure:** whatever it writes or keeps, the app can load.
+- **Satisfiable:** whatever it is asked for has at least one valid answer.
+
+Evals judge whether an answer is good. These prove that a valid one exists and is accepted, so they need no model.
+
+Its commits pass full CI before they reach `main`, as everyone's do. What counts as publishable has one definition (`servePlan`), used by the app, the writer's own retry and the evals. Dispatching `coach-tick` from a branch with dry-run off is a rehearsal: everything but the publish.
 
 ## Coach sign-off
 Plan text is signed by its coaches at its exact rendered text and frozen; `pnpm check` fails on unsigned text. The process and every `pnpm coach` command: `team/protocol.md`, "After approval".
