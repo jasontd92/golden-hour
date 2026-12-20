@@ -2,7 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 import { expect, openDisclosure, disclosure, test } from './test.ts';
 import { openOn } from './clock.ts';
 
-// why: the e2e build serves the frozen history in e2e/fixtures/coach (e2e/vite.config.ts), never the live head-coach/: the real 2026-12-08 rewrite of week 2 (block plan → coach week 2, from Tue, for the away stay 12-08 to 12-10), the 12-07 failure it answered, a weekly write of week 2 that failed on 12-04 and 12-05, and one open failure from 12-02 (sick on 12-03); the coach has written week 2 only
+// why: the e2e build serves the frozen history in e2e/fixtures/coach (e2e/frozen-plan.ts), never the live head-coach/: the real 2026-12-08 rewrite of week 2 (block plan → coach week 2, from Tue, for the away stay 12-08 to 12-10), the 12-07 failure it answered, a weekly write of week 2 that failed on 12-04 and 12-05, and one open failure from 12-02 (sick on 12-03); the coach has written week 2 only
 
 const nav = (page: Page) => page.getByRole('navigation', { name: 'Main' });
 const tab = (page: Page, name: string) => nav(page).getByRole('link', { name, exact: true });
