@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { coachWeeks, loadCoachUpdates } from './coach.ts';
 
-// why: the same frozen history the e2e build serves (e2e/vite.config.ts): the real 2026-12-08 rewrite of week 2, the failure it answered, a weekly write that stopped after two tries and one open failure
+// why: the same frozen history the e2e build serves (e2e/vite.config.ts): the real 2026-12-08 rewrite of week 2, the failure it answered, a weekly write it replaced after two tries, and an earlier failure answered the next night
 const dir = 'e2e/fixtures/coach';
 const logs = { '/head-coach/decisions.jsonl': readFileSync(`${dir}/decisions.jsonl`, 'utf8') };
 const changes = Object.fromEntries(readdirSync(`${dir}/changes`).map((name) => [`/head-coach/changes/${name}`, JSON.parse(readFileSync(`${dir}/changes/${name}`, 'utf8')) as unknown]));
@@ -13,12 +13,11 @@ describe('loadCoachUpdates', () => {
 		expect(loadCoachUpdates({}, {})).toEqual([]);
 	});
 
-	it('the frozen history gives three updates, newest first; the failure the 12-08 rewrite answered is gone', () => {
+	it('the frozen history gives two updates, newest first: every failure a later success answered or replaced is gone (rules out a stopped write of week 2 standing beside the rewrite of week 2)', () => {
 		const out = loadCoachUpdates(logs, changes);
 		expect(out.map((u) => [u.today, u.action, u.outcome, u.retry])).toEqual([
 			['2026-12-08', 'rewrite-days', 'applied', undefined],
-			['2026-12-05', 'rewrite-week', 'failed', 'stopped'],
-			['2026-12-02', 'rewrite-days', 'failed', 'tomorrow']
+			['2026-12-03', 'rewrite-days', 'applied', undefined]
 		]);
 	});
 

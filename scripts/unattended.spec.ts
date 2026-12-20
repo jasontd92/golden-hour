@@ -61,8 +61,8 @@ describe('a workflow no person starts, that can write or use secrets, must be li
 
 describe('a listed workflow whose reach changed must be judged again', () => {
 	it.each([
-		['triggers', 'a second cron time', swap(real, "    - cron: '0 13 * * *'\n", "    - cron: '0 13 * * *'\n    - cron: '0 1 * * *'\n")],
-		['triggers', 'a different cron time', swap(real, '0 13 * * *', '*/5 * * * *')],
+		['triggers', 'a second cron time', swap(real, "    - cron: '17 0-11,22,23 * * *'\n", "    - cron: '17 0-11,22,23 * * *'\n    - cron: '0 1 * * *'\n")],
+		['triggers', 'a different cron time', swap(real, '17 0-11,22,23 * * *', '*/5 * * * *')],
 		['triggers', 'a new event', swap(real, '  workflow_dispatch:\n', '  issue_comment:\n  workflow_dispatch:\n')],
 		['writes', 'a new write on one job', swap(real, '    permissions:\n      contents: write\n', '    permissions:\n      contents: write\n      packages: write\n')],
 		['writes', 'its permissions block removed', swap(real, 'permissions:\n  contents: read\n\n', '')],
@@ -74,7 +74,7 @@ describe('a listed workflow whose reach changed must be judged again', () => {
 	});
 
 	it('its reach is read whole: both triggers, both writes, both secrets (rules out an entry that matches because both sides miss the same thing)', () => {
-		expect(reachOf(real)).toEqual({ triggers: ['schedule 0 13 * * *', 'workflow_dispatch'], writes: ['contents', 'pull-requests'], secrets: ['AI_GATEWAY_API_KEY', 'SYNC_TOKEN'] });
+		expect(reachOf(real)).toEqual({ triggers: ['schedule 17 0-11,22,23 * * *', 'workflow_dispatch'], writes: ['contents', 'pull-requests'], secrets: ['AI_GATEWAY_API_KEY', 'SYNC_TOKEN'] });
 	});
 });
 
@@ -166,7 +166,7 @@ it('the command pnpm policy runs exits 0 on this repo\'s files and 1 once a work
 	const run = () => spawnSync('node', [path.resolve('scripts/unattended.ts')], { cwd: dir, encoding: 'utf8' });
 	const clean = run();
 	expect(clean.status, clean.stderr).toBe(0);
-	writeFileSync(path.join(dir, file), swap(real, '0 13 * * *', '0 * * * *'));
+	writeFileSync(path.join(dir, file), swap(real, '17 0-11,22,23 * * *', '0 * * * *'));
 	const changed = run();
 	expect(changed.status).toBe(1);
 	expect(changed.stderr).toContain('judge its risk again');

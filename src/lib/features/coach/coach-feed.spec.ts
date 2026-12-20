@@ -9,6 +9,7 @@ import { PlanWeek } from '#lib/domain/plan.ts';
 import { priorWeeks } from '../../../../scripts/head-coach.ts';
 import { recordWindow, type RecordBlock, type RecordDay, type RecordSet } from '../../../../scripts/head-coach/record.ts';
 import CoachFeed from './CoachFeed.svelte';
+import SignalMarks from './SignalMarks.svelte';
 import { signalLines } from './signal-lines.ts';
 
 // why: the e2e build always carries the frozen history, so the feed with no updates (main before the coach's first decision) is proven here, by rendering the component as the server does
@@ -66,11 +67,13 @@ describe('What the coach reads', () => {
 	const oneOfEach: { [K in Signal['kind']]: Extract<Signal, { kind: K }> } = {
 		timeOffAhead: { kind: 'timeOffAhead', days: [{ date: '2026-12-17', reason: 'sick' }] },
 		awayUnplanned: { kind: 'awayUnplanned', dates: ['2026-12-17'] },
-		missedMainLift: { kind: 'missedMainLift', days: [{ date: '2026-12-15', lifts: ['back_squat'] }] },
+		missedMainLift: { kind: 'missedMainLift', days: [{ date: '2026-12-15', lifts: ['back_squat'], reason: 'sick' }] },
 		nextWeekUnwritten: { kind: 'nextWeekUnwritten', week: 4 }
 	};
 	const kinds = Object.keys(oneOfEach) as Signal['kind'][];
 	const markOf = (kind: Signal['kind']) => signalLines([oneOfEach[kind]])[0]?.mark;
+	// why: since 2026-12-20 a missed lift is a day marked off, so it is drawn and listed with time off; a row is one mark, or none for the weekly write
+	const marksDrawn = new Set(kinds.map(markOf));
 
 	for (const [name, body] of Object.entries(bodies)) {
 		it(`${name}: is a disclosure with two parts, 'Acts on' then 'Reads when it writes' (rules out one undivided list that blurs what triggers the coach with what it reads)`, () => {
@@ -81,30 +84,30 @@ describe('What the coach reads', () => {
 		});
 	}
 
-	it("'Acts on' has one row per signal kind decide() raises, no more and no fewer (rules out listing something the tick never acts on, such as loads or scores, or dropping a trigger)", () => {
-		expect(listAfter(details(bodies['full feed'], 'What the coach reads'), 'Acts on')).toHaveLength(kinds.length);
+	it("'Acts on' has one row per mark the signals decide() raises are drawn with, and one for the weekly write, no more and no fewer (rules out listing something the tick never acts on, such as loads or scores, or dropping a trigger)", () => {
+		expect(listAfter(details(bodies['full feed'], 'What the coach reads'), 'Acts on')).toHaveLength(marksDrawn.size);
 	});
 
 	it("'Acts on' draws each signal with the same mark the feed draws it with (signalLines), and the away mark broken as pending (rules out a disclosure whose marks differ from the update rows', DESIGN-SYSTEM §2 vocabulary)", () => {
 		const rows = listAfter(details(bodies['full feed'], 'What the coach reads'), 'Acts on');
 		const drawn = rows.flatMap((r) => r.marks).toSorted();
-		const expected = kinds.map(markOf).filter((m): m is NonNullable<typeof m> => m !== undefined).toSorted();
+		const expected = [...marksDrawn].filter((m): m is NonNullable<typeof m> => m !== undefined).toSorted();
 		expect(drawn).toEqual(expected);
 		for (const row of rows) expect(row.marks.length, row.text).toBeLessThanOrEqual(1);
 		const away = rows.find((r) => r.marks.includes('away'));
 		expect(away?.pending, 'away is drawn broken: a stay the plan does not fit yet').toBe(true);
 	});
 
-	it("'Acts on' says in words what each signal is: time off set ahead, days away the plan does not fit yet, main-lift days this week not logged (rules out a vaguer trigger such as any missed day, or past time off)", () => {
+	it("'Acts on' says in words what each signal is: time off set ahead and main-lift days marked off, days away the plan does not fit yet, and nothing about a day not logged (rules out a screen still promising to act on blank days, or a vaguer trigger such as any missed day)", () => {
 		const rows = listAfter(details(bodies['full feed'], 'What the coach reads'), 'Acts on');
 		const row = (mark: string) => rows.find((r) => r.marks.includes(mark))?.text.toLowerCase() ?? '';
 		expect(row('off')).toContain('time off');
 		expect(row('off')).toContain('ahead');
 		expect(row('away')).toContain('away');
 		expect(row('away')).toMatch(/not fit|doesn't fit/);
-		expect(row('open')).toContain('main-lift');
-		expect(row('open')).toContain('this week');
-		expect(row('open')).toContain('not logged');
+		expect(row('off')).toMatch(/main-lift days you marked off/);
+		expect(row('open')).toBe('');
+		for (const { text: words } of rows) expect(words.toLowerCase()).not.toContain('not logged');
 	});
 
 	it("'Acts on' has one unmarked row, for the weekly write: from Friday, next week if it is not written, as decide() raises it Friday but not Thursday (rules out a weekly write said to happen on another day)", () => {
@@ -157,13 +160,43 @@ describe('What the coach reads', () => {
 });
 
 describe('the feed groups updates by week, newest first', () => {
-	it('Week 2 (the 12-08 rewrite) comes before Week 1 (the stopped weekly write, then the open failure)', () => {
+	it('Week 2 (the 12-08 rewrite) comes before Week 1 (the 12-03 answer to the 12-02 failure), and no failure either replaced is listed (rules out groups in log order, or a failure standing beside what replaced it)', () => {
 		const body = text(html({ updates }));
 		const at = (s: string) => body.indexOf(s);
 		expect(at('Week 2')).toBeGreaterThan(-1);
 		expect(at('Rewrote Tue–Sat')).toBeGreaterThan(at('Week 2'));
 		expect(at('Week 1')).toBeGreaterThan(at('Rewrote Tue–Sat'));
-		expect(at("Couldn't write week 2")).toBeGreaterThan(at('Week 1'));
-		expect(at("Couldn't rewrite Thu")).toBeGreaterThan(at("Couldn't write week 2"));
+		expect(at('Kept Thu–Sat as planned')).toBeGreaterThan(at('Week 1'));
+		expect(body).not.toContain("Couldn't");
+	});
+});
+
+describe('a missed lift in an update', () => {
+	const days = [{ date: '2026-12-15', lifts: ['shoulder_press' as const], reason: 'travel' as const }, { date: '2026-12-18', lifts: ['deadlift' as const], reason: 'travel' as const }];
+
+	it('marked off, it is drawn as time off with its reason, naming the day and the lift (rules out drawing a day the athlete answered for as "Not logged")', () => {
+		expect(signalLines([{ kind: 'missedMainLift', days }])).toEqual([
+			{ mark: 'off', reason: 'travel', label: 'Traveling', days: 'Tue', detail: expect.stringMatching(/press/i) },
+			{ mark: 'off', reason: 'travel', label: 'Traveling', days: 'Fri', detail: expect.stringMatching(/deadlift/i) }
+		]);
+	});
+
+	it('from a decision logged before 2026-12-20, with no reason, it is still drawn open and "Not logged" (rules out an old update that no longer renders, or gains a reason nobody gave)', () => {
+		expect(signalLines([{ kind: 'missedMainLift', days: [{ date: '2026-12-15', lifts: ['back_squat'] }] }])).toEqual([{ mark: 'open', label: 'Not logged', days: 'Tue', detail: expect.stringMatching(/squat/i) }]);
+	});
+
+	it('two days with one reason are one mark that names both days (rules out a mark that names only the last)', () => {
+		const { body } = render(SignalMarks, { props: { signals: [{ kind: 'missedMainLift', days }] } });
+		expect([...body.matchAll(/data-mark="off"/g)]).toHaveLength(1);
+		expect(body).toMatch(/Tue, Fri/);
+	});
+});
+
+describe('claim 10: the screen says when the coach looks', () => {
+	it('the feed, empty or not, says it checks every night and speaks of no morning (rules out words left from the 06:00 run)', () => {
+		for (const body of [html({ updates: [] }), html({ updates })]) {
+			expect(text(body)).toMatch(/Checks your record\s+Every night/);
+			expect(text(body)).not.toMatch(/morning/i);
+		}
 	});
 });

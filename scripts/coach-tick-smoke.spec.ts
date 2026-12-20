@@ -28,13 +28,16 @@ process.stdout.write(JSON.stringify({ structured_output: { sessions }, total_cos
 `;
 
 let server: Server;
+let serving = records;
+let requests = 0;
 let url = '';
 
 beforeAll(async () => {
 	server = createServer((request, response) => {
+		requests++;
 		if (request.url === '/api/sync/records') {
 			response.writeHead(200, { 'content-type': 'application/json' });
-			response.end(JSON.stringify({ records }));
+			response.end(JSON.stringify({ records: serving }));
 			return;
 		}
 		response.writeHead(404);
@@ -50,6 +53,10 @@ afterAll(() => {
 
 const seededLog = `${JSON.stringify({ at: '2026-12-16T13:00:00.000Z', today: '2026-12-16', fingerprint: 'seeded|earlier', action: 'rewrite-days', week: 3, from: '2026-12-16', signals: [], model: 'seed', outcome: 'applied', costUsd: 0, seconds: 0 })}\n`;
 
+// why: the 12-10 press day off would have been asked about and answered before 12-17, so the sandbox's log holds that answer as production's would
+const answered = 'rewrite-days|w2|off:2026-12-10=other_activity';
+const sandboxLog = `${JSON.stringify({ at: '2026-12-10T07:17:00.000Z', today: '2026-12-10', fingerprint: answered, action: 'rewrite-days', week: 2, from: '2026-12-10', signals: [{ kind: 'timeOffAhead', days: [{ date: '2026-12-10', reason: 'other_activity' }] }], model: 'seed', outcome: 'applied', costUsd: 0, seconds: 0 })}\n${seededLog}`;
+
 interface Sandbox {
 	dir: string;
 	log: string;
@@ -64,7 +71,7 @@ function sandbox(): Sandbox {
 	rmSync(path.join(dir, 'head-coach/decisions.jsonl'), { force: true });
 	// why: only the coach's week 2 exists, as on 2026-12-17; week 4 is the one a smoke run writes
 	for (const week of ['03', '04']) rmSync(path.join(dir, `head-coach/weeks/week-${week}.json`), { force: true });
-	writeFileSync(path.join(dir, 'head-coach/decisions.jsonl'), seededLog);
+	writeFileSync(path.join(dir, 'head-coach/decisions.jsonl'), sandboxLog);
 	mkdirSync(path.join(dir, 'bin'));
 	writeFileSync(path.join(dir, 'bin/claude'), fakeClaude);
 	chmodSync(path.join(dir, 'bin/claude'), 0o755);
@@ -75,7 +82,7 @@ function sandbox(): Sandbox {
 	return { dir, log, file, read, calls };
 }
 
-function runTick(sb: Sandbox, args: string[]): Promise<{ code: number; stdout: string; stderr: string }> {
+function runTick(sb: Sandbox, args: string[], over: { env?: Record<string, string>; verify?: string } = {}): Promise<{ code: number; stdout: string; stderr: string }> {
 	const env: NodeJS.ProcessEnv = {
 		...process.env,
 		PATH: `${sb.file('bin')}${path.delimiter}${process.env.PATH ?? ''}`,
@@ -85,10 +92,11 @@ function runTick(sb: Sandbox, args: string[]): Promise<{ code: number; stdout: s
 		COACH_MODEL_REWRITE_DAYS: 'fake',
 		AI_GATEWAY_API_KEY: '',
 		FAKE_CLAUDE_LOG: sb.log,
-		FAKE_CLAUDE_WEEK: fixtureFile('coach-week-04-eval-output.json')
+		FAKE_CLAUDE_WEEK: fixtureFile('coach-week-04-eval-output.json'),
+		...over.env
 	};
 	// why: the verify step copies the week as written, so the test sees what the checks saw before the smoke run put it back
-	const verify = 'cp head-coach/weeks/week-04.json verified-week-04.json';
+	const verify = over.verify ?? 'cp head-coach/weeks/week-04.json verified-week-04.json';
 	return new Promise((resolve) => {
 		execFile('node', [tick, '--verify', verify, ...args], { cwd: sb.dir, env, maxBuffer: 64 * 1024 * 1024 }, (error, stdout, stderr) => {
 			resolve({ code: error ? ((error as { code?: number }).code ?? 1) : 0, stdout, stderr });
@@ -106,8 +114,8 @@ const calendar = LocationCalendar.parse(JSON.parse(readFileSync(fixtureFile('loc
 
 describe('claim S0: the fixture days are what the smoke tests assume', () => {
 	it('on 2026-12-17 nothing is due and on 2026-12-18 week 4 is due (so 12-17 exercises the smoke decision and 12-18 a real one)', () => {
-		expect(decide({ today: '2026-12-17', blockStart: '2026-11-30', plan, coachWeeks: [2], records, calendar, handled: [] })).toEqual([]);
-		expect(decide({ today: '2026-12-18', blockStart: '2026-11-30', plan, coachWeeks: [2], records, calendar, handled: [] })).toEqual([expect.objectContaining({ action: 'rewrite-week', week: 4 })]);
+		expect(decide({ today: '2026-12-17', blockStart: '2026-11-30', plan, coachWeeks: [2], records, calendar, handled: [answered] })).toEqual([]);
+		expect(decide({ today: '2026-12-18', blockStart: '2026-11-30', plan, coachWeeks: [2], records, calendar, handled: [answered] })).toEqual([expect.objectContaining({ action: 'rewrite-week', week: 4 })]);
 	});
 });
 
@@ -119,7 +127,7 @@ describe('claim S1: smokeDecision writes next week, as the Friday tick would', (
 	});
 
 	it('its fingerprint differs from the real Friday decision for the same week (rules out a smoke run that could be mistaken for, or mark handled, the real decision)', () => {
-		const [real] = decide({ today: '2026-12-18', blockStart: '2026-11-30', plan, coachWeeks: [2], records, calendar, handled: [] });
+		const [real] = decide({ today: '2026-12-18', blockStart: '2026-11-30', plan, coachWeeks: [2], records, calendar, handled: [answered] });
 		const smoke = smokeDecision('2026-12-18');
 		expect(real).toMatchObject({ action: 'rewrite-week', week: 4 });
 		expect(smoke).toMatchObject({ action: 'rewrite-week', week: 4 });
@@ -145,7 +153,7 @@ describe('claim S2: --smoke runs the whole path, then puts the week back and log
 			expect(verified, 'the checks saw a written week 4').toBeDefined();
 			expect(PlanWeek.parse(JSON.parse(verified!)).every((s) => s.week === 4)).toBe(true);
 			expect(existsSync(sb.file('head-coach/weeks/week-04.json'))).toBe(false);
-			expect(sb.read('head-coach/decisions.jsonl')).toBe(seededLog);
+			expect(sb.read('head-coach/decisions.jsonl')).toBe(sandboxLog);
 			const summary = lastJson(out.stdout);
 			expect(summary.smoke).toBe(true);
 			expect(summary.results?.map((r) => r.outcome)).toEqual(['applied']);
@@ -162,7 +170,7 @@ describe('claim S2: --smoke runs the whole path, then puts the week back and log
 			expect(sb.calls()).toHaveLength(1);
 			expect(sb.read('verified-week-04.json')).toBeDefined();
 			expect(existsSync(sb.file('head-coach/weeks/week-04.json'))).toBe(false);
-			expect(sb.read('head-coach/decisions.jsonl')).toBe(seededLog);
+			expect(sb.read('head-coach/decisions.jsonl')).toBe(sandboxLog);
 		} finally {
 			rmSync(sb.dir, { recursive: true, force: true });
 		}
@@ -180,7 +188,7 @@ describe('claim S2: --smoke runs the whole path, then puts the week back and log
 			expect(verified).toBeDefined();
 			expect(verified).not.toBe(existing);
 			expect(sb.read('head-coach/weeks/week-04.json')).toBe(existing);
-			expect(sb.read('head-coach/decisions.jsonl')).toBe(seededLog);
+			expect(sb.read('head-coach/decisions.jsonl')).toBe(sandboxLog);
 		} finally {
 			rmSync(sb.dir, { recursive: true, force: true });
 		}
@@ -193,8 +201,8 @@ describe('claim S2: --smoke runs the whole path, then puts the week back and log
 			expect(out.code, said(out)).toBe(0);
 			expect(existsSync(sb.file('head-coach/weeks/week-04.json'))).toBe(true);
 			const log = sb.read('head-coach/decisions.jsonl') ?? '';
-			expect(log.startsWith(seededLog)).toBe(true);
-			const added = log.slice(seededLog.length).split('\n').filter(Boolean);
+			expect(log.startsWith(sandboxLog)).toBe(true);
+			const added = log.slice(sandboxLog.length).split('\n').filter(Boolean);
 			expect(added).toHaveLength(1);
 			expect(JSON.parse(added[0]!)).toMatchObject({ outcome: 'applied', action: 'rewrite-week', week: 4 });
 		} finally {
@@ -210,8 +218,98 @@ describe('claim S2: --smoke runs the whole path, then puts the week back and log
 			expect(sb.calls()).toHaveLength(0);
 			expect(sb.read('verified-week-04.json')).toBeUndefined();
 			expect(existsSync(sb.file('head-coach/weeks/week-04.json'))).toBe(false);
-			expect(sb.read('head-coach/decisions.jsonl')).toBe(seededLog);
+			expect(sb.read('head-coach/decisions.jsonl')).toBe(sandboxLog);
 		} finally {
+			rmSync(sb.dir, { recursive: true, force: true });
+		}
+	}, 120_000);
+});
+
+// why: the real command, started at a chosen instant: only the process's clock is set, so the window, the date and the log are read as production reads them
+describe('claim 10: --nightly acts only at night, and once a night', () => {
+	const startAt = (sb: Sandbox, instant: string, args: string[] = ['--nightly']) => {
+		writeFileSync(sb.file('clock.mjs'), `const Real = Date; const at = Real.parse(process.env.STARTED_AT); globalThis.Date = class extends Real { constructor(...args) { if (args.length > 0) super(...args); else super(at); } static now() { return at; } };\n`);
+		requests = 0;
+		return runTick(sb, args, { env: { STARTED_AT: instant, NODE_OPTIONS: `--import=${sb.file('clock.mjs')}`, ATHLETE_TZ: 'America/Denver' } });
+	};
+	const friday = JSON.stringify({ at: '2026-12-18T07:20:00.000Z', today: '2026-12-18', fingerprint: 'rewrite-days|w3|off:2026-12-19=sick', action: 'rewrite-days', week: 3, from: '2026-12-19', signals: [], model: 'seed', outcome: 'failed', costUsd: 0, seconds: 0 });
+	const inSandbox = async (check: (sb: Sandbox) => Promise<void>) => {
+		const sb = sandbox();
+		try {
+			await check(sb);
+		} finally {
+			rmSync(sb.dir, { recursive: true, force: true });
+		}
+	};
+	const untouched = (sb: Sandbox, log: string) => {
+		expect(requests, 'requests for the record').toBe(0);
+		expect(sb.calls(), 'model calls').toHaveLength(0);
+		expect(sb.read('head-coach/decisions.jsonl')).toBe(log);
+	};
+
+	it('on Friday 12-18, with week 4 due: at 23:17 and 05:17 in Denver it asks for no record and no model and exits 0; at 00:17 it writes week 4; an hour later that night it does nothing more (rules out a window checked after the pull, in UTC, or a second paid run the same night)', () => inSandbox(async (sb) => {
+		for (const instant of ['2026-12-18T06:17:00Z', '2026-12-18T12:17:00Z', '2026-12-18T19:17:00Z']) {
+			const out = await startAt(sb, instant);
+			expect(out.code, said(out)).toBe(0);
+			untouched(sb, sandboxLog);
+		}
+		const out = await startAt(sb, '2026-12-18T07:17:00Z');
+		expect(out.code, said(out)).toBe(0);
+		expect(requests).toBeGreaterThan(0);
+		expect(sb.calls()).toHaveLength(1);
+		const log = sb.read('head-coach/decisions.jsonl')!;
+		expect(JSON.parse(log.trim().split('\n').at(-1)!)).toMatchObject({ today: '2026-12-18', action: 'rewrite-week', week: 4, outcome: 'applied' });
+		rmSync(sb.log);
+		expect((await startAt(sb, '2026-12-18T08:17:00Z')).code).toBe(0);
+		untouched(sb, log);
+	}), 120_000);
+
+	it('a decision that failed earlier the same night also ends it; one logged the night before does not (rules out waiting only for a success, which would spend both tries in two hours, or a stop that lasts)', () => inSandbox(async (sb) => {
+		const log = `${sandboxLog}${friday}\n`;
+		writeFileSync(sb.file('head-coach/decisions.jsonl'), log);
+		expect((await startAt(sb, '2026-12-18T09:17:00Z')).code).toBe(0);
+		untouched(sb, log);
+		const next = await startAt(sb, '2026-12-19T07:17:00Z');
+		expect(next.code, said(next)).toBe(0);
+		expect(sb.calls()).toHaveLength(1);
+	}), 120_000);
+
+	it('a manual run acts at noon, on a date that already has a decision (rules out limits that also stop a person)', () => inSandbox(async (sb) => {
+		writeFileSync(sb.file('head-coach/decisions.jsonl'), `${sandboxLog}${friday}\n`);
+		const out = await startAt(sb, '2026-12-18T19:17:00Z', []);
+		expect(out.code, said(out)).toBe(0);
+		expect(sb.calls()).toHaveLength(1);
+	}), 120_000);
+});
+
+describe('claim 7: the retest week, asked about a lift missed the week before, may come back unchanged', () => {
+	it('week 12 written, the 2027-02-12 deadlift marked off: the judge returns week 12 as it stands, and the tick accepts it on the first answer, having demanded no lift and said that no change is fine (rules out keep_lifts carrying the deadlift into a week with no place for it, so every answer is refused and paid for twice)', async () => {
+		const sb = sandbox();
+		const day = '2027-02-12';
+		serving = [{ kind: 'timeOff', id: '01a2a000-0000-7000-8000-000000000001', from: day, to: day, reason: 'sick', loggedAt: '2027-02-13T01:00:00.000Z', deviceId: 'fixture', revision: 1 } as AnyRecord];
+		try {
+			// why: the committee's retest week in the form a coach must write it (rest and effort as fields, no rest in text), since signed text passes only where it stands
+			const week12 = JSON.stringify(
+				fixtureWeek('plan-week-12.json').map(({ check: _check, ...s }) => ({
+					...s,
+					rpe: 8,
+					why: 'Retest week.',
+					blocks: s.blocks.map(({ notes: _notes, detail: _detail, ...b }) => ({ ...b, ...(b.prescriptions.some((p) => p.kind === 'fixedSets' || p.kind === 'maxReps') ? { restSeconds: 180 } : {}), prescriptions: b.prescriptions.map((p) => (p.kind === 'freeText' ? { ...p, text: 'As planned.' } : p)) }))
+				}))
+			);
+			writeFileSync(sb.file('week-12-answer.json'), week12);
+			writeFileSync(sb.file('head-coach/weeks/week-12.json'), week12);
+			const out = await runTick(sb, ['--today=2027-02-15'], { verify: 'true', env: { FAKE_CLAUDE_WEEK: sb.file('week-12-answer.json') } });
+			expect(out.code, `${said(out)}\n${/Your last answer failed validation:[\s\S]*/.exec(sb.calls()[1]?.message ?? '')?.[0] ?? ''}`).toBe(0);
+			expect(sb.calls()).toHaveLength(1);
+			const { message } = sb.calls()[0]!;
+			expect(message).not.toContain('<keep_lifts>');
+			for (const words of [day, 'deadlift', 'leaving it as it is is a valid answer']) expect(message).toContain(words);
+			const content = (text: string) => PlanWeek.parse(JSON.parse(text)).map(({ id: _id, signedBy: _signed, ...rest }) => rest);
+			expect(content(sb.read('head-coach/weeks/week-12.json')!)).toEqual(content(week12));
+			expect(JSON.parse(sb.read('head-coach/decisions.jsonl')!.trim().split('\n').at(-1)!)).toMatchObject({ outcome: 'applied', week: 12, from: '2027-02-15', attempts: 1 });
+		} finally {
+			serving = records;
 			rmSync(sb.dir, { recursive: true, force: true });
 		}
 	}, 120_000);
@@ -648,6 +746,10 @@ describe('claim W2: the workflow passes --smoke through, and smoke calls the mod
 		const args = shellArgs(runs['dispatched on main, smoke (dry-run left at its default)']!);
 		expect(args).toContain('--smoke');
 		expect(args).not.toContain('--dry-run');
+	});
+
+	it('claim 10: every scheduled run asks with --nightly and no dispatched one does, whatever its inputs (rules out a manual run refused by day, or a late scheduled one that acts at noon)', () => {
+		for (const [name, run] of Object.entries(runs)) expect(shellArgs(run).includes('--nightly'), name).toBe(name === 'scheduled on main');
 	});
 
 	it('a default dispatch is a dry run without --smoke, and the scheduled tick has neither (rules out the schedule running as smoke, which would never publish)', () => {

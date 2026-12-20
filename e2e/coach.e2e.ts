@@ -2,7 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 import { expect, openDisclosure, disclosure, test } from './test.ts';
 import { openOn } from './clock.ts';
 
-// why: the e2e build serves the frozen history in e2e/fixtures/coach (e2e/frozen-plan.ts), never the live head-coach/: the real 2026-12-08 rewrite of week 2 (block plan → coach week 2, from Tue, for the away stay 12-08 to 12-10), the 12-07 failure it answered, a weekly write of week 2 that failed on 12-04 and 12-05, and one open failure from 12-02 (sick on 12-03); the coach has written week 2 only
+// why: the e2e build serves the frozen history in e2e/fixtures/coach (e2e/frozen-plan.ts), never the live head-coach/: the real 2026-12-08 rewrite of week 2 (block plan → coach week 2, from Tue, for the away stay 12-08 to 12-10), the 12-07 failure it answered, a weekly write of week 2 that failed on 12-04 and 12-05 and that the rewrite replaced, and a failure of 12-02 (sick on 12-03) answered on 12-03; the coach has written week 2 only. Nothing in it is still open: Today shows the newest update, so an open failure after the rewrite would take its row. How an open or stopped failure looks, in the feed and on its page, is proven in src/lib/features/coach/failure-status.spec.ts
 
 const nav = (page: Page) => page.getByRole('navigation', { name: 'Main' });
 const tab = (page: Page, name: string) => nav(page).getByRole('link', { name, exact: true });
@@ -41,7 +41,7 @@ test.describe('the Coach feed', () => {
 		await expect(page.getByRole('main').getByText(/Week 4/)).toContainText('Today');
 	});
 
-	test('updates are grouped by week, newest week first: Week 2 holds "Rewrote Tue–Sat" with its away mark and "+43 min"; the failure it answered is gone', async ({ page }) => {
+	test('updates are grouped by week, newest week first: Week 2 holds "Rewrote Tue–Sat" with its away mark and "+43 min"; Week 1 holds the 12-03 answer with its time-off mark (rules out one undated list, or groups in log order)', async ({ page }) => {
 		await openOn(page, '2026-12-10', '/coach');
 		const headings = page.getByRole('main').getByRole('heading', { level: 2 });
 		await expect(headings).toHaveText(['Week 2', 'Week 1']);
@@ -52,40 +52,26 @@ test.describe('the Coach feed', () => {
 		await expect(rewrite).toContainText('+43 min');
 		await expect(rewrite).not.toContainText(/session|hard/);
 		await expect(rewrite.getByRole('img', { name: /^Away/ })).toHaveCount(1);
-		await expect(page.getByRole('main')).not.toContainText("Couldn't rewrite Mon");
-		await expect(group(page, 2)).not.toContainText("Couldn't");
+
+		const answer = group(page, 1).getByRole('link');
+		await expect(answer).toHaveCount(1);
+		await expect(answer).toContainText('Kept Thu–Sat as planned');
+		await expect(answer.getByRole('img')).toHaveCount(1);
 	});
 
-	// why: corrected by the oracle: this test asserted "Tries again tomorrow" for the 12-02 failure seen on 12-10, a promise the next tick does not keep unless the reason still stands; eight days on it is "Not applied"
-	test('Week 1 shows the weekly write stopped after two tries, with no mark, and the 12-02 open failure as not applied on 12-10, with its time-off mark (rules out marking the default weekly write, one row per failure, or a retry promised forever)', async ({ page }) => {
+	// why: until 2026-12-20 the 12-02 failure and the stopped write of 12-05 stood in this feed for good; the athlete asked for failures to go once a later success replaces them
+	test('no failure that a later success replaced is in the feed, and none has a page: not the 12-07 try, the write of week 2 that stopped on 12-05, or the 12-02 try answered the next night (rules out "Stopped after two tries" standing beside the week that was written after all)', async ({ page }) => {
 		await openOn(page, '2026-12-10', '/coach');
-		const rows = group(page, 1).getByRole('link');
-		await expect(rows).toHaveCount(2);
-		await expect(rows.nth(0)).toContainText("Couldn't write week 2");
-		await expect(rows.nth(0)).toContainText('Stopped after two tries');
-		await expect(rows.nth(0).getByRole('img')).toHaveCount(0);
-		await expect(rows.nth(1)).toContainText(/Couldn't rewrite Thu/);
-		await expect(rows.nth(1)).toContainText('Wed Dec 2 · Not applied');
-		await expect(rows.nth(1)).not.toContainText('Tries again');
-		await expect(rows.nth(1).getByRole('img')).toHaveCount(1);
+		await expect(group(page, 2)).toBeVisible();
+		const main = page.getByRole('main');
+		for (const words of ["Couldn't", 'Stopped after two tries', 'Not applied', 'Tries again']) await expect(main).not.toContainText(words);
+		for (const id of ['2026-12-07-w02-days', '2026-12-05-w02-week', '2026-12-02-w01-days']) expect((await page.request.get(`/coach/${id}`)).status(), id).toBe(404);
+		expect((await page.request.get('/coach/2026-12-03-w01-days')).status()).toBe(200);
 	});
 
-	test('the 12-02 open failure says "Tries again tomorrow" in the feed and on its page on 12-02, and "Not applied" in both on 12-03 (rules out a caption that ignores the athlete\'s date, or a page that disagrees with the feed)', async ({ page }) => {
-		for (const [date, status, not] of [
-			['2026-12-02', 'Tries again tomorrow', 'Not applied'],
-			['2026-12-03', 'Not applied', 'Tries again']
-		] as const) {
-			await openOn(page, date, '/coach');
-			const row = group(page, 1).getByRole('link').filter({ hasText: /Couldn't rewrite Thu/ });
-			await expect(row, date).toContainText(`Wed Dec 2 · ${status}`);
-			await expect(row, date).not.toContainText(not);
-			await row.click();
-			await expect(page.getByRole('heading', { level: 1, name: /Couldn't rewrite Thu/ })).toBeVisible();
-			// why: the status sits in the screen header's meta line, above main
-			const header = page.locator('header').filter({ has: page.getByRole('heading', { level: 1 }) });
-			await expect(header, date).toContainText(status);
-			await expect(page.locator('body'), date).not.toContainText(not);
-		}
+	test('the Coach screen says it checks the record every night (rules out words left from the 06:00 run)', async ({ page }) => {
+		await openOn(page, '2026-12-10', '/coach');
+		await expect(page.getByRole('main')).toContainText(/Checks your record\s*Every night/);
 	});
 
 	test('the feed caption of the rewrite has a space on both sides of the middle dot: "Tue Dec 8 · +43 min" (rules out "Tue Dec 8· +43 min")', async ({ page }) => {
@@ -94,13 +80,15 @@ test.describe('the Coach feed', () => {
 	});
 
 	// why: the wording is proven against the tick's sources in coach-feed.spec.ts; this proves it is one tap down in a real browser, with its marks drawn
-	test("What the coach reads opens one tap down to 'Acts on', with the off, away and open marks, and 'Reads when it writes', naming loads, reps, effort and scores (rules out a disclosure that is not reachable, or one that still says the coach does not read the log)", async ({ page }) => {
+	test("What the coach reads opens one tap down to 'Acts on', with the off and away marks and none for a day not logged, and 'Reads when it writes', naming loads, reps, effort and scores (rules out a disclosure that is not reachable, one that still says the coach does not read the log, or one that still promises to act on blank days)", async ({ page }) => {
 		await openOn(page, '2026-12-10', '/coach');
 		const summary = await openDisclosure(page, 'What the coach reads');
 		const body = summary.locator('xpath=..');
 		await expect(body.getByRole('heading', { name: 'Acts on' })).toBeVisible();
 		await expect(body.getByRole('heading', { name: 'Reads when it writes' })).toBeVisible();
-		for (const kind of ['off', 'away', 'open']) await expect(body.locator(`[data-mark="${kind}"]`)).toBeVisible();
+		for (const kind of ['off', 'away']) await expect(body.locator(`[data-mark="${kind}"]`)).toBeVisible();
+		await expect(body.locator('[data-mark="open"]')).toHaveCount(0);
+		await expect(body).toContainText('main-lift days you marked off');
 		const logged = body.getByRole('listitem').filter({ hasText: 'loads' });
 		await expect(logged).toHaveCount(1);
 		for (const word of ['logged', 'reps', 'effort', 'scores']) await expect(logged).toContainText(word);

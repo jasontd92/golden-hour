@@ -163,7 +163,7 @@ interface Scenario {
 	n: number;
 	today: string;
 	ahead: { date: string; state: DayKind }[];
-	past: 'saved' | 'missed';
+	past: 'saved' | 'blank' | 'off';
 	away: boolean;
 }
 
@@ -171,7 +171,7 @@ const sessionOn = (n: number, date: string) => signed(n).find((s) => s.date === 
 const run = ({ n, today, ahead, past, away: isAway }: Scenario) => {
 	const before = signed(n).filter((s) => s.date < today);
 	const plan = [...before, ...ahead.filter((d) => hasSession(d.state)).map((d) => sessionOn(n, d.date))];
-	const records = [...(past === 'saved' ? before.map((s) => saved(s.date)) : []), ...ahead.flatMap((d) => stateRecords(d.date, d.state))];
+	const records = [...(past === 'blank' ? [] : before.map((s) => (past === 'saved' ? saved(s.date) : off(s.date)))), ...ahead.flatMap((d) => stateRecords(d.date, d.state))];
 	return { plan, decisions: decide(tickInput(n, today, { plan, records, calendar: isAway ? away(n) : {}, coachWeeks: [] })) };
 };
 const label = (s: Scenario) => `week ${s.n} on ${s.today}, past ${s.past}${s.away ? ', away' : ''}: ${s.ahead.map((d) => `${d.date.slice(5)} ${d.state}`).join(', ') || 'Sunday'}`;
@@ -193,9 +193,9 @@ const scenarios = (n: number, states: (date: string) => readonly DayKind[], past
 // why: each signed week with its own rest days, then one week with a session or none on any day, as after earlier revisions
 const asSigned = () =>
 	weekNumbers.flatMap((n) =>
-		scenarios(n, (date) => (signed(n).some((s) => s.date === date) ? ['planned', 'saved', 'off'] : ['empty', 'emptyOff']), ['saved', 'missed'], [false, true])
+		scenarios(n, (date) => (signed(n).some((s) => s.date === date) ? ['planned', 'saved', 'off'] : ['empty', 'emptyOff']), ['saved', 'blank', 'off'], [false, true])
 	);
-const anyShape = () => scenarios(3, () => dayStates, ['missed'], [false]);
+const anyShape = () => scenarios(3, () => dayStates, ['off'], [false]);
 const grids: [string, () => Scenario[]][] = [
 	['every signed week as planned', asSigned],
 	['week 3 with any day planned, trained, started, off or empty', anyShape]
@@ -229,6 +229,14 @@ describe('satisfiability: a rewrite-days always has a valid answer', () => {
 			});
 			expect(due.some(({ s }) => !s.ahead.some((d) => d.state === 'planned')), 'some due case has only empty days open').toBe(true);
 			expect(due.filter((r) => !rewriteDays(r.decisions)).map((r) => label(r.s)).slice(0, 5)).toEqual([]);
+		});
+
+		it('a main-lift day behind marked off is decided when a planned day and a day to write on are left, and a blank one never adds a reason (rules out a proof that never reaches the missed-lift question, or a tick that still asks about blank days)', () => {
+			const raised = (r: (typeof results)[number]) => rewriteDays(r.decisions)?.signals.some((x) => x.kind === 'missedMainLift') ?? false;
+			const lost = results.filter(({ s }) => s.past === 'off' && s.ahead.some((d) => d.state === 'planned') && !s.ahead.some((d) => d.state === 'saved' || d.state === 'started') && signed(s.n).some((day) => day.date < s.today && day.blocks.some((b) => b.prescriptions.some((p) => p.kind === 'percentSets'))));
+			expect(lost.length).toBeGreaterThan(0);
+			expect(lost.filter((r) => !raised(r)).map((r) => label(r.s)).slice(0, 5)).toEqual([]);
+			expect(results.filter((r) => r.s.past !== 'off' && raised(r)).map((r) => label(r.s)).slice(0, 5)).toEqual([]);
 		});
 
 		it('next week is written from Friday on in weeks 1 to 12 whatever this week\'s days are (rules out dropping the weekly write along with the rewrite)', () => {
