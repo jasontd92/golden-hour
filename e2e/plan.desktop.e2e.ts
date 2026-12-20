@@ -2,7 +2,8 @@ import type { Page } from '@playwright/test';
 import { disclosure, expect, expectDisclosure, openDisclosure, test } from './test.ts';
 import { openOn } from './clock.ts';
 import { captureEvidence } from './evidence.ts';
-import { isHard, servedSession } from './served-plan.ts';
+import type { PlanSession } from '../src/lib/domain/plan.ts';
+import { isHard, servedPlan, servedSession } from './served-plan.ts';
 
 const pane = (page: Page) => page.getByRole('complementary', { name: 'Selected' });
 const grid = (page: Page) => page.getByRole('grid', { name: 'Weeks and days' });
@@ -13,6 +14,10 @@ const escaped =(text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // why: grid cells are named "Mon Dec 7, <title>, …"
 const cellDate = (date: string) =>
 	new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '');
+// why: the coach writes a day's title, label and hard blocks, so a later day's cell is found by its date and served title
+const cellNamed = (session: PlanSession) => new RegExp(`^${escaped(`${cellDate(session.date)}, ${session.title}${isHard(session) ? ', hard' : ''}`)}(,|$)`);
+// why: a label the coach gives a day takes the place of the holiday's name in its cell, so only a holiday session without one proves the name
+const holidays = ([['2026-12-25', 'Christmas'], ['2027-01-01', "New Year's"]] as const).flatMap(([date, name]) => servedPlan.filter((s) => s.date === date && s.label === undefined).map((session) => ({ session, name })));
 
 async function seedLog(page: Page, records: ({ id: string } & Record<string, unknown>)[]): Promise<void> {
 	await page.evaluate(
@@ -64,7 +69,8 @@ test('the default view at desktop width is Plan, with today open in the pane', a
 	await expect(cell(page, /^Mon Nov 30, Rest$/)).toHaveText('');
 	await expect(cell(page, /^Mon Jan 11, Squat/)).toHaveText('Max-rep set');
 	await expect(cell(page, /^Sat Feb 27, 400 test \+ Grace/)).toHaveText('400 + Grace');
-	await expect(cell(page, /^Fri Dec 25, Deadlift$/)).toHaveText('Christmas');
+	expect(holidays.length, 'holiday sessions with no label of their own').toBeGreaterThan(0);
+	for (const { session, name } of holidays) await expect(cell(page, cellNamed(session))).toHaveText(name);
 	await expect(pane(page).getByRole('heading', { level: 2, name: 'Deadlift + Metcon' })).toBeVisible();
 	await page.keyboard.press('Escape');
 	await expect(pane(page)).toHaveCount(0);
@@ -81,7 +87,7 @@ test('a week 1 or 2 hard day looks the same as a later one, and nothing says sca
 			return { backgroundColor, borderColor, borderWidth, borderStyle, opacity, width, height };
 		});
 	};
-	const later = await dot(/^Wed Dec 23, Mile test, hard/);
+	const later = await dot(cellNamed(servedSession('a hard day after week 2', (s) => s.week > 2 && isHard(s))));
 	expect(later.backgroundColor).toBe('rgb(245, 181, 74)');
 	// why: week 2's hard day is read from the served plan, since the head coach rewrites week 2
 	const weekTwoHard = servedSession('a hard day in week 2', (s) => s.week === 2 && isHard(s));
@@ -203,13 +209,18 @@ const spilled = (page: Page) =>
 				.map((c) => c.getAttribute('aria-label'))
 		);
 
-test('holiday cells name the holiday and open its lift-only session', async ({ page }, testInfo) => {
+// why: the block plan's holiday sessions were lift-only; the coach may plan any session there, so the claim is that the cell opens the session served that day
+test('holiday cells name the holiday and open the session served that day, and a labelled test day shows its label (rules out the title shown instead of either, or a holiday pane with no session)', async ({ page }, testInfo) => {
 	await openOn(page, '2026-12-09');
-	await expect(cell(page, /^Wed Dec 23, Mile test, hard/)).toHaveText('Mile');
-	await expect(cell(page, /^Fri Jan 1, Deadlift$/)).toHaveText("New Year's");
-	await cell(page, /^Fri Dec 25, Deadlift$/).click();
-	await expect(pane(page).getByText('Friday, Dec 25 · Christmas')).toBeVisible();
-	await expect(pane(page).getByRole('heading', { level: 2, name: 'Deadlift' })).toBeVisible();
+	const labelled = servedSession('a test after week 2 whose label is not its title', (s) => s.week > 2 && s.tests !== undefined && s.label !== undefined && s.label !== s.title);
+	await expect(cell(page, cellNamed(labelled))).toHaveText(labelled.label!);
+	expect(holidays.length, 'holiday sessions with no label of their own').toBeGreaterThan(0);
+	for (const { session, name } of holidays) {
+		await expect(cell(page, cellNamed(session))).toHaveText(name);
+		await cell(page, cellNamed(session)).click();
+		await expect(pane(page).getByText(`${cellDate(session.date).replace('Fri', 'Friday,')} · ${name}`)).toBeVisible();
+		await expect(pane(page).getByRole('heading', { level: 2, name: session.title, exact: true })).toBeVisible();
+	}
 	expect(await truncated(grid(page).locator('.trunc'))).toEqual([]);
 	expect(await spilled(page)).toEqual([]);
 	await captureEvidence(page, testInfo, 'plan-holiday-weeks');

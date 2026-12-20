@@ -2,21 +2,16 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './test.ts';
 import { openOn } from './clock.ts';
 import { captureEvidence } from './evidence.ts';
-import { servedSession } from './served-plan.ts';
+import { scoredCount, servedSession, testBlock } from './served-plan.ts';
 
 // why: shared by the phone spec and the desktop spec, so each project runs the same claims; not itself a spec file
 const graceDay = servedSession('the 400 test and Grace on one day', (s) => s.tests?.includes('run-400m') === true && s.tests.includes('grace'));
-const fran = servedSession('Fran as its only test', (s) => s.tests?.length === 1 && s.tests[0] === 'fran');
-const mile = servedSession('the Mile test', (s) => s.tests?.includes('mile-time-trial') === true);
-const blockOf = (session: typeof fran, test: string, name: RegExp) => {
-	const block = session.blocks.find((b) => name.test(b.name));
-	if (!block) throw new Error(`no block for ${test} on ${session.date}; re-point this spec`);
-	return block.name;
-};
-const fourHundredBlock = blockOf(graceDay, 'the 400', /400/);
-const graceBlock = blockOf(graceDay, 'Grace', /Grace/);
-const franBlock = blockOf(fran, 'Fran', /Fran/);
-const mileBlock = blockOf(mile, 'the Mile', /Mile/);
+const fran = servedSession('Fran as its only test and only score', (s) => s.tests?.length === 1 && s.tests[0] === 'fran' && scoredCount(s) === 1);
+const mile = servedSession('the Mile test as its only score', (s) => s.tests?.includes('mile-time-trial') === true && scoredCount(s) === 1);
+const fourHundredBlock = testBlock(graceDay, 'run-400m').name;
+const graceBlock = testBlock(graceDay, 'grace').name;
+const franBlock = testBlock(fran, 'fran').name;
+const mileBlock = testBlock(mile, 'mile-time-trial').name;
 
 const box = (scope: Page | ReturnType<Page['getByRole']>, name: string) => scope.getByRole('textbox', { name, exact: true });
 const hitTheCap = (scope: Page | ReturnType<Page['getByRole']>) => scope.getByRole('button', { name: 'Hit the cap', exact: true });
