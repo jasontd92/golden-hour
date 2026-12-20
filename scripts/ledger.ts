@@ -211,7 +211,7 @@ if (import.meta.main) {
 		const paths = readUnattended(root);
 		const range = flag(args, 'changed');
 		if (args.includes('--changed') ? !range : !(args[0] !== undefined && args[0] in paths)) throw new Error(`usage: node scripts/ledger.ts gate <name in ${unattendedFile}> | gate --changed <base>...<head>`);
-		const names = range ? pathsTouching(paths, execFileSync('git', ['diff', '--name-only', range], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean)) : [args[0]!];
+		const names = range ? pathsTouching(paths, execFileSync('git', ['diff', '--name-only', '--no-renames', range], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean)) : [args[0]!];
 		const escapes = globSync(path.join(root, escapesDir, '*.json')).map((file) => ({ file: path.relative(root, file), ...(JSON.parse(readFileSync(file, 'utf8')) as Escape) }));
 		const held = names.flatMap((name) => holding(escapes, name, Object.keys(paths)).map((escape) => `${name} is held by ${(escape as Escape & { file: string }).file}: ${escape.what}`));
 		for (const line of held) console.error(line);
