@@ -12,10 +12,11 @@ const paths = readUnattended();
 const entry = paths['coach-tick']!;
 const real = readFileSync(file, 'utf8');
 const workflows = Object.fromEntries(globSync('.github/workflows/*.yml').map((name) => [name, readFileSync(name, 'utf8')]));
-const proofText = readFileSync(entry.proofs!.closure.file, 'utf8');
+const proofs = entry.proofs!;
+const proofFiles: Record<string, string | undefined> = Object.fromEntries(Object.values(proofs).map((proof) => [proof.file, readFileSync(proof.file, 'utf8')]));
 
-const judge = (over: { workflow?: string; entry?: Partial<UnattendedPath>; proof?: string | undefined; others?: Record<string, string> } = {}) =>
-	unattendedProblems({ 'coach-tick': { ...entry, ...over.entry } }, { ...workflows, [file]: over.workflow ?? real, ...over.others }, () => ('proof' in over ? over.proof : proofText), () => true);
+const judge = (over: { workflow?: string; entry?: Partial<UnattendedPath>; files?: Record<string, string | undefined>; others?: Record<string, string> } = {}) =>
+	unattendedProblems({ 'coach-tick': { ...entry, ...over.entry } }, { ...workflows, [file]: over.workflow ?? real, ...over.others }, (name) => ({ ...proofFiles, ...over.files })[name], () => true);
 const swap = (text: string, from: string, to: string) => {
 	if (!text.includes(from)) throw new Error(`the text to break is gone: ${from}`);
 	return text.replace(from, () => to);
@@ -79,9 +80,6 @@ describe('a listed workflow whose reach changed must be judged again', () => {
 });
 
 describe('what writes unattended has two running proofs', () => {
-	const { test } = entry.proofs!.closure;
-	const running = `it('${test}`;
-
 	it('with no proofs it fails, and the schema refuses one proof without the other (rules out closure standing in for satisfiable)', () => {
 		expect(judge({ entry: { proofs: undefined } })).toEqual([expect.stringContaining('needs proofs')]);
 		const dir = scratch();
@@ -91,20 +89,39 @@ describe('what writes unattended has two running proofs', () => {
 		}
 	});
 
-	it.each([
-		['skipped with it.skip', swap(proofText, running, `it.skip('${test}`)],
-		['left as it.todo', swap(proofText, running, `it.todo('${test}`)],
-		['commented out', swap(proofText, running, `// it('${test}`)],
-		['inside describe.skip', swap(proofText, "describe('closure", "describe.skip('closure")],
-		['shut out by another test\'s it.only', `${proofText}\nit.only('x', () => {});\n`],
-		['renamed', swap(proofText, test, 'some other claim about every signed week')],
-		['in a file that is gone', undefined]
-	])('a proof %s does not count (rules out searching the file for the name alone)', (_, proof) => {
-		expect(judge({ proof }).some((p) => p.includes('closure proof'))).toBe(true);
+	describe.each([
+		['closure', "describe('closure"],
+		['satisfiable', "describe('satisfiability"]
+	] as const)('%s', (property, group) => {
+		const { file: proofFile, test } = proofs[property];
+		const text = proofFiles[proofFile]!;
+		const running = `it('${test}`;
+
+		it.each([
+			['skipped with it.skip', swap(text, running, `it.skip('${test}`)],
+			['left as it.todo', swap(text, running, `it.todo('${test}`)],
+			['commented out', swap(text, running, `// it('${test}`)],
+			['inside describe.skip', swap(text, group, group.replace('describe(', 'describe.skip('))],
+			['shut out by another test\'s it.only', `${text}\nit.only('x', () => {});\n`],
+			['renamed', swap(text, test, 'some other claim')],
+			['in a file that is gone', undefined]
+		])('a proof %s does not count, and the other proof still does (rules out searching the file for the name alone, or one verdict for both)', (_, broken) => {
+			expect(judge({ files: { [proofFile]: broken } })).toEqual([expect.stringContaining(`${property} proof "${test}" is not a running test in ${proofFile}`)]);
+		});
+
+		it.each(['src/lib/server/plan.ts', 'src/lib/server/mine.local.spec.ts'])('a proof in %s does not count, whatever it says (rules out a proof CI never runs)', (elsewhere) => {
+			expect(judge({ entry: { proofs: { ...proofs, [property]: { file: elsewhere, test } } }, files: { [elsewhere]: text } })).toEqual([expect.stringContaining(`${property} proof ${elsewhere} is not a committed test file`)]);
+		});
 	});
 
-	it.each(['src/lib/server/plan.ts', 'src/lib/server/mine.local.spec.ts'])('a proof in %s does not count, whatever it says (rules out a proof CI never runs)', (proofFile) => {
-		expect(judge({ entry: { proofs: { ...entry.proofs!, closure: { file: proofFile, test } } } })).toEqual([expect.stringContaining('not a committed test file')]);
+	const { closure, satisfiable } = proofs;
+	const absent = (property: string, test: string, from: string) => expect.stringContaining(`${property} proof "${test}" is not a running test in ${from}`) as string;
+	it.each([
+		['both name the closure file', closure.file, closure.file, [absent('satisfiable', satisfiable.test, closure.file)]],
+		['both name the satisfiable file', satisfiable.file, satisfiable.file, [absent('closure', closure.test, satisfiable.file)]],
+		['each names the other\'s file', satisfiable.file, closure.file, [absent('closure', closure.test, satisfiable.file), absent('satisfiable', satisfiable.test, closure.file)]]
+	])('a file that holds only one proof does not vouch for the other: %s (rules out looking for a proof in any listed file, or stopping at the first one found)', (_, closureFile, satisfiableFile, problems) => {
+		expect(judge({ entry: { proofs: { closure: { ...closure, file: closureFile }, satisfiable: { ...satisfiable, file: satisfiableFile } } } })).toEqual(problems);
 	});
 });
 
