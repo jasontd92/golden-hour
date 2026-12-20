@@ -26,7 +26,7 @@ export function signalLines(signals: readonly Signal[]): SignalLine[] {
 			case 'awayUnplanned':
 				return [{ mark: 'away', label: 'Away', days: days(s.dates) }];
 			case 'missedMainLift':
-				return s.days.map((d) => ({ mark: 'open', label: 'Not logged', days: weekdayShort(d.date), detail: capitalized(d.lifts.map((l) => movementLabels[l][0]).join(', ')) }));
+				return s.days.map((d) => ({ ...(d.reason ? { mark: 'off', reason: d.reason, label: timeOffLabels[d.reason] } : { mark: 'open', label: 'Not logged' }), days: weekdayShort(d.date), detail: capitalized(d.lifts.map((l) => movementLabels[l][0]).join(', ')) }));
 			case 'nextWeekUnwritten':
 				return [];
 		}

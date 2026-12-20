@@ -23,6 +23,6 @@ pnpm head-coach:judge head-coach/weeks/week-02.json      # temperament judge: fi
 pnpm head-coach:recall                             # do the profiles still state their doses? (Haiku, about $0.03)
 ```
 
-Every morning the `coach-tick` workflow does this unattended when the plan and the athlete's record diverge. Its commit goes to a `coach/candidate-*` branch, passes full CI there, and only then becomes `main`; a refused one is logged as failed and keeps its branch. What stops it, and what it must prove, is in `AGENTS.md`, "Unattended paths".
+Every night the `coach-tick` workflow does this unattended when the plan and the athlete's record diverge. Its commit goes to a `coach/candidate-*` branch, passes full CI there, and only then becomes `main`; a refused one is logged as failed and keeps its branch. What stops it, and what it must prove, is in `AGENTS.md`, "Unattended paths".
 
 Where you will be goes in `head-coach/locations.json` (a date, then one location or a list for the coach to choose from); each location's equipment is `src/lib/domain/locations.ts`, and a week that uses equipment its location lacks is rejected. A week in `head-coach/weeks/` replaces that week of the generated plan in the app. Facts that change (benchmarks, recent training) live in `team/head-coach/current.md`; the athlete brief is `team/athlete.md`. Each run prints the week's dose (hard minutes, PR sets, run miles, hedge count) from `scripts/head-coach/dose.ts`.

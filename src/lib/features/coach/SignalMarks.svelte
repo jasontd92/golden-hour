@@ -6,7 +6,11 @@
 	let { signals }: { signals: readonly Signal[] } = $props();
 
 	// why: one mark per kind of thing the record raised; the dates are on the update itself, one tap down (DESIGN.md §1.5)
-	const marks = $derived([...new Map(signalLines(signals).map((line) => [`${line.mark}:${line.reason ?? ''}`, line])).values()]);
+	const marks = $derived.by(() => {
+		const lines = signalLines(signals);
+		const kind = (line: (typeof lines)[number]) => `${line.mark}:${line.reason ?? ''}`;
+		return [...new Map(lines.map((line) => [kind(line), line])).values()].map((line) => ({ ...line, days: lines.filter((other) => kind(other) === kind(line)).map((other) => other.days).join(', ') }));
+	});
 </script>
 
 {#if marks.length > 0}

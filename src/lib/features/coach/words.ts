@@ -4,7 +4,7 @@ import { doseDelta, type CoachUpdate, type DayChange } from '#lib/domain/coach-u
 
 export const shortDate = (date: string) => `${weekdayShort(date)} ${monthDay(date)}`;
 
-// why: an open failure is retried by the next morning's tick only if its reason still stands; once that morning has passed the feed cannot promise a retry, so it says only that the change was not made
+// why: an open failure is retried by the next night's tick only if its reason still stands; once that night has passed the feed cannot promise a retry, so it says only that the change was not made
 export function failureStatus(update: CoachUpdate, today: string): string {
 	if (update.retry === 'stopped') return 'Stopped after two tries';
 	return today <= update.today ? 'Tries again tomorrow' : 'Not applied';

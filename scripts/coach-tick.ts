@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { decide, fingerprint, planWeeks, weekOf, type Decision } from '#lib/domain/coach-decide.ts';
+import { decide, fingerprint, itemsOf, planWeeks, spentItems, weekOf, type Decision } from '#lib/domain/coach-decide.ts';
 import { changeId, type DecisionRecord, type WeekChange } from '#lib/domain/coach-updates.ts';
 import type { AnyRecord } from '#lib/domain/log.ts';
 import { PlanWeek, type PlanSession } from '#lib/domain/plan.ts';
@@ -60,9 +60,25 @@ export const readDecisions = (file = decisionLog): DecisionRecord[] =>
 
 // why: a decision the coach answered never runs again, and one that failed twice stops spending until a person looks at it
 export function handledFingerprints(records: readonly DecisionRecord[]): string[] {
-	const failures = new Map<string, number>();
-	for (const r of records) if (r.outcome === 'failed') failures.set(r.fingerprint, (failures.get(r.fingerprint) ?? 0) + 1);
-	return [...new Set([...records.filter((r) => r.outcome === 'applied').map((r) => r.fingerprint), ...[...failures].filter(([, n]) => n >= 2).map(([f]) => f)])];
+	const spent = spentItems(records);
+	const handled = records.flatMap((r) => {
+		if (r.outcome === 'applied' || spent.has(r.fingerprint)) return [r.fingerprint];
+		if (r.action === 'rewrite-days' && itemsOf(r.fingerprint).every((item) => spent.has(item))) return [r.fingerprint];
+		// why: what failed twice is done with, even when it was last asked beside something tried only once
+		return r.fingerprint.split('|').flatMap((part) => {
+			const [kind, list] = part.split(':');
+			const done = (list ?? '').split(',').filter((item) => item && itemsOf(`${kind}:${item}`).every((id) => spent.has(id)));
+			return done.length > 0 ? [`${kind}:${done.join(',')}`] : [];
+		});
+	});
+	// why: the last entry about a day is the one that stands, so a repeat keeps its latest place
+	return [...new Set(handled.toReversed())].toReversed();
+}
+
+// why: GitHub starts a scheduled run hours late, so the workflow asks every hour and only a start inside the athlete's night acts: nobody is logging then, and everything told that day is answered at once. A night that has already decided something is done, so a failure waits for the next
+export function isNight(timeZone: string | undefined, now = new Date()): boolean {
+	const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', hourCycle: 'h23' }).format(now));
+	return hour < 5;
 }
 
 export const localDate = (timeZone: string | undefined, now = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
@@ -88,7 +104,9 @@ const currentWeek = (week: number): PlanSession[] => {
 	return file ? readWeek(file) : [];
 };
 
-const missedLifts = (decision: Decision): string[] => decision.signals.flatMap((s) => (s.kind === 'missedMainLift' ? s.days.flatMap((d) => d.lifts as string[]) : []));
+// why: a lift missed in this week must go back into it; one missed the week before may change nothing, and the test week has no place for it
+export const liftsToKeep = (decision: Decision, monday: string): string[] =>
+	decision.signals.flatMap((s) => (s.kind === 'missedMainLift' ? s.days.filter((d) => d.date >= monday).flatMap((d) => d.lifts as string[]) : []));
 
 // why: a caller with no record to hand (a test of the publish path) gets an empty one, as on a day before the athlete logged anything
 export async function act(decision: Decision, today: string, model: string, verify: string | undefined, context: TickContext = { plan: [], records: [] }): Promise<DecisionRecord> {
@@ -101,8 +119,8 @@ export async function act(decision: Decision, today: string, model: string, veri
 	// why: the block plan is the record of which tests a week holds, so a revision restores any the coach lost before, and demands only those still ahead of the change
 	const request: CoachRequest =
 		decision.action === 'rewrite-days'
-			? { ...base, mode: 'revise', current, from: decision.from, tests: plannedTests(planWeek(decision.week), decision.from), keepLifts: liftsAhead(current, decision.from, missedLifts(decision)), note: decision.note }
-			: { ...base, mode: 'write', tests: plannedTests(planWeek(decision.week)) };
+			? { ...base, mode: 'revise', current, from: decision.from, tests: plannedTests(planWeek(decision.week), decision.from), keepLifts: liftsAhead(current, decision.from, liftsToKeep(decision, monday)), note: decision.note }
+			: { ...base, mode: 'write', tests: plannedTests(planWeek(decision.week)), ...(decision.note ? { note: decision.note } : {}) };
 	const logged = { at: new Date().toISOString(), today, fingerprint: decision.fingerprint, action: decision.action, week: decision.week, ...(decision.action === 'rewrite-days' ? { from: decision.from } : {}), signals: decision.signals, model, recordDays: record.length };
 	try {
 		const run = await coach(request, readDocs('.'), calendar, model, promptFile, context.serviceTier ? { serviceTier: context.serviceTier } : {});
@@ -140,11 +158,15 @@ export async function act(decision: Decision, today: string, model: string, veri
 }
 
 if (import.meta.main) {
-	const { values } = parseArgs({ options: { 'dry-run': { type: 'boolean', default: false }, smoke: { type: 'boolean', default: false }, today: { type: 'string' }, verify: { type: 'string' } } });
+	const { values } = parseArgs({ options: { 'dry-run': { type: 'boolean', default: false }, smoke: { type: 'boolean', default: false }, nightly: { type: 'boolean', default: false }, today: { type: 'string' }, verify: { type: 'string' } } });
 	loadEnv();
 	const token = process.env.SYNC_TOKEN;
 	if (!token) throw new Error('SYNC_TOKEN is not set');
 	const today = values.today ?? localDate(process.env.ATHLETE_TZ);
+	if (values.nightly && (!isNight(process.env.ATHLETE_TZ) || readDecisions().some((d) => d.today === today))) {
+		console.log(`nothing to do: ${isNight(process.env.ATHLETE_TZ) ? 'tonight is already decided' : 'it is not night for the athlete'}`);
+		process.exit(0);
+	}
 	const pulled = await syncCalendar(calendarFile);
 	if (!pulled.written) throw new Error(`locations not pulled: ${pulled.reason}`);
 	const records: AnyRecord[] = await pullRecords(process.env.GOLDEN_HOUR_URL ?? appUrl, token);

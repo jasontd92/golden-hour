@@ -1,9 +1,10 @@
 name: coach-tick
 
-# why: the coach is a controller; once a day (06:00 in Denver) the free, deterministic tick compares the plan with the athlete's record and calls a model only when they diverge
+# why: the coach is a controller; once a night, when nothing is being logged, the free, deterministic tick compares the plan with the athlete's record and calls a model only when they diverge
 on:
   schedule:
-    - cron: '0 13 * * *'
+    # why: GitHub started this job 4 to 8 hours late in its first week, so it is asked for every hour and scripts/coach-tick.ts --nightly acts only on a start between midnight and 05:00 in Denver, once a night
+    - cron: '17 0-11,22,23 * * *'
   workflow_dispatch:
     inputs:
       dry-run:
@@ -41,7 +42,10 @@ jobs:
       SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}
       AI_GATEWAY_API_KEY: ${{ secrets.AI_GATEWAY_API_KEY }}
     steps:
+      # why: a queued run must see what the run before it published, so it takes the branch as it is now, not as it was when it was queued
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}
       - uses: ./.github/actions/setup
       # why: a known defect on this path stops it before a model is paid; plan/ still serves every week the coach has not written. Dry, smoke and branch runs go on, because they are how a fix is tried
       - name: stop while a known defect on this path is open
@@ -53,8 +57,9 @@ jobs:
         env:
           DRY_RUN: ${{ inputs.dry-run && !inputs.smoke && '--dry-run' || '' }}
           SMOKE: ${{ inputs.smoke && '--smoke' || '' }}
+          NIGHTLY: ${{ github.event_name == 'schedule' && '--nightly' || '' }}
           TODAY: ${{ inputs.today && format('--today={0}', inputs.today) || '' }}
-        run: node scripts/coach-tick.ts --verify "pnpm check" $DRY_RUN $SMOKE $TODAY
+        run: node scripts/coach-tick.ts --verify "pnpm check" $DRY_RUN $SMOKE $NIGHTLY $TODAY
       # why: the commit goes to a branch of its own, never straight to main; from any ref but main a real run stops after CI, which makes it a rehearsal
       - name: offer the new plan and the decision log as a candidate
         id: candidate
