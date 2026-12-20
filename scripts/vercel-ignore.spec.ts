@@ -44,7 +44,7 @@ describe('vercel ignoreCommand', () => {
 
 	it('skips a commit that only touches docs paths', () => {
 		freshRepo();
-		commit({ '.sprint/tracker.md': 'b', 'team/x.md': 'b', 'profiles/p.md': 'b', 'prompts/q.md': 'b' });
+		commit({ '.sprint/tracker.md': 'b', 'team/x.md': 'b', 'profiles/p.md': 'b' });
 		expect(vercelBuilds()).toBe(false);
 	});
 
@@ -57,6 +57,13 @@ describe('vercel ignoreCommand', () => {
 	it('builds a commit that touches generated markdown such as the data report', () => {
 		freshRepo();
 		commit({ 'data/normalized/REPORT.md': 'b' });
+		expect(vercelBuilds()).toBe(true);
+	});
+
+	// why: prompts/ used to be a docs path here; the unattended coach runs on prompts/head-coach.md, so a change to it must pass CI, and ci-docs-skip.spec.ts keeps CI's docs paths equal to these
+	it('builds a commit that touches only the coach\'s prompt (rules out a prompt change reaching the unattended coach unchecked)', () => {
+		freshRepo();
+		commit({ 'prompts/head-coach.md': 'b' });
 		expect(vercelBuilds()).toBe(true);
 	});
 

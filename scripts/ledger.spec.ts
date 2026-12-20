@@ -3,6 +3,7 @@ import { chmodSync, existsSync, globSync, mkdirSync, mkdtempSync, readFileSync, 
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
+import { holding, openEscapes } from './escapes.ts';
 import { type Catch, type Cost, type Escape, type Run, type RunRecord, mutationScore, programmaticCatches, programmaticCosts, summarize, writeRecord } from './ledger.ts';
 
 // why: real check runs from jasontd92/golden-hour, in PR commit order, as gh api commits/<sha>/check-runs returned them
@@ -373,6 +374,144 @@ describe('ledger CLI', () => {
 			expect(result.status).not.toBe(0);
 			expect(result.stderr).toContain('--introduced-in');
 			expect(existsSync(path.join(root, 'verification/escapes'))).toBe(false);
+		});
+	});
+
+	describe('ledger gate and close: an open escape holds the paths it may be on', () => {
+		// why: an escape exactly as recorded before escapes could be closed or placed on a path (2026-12-18, the one that held nothing and broke production the next day)
+		const recorded = { at: '2026-12-18T06:24:50.813Z', what: "a mid-week revision of a committee-written week fails the tick's publish check", found_by: 'smoke-run', should_have_caught: 'evals' };
+		const real = (JSON.parse(readFileSync(new URL('../verification/unattended.json', import.meta.url), 'utf8')) as Record<string, { files: string[] }>)['coach-tick']!;
+		const git = (root: string, ...args: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args], { cwd: root, encoding: 'utf8' }).trim();
+		const put = (root: string, file: string, text: string) => {
+			mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+			writeFileSync(path.join(root, file), text);
+		};
+		const commit = (root: string, files: Record<string, string>) => {
+			for (const [file, text] of Object.entries(files)) put(root, file, text);
+			git(root, 'add', '-A');
+			git(root, 'commit', '-q', '-m', 'c');
+			return git(root, 'rev-parse', 'HEAD');
+		};
+		const name = '2026-12-18T06-24-50-813Z';
+		// why: the real list beside a second path, so "another known path" is tested against real file globs
+		const gated = (escape?: object) => {
+			const root = repo();
+			put(root, 'verification/unattended.json', JSON.stringify({ 'coach-tick': real, 'photo-sync': { ...real, files: ['scripts/photo-sync.ts'] } }));
+			if (escape) put(root, `verification/escapes/${name}.json`, JSON.stringify(escape));
+			return root;
+		};
+		const fixed = { at: '2026-12-20T01:42:54Z', fixed_by: '#109' };
+
+		it.each([
+			['on this path', { on: 'coach-tick' }, 1],
+			['with no path, as recorded before paths existed', {}, 1],
+			['on a misspelled path', { on: 'coach-tik' }, 1],
+			['on another known path', { on: 'photo-sync' }, 0],
+			['on none', { on: 'none' }, 0],
+			['on this path, fixed', { on: 'coach-tick', closed: fixed }, 0],
+			['with no path, fixed', { closed: fixed }, 0],
+			['on this path, accepted', { on: 'coach-tick', closed: { at: fixed.at, accepted: 'the athlete accepts it' } }, 0],
+			['closed with nothing in it', { on: 'coach-tick', closed: {} }, 1],
+			['closed with only a date', { on: 'coach-tick', closed: { at: fixed.at } }, 1],
+			['closed with an empty fix', { on: 'coach-tick', closed: { at: fixed.at, fixed_by: '' } }, 1],
+			['closed with an empty acceptance', { on: 'coach-tick', closed: { at: fixed.at, accepted: '' } }, 1],
+			['closed: null', { on: 'coach-tick', closed: null }, 1]
+		] as [string, object, number][])('gate coach-tick with an escape %s exits %#: the command and the rule agree (rules out an unplaced or misspelled escape holding nothing, "none" holding everything, or any "closed" key counting as closed)', (_, over, status) => {
+			const escape = { ...recorded, ...over } as Escape;
+			const result = ledger(gated(escape), 'gate', 'coach-tick');
+			expect(result.status, result.stderr).toBe(status);
+			if (status === 1) expect(result.stderr).toContain(`${name}.json`);
+			expect(holding([escape], 'coach-tick', ['coach-tick', 'photo-sync'])).toHaveLength(status);
+			expect(openEscapes([escape])).toHaveLength('closed' in over && status === 0 ? 0 : 1);
+		});
+
+		it('with no escapes at all the gate is clear, and one open among closed ones still holds (rules out a gate that hangs or crashes on an empty directory, or reads only the first or last file)', () => {
+			const root = gated();
+			expect(ledger(root, 'gate', 'coach-tick').status).toBe(0);
+			for (const day of ['01', '02', '03']) put(root, `verification/escapes/${day}.json`, JSON.stringify({ ...recorded, on: 'coach-tick', ...(day === '02' ? {} : { closed: fixed }) }));
+			expect(ledger(root, 'gate', 'coach-tick').status).toBe(1);
+		});
+
+		it.each([[['gate']], [['gate', 'coach-tik']], [['gate', '--changed']]])('%j is an error, not a pass (rules out a typo in the workflow opening the gate)', (args) => {
+			const result = ledger(gated(), ...args);
+			expect(result.status).toBe(1);
+			expect(result.stderr).toContain('usage');
+		});
+
+		it('escape --on a path, gate, close --fixed-by, gate: held, then clear, with the escape kept as it was plus the fix (rules out commands that each work but do not read each other\'s files)', () => {
+			const root = gated();
+			const recordOne = ledger(root, 'escape', 'the week was lost', '--found-by', 'jason', '--should-have-caught', 'e2e', '--on', 'coach-tick');
+			expect(recordOne.status, recordOne.stderr).toBe(0);
+			expect(ledger(root, 'gate', 'coach-tick').status).toBe(1);
+			expect(ledger(root, 'gate', 'photo-sync').status).toBe(0);
+			const [before] = jsonIn<Escape>(path.join(root, 'verification/escapes'));
+			const closed = ledger(root, 'close', path.relative(root, before!.file), '--fixed-by', '#110, ledger.spec.ts');
+			expect(closed.status, closed.stderr).toBe(0);
+			expect(jsonIn<Escape>(path.join(root, 'verification/escapes'))[0]!.data).toEqual({ ...before!.data, closed: { at: expect.any(String), fixed_by: '#110, ledger.spec.ts' } });
+			expect(ledger(root, 'gate', 'coach-tick').status).toBe(0);
+		});
+
+		it('escape --on a path that is not listed is refused and records nothing (rules out a typo accepted silently)', () => {
+			const root = gated();
+			expect(ledger(root, 'escape', 'x', '--found-by', 'jason', '--should-have-caught', 'e2e', '--on', 'coach-tik').status).not.toBe(0);
+			expect(existsSync(path.join(root, 'verification/escapes'))).toBe(false);
+		});
+
+		it.each([[[]], [['--fixed-by', '']], [['--accepted', '']], [['--fixed-by', 'a', '--accepted', 'b']]])('close with %j is refused and the path stays held (rules out closing with no reason given)', (flags) => {
+			const root = gated({ ...recorded, on: 'coach-tick' });
+			expect(ledger(root, 'close', name, ...flags).status).not.toBe(0);
+			expect(ledger(root, 'gate', 'coach-tick').status).toBe(1);
+		});
+
+		it('close --accepted closes it, and a second close is refused, keeping the first reason (rules out rewriting history)', () => {
+			const root = gated({ ...recorded, on: 'coach-tick' });
+			expect(ledger(root, 'close', name, '--accepted', 'the athlete lives with it').status).toBe(0);
+			expect(ledger(root, 'close', name, '--fixed-by', 'later').status).not.toBe(0);
+			expect(jsonIn<Escape>(path.join(root, 'verification/escapes'))[0]!.data.closed).toEqual({ at: expect.any(String), accepted: 'the athlete lives with it' });
+		});
+
+		describe('gate --changed <base>...<head>', () => {
+			const started = () => {
+				const root = gated({ ...recorded, on: 'coach-tick' });
+				const base = commit(root, { 'prompts/head-coach.md': 'a\n', 'scripts/head-coach/context.ts': 'export const a = 1;\nexport const b = 2;\n', 'src/routes/+page.svelte': 'a\n' });
+				return { root, base };
+			};
+
+			it.each([
+				['prompts/head-coach.md', 1],
+				['src/lib/domain/deep/new.ts', 1],
+				['src/routes/+page.svelte', 0],
+				['scripts/photo-sync.ts', 0]
+			])('a change to %s exits %i while coach-tick has an open escape (rules out ignoring the globs, or holding every pull request)', (file, status) => {
+				const { root, base } = started();
+				const head = commit(root, { [file]: 'b\n' });
+				expect(ledger(root, 'gate', '--changed', `${base}...${head}`).status).toBe(status);
+			});
+
+			it('the same change passes once the pull request also closes the escape (rules out a fix that can never merge)', () => {
+				const { root, base } = started();
+				const head = commit(root, { 'prompts/head-coach.md': 'b\n', [`verification/escapes/${name}.json`]: JSON.stringify({ ...recorded, on: 'coach-tick', closed: fixed }) });
+				expect(ledger(root, 'gate', '--changed', `${base}...${head}`).status).toBe(0);
+			});
+
+			it('a path file changed only on main since the branch left it does not hold the branch (rules out a two-dot diff)', () => {
+				const { root, base } = started();
+				const ahead = commit(root, { 'prompts/head-coach.md': 'b\n' });
+				git(root, 'checkout', '-q', '-b', 'pr', base);
+				const head = commit(root, { 'src/routes/+page.svelte': 'b\n' });
+				expect(ledger(root, 'gate', '--changed', `${ahead}...${head}`).status).toBe(0);
+			});
+
+			it.each(['deleted', 'moved out of the path'])('a path file %s is a change to the path (rules out git reporting only where a renamed file went)', (how) => {
+				const { root, base } = started();
+				if (how === 'deleted') rmSync(path.join(root, 'scripts/head-coach/context.ts'));
+				else {
+					mkdirSync(path.join(root, 'scripts/elsewhere'));
+					git(root, 'mv', 'scripts/head-coach/context.ts', 'scripts/elsewhere/context.ts');
+				}
+				const head = commit(root, {});
+				expect(ledger(root, 'gate', '--changed', `${base}...${head}`).status).toBe(1);
+			});
 		});
 	});
 

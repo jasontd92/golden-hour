@@ -84,13 +84,14 @@ describe('claim 2: each plant makes exactly its check fail', () => {
 		it('a session dated the Monday after the week fails it (rules out a check that only looks at the from date)', () => {
 			const planted = knownGood();
 			byTitle(planted, 'Long run').date = '2026-12-14';
-			expectPlantFlipsOnly('dates-in-window', grade(travel(), knownGood()), grade(travel(), planted));
+			// why: the app refuses two sessions on one date, and week 3 already has one that Monday
+			expectPlantFlipsOnly('dates-in-window', grade(travel(), knownGood()), grade(travel(), planted), ['app-serves-it']);
 		});
 
 		it('two sessions on one date fails it (rules out a check that only tests range, not duplicates)', () => {
 			const planted = knownGood();
 			byTitle(planted, 'Long run').date = '2026-12-11';
-			expectPlantFlipsOnly('dates-in-window', grade(travel(), knownGood()), grade(travel(), planted));
+			expectPlantFlipsOnly('dates-in-window', grade(travel(), knownGood()), grade(travel(), planted), ['app-serves-it']);
 		});
 
 		it('on a write week, a session dated the Sunday before Monday fails it (rules out a check bounded only above)', () => {

@@ -1,0 +1,159 @@
+ [32m✓[39m scripts/head-coach.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [31m❯[39m src/lib/server/plan.spec.ts [2m([22m[2m8 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 56[2mms[22m[39m
+   [32m✓[39m loadPlan [2m(2)[22m
+     [32m✓[39m reads all 13 generated plan weeks, in date order[32m 20[2mms[22m[39m
+     [32m✓[39m fails the build on a file that is not a PlanWeek[32m 1[2mms[22m[39m
+   [31m❯[39m loadPlan serves head-coach weeks in place of generated ones [2m(6)[22m
+     [32m✓[39m a head-coach week replaces the generated week with the same number, session for session (rules out serving both, or the generated one)[32m 5[2mms[22m[39m
+     [32m✓[39m every other generated week is served unchanged (rules out dropping or rewriting weeks the head coach did not write)[32m 11[2mms[22m[39m
+     [32m✓[39m the result stays in date order with a head-coach week in the middle (rules out appending head-coach weeks at the end)[32m 6[2mms[22m[39m
+     [32m✓[39m the week number decides, not the file name (rules out matching on the path)[32m 2[2mms[22m[39m
+     [32m✓[39m a head-coach file that is not a valid PlanWeek fails the build naming its path (rules out silently falling back to the generated week)[32m 4[2mms[22m[39m
+[31m     [31m×[31m by default, every file in head-coach/weeks is served in place of its generated week (rules out the app not reading head-coach/weeks)[39m[32m 7[2mms[22m[39m
+ [32m✓[39m src/lib/features/log/effects.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 415[2mms[22m[39m
+ [32m✓[39m src/lib/domain/away.spec.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m scripts/plan-generate-cli.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 2290[2mms[22m[39m
+   [32m✓[39m PR #56 claim 3: plan:generate names every app-text edit that no longer matches, one line each, and exits 1 [2m(6)[22m
+     [33m[2m✓[22m[39m a valid copy generates byte-identically to the committed plan and exits 0 (rules out the error path firing on a clean plan, or the output changing)[33m 562[2mms[22m[39m
+ [32m✓[39m src/lib/features/today/fixed-set-caption.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [31m❯[39m src/lib/server/plan-rest.spec.ts [2m([22m[2m6 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 127[2mms[22m[39m
+   [31m❯[39m invariant: every week the app serves loads, because the app cannot build otherwise [2m(1)[22m
+[31m     [31m×[31m the live plan/ and every live head-coach week load through loadPlan: each parses as a PlanWeek, no coach block has a rest problem, and no two sessions share a date (rules out publishing a coach week the app refuses to build)[39m[32m 87[2mms[22m[39m
+   [32m✓[39m claim: loadPlan refuses head-coach weeks with rest problems [2m(5)[22m
+     [32m✓[39m the frozen coach week 2 loads (positive control for the mutations below; rules out a check that rejects the correct form)[32m 4[2mms[22m[39m
+     [32m✓[39m week 2 with Trunk's restSeconds removed throws, naming the day and block (rules out loadPlan skipping the rest check)[32m 7[2mms[22m[39m
+     [32m✓[39m week 2 with "Alternate v-ups and plank, 45 s rest." put back in Trunk's text throws (rules out checking only the fields, not the text)[32m 13[2mms[22m[39m
+     [32m✓[39m week 2 with "Rest two minutes between sets." in Trunk's notes throws, and with "Easy today; rest day tomorrow." loads (rules out loadPlan seeing only rest stated in digits, or refusing the bare word)[32m 10[2mms[22m[39m
+     [32m✓[39m a generated week that states rest in text loads without a head-coach week (rules out applying the head-coach rule to the legacy plan)[32m 4[2mms[22m[39m
+ [32m✓[39m src/lib/server/db/session-other-scores.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m src/lib/server/db/session-splits.spec.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 83[2mms[22m[39m
+ [32m✓[39m src/lib/features/today/set-lines.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 70[2mms[22m[39m
+ [32m✓[39m src/lib/domain/evolution.spec.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/lib/domain/plan.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 46[2mms[22m[39m
+ [32m✓[39m scripts/plan-app-text.spec.ts [2m([22m[2m292 tests[22m[2m)[22m[33m 16415[2mms[22m[39m
+   [32m✓[39m the approved wording reaches the plan verbatim [2m(8)[22m
+     [33m[2m✓[22m[39m reword changes the approved part and keeps the rest of the line (rules out replacing the whole line, or leaving the old part)[33m 671[2mms[22m[39m
+ [32m✓[39m src/lib/domain/schedule.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m scripts/budgets.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 39[2mms[22m[39m
+ [32m✓[39m src/lib/domain/day-state.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m scripts/oracle.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1025[2mms[22m[39m
+   [32m✓[39m oracle CLI (stand-in claude) [2m(3)[22m
+     [33m[2m✓[22m[39m runs claude with ROLE=oracle even when the caller has no ROLE, and hands it the brief; rules out inheriting the implementer environment[33m 471[2mms[22m[39m
+     [33m[2m✓[22m[39m omits pr when --pr is not given[33m 302[2mms[22m[39m
+ [32m✓[39m src/lib/server/sync-away.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 69[2mms[22m[39m
+ [32m✓[39m src/lib/features/log/load-correction.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 100[2mms[22m[39m
+ [32m✓[39m src/lib/domain/return-rules.spec.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/lib/domain/evolution-chart.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/lib/domain/score.spec.ts [2m([22m[2m32 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/lib/features/log/away-store.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 189[2mms[22m[39m
+ [32m✓[39m src/lib/features/log/session-step.spec.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/lib/server/last-scores.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/lib/domain/last-score.spec.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [31m❯[39m scripts/vercel-ignore.spec.ts [2m([22m[2m9 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 2199[2mms[22m[39m
+   [32m✓[39m the ignoreCommand fits the 256-character limit in the vercel.json schema[32m 1[2mms[22m[39m
+   [31m❯[39m vercel ignoreCommand [2m(8)[22m
+[31m     [31m×[31m skips a commit that only touches docs paths[39m[32m 240[2mms[22m[39m
+     [32m✓[39m skips a commit that only touches the hand-written READMEs[32m 281[2mms[22m[39m
+     [32m✓[39m builds a commit that touches generated markdown such as the data report[32m 272[2mms[22m[39m
+[2m Test Files [22m [1m[31m14 failed[39m[22m[2m | [22m[1m[32m141 passed[39m[22m[90m (155)[39m
+[2m      Tests [22m [1m[31m23 failed[39m[22m[2m | [22m[1m[32m2847 passed[39m[22m[90m (2870)[39m
+[2m   Start at [22m 20:02:37
+[2m   Duration [22m 58.65s[2m (tests 83%, import 10%, transform 7%)[22m
+
+
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/lib/server/logged-progress.spec.ts[2m [ src/lib/server/logged-progress.spec.ts ][22m
+[31m[1mError[22m: head-coach/weeks:
+2026-12-21 Warm-up: rest and alternation go in restSeconds and alternate, not text ("Rest two minutes between sets.")[39m
+[36m [2m❯[22m loadPlan src/lib/server/plan.ts:[2m17:33[22m[39m
+    [90m 15|[39m export function loadPlan(files: Record<string, unknown> = planFiles, c…
+    [90m 16|[39m  const { plan, problems } = servePlan(parseWeeks(files), parseWeeks(co…
+    [90m 17|[39m  if (problems.length > 0) throw new Error(`head-coach/weeks:\n${proble…
+    [90m   |[39m                                 [31m^[39m
+    [90m 18|[39m  [35mreturn[39m plan[33m;[39m
+    [90m 19|[39m }
+[90m [2m❯[22m src/lib/server/logged-progress.spec.ts:[2m12:14[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/server/progress-evolution.spec.ts[2m [ src/lib/server/progress-evolution.spec.ts ][22m
+[31m[1mError[22m: head-coach/weeks:
+2026-12-21 Warm-up: rest and alternation go in restSeconds and alternate, not text ("Rest two minutes between sets.")[39m
+[36m [2m❯[22m loadPlan src/lib/server/plan.ts:[2m17:33[22m[39m
+    [90m 15|[39m export function loadPlan(files: Record<string, unknown> = planFiles, c…
+    [90m 16|[39m  const { plan, problems } = servePlan(parseWeeks(files), parseWeeks(co…
+    [90m 17|[39m  if (problems.length > 0) throw new Error(`head-coach/weeks:\n${proble…
+    [90m   |[39m                                 [31m^[39m
+    [90m 18|[39m  [35mreturn[39m plan[33m;[39m
+    [90m 19|[39m }
+[90m [2m❯[22m src/lib/server/progress-evolution.spec.ts:[2m6:29[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/25]⎯[22m[39m
+
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 23 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m scripts/coach-tick-smoke.spec.ts[2m > [22mclaim W1: the workflow publishes only main's real ticks[2m > [22mdispatched from a branch, real: does not publish (rules out a guard that forgets the branch, the smoke flag or the dry run, or one that also stops the scheduled tick)
+[31m[1mAssertionError[22m: expected true to be false // Object.is equality[39m
+[41m[1m FAIL [22m[49m src/lib/server/plan-rest.spec.ts[2m > [22minvariant: every week the app serves loads, because the app cannot build otherwise[2m > [22mthe live plan/ and every live head-coach week load through loadPlan: each parses as a PlanWeek, no coach block has a rest problem, and no two sessions share a date (rules out publishing a coach week the app refuses to build)
+[31m[1mAssertionError[22m: expected [Function] to not throw an error but 'Error: head-coach/weeks:\n2026-12-21 …' was thrown[39m
+
+[32m- Expected:[39m
+undefined
+
+[31m+ Received:[39m
+"Error: head-coach/weeks:
+2026-12-21 Warm-up: rest and alternation go in restSeconds and alternate, not text (\"Rest two minutes between sets.\")"
+
+[36m [2m❯[22m src/lib/server/plan-rest.spec.ts:[2m25:52[22m[39m
+
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/server/plan-weeks-load.spec.ts[2m > [22mclaim: every committed plan week still passes the wider rest and RPE text checks[2m > [22mthe app loads every plan/ and head-coach week, so restProblems throws on none (rules out the wider rest wording rejecting a committed coach week at load)
+[31m[1mError[22m: head-coach/weeks:
+2026-12-21 Warm-up: rest and alternation go in restSeconds and alternate, not text ("Rest two minutes between sets.")[39m
+[36m [2m❯[22m loadPlan src/lib/server/plan.ts:[2m17:33[22m[39m
+    [90m 15|[39m export function loadPlan(files: Record<string, unknown> = planFiles, c…
+    [90m 16|[39m  const { plan, problems } = servePlan(parseWeeks(files), parseWeeks(co…
+    [90m 17|[39m  if (problems.length > 0) throw new Error(`head-coach/weeks:\n${proble…
+    [90m   |[39m                                 [31m^[39m
+    [90m 18|[39m  [35mreturn[39m plan[33m;[39m
+    [90m 19|[39m }
+[90m [2m❯[22m src/lib/server/plan-weeks-load.spec.ts:[2m8:20[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/server/plan.spec.ts[2m > [22mloadPlan serves head-coach weeks in place of generated ones[2m > [22mby default, every file in head-coach/weeks is served in place of its generated week (rules out the app not reading head-coach/weeks)
+[31m[1mError[22m: head-coach/weeks:
+2026-12-21 Warm-up: rest and alternation go in restSeconds and alternate, not text ("Rest two minutes between sets.")[39m
+[36m [2m❯[22m loadPlan src/lib/server/plan.ts:[2m17:33[22m[39m
+    [90m 15|[39m export function loadPlan(files: Record<string, unknown> = planFiles, c…
+    [90m 16|[39m  const { plan, problems } = servePlan(parseWeeks(files), parseWeeks(co…
+    [90m 17|[39m  if (problems.length > 0) throw new Error(`head-coach/weeks:\n${proble…
+    [90m   |[39m                                 [31m^[39m
+    [90m 18|[39m  [35mreturn[39m plan[33m;[39m
+    [90m 19|[39m }
+[90m [2m❯[22m src/lib/server/plan.spec.ts:[2m68:16[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/routes/progress/benchmarks/[id]/last-score-links.spec.ts[2m > [22ma last score links to /progress/benchmarks/<id> only when that page exists[2m > [22mevery plan test with a last score is linked exactly when a benchmark page is prerendered for it, and Fran is (rules out linking every test, or none)
+[31m[1mError[22m: head-coach/weeks:
+2026-12-21 Warm-up: rest and alternation go in restSeconds and alternate, not text ("Rest two minutes between sets.")[39m
+[36m [2m❯[22m loadPlan src/lib/server/plan.ts:[2m17:33[22m[39m
+    [90m 15|[39m export function loadPlan(files: Record<string, unknown> = planFiles, c…
+    [90m 16|[39m  const { plan, problems } = servePlan(parseWeeks(files), parseWeeks(co…
+    [90m 17|[39m  if (problems.length > 0) throw new Error(`head-coach/weeks:\n${proble…
+    [90m   |[39m                                 [31m^[39m
+    [90m 18|[39m  [35mreturn[39m plan[33m;[39m
+    [90m 19|[39m }
+[90m [2m❯[22m planLastScores src/lib/server/last-scores.ts:[2m7:15[22m[39m
+[90m [2m❯[22m src/routes/progress/benchmarks/[id]/last-score-links.spec.ts:[2m8:23[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/25]⎯[22m[39m
+
+[ELIFECYCLE] Command failed with exit code 1.
+[ELIFECYCLE] Command failed with exit code 1.
