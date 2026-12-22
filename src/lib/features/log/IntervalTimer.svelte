@@ -13,8 +13,9 @@
 		runKey,
 		notes,
 		onfinish,
+		onreset,
 		resting
-	}: { prescription: TimedPrescription; runKey: string; notes?: string; onfinish?: (seconds: number) => void; resting?: Snippet<[number]> } = $props();
+	}: { prescription: TimedPrescription; runKey: string; notes?: string; onfinish?: (seconds: number) => void; onreset?: () => void; resting?: Snippet<[number]> } = $props();
 
 	const phases = $derived(timerPhases(prescription));
 	let run = $state<TimerRun | undefined>(untrack(() => savedRun(runKey)));
@@ -55,6 +56,13 @@
 		if (run?.rounds?.length) keep({ ...run, rounds: run.rounds.slice(0, -1) });
 	}
 
+	function reset(): void {
+		keep(undefined);
+		onreset?.();
+	}
+
+	// why: a steady effort has a planned end, so its clock counts down to it; other open work is timed by how long it takes
+	const countsUp = (phase: NonNullable<typeof next>) => phase.seconds === undefined || (phase.open === true && prescription.kind !== 'steady');
 	const phaseName = (phase: NonNullable<typeof next>) =>
 		phase.kind === 'rest' ? 'Rest' : phase.movement ? movementLabels[phase.movement][0] : prescription.kind === 'emom' ? 'Minute' : undefined;
 	const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -93,7 +101,7 @@
 			{:else if at.phase}
 				{@const phase = at.phase}
 				<div class="big num" role="timer">
-					{phase.open || phase.seconds === undefined ? clock(at.elapsed) : clock(at.left ?? 0)}
+					{countsUp(phase) ? clock(at.elapsed) : clock(at.left ?? 0)}
 				</div>
 				{#if counting}
 					{@render roundCount(false)}
@@ -106,7 +114,7 @@
 					{#if phase.kind === 'rest' && phase.round && resting}{@render resting(phase.round)}{/if}
 				{/if}
 			{/if}
-			<Button variant="quiet" onclick={() => keep(undefined)}>Reset</Button>
+			<Button variant="quiet" onclick={reset}>Reset</Button>
 		</div>
 		<div class="actions">
 			{#if !at.finished && counting}

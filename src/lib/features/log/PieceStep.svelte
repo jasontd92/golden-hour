@@ -1,0 +1,131 @@
+<script lang="ts">
+	import type { Snippet } from 'svelte';
+	import Button from '#lib/ui/Button.svelte';
+	import { restCountdown } from './effects.svelte.ts';
+	import type { LogFlow } from './flow.svelte.ts';
+	import IntervalTimer from './IntervalTimer.svelte';
+	import { pieceKey, type Piece } from './pieces.ts';
+	import { formatRest } from './rest.ts';
+
+	let { flow, piece, text, resting }: { flow: LogFlow; piece: Piece; text: string[]; resting?: Snippet<[number]> } = $props();
+
+	const countdown = restCountdown(() => (piece.kind === 'setup' ? flow.setupEndsAt : undefined));
+	const key = $derived(piece.kind === 'timed' ? pieceKey(flow.sessionDate, piece) : '');
+	let finished = $state(false);
+
+	function finish(): void {
+		// why: after the last piece only the score and the whole-day RPE are left, so its finish opens them; before other work the time stays up until Next
+		if (flow.lastPiece) flow.passPiece();
+		else finished = true;
+	}
+
+	const scored = $derived(piece.kind === 'timed' && (piece.prescription.kind === 'amrap' || piece.prescription.kind === 'forTime'));
+</script>
+
+{#snippet nextUp()}
+	{#if flow.next}<div class="next" id="next-up"><span class="label">Next</span> <span class="num">{flow.next}</span></div>{/if}
+{/snippet}
+
+<main data-testid="piece">
+	{#if piece.kind === 'setup'}
+		<div class="setup">
+			{#each piece.lines as line, i (i)}<p>{line}</p>{/each}
+		</div>
+		<div class="clock">
+			{#if countdown.over !== undefined}
+				<div class="big num over" role="timer">+{formatRest(countdown.over)}</div>
+			{:else if countdown.left !== undefined}
+				<div class="big num" role="timer">{formatRest(countdown.left)}</div>
+			{:else}
+				<div class="label"><span class="num">{piece.minutes}</span> min</div>
+			{/if}
+		</div>
+		{@render nextUp()}
+	{:else}
+		{#if text.length > 0}
+			<div class="run-text" data-testid="run-text">
+				{#each text as line, i (i)}<p>{line}</p>{/each}
+			</div>
+		{/if}
+		<IntervalTimer prescription={piece.prescription} runKey={key} notes={piece.notes} onfinish={finish} onreset={() => (finished = false)} {resting} />
+		{#if finished}{@render nextUp()}{/if}
+	{/if}
+</main>
+<footer>
+	{#if piece.kind === 'setup' || finished}
+		<Button variant="primary" aria-describedby="next-up" onclick={() => flow.passPiece()}>Next</Button>
+	{:else}
+		<Button variant="quiet" onclick={() => flow.passPiece()}>{scored && flow.lastPiece ? 'Enter score' : 'Skip timer'}</Button>
+	{/if}
+</footer>
+
+<style>
+	main {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: var(--space-8);
+		padding: 0 var(--space-6);
+	}
+
+	.setup {
+		max-width: 400px;
+		text-align: center;
+		font-size: var(--type-title-3);
+	}
+
+	.setup p,
+	.run-text p {
+		margin: 0;
+	}
+
+	.clock {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+
+	.big {
+		font-size: var(--type-hero);
+		line-height: 1;
+		font-weight: 650;
+		letter-spacing: -0.03em;
+		color: var(--accent);
+	}
+
+	.big.over {
+		color: var(--text-primary);
+	}
+
+	.run-text {
+		align-self: stretch;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		font-size: var(--type-secondary);
+		line-height: 1.5;
+		color: var(--text-primary);
+	}
+
+	footer {
+		padding: 0 var(--space-4) 40px;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+	}
+
+	.next {
+		display: flex;
+		align-items: baseline;
+		gap: var(--space-2);
+		margin-bottom: var(--space-3);
+		font-size: var(--type-body);
+	}
+
+	.label {
+		font-size: var(--type-secondary);
+		color: var(--text-muted);
+	}
+</style>

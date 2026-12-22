@@ -1,7 +1,7 @@
 import type { MovementId } from './movements.ts';
 import type { Prescription } from './plan.ts';
 
-export type TimedPrescription = Extract<Prescription, { kind: 'amrap' | 'emom' | 'forTime' | 'intervals' }>;
+export type TimedPrescription = Extract<Prescription, { kind: 'amrap' | 'emom' | 'forTime' | 'intervals' | 'steady' }>;
 
 export interface Phase {
 	kind: 'work' | 'rest';
@@ -31,7 +31,7 @@ export interface TimerState {
 export const leadSeconds = 10;
 
 export const isTimed = (p: Prescription): p is TimedPrescription =>
-	p.kind === 'amrap' || p.kind === 'emom' || p.kind === 'forTime' || p.kind === 'intervals';
+	p.kind === 'amrap' || p.kind === 'emom' || p.kind === 'forTime' || p.kind === 'intervals' || p.kind === 'steady';
 
 export function timerPhases(p: TimedPrescription): Phase[] {
 	switch (p.kind) {
@@ -41,6 +41,9 @@ export function timerPhases(p: TimedPrescription): Phase[] {
 			return Array.from({ length: p.minutes }, (_, i) => ({ kind: 'work', seconds: 60, round: i + 1, rounds: p.minutes }));
 		case 'forTime':
 			return [{ kind: 'work', open: true, ...(p.timeCapMinutes === undefined ? {} : { seconds: p.timeCapMinutes * 60 }) }];
+		// why: open, so stopping a steady effort early keeps the time that was done
+		case 'steady':
+			return [{ kind: 'work', open: true, seconds: p.minutes * 60, movement: p.movement }];
 		case 'intervals':
 			return Array.from({ length: p.rounds }, (_, r) => {
 				const round = { round: r + 1, rounds: p.rounds };

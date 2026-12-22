@@ -35,6 +35,9 @@ export function movementLine(work: MovementWork): string {
 	return amount + load + height;
 }
 
+export const workoutLines = (p: TimedPrescription): string[] =>
+	p.kind === 'steady' ? [`${p.minutes} min ${movementLabels[p.movement][0]}`] : p.movements.map(movementLine);
+
 export function schemeHeader(p: TimedPrescription): string | undefined {
 	switch (p.kind) {
 		case 'amrap':
@@ -45,6 +48,8 @@ export function schemeHeader(p: TimedPrescription): string | undefined {
 			const scheme = p.rounds === 1 ? 'For time' : `${p.rounds} rounds for time`;
 			return p.timeCapMinutes === undefined ? scheme : `${scheme} · ${p.timeCapMinutes} min cap`;
 		}
+		case 'steady':
+			return undefined;
 		case 'intervals':
 			if (p.restSeconds === 0) return p.rounds === 1 ? undefined : `${p.rounds} rounds`;
 			return `${p.rounds} rounds · ${duration(p.restSeconds)} rest`;
