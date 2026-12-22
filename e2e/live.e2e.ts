@@ -31,11 +31,19 @@ const writtenText = (block: PlanSession['blocks'][number]) => [
 	...(block.detail ?? []).flatMap((part) => [part.label, part.text])
 ];
 
-const firstSets = (session: PlanSession): number | undefined =>
-	session.blocks
-		.flatMap((b) => b.prescriptions)
-		.map((p) => (p.kind === 'percentSets' ? p.sets.length : p.kind === 'fixedSets' ? p.sets : p.kind === 'maxReps' ? 1 : undefined))
-		.find((count) => count !== undefined);
+const setCount = (p: PlanSession['blocks'][number]['prescriptions'][number]) => (p.kind === 'percentSets' ? p.sets.length : p.kind === 'fixedSets' ? p.sets : p.kind === 'maxReps' ? 1 : undefined);
+
+// why: re-prescribed for the plan-order guide: the log opens on the file's first work, a set, a timed block or a text-only setup with work after it (DESIGN-SYSTEM.md §1); warm-ups and cool-downs are not steps
+function firstStep(session: PlanSession): string | RegExp {
+	const blocks = session.blocks.filter((b) => b.kind !== 'warmup' && b.kind !== 'cooldown');
+	const hasWork = (b: PlanSession['blocks'][number]) => b.prescriptions.some((p) => p.kind !== 'freeText');
+	for (const [i, block] of blocks.entries()) {
+		const work = block.prescriptions.find((p) => p.kind !== 'freeText');
+		if (work) return setCount(work) === undefined ? block.name : new RegExp(` · 1 of ${setCount(work)}$`);
+		if ((block.kind === 'skill' || block.kind === 'strength') && blocks.slice(i + 1).some(hasWork)) return block.name;
+	}
+	return 'Session';
+}
 
 for (const session of days) {
 	test(`live ${session.date}: the day page shows its own title and every block its file holds, and its log flow opens on the first step (rules out a served week the app cannot render, open or log)`, async ({ page }) => {
@@ -65,8 +73,7 @@ for (const session of days) {
 		await page.locator(`.dock a[href="/log/${session.date}"]`).click();
 		await expect(page).toHaveURL(`/log/${session.date}`);
 		await expect(page.locator('header .kicker')).toHaveText(`${weekdayShort(session.date)} · ${session.title}`);
-		const sets = firstSets(session);
-		await expect(page.locator('header .title')).toHaveText(sets === undefined ? 'Session' : new RegExp(` · 1 of ${sets}$`));
+		await expect(page.locator('header .title')).toHaveText(firstStep(session));
 		await expect(page.locator('main')).toBeVisible();
 		await expect(page.locator('footer').getByRole('button').first()).toBeVisible();
 		await expectFits(page, 'log');

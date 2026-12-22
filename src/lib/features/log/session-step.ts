@@ -37,8 +37,8 @@ export const minRpe = 1;
 export const maxRpe = 10;
 export const rpeScale: readonly number[] = Array.from({ length: maxRpe - minRpe + 1 }, (_, i) => minRpe + i);
 
-export const runLines = (session: PlanSession): string[] =>
-	session.blocks
+export const runLines = ({ blocks }: Pick<PlanSession, 'blocks'>): string[] =>
+	blocks
 		.filter((block) => block.kind === 'conditioning')
 		.flatMap((block) => block.prescriptions.flatMap((p) => (p.kind === 'freeText' && !isContingency(p.text) ? [p.text] : [])));
 
@@ -71,7 +71,10 @@ export const scoreField: Record<ScoredType, { label: string; placeholder: string
 
 // why: the plan's run text asks for miles, minutes and pace (DESIGN.md §1.10); a scored test already takes its own time
 export const asksForRun = (session: PlanSession): boolean =>
-	session.blocks.some((block) => block.kind === 'conditioning') && scoredPrescription(session) === undefined;
+	steadyName(session) !== undefined || (session.blocks.some((block) => block.kind === 'conditioning') && scoredPrescription(session) === undefined);
+
+// why: on a day that also has a score (a mile test, then an easy run), the distance and duration are the steady block's, so the fields carry its name
+export const steadyName = (session: PlanSession): string | undefined => session.blocks.find((block) => block.prescriptions.some((p) => p.kind === 'steady'))?.name;
 
 const miles = /^(\d{1,3})(\.\d{0,2})?$/;
 

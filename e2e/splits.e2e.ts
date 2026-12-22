@@ -4,6 +4,7 @@ import { openOn } from './clock.ts';
 import { captureEvidence } from './evidence.ts';
 import { servedSession } from './served-plan.ts';
 import { serverRows } from './server-db.ts';
+import { toSessionFields } from './session-mode.ts';
 import { e2eSyncToken } from './sync-env.ts';
 
 // why: the head coach may replace weeks, so the Mile test and the 10k are found in the served plan, not at fixed dates
@@ -43,11 +44,7 @@ const effort = (page: Page, value: number) => page.getByRole('group', { name: 'W
 // why: a timed test opens on its timer; "Enter score" goes to the fields; a day with a warm-up step needs Finish first
 async function sessionFields(page: Page, date: string): Promise<void> {
 	await openOn(page, date, `/log/${date}`);
-	await expect(page.locator('footer button').first()).toBeVisible();
-	if ((await page.locator('header .title').textContent()) !== 'Session') await page.getByRole('button', { name: 'Finish', exact: true }).click();
-	await expect(page.locator('header .title')).toHaveText('Session');
-	const enterScore = page.getByRole('button', { name: 'Enter score', exact: true });
-	if ((await enterScore.count()) > 0) await enterScore.click();
+	await toSessionFields(page, date);
 }
 
 test(`the Mile test (${mile}) takes four lap splits as typed digits, and keeps them through save, reload and sync, the saved line reading "Splits 1:31 · …" (rules out a lost split, a typed colon, a row without splits, or bare unlabelled times)`, async ({ page }, testInfo) => {

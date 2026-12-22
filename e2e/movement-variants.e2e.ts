@@ -25,8 +25,14 @@ async function walkTheLog(page: Page, date: string): Promise<{ titles: string[];
 		titles.push((await stepTitle(page).textContent()) ?? '');
 		screens.push(`${titles.at(-1)} | ${await page.locator('main').innerText()}`);
 	};
+	// why: re-prescribed for the plan-order guide: the metcon is a step with its whiteboard, so its wording is walked too
+	const leaveTimer = page.getByRole('button', { name: /^(Enter score|Skip timer)$/ });
 	for (let set = 0; set < 60 && (await stepTitle(page).textContent()) !== 'Session'; set++) {
 		await look();
+		if (await leaveTimer.isVisible()) {
+			await leaveTimer.click();
+			continue;
+		}
 		if (!(await next(page).isVisible())) await done(page).click();
 		await expect(next(page)).toBeVisible();
 		await look();

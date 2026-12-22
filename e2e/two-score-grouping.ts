@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './test.ts';
+import { toSessionFields } from './session-mode.ts';
 import { openOn } from './clock.ts';
 import { captureEvidence } from './evidence.ts';
 import { scoredCount, servedSession, testBlock } from './served-plan.ts';
@@ -7,7 +8,8 @@ import { scoredCount, servedSession, testBlock } from './served-plan.ts';
 // why: shared by the phone spec and the desktop spec, so each project runs the same claims; not itself a spec file
 const graceDay = servedSession('the 400 test and Grace on one day', (s) => s.tests?.includes('run-400m') === true && s.tests.includes('grace'));
 const fran = servedSession('Fran as its only test and only score', (s) => s.tests?.length === 1 && s.tests[0] === 'fran' && scoredCount(s) === 1);
-const mile = servedSession('the Mile test as its only score', (s) => s.tests?.includes('mile-time-trial') === true && scoredCount(s) === 1);
+// why: a mile with an easy run after it names its score's block, because the run has fields of its own (session-guide.e2e.ts); this claim is about a day with nothing beside the score
+const mile = servedSession('the Mile test as its only score, with no steady run', (s) => s.tests?.includes('mile-time-trial') === true && scoredCount(s) === 1 && !s.blocks.some((b) => b.prescriptions.some((p) => p.kind === 'steady')));
 const fourHundredBlock = testBlock(graceDay, 'run-400m').name;
 const graceBlock = testBlock(graceDay, 'grace').name;
 const franBlock = testBlock(fran, 'fran').name;
@@ -20,11 +22,7 @@ const group = (page: Page, name: string) => page.getByRole('group', { name, exac
 // why: a timed test opens on its timer; "Enter score" goes to the fields; a day with sets before it needs Finish first
 async function sessionFields(page: Page, date: string): Promise<void> {
 	await openOn(page, date, `/log/${date}`);
-	await expect(page.locator('footer button').first()).toBeVisible();
-	if ((await page.locator('header .title').textContent()) !== 'Session') await page.getByRole('button', { name: 'Finish', exact: true }).click();
-	await expect(page.locator('header .title')).toHaveText('Session');
-	const enterScore = page.getByRole('button', { name: 'Enter score', exact: true });
-	if ((await enterScore.count()) > 0) await enterScore.click();
+	await toSessionFields(page, date);
 }
 
 const top = async (page: Page, name: string) => {

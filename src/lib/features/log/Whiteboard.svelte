@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { TimedPrescription } from '#lib/domain/interval-timer.ts';
-	import { movementLine, schemeHeader } from '#lib/ui/workout-text.ts';
+	import { schemeHeader, workoutLines } from '#lib/ui/workout-text.ts';
 
 	// why: the workout stays on screen while the clock runs, like the box's whiteboard; the movement being worked now is marked
 	let { prescription, notes, current }: { prescription: TimedPrescription; notes?: string; current?: number } = $props();
@@ -12,8 +12,8 @@
 <section class="board" aria-label="Whiteboard">
 	{#if scheme}<p class="scheme">{scheme}</p>{/if}
 	<ol>
-		{#each prescription.movements as work, i (i)}
-			<li class:now={current === i} aria-current={current === i ? 'step' : undefined}>{capitalize(movementLine(work))}</li>
+		{#each workoutLines(prescription) as line, i (i)}
+			<li class:now={current === i} aria-current={current === i ? 'step' : undefined}>{capitalize(line)}</li>
 		{/each}
 	</ol>
 	{#if notes}<p class="notes">{notes}</p>{/if}

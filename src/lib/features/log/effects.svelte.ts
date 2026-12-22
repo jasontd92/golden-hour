@@ -317,3 +317,12 @@ export function resumeOnOpen(flow: LogFlow): void {
 		void untrack(() => flow.resume());
 	});
 }
+
+// why: a timer folded away on the session step still fills its field the moment it ends
+export function followTimers(flow: LogFlow): void {
+	$effect(() => {
+		if (!flow.onSession || flow.piece || flow.savedSession) return;
+		const timer = setInterval(() => flow.readTimers(), 500);
+		return () => clearInterval(timer);
+	});
+}

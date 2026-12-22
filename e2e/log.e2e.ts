@@ -4,6 +4,7 @@ import { estimatedOneRm } from '../src/lib/domain/strength.ts';
 import { openOn } from './clock.ts';
 import { captureEvidence } from './evidence.ts';
 import { serverRows } from './server-db.ts';
+import { pastTheTimers } from './session-mode.ts';
 import { e2eSyncToken } from './sync-env.ts';
 
 // why: offline specs need the service worker; elsewhere its precache contends with the navigation under test
@@ -165,11 +166,6 @@ const chosenEffort = (page: Page) => wholeDay(page).getByRole('button', { presse
 const scoreBox = (page: Page) => page.getByRole('textbox', { name: /^(Time|Rounds \+ reps)$/ });
 const saveButton = (page: Page) => page.getByRole('button', { name: 'Save', exact: true });
 
-async function pastTheTimer(page: Page): Promise<void> {
-	const skip = page.getByRole('button', { name: /^(Enter score|Skip timer)$/ });
-	if ((await skip.count()) > 0) await skip.click();
-}
-
 async function logDays(page: Page): Promise<{ date: string; sets: boolean }[]> {
 	const days = [];
 	for (const date of planWeekDays) {
@@ -181,25 +177,25 @@ async function logDays(page: Page): Promise<{ date: string; sets: boolean }[]> {
 	return days;
 }
 
+// why: re-prescribed for the plan-order guide: the timed work after the sets is a step of its own, so the sets end where Done does
 async function throughTheSets(page: Page): Promise<string> {
 	const next = page.getByRole('button', { name: 'Next', exact: true });
+	const done = page.getByRole('button', { name: 'Done', exact: true });
 	let lastNext = '';
-	for (let set = 0; set < 60 && (await stepTitle(page).textContent()) !== 'Session'; set++) {
-		await page.getByRole('button', { name: 'Done' }).click();
+	for (let set = 0; set < 60 && (await done.isVisible()); set++) {
+		await done.click();
 		await expect(next).toBeVisible();
 		lastNext = (await nextUp(page).textContent()) ?? '';
 		await next.click();
 	}
-	await expect(stepTitle(page)).toHaveText('Session');
+	await pastTheTimers(page);
 	await expect(page.locator('footer button').first()).toBeVisible();
-	await pastTheTimer(page);
 	return lastNext;
 }
 
 async function sessionStep(page: Page): Promise<{ rpe: number }> {
 	await expect(stepTitle(page)).toHaveText('Session');
 	await expect(page.locator('footer button').first()).toBeVisible();
-	await pastTheTimer(page);
 	await expect(efforts(page)).toHaveText(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
 	const before = await chosenEffort(page).allTextContents();
 	const rpe = before[0] === '6' ? 8 : 6;
@@ -320,14 +316,14 @@ test('logging a session twice on a day keeps one record with the second values',
 	]);
 });
 
-test('a session with sets ends with one Session step after the last set', async ({ page }, testInfo) => {
+test('a session with sets: Next on the last set names the metcon, and one Session step ends the day (rules out Next saying Session while work is left)', async ({ page }, testInfo) => {
 	await openOn(page, logDate, '/');
 	const day = (await logDays(page)).find((d) => d.sets);
 	expect(day, 'the first plan week has a session with sets').toBeDefined();
 	await page.clock.setFixedTime(new Date(`${day!.date}T09:00:00`));
 	await page.goto(`/log/${day!.date}`);
 
-	expect(await throughTheSets(page)).toBe('Session');
+	expect(await throughTheSets(page)).toMatch(/^Grace · For time/);
 	await expect(page.getByRole('button', { name: 'Undo' })).toHaveCount(0);
 	// why: re-prescribed for session phases: Add a note comes after Save, not before
 	await expect(page.getByRole('button', { name: 'Add a note' })).toHaveCount(0);
@@ -448,7 +444,7 @@ test.describe('the Friday clean and jerk single', () => {
 		await expect(stepTitle(page)).toHaveText('Deadlift · 1 of 3');
 		await expect(page.getByTestId('saved')).toBeVisible();
 		await page.getByRole('button', { name: 'Next', exact: true }).click();
-		await expect(await throughTheSets(page)).toBe('Session');
+		expect(await throughTheSets(page)).toMatch(/^Metcon · 3 rounds for time/);
 		await expect(skipButton(page)).toHaveCount(0);
 		await effort(page, 6).click();
 		await saveButton(page).click();

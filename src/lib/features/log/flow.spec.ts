@@ -227,15 +227,19 @@ describe('LogFlow', () => {
 		expect(reopened.onSession).toBe(true);
 	});
 
-	it('after the last set comes the Session step, scored when the session has a for-time block', async () => {
+	// why: re-prescribed for the plan-order guide: Fran is a step of its own between the last pull-up and the Session step
+	it('after the last set comes the for-time block by name, then the Session step, scored for it', async () => {
 		const h = harness(pullUpsThenFran);
 		const flow = h.flow();
 		await flow.resume();
 		await flow.done();
 		flow.advance();
 		await flow.done();
-		expect(flow.next).toBe('Session');
+		expect(flow.next).toBe('Fran · 3 rounds for time');
 		flow.advance();
+		expect([flow.piece?.name, flow.next]).toEqual(['Fran', 'Session']);
+		flow.passPiece();
+		expect(flow.piece).toBeUndefined();
 		expect(flow.onSession).toBe(true);
 		expect(flow.step).toBeUndefined();
 		expect(flow.sessionRpe).toBeUndefined();

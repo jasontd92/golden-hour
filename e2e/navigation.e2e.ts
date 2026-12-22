@@ -141,7 +141,8 @@ test('Plan reaches Rules and Sync from quiet links at its top; Today does not sh
 test('a set waiting without a token puts the sync glyph in the header of Today and Plan, linking to Sync (rules out the glyph only in session mode)', async ({ page }) => {
 	await openOn(page, '2026-12-07', '/log/2026-12-07');
 	await page.getByRole('button', { name: 'Done' }).first().click();
-	await expect(page.getByTestId('saved').or(page.getByRole('img', { name: /sets done/ })).first()).toBeVisible();
+	// why: "0 of 3 sets done" is on screen before the tap, so only the saved panel says the set was written; leaving sooner can lose it
+	await expect(page.getByTestId('saved')).toBeVisible();
 	for (const path of ['/', '/week', '/progress']) {
 		await openOn(page, '2026-12-07', path);
 		await expect(page.getByRole('link', { name: 'Not synced' }), path).toBeVisible();

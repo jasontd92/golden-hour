@@ -4,10 +4,10 @@ import { expect, test } from './test.ts';
 import { openOn } from './clock.ts';
 import { captureEvidence } from './evidence.ts';
 import { servedPlan, servedSession } from './served-plan.ts';
+import { toSessionFields } from './session-mode.ts';
 import { ago } from '../src/lib/domain/last-score.ts';
 
 
-const stepTitle = (page: Page) => page.locator('header .title');
 // why: the session header (where the last score sits) is outside <main> on /day and Today
 const main = (page: Page) => page.locator('body');
 
@@ -31,16 +31,6 @@ const results = readFileSync(new URL('../data/normalized/results.jsonl', import.
 	.map((line) => JSON.parse(line) as { workout: string; date?: string; value?: number; conflict?: string });
 const hasHistory = (id: string) => results.some((r) => r.workout === id && r.date !== undefined && r.value !== undefined && r.conflict === undefined);
 
-// why: re-prescribed for session phases: Finish early is in the header, and a timed session opens on its timer, so "Enter score" shows the score field and its Last line
-async function finishEarly(page: Page): Promise<void> {
-	await expect(page.locator('footer button').first()).toBeVisible();
-	// why: a test-only day (the mile) opens on the Session step, with nothing to finish early
-	if ((await stepTitle(page).textContent()) !== 'Session') await page.getByRole('button', { name: 'Finish', exact: true }).click();
-	await expect(stepTitle(page)).toHaveText('Session');
-	const enterScore = page.getByRole('button', { name: 'Enter score', exact: true });
-	if ((await enterScore.count()) > 0) await enterScore.click();
-}
-
 test.describe('a session with one test shows "Last <score> · <age>"', () => {
 	test(`Today on Fran day (${fran}) reads '${franLast(fran)}', linked to Fran's benchmark page (rules out best-ever 4:43, a raw date, or no link)`, async ({ page }, testInfo) => {
 		await openOn(page, fran);
@@ -57,7 +47,7 @@ test.describe('a session with one test shows "Last <score> · <age>"', () => {
 
 	test(`the log Session step for Fran shows '${franLast(fran)}' by the Time field (rules out a plan-pages-only line)`, async ({ page }, testInfo) => {
 		await openOn(page, fran, `/log/${fran}`);
-		await finishEarly(page);
+		await toSessionFields(page);
 		await expect(page.getByRole('textbox', { name: 'Time' })).toBeVisible();
 		await expect(page.getByText(franLast(fran), { exact: true })).toBeVisible();
 		await captureEvidence(page, testInfo, 'log-last-score');
@@ -83,7 +73,7 @@ test.describe('a session with several tests names each: "<name> <score> · <age>
 test(`a time logged on ${repeatFirst} becomes the last score for the same single test on ${repeatLater}, on Today, /day and the log step (rules out history always winning)`, async ({ page }, testInfo) => {
 	// why: no token is saved, so the first session waits as Not synced and Finish early must still show on the second day's log
 	await openOn(page, repeatLater, `/log/${repeatFirst}`);
-	await finishEarly(page);
+	await toSessionFields(page);
 	await page.getByRole('textbox', { name: 'Time' }).fill('5:10');
 	await page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: /^8(, planned)?$/ }).click();
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
@@ -97,7 +87,7 @@ test(`a time logged on ${repeatFirst} becomes the last score for the same single
 	await page.goto(`/day/${repeatLater}`);
 	await expect(main(page).getByText(line, { exact: true })).toBeVisible();
 	await page.goto(`/log/${repeatLater}`);
-	await finishEarly(page);
+	await toSessionFields(page);
 	await expect(page.getByText(line, { exact: true })).toBeVisible();
 
 	await page.goto(`/day/${repeatFirst}`);

@@ -3,6 +3,7 @@ import { expect, openDisclosure, test } from './test.ts';
 import { openOn } from './clock.ts';
 import { captureEvidence } from './evidence.ts';
 import { servedSession } from './served-plan.ts';
+import { pastTheTimers, stepTitle, timedSteps, toTimer } from './session-mode.ts';
 import { weekdayShort } from '../src/lib/domain/calendar.ts';
 import { ago } from '../src/lib/domain/last-score.ts';
 
@@ -10,10 +11,10 @@ import { ago } from '../src/lib/domain/last-score.ts';
 const fran = servedSession('Fran with a 10 min cap and a planned rpe', (s) => s.tests?.length === 1 && s.tests[0] === 'fran' && s.rpe !== undefined && s.blocks.some((b) => b.prescriptions.some((p) => p.kind === 'forTime' && p.timeCapMinutes === 10)));
 const repeats = servedSession('open run intervals with no score', (s) => s.rpe !== undefined && s.blocks.some((b) => b.prescriptions.some((p) => p.kind === 'intervals' && p.rounds === 5 && p.movements.every((m) => !('seconds' in m)))));
 const rated = servedSession('a press day whose first sets are rated', (s) => s.date === '2026-12-10' && s.blocks.some((b) => b.prescriptions.some((p) => p.kind === 'percentSets' && p.rateEffort === true)));
-const untimed = servedSession('a day with no sets and no timed work, with a planned rpe', (s) => s.date === '2026-12-12' && s.rpe !== undefined);
+// why: was the Dec 12 long run; its steady minutes now have a timer of their own, so the day without one is the first with no timed work at all
+const untimed = servedSession('a day with no timed work, with a planned rpe', (s) => s.rpe !== undefined && timedSteps(s.date).length === 0);
 const franLast = `Last 6:34 · ${ago('2025-08', fran.date)}`;
 
-const stepTitle = (page: Page) => page.locator('header .title');
 const kicker = (page: Page) => page.locator('header .kicker');
 const here = (session: { date: string; title: string }) => `${weekdayShort(session.date)} · ${session.title}`;
 const muted = 'rgb(147, 163, 161)';
@@ -58,13 +59,12 @@ async function sessionRecords(page: Page): Promise<SessionRecord[]> {
 	);
 }
 
-// why: Finish early is a header button on a set step, so the Session step is one tap from the first set
-async function sessionStep(page: Page, date: string): Promise<void> {
+// why: re-prescribed for the plan-order guide: a timed step is titled with its block's name, and each timer still ahead is a step of its own (session-mode.ts)
+// why: Finish early is a header button on a set step, so the timer is one tap from the first set; a day with no timed work goes to the Session step
+async function timerStep(page: Page, date: string): Promise<void> {
 	await page.clock.install({ time: new Date(`${date}T09:00:00`) });
 	await page.goto(`/log/${date}`);
-	await expect(page.locator('footer button').first()).toBeVisible();
-	if ((await stepTitle(page).textContent()) !== 'Session') await page.getByRole('button', { name: 'Finish', exact: true }).click();
-	await expect(stepTitle(page)).toHaveText('Session');
+	await toTimer(page, date);
 	await page.clock.pauseAt(new Date(`${date}T09:30:00`));
 }
 
@@ -75,7 +75,7 @@ async function startTimer(page: Page): Promise<void> {
 
 test.describe(`a timed session opens on the timer alone (Fran, ${fran.date})`, () => {
 	test('only Start timer and a secondary "Enter score": no score field, no RPE, no Save, no Done (rules out every field on one screen)', async ({ page }, testInfo) => {
-		await sessionStep(page, fran.date);
+		await timerStep(page, fran.date);
 		await expect(timerBox(page).getByRole('button', { name: 'Start timer' })).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Enter score', exact: true })).toBeVisible();
 		await expect(anyScore(page)).toHaveCount(0);
@@ -87,7 +87,7 @@ test.describe(`a timed session opens on the timer alone (Fran, ${fran.date})`, (
 	});
 
 	test('the running for-time clock\'s button reads Stop, not Done or Next (rules out two Done-like buttons on one screen)', async ({ page }) => {
-		await sessionStep(page, fran.date);
+		await timerStep(page, fran.date);
 		await startTimer(page);
 		await page.clock.runFor(seconds(10 + 30));
 		await expect(timerBox(page).getByRole('button', { name: 'Stop', exact: true })).toBeVisible();
@@ -95,7 +95,7 @@ test.describe(`a timed session opens on the timer alone (Fran, ${fran.date})`, (
 	});
 
 	test(`Stop at 4:43: the timer folds to a "Timer" button, Time reads 4:43 with "${franLast}" beside it, and Whole day shows 1-10 with ${fran.rpe} marked planned and none chosen; Save waits for an RPE (rules out no fill, the timer left open, a preselected planned RPE, or Save before an RPE)`, async ({ page }, testInfo) => {
-		await sessionStep(page, fran.date);
+		await timerStep(page, fran.date);
 		await startTimer(page);
 		await page.clock.runFor(seconds(10 + 4 * 60 + 43) - 500);
 		await expect(shown(page)).toHaveText('4:43');
@@ -133,7 +133,7 @@ test.describe(`a timed session opens on the timer alone (Fran, ${fran.date})`, (
 	});
 
 	test('the Timer button reopens the stopped timer, still at 4:43 (rules out a summary that loses the run)', async ({ page }) => {
-		await sessionStep(page, fran.date);
+		await timerStep(page, fran.date);
 		await startTimer(page);
 		await page.clock.runFor(seconds(10 + 4 * 60 + 43) - 500);
 		await timerBox(page).getByRole('button', { name: 'Stop', exact: true }).click();
@@ -144,7 +144,7 @@ test.describe(`a timed session opens on the timer alone (Fran, ${fran.date})`, (
 	});
 
 	test('the clock reaching the 10:00 cap switches the score to "Reps at the cap", empty, with "Finished" to switch back and no Last line; 92 reps saves as score type reps (rules out a capped run filled as a 10:00 finish, or reps saved as a time)', async ({ page }, testInfo) => {
-		await sessionStep(page, fran.date);
+		await timerStep(page, fran.date);
 		await startTimer(page);
 		await page.clock.runFor(seconds(10 + 10 * 60 + 5));
 		await expect(timerBox(page)).toHaveCount(0);
@@ -170,7 +170,7 @@ test.describe(`a timed session opens on the timer alone (Fran, ${fran.date})`, (
 	});
 
 	test('"Hit the cap" and "Finished" switch the score by hand between Time and reps, clearing it each way (rules out a one-way switch, or a time left in the reps field)', async ({ page }) => {
-		await sessionStep(page, fran.date);
+		await timerStep(page, fran.date);
 		await page.getByRole('button', { name: 'Enter score', exact: true }).click();
 		await timeBox(page).fill('943');
 		await expect(timeBox(page)).toHaveValue('9:43');
@@ -185,7 +185,7 @@ test.describe(`a timed session opens on the timer alone (Fran, ${fran.date})`, (
 	});
 
 	test('"Enter score" skips the timer: an empty Time field, the Timer button and Whole day show; a score that does not parse hides Whole day until fixed (rules out RPE asked beside an invalid score)', async ({ page }) => {
-		await sessionStep(page, fran.date);
+		await timerStep(page, fran.date);
 		await page.getByRole('button', { name: 'Enter score', exact: true }).click();
 		await expect(timerBox(page)).toHaveCount(0);
 		await expect(page.getByRole('button', { name: 'Timer', exact: true })).toBeVisible();
@@ -203,7 +203,7 @@ test.describe(`a timed session opens on the timer alone (Fran, ${fran.date})`, (
 
 test.describe(`a timed session with no score (5 x 800 m, ${repeats.date})`, () => {
 	test('the footer offers "Skip timer", which shows Whole day and Save with no score field (rules out "Enter score" with nothing to enter)', async ({ page }) => {
-		await sessionStep(page, repeats.date);
+		await timerStep(page, repeats.date);
 		await expect(page.getByRole('button', { name: 'Enter score', exact: true })).toHaveCount(0);
 		await page.getByRole('button', { name: 'Skip timer', exact: true }).click();
 		await expect(timerBox(page)).toHaveCount(0);
@@ -214,7 +214,7 @@ test.describe(`a timed session with no score (5 x 800 m, ${repeats.date})`, () =
 	});
 
 	test('each open 800 reads "Next" while a rest follows, and the fifth reads "Stop"; once stopped the Timer button and Whole day show (rules out "Done" on the timer, or "Next" on the last phase)', async ({ page }) => {
-		await sessionStep(page, repeats.date);
+		await timerStep(page, repeats.date);
 		await startTimer(page);
 		await page.clock.runFor(seconds(10));
 		for (let round = 1; round <= 4; round++) {
@@ -232,8 +232,9 @@ test.describe(`a timed session with no score (5 x 800 m, ${repeats.date})`, () =
 	});
 });
 
-test(`a session without a timer opens straight on Whole day and Save (${untimed.date}) (rules out a timer phase, or an Enter score/Skip timer button, where there is no timed work)`, async ({ page }, testInfo) => {
+test(`a session without timed work goes from its sets straight to Whole day and Save (${untimed.date}) (rules out a timer phase, or an Enter score/Skip timer button, where there is no timed work)`, async ({ page }, testInfo) => {
 	await openOn(page, untimed.date, `/log/${untimed.date}`);
+	await toTimer(page, untimed.date);
 	await expect(stepTitle(page)).toHaveText('Session');
 	await expect(wholeDay(page).getByRole('button', { name: `${untimed.rpe}, planned`, exact: true })).toBeVisible();
 	await expect(save(page)).toBeDisabled();
@@ -309,7 +310,7 @@ test.describe('Finish stays top right through the session', () => {
 		return [Math.round(box.x + box.width), Math.round(box.y)];
 	};
 
-	test(`set step, saved set with rest, session step and saved session (${fran.date}) keep Finish in one place; on a set it goes to Session, on the session step it waits, after Save it returns to Today (rules out Finish vanishing between steps, or a Finish that saves nothing)`, async ({ page }, testInfo) => {
+	test(`set step, saved set with rest, session step and saved session (${fran.date}) keep Finish in one place; on a set it goes to Fran's timer, there it can still end the work, on the session step it waits, after Save it returns to Today (rules out Finish vanishing between steps, a timer step that cannot be ended, or a Finish that saves nothing)`, async ({ page }, testInfo) => {
 		await openOn(page, fran.date, `/log/${fran.date}`);
 		await expect(stepTitle(page)).toHaveText('Back squat · 1 of 3');
 		await expect(kicker(page)).toHaveText(here(fran));
@@ -326,13 +327,14 @@ test.describe('Finish stays top right through the session', () => {
 		await captureEvidence(page, testInfo, 'finish-rest');
 
 		await finishButton(page).click();
-		await expect(stepTitle(page)).toHaveText('Session');
+		await expect(stepTitle(page)).toHaveText('Fran');
 		await expect(kicker(page)).toHaveText(here(fran));
-		await expect(finishButton(page)).toBeDisabled();
+		await expect(finishButton(page)).toBeEnabled();
 		expect(await spot(page)).toEqual(first);
 		await captureEvidence(page, testInfo, 'finish-session-timer');
 
 		await page.getByRole('button', { name: 'Enter score', exact: true }).click();
+		await expect(stepTitle(page)).toHaveText('Session');
 		await timeBox(page).fill('5:10');
 		await expect(finishButton(page)).toBeDisabled();
 		expect(await spot(page)).toEqual(first);
@@ -355,7 +357,8 @@ test.describe('Finish stays top right through the session', () => {
 
 	// why: DESIGN.md §1.3, every Session-mode step names its day and session in a kicker above the step title
 	test(`the session step's header reads "${here(fran)}" over "Session", and the body does not repeat the session title (${fran.date}) (rules out a screen that cannot say which day it logs, or the title shown twice)`, async ({ page }) => {
-		await sessionStep(page, fran.date);
+		await timerStep(page, fran.date);
+		await pastTheTimers(page);
 		await expect(kicker(page)).toHaveText(here(fran));
 		await expect(stepTitle(page)).toHaveText('Session');
 		const [k, t] = [(await kicker(page).boundingBox())!, (await stepTitle(page).boundingBox())!];
@@ -363,15 +366,15 @@ test.describe('Finish stays top right through the session', () => {
 		await expect(page.locator('main').getByText(fran.title, { exact: true })).toHaveCount(0);
 	});
 
-	test(`on a run day's session step the kicker names the run (${untimed.date}) (rules out a kicker only on set days)`, async ({ page }, testInfo) => {
-		await sessionStep(page, untimed.date);
+	test(`the session step's kicker names the day and session where nothing is timed too (${untimed.date}) (rules out a kicker only beside a timer)`, async ({ page }, testInfo) => {
+		await timerStep(page, untimed.date);
 		await expect(kicker(page)).toHaveText(here(untimed));
 		await captureEvidence(page, testInfo, 'kicker-run-rpe');
 	});
 
 	// why: DESIGN.md §8 Reach and §1.6, the saved session's one primary is a bottom "Done" back to Today; Finish stays top right but quiet
 	test(`the saved session has one accent-filled control, a bottom "Done" that returns to Today, with Add a note and Undo quiet beside it (${untimed.date}) (rules out the only way on being the small top-right link, or two accent buttons)`, async ({ page }, testInfo) => {
-		await sessionStep(page, untimed.date);
+		await timerStep(page, untimed.date);
 		await wholeDay(page).getByRole('button', { name: '6', exact: true }).click();
 		await save(page).click();
 		await expect(page.getByTestId('saved')).toContainText('Session saved');
@@ -405,7 +408,7 @@ test.describe('Finish stays top right through the session', () => {
 		await expect(stepTitle(page)).toHaveText('Back squat · 1 of 3');
 		await captureEvidence(page, testInfo, 'sync-offline');
 		await finishButton(page).click();
-		await expect(stepTitle(page)).toHaveText('Session');
+		await expect(stepTitle(page)).toHaveText('Fran');
 		await expect(glyph).toBeVisible();
 		await context.setOffline(false);
 		await expect(glyph).toHaveCount(0);
@@ -436,7 +439,7 @@ test(`a saved set shows the rest counting down with a progress bar and the next 
 });
 
 test(`a disabled Save says why: "Pick an RPE" until an effort is chosen (${untimed.date}) (rules out a disabled button with no reason)`, async ({ page }) => {
-	await sessionStep(page, untimed.date);
+	await timerStep(page, untimed.date);
 	const why = page.locator('#save-why');
 	await expect(save(page)).toBeDisabled();
 	await expect(why).toHaveText('Pick an RPE');
