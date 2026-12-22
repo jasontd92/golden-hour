@@ -1,0 +1,9 @@
+{
+	"at": "2026-12-22T04:56:59.397Z",
+	"by": "verifier",
+	"result": "pass",
+	"caught": 9,
+	"tokens": 300000,
+	"minutes": 16,
+	"detail": "five passes on the Session flow; found lost AMRAP rounds, a wrong reopened timer, lost places on reload and unrecorded hidden runs"
+}
