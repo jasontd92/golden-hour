@@ -359,9 +359,8 @@ export class LogFlow {
 		const kept = this.#deps.recallPieces?.();
 		const progress = kept?.sessionDate === this.sessionDate ? kept : undefined;
 		const lastLogged = logged.findLastIndex((record) => record !== undefined);
-		// why: with the sets ended early, a timer that has started holds the athlete's place; before that, reopening goes back to the open set
-		const underWay = progress?.setsEnded ? this.pieces[progress.passed] : undefined;
-		this.#setsEnded = underWay?.kind === 'timed' && this.#deps.timerRun?.(underWay) !== undefined;
+		// why: with the sets ended early, timed work started since then holds the athlete's place, also once it is done; before that, reopening goes back to the open set
+		this.#setsEnded = progress?.setsEnded === true && this.pieces.some((piece) => piece.kind === 'timed' && piece.before > firstOpen && this.#deps.timerRun?.(piece) !== undefined);
 		const reached = firstOpen === -1 || this.#setsEnded ? this.steps.length : firstOpen;
 		// why: a set logged after a piece puts the piece behind the athlete, and a set still open keeps the pieces after it ahead
 		const behind = this.pieces.filter((piece) => piece.before <= lastLogged).length;
