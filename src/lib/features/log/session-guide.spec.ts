@@ -493,6 +493,85 @@ describe('claim 6: a reload keeps the place', () => {
 		expect(place(await d.open())).toBe('Bike and burpees');
 	});
 
+	it.each<[string, string, number, Partial<Pick<LogFlow, 'score' | 'duration'>>]>([
+		['2026-12-21', 'Easy assault bike', 1080, { duration: '18:00' }],
+		['2026-12-25', 'Bike and burpees', 440, { score: '7:20' }]
+	])('%s: Finish with sets open, %s started: a reload stays on the running timer, and once it is done and left, on the session step with its time (rules out a place held only while the timer is the current step, which sent the athlete back to the lifts)', async (date, work, length, filled) => {
+		const d = device(on(date));
+		const flow = await d.open();
+		await finishSet(flow);
+		flow.advance();
+		flow.finishEarly();
+		d.start(flow, work);
+		d.pass(getReady + seconds(length - 60));
+		const running = await d.open();
+		expect(place(running)).toBe(work);
+		d.pass(seconds(60));
+		if (work === 'Bike and burpees') d.stop(running, work);
+		running.passPiece();
+		for (let load = 0; load < 2; load++) {
+			d.pass(minutes(5));
+			const reloaded = await d.open();
+			expect(place(reloaded)).toBe('Session');
+			expect(reloaded).toMatchObject(filled);
+		}
+	});
+
+	it('Dec 21, the bike left at 7:30 with sets open: a reload stays on the session step with 7:30 (rules out holding the place only for work run to its end)', async () => {
+		const d = device(bikeDay);
+		const flow = await d.open();
+		flow.finishEarly();
+		d.start(flow, 'Easy assault bike');
+		d.pass(getReady + seconds(450));
+		flow.passPiece();
+		const reloaded = await d.open();
+		expect([place(reloaded), reloaded.duration]).toEqual(['Session', '7:30']);
+	});
+
+	it.each<[string, boolean]>([
+		['skipped without starting', false],
+		['done, then Reset on the session step', true]
+	])('Dec 21, Finish with sets open and the bike %s: a reload opens the next open set, with the Transition and the bike ahead again (rules out holding the place because Finish was tapped or the session step was reached)', async (_how, ran) => {
+		const d = device(bikeDay);
+		const flow = await d.open();
+		await finishSet(flow);
+		flow.advance();
+		flow.finishEarly();
+		if (ran) {
+			d.start(flow, 'Easy assault bike');
+			d.pass(getReady + minutes(18));
+		}
+		flow.passPiece();
+		expect([place(flow), flow.duration]).toEqual(['Session', ran ? '18:00' : '']);
+		if (ran) {
+			d.reset(flow, 'Easy assault bike');
+			flow.readTimers();
+		}
+		expect(names(await walk(await d.open()))).toEqual([...sets('Back squat', 3).slice(1), ...sets('Strict pull-up', 4), 'Transition', 'Easy assault bike', 'Session']);
+	});
+
+	it.each([0, 1])('Dec 25, the couplet done, rows logged: %i, then Finish: a reload opens the next row, and the couplet keeps its 7:20 (rules out any started timer holding the place, also one from before the open set)', async (rows) => {
+		const d = device(coupletDay);
+		const flow = await d.open();
+		await walk(flow, 'Bike and burpees');
+		d.start(flow, 'Bike and burpees');
+		d.pass(getReady + seconds(440));
+		d.stop(flow, 'Bike and burpees');
+		flow.passPiece();
+		for (let row = 0; row < rows; row++) {
+			await finishSet(flow);
+			flow.advance();
+		}
+		const openRow = place(flow);
+		expect(openRow).not.toBe('Session');
+		flow.finishEarly();
+		expect([place(flow), flow.score]).toEqual(['Session', '7:20']);
+		const reloaded = await d.open();
+		expect(place(reloaded)).toBe(openRow);
+		await walk(reloaded, 'Session');
+		expect(reloaded.score).toBe('7:20');
+	});
+
 	it('Finish, nothing started, reopened: the work after the open set is all still ahead, its Transition too (rules out steps lost to a Finish that was not used)', async () => {
 		const d = device(coupletDay);
 		const flow = await d.open();

@@ -169,6 +169,31 @@ test.describe('Dec 21, "Squat deload + easy bike", the day the athlete reported'
 		await expect(duration(page)).toHaveValue('5:00');
 	});
 
+	test('Finish with squats still open, then the bike: a reload stays on the running clock, and after it ends on the session step with 18:00; Reset there, and a reload opens the open squat (rules out a finished ride that sends the athlete back to the lifts, or a Finish that sticks with nothing timed)', async ({ page }) => {
+		await openLog(page, bikeDay);
+		await logSetsUntil(page, 'Back squat · 2 of 3');
+		await button(page, 'Finish').click();
+		await expect(stepTitle(page)).toHaveText('Easy assault bike');
+		await start(page);
+		await page.clock.runFor(afterStart(360));
+		await page.reload();
+		await expect(stepTitle(page)).toHaveText('Easy assault bike');
+		await expect(clock(page)).toHaveText('12:00');
+		await page.clock.runFor(minutes(12) + seconds(1));
+		await expect(stepTitle(page)).toHaveText('Session');
+		await expect(duration(page)).toHaveValue('18:00');
+
+		await page.reload();
+		await expect(stepTitle(page)).toHaveText('Session');
+		await expect(duration(page)).toHaveValue('18:00');
+
+		await button(page, 'Timer').click();
+		await tap(page, 'Reset');
+		await expect(duration(page)).toHaveValue('');
+		await page.reload();
+		await expect(stepTitle(page)).toHaveText('Back squat · 2 of 3');
+	});
+
 	test('logged the next day, the last pull-up says "Session" and leads there, with no Transition or bike timer (rules out a past day asked to ride again)', async ({ page }) => {
 		await openLog(page, bikeDay, '2026-12-22');
 		await logSetsUntil(page, 'Strict pull-up · 4 of 4');
