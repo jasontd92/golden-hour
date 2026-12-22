@@ -3,5 +3,9 @@
 	"what": "Session mode skipped every plan block without sets: on Dec 21 the Transition, the steady bike's whiteboard and its timer never showed, and Next said only \"Session\"",
 	"found_by": "athlete",
 	"should_have_caught": "oracle",
-	"on": "none"
+	"on": "none",
+	"closed": {
+		"at": "2026-12-22T05:33:08.167Z",
+		"fixed_by": "#112: src/lib/features/log/session-guide.spec.ts and e2e/session-guide.e2e.ts"
+	}
 }
