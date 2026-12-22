@@ -4,6 +4,7 @@ import { openOn } from './clock.ts';
 import { captureEvidence } from './evidence.ts';
 import { servedSession } from './served-plan.ts';
 import { serverRows } from './server-db.ts';
+import { toSessionFields } from './session-mode.ts';
 import { e2eSyncToken } from './sync-env.ts';
 
 // why: real served sessions; week 13 Saturday is the 400 then Grace, and the other timed tests are found by their test ids
@@ -44,11 +45,7 @@ const effort = (page: Page, value: number) => page.getByRole('group', { name: 'W
 // why: a timed test opens on its timer; "Enter score" goes to the fields; a day with sets before it needs Finish first
 async function sessionFields(page: Page, date: string, path = `/log/${date}`): Promise<void> {
 	await openOn(page, date, path);
-	await expect(page.locator('footer button').first()).toBeVisible();
-	if ((await page.locator('header .title').textContent()) !== 'Session') await page.getByRole('button', { name: 'Finish', exact: true }).click();
-	await expect(page.locator('header .title')).toHaveText('Session');
-	const enterScore = page.getByRole('button', { name: 'Enter score', exact: true });
-	if ((await enterScore.count()) > 0) await enterScore.click();
+	await toSessionFields(page, date);
 }
 
 // why: the block's disclosure holds its lines; it may open by default on Today, so it is opened only if closed

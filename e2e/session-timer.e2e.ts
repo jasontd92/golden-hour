@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './test.ts';
 import { captureEvidence } from './evidence.ts';
 import { servedSession } from './served-plan.ts';
+import { logSetsUntil, pastTheTimers, stepTitle, timedSteps, toTimer } from './session-mode.ts';
 
 // why: these used week 2 (Fran Dec 7, AMRAP 10 Dec 11); the head coach replaces weeks, so each finds its session in the served plan
 const timed = new Set(['amrap', 'forTime', 'emom', 'intervals']);
@@ -14,7 +15,6 @@ const fran = servedSession('Fran with a 10 min cap', (s) =>
 	s.tests?.length === 1 && s.tests[0] === 'fran' && s.blocks.some((b) => b.prescriptions.some((p) => p.kind === 'forTime' && p.timeCapMinutes === 10))
 ).date;
 
-const stepTitle = (page: Page) => page.locator('header .title');
 const timerBox = (page: Page) => page.getByRole('region', { name: 'Timer' });
 const shown = (page: Page) => timerBox(page).getByRole('timer');
 const scoreBox = (page: Page) => page.getByRole('textbox', { name: 'Time' });
@@ -26,28 +26,20 @@ function noPageErrors(page: Page): string[] {
 	return errors;
 }
 
+// why: re-prescribed for the plan-order guide: a timed step is titled with its block's name, and each timer still ahead is a step of its own (session-mode.ts)
 // why: pausing the clock makes Start timer begin at an exact time, so each runFor lands on a known phase
-async function sessionStep(page: Page, date: string): Promise<void> {
+async function timerStep(page: Page, date: string): Promise<void> {
 	await page.clock.install({ time: new Date(`${date}T09:00:00`) });
 	await page.goto(`/log/${date}`);
-	// why: re-prescribed for session phases: a session-only day opens on the timer (no Done), and Finish early is in the header, not behind Add a note
-	await expect(page.locator('footer button').first()).toBeVisible();
-	if ((await stepTitle(page).textContent()) !== 'Session') await page.getByRole('button', { name: 'Finish', exact: true }).click();
-	await expect(stepTitle(page)).toHaveText('Session');
+	await toTimer(page, date);
 	await page.clock.pauseAt(new Date(`${date}T09:30:00`));
 }
 
-// why: Finish early is not saved, so only a day whose sets are all logged reopens on the Session step after a reload
-async function sessionStepAfterSets(page: Page, date: string): Promise<void> {
+// why: with every set logged the timer step is reached in the plan's order, not by Finish
+async function timerStepAfterSets(page: Page, date: string): Promise<void> {
 	await page.clock.install({ time: new Date(`${date}T09:00:00`) });
 	await page.goto(`/log/${date}`);
-	const next = page.getByRole('button', { name: 'Next', exact: true });
-	await expect(page.getByRole('button', { name: 'Done', exact: true }).or(next)).toBeVisible();
-	for (let set = 0; set < 60 && (await stepTitle(page).textContent()) !== 'Session'; set++) {
-		if (!(await next.isVisible())) await page.getByRole('button', { name: 'Done', exact: true }).click();
-		await next.click();
-	}
-	await expect(stepTitle(page)).toHaveText('Session');
+	await logSetsUntil(page, timedSteps(date)[0]!);
 	await page.clock.pauseAt(new Date(`${date}T09:30:00`));
 }
 
@@ -80,7 +72,7 @@ async function finishedAndReopened(page: Page): Promise<void> {
 test.describe('the Session step timer runs the timed block hands-free', () => {
 	test('Fight Gone Bad: 10 s get-ready, then thruster 1/3 1:00, SDHP after a minute, rest after five, round 2, and no rest after round 3, with no taps (rules out a tap to advance, no lead, or a rest after the last round)', async ({ page }, testInfo) => {
 		const errors = noPageErrors(page);
-		await sessionStep(page, '2027-02-08');
+		await timerStep(page, '2027-02-08');
 		await expect(timerBox(page).getByRole('button', { name: 'Start timer' })).toBeVisible();
 		await startTimer(page);
 		await expect(shown(page)).toHaveText('10');
@@ -118,13 +110,13 @@ test.describe('the Session step timer runs the timed block hands-free', () => {
 	});
 
 	test('Start timer reads 10 at once after the step has been open half an hour, with no stale count first (rules out a display computed from when the page opened until the first tick)', async ({ page }) => {
-		await sessionStep(page, '2027-02-08');
+		await timerStep(page, '2027-02-08');
 		await timerBox(page).getByRole('button', { name: 'Start timer' }).click();
 		await expect(shown(page)).toHaveText('10');
 	});
 
 	test('EMOM 8 (Jan 18): eight one-minute phases numbered 1/8 … 8/8, then done (rules out one 8-minute countdown)', async ({ page }) => {
-		await sessionStep(page, '2027-01-18');
+		await timerStep(page, '2027-01-18');
 		await startTimer(page);
 		await page.clock.runFor(seconds(10));
 		await expect(shown(page)).toHaveText('1:00');
@@ -142,7 +134,7 @@ test.describe('the Session step timer runs the timed block hands-free', () => {
 
 	// why: renamed for the metcon timer: an AMRAP now counts the athlete's rounds (metcon-timer.e2e.ts); what this rules out is a k/N phase counter
 	test(`AMRAP ${amrapMinutes} (${amrapOnly.date}): one ${amrapMinutes}:00 countdown with no k/N phase counter (rules out per-minute phases)`, async ({ page }) => {
-		await sessionStep(page, amrapOnly.date);
+		await timerStep(page, amrapOnly.date);
 		await startTimer(page);
 		await page.clock.runFor(seconds(10));
 		await expect(shown(page)).toHaveText(`${amrapMinutes}:00`);
@@ -155,9 +147,12 @@ test.describe('the Session step timer runs the timed block hands-free', () => {
 		await finishedAndReopened(page);
 	});
 
-	// why: re-prescribed for the metcon timer: a 3-round for time counts rounds, so its button reads Round done (not Stop) until the last round; the Whiteboard names the block the timer runs
-	test('Jan 4 (EMOM 8, then 3 rounds for time): the timer is the scored for-time block, not the first EMOM (rules out always the first timed prescription)', async ({ page }) => {
-		await sessionStep(page, '2027-01-04');
+	// why: re-prescribed for the plan-order guide: both timers of the block are steps, the EMOM first; Timer on the Session step is still the scored one
+	test('Jan 4 (EMOM 8, then 3 rounds for time): the EMOM comes first, then the for-time block, and Timer on the Session step opens the for-time block (rules out only one timer per day, or always the first timed prescription)', async ({ page }) => {
+		await timerStep(page, '2027-01-04');
+		await expect(page.getByRole('region', { name: 'Whiteboard' })).toContainText('EMOM 8');
+		await expect(page.locator('#next-up')).toHaveCount(0);
+		await page.getByRole('button', { name: 'Skip timer', exact: true }).click();
 		await startTimer(page);
 		await page.clock.runFor(seconds(10 + 30));
 		await expect(shown(page)).toHaveText('0:30');
@@ -167,13 +162,17 @@ test.describe('the Session step timer runs the timed block hands-free', () => {
 		const board = page.getByRole('region', { name: 'Whiteboard' });
 		await expect(board).toContainText('3 rounds for time');
 		await expect(board).not.toContainText('EMOM');
+		await pastTheTimers(page);
+		await page.getByRole('button', { name: 'Timer', exact: true }).click();
+		await expect(board).toContainText('3 rounds for time');
+		await expect(board).not.toContainText('EMOM');
 	});
 });
 
 // why: re-prescribed for session phases: the button is Stop, the score field appears only once the timer stops, and the stopped timer folds to a Timer button
 test.describe('for time: Stop stops the clock and fills the empty time', () => {
 	test('Fran: counts up, Stop at 4:43 stops it and fills Time with 4:43 (rules out a countdown from the cap, a clock that keeps running, or no fill)', async ({ page }, testInfo) => {
-		await sessionStep(page, fran);
+		await timerStep(page, fran);
 		await expect(scoreBox(page)).toHaveCount(0);
 		await startTimer(page);
 		await page.clock.runFor(seconds(10 + 30) - 500);
@@ -189,7 +188,7 @@ test.describe('for time: Stop stops the clock and fills the empty time', () => {
 	});
 
 	test('Fran: Stop while the clock reads 4:43 (half a second in) stops it at 4:43 and fills 4:43 (rules out rounding the stop up past what was on screen)', async ({ page }) => {
-		await sessionStep(page, fran);
+		await timerStep(page, fran);
 		await startTimer(page);
 		await page.clock.runFor(seconds(10 + 4 * 60 + 43));
 		await expect(shown(page)).toHaveText('4:43');
@@ -200,7 +199,7 @@ test.describe('for time: Stop stops the clock and fills the empty time', () => {
 	});
 
 	test("Fran: a time already typed (Enter score) is kept when the reopened timer is stopped (rules out overwriting the athlete's own time)", async ({ page }) => {
-		await sessionStep(page, fran);
+		await timerStep(page, fran);
 		await page.getByRole('button', { name: 'Enter score', exact: true }).click();
 		await scoreBox(page).fill('450');
 		await expect(scoreBox(page)).toHaveValue('4:50');
@@ -213,7 +212,7 @@ test.describe('for time: Stop stops the clock and fills the empty time', () => {
 	});
 
 	test('Fran: the clock stops at the 10:00 cap by itself, fills no time and asks for reps at the cap (rules out filling a capped time as a finish)', async ({ page }) => {
-		await sessionStep(page, fran);
+		await timerStep(page, fran);
 		await startTimer(page);
 		await page.clock.runFor(seconds(10 + 9 * 60 + 59));
 		await expect(shown(page)).toHaveText('9:59');
@@ -226,22 +225,25 @@ test.describe('for time: Stop stops the clock and fills the empty time', () => {
 	});
 
 	test('the mile (Dec 23, no cap): Stop at 7:05 fills 7:05 (rules out a fill only when a cap exists)', async ({ page }) => {
-		await sessionStep(page, '2026-12-23');
+		await timerStep(page, '2026-12-23');
 		await startTimer(page);
 		await page.clock.runFor(seconds(10 + 7 * 60 + 5) - 500);
 		await tapStop(page);
+		// why: re-prescribed for the plan-order guide: the coach's week 4 puts an easy run after the mile, so the Session step comes after that timer
+		await page.getByRole('button', { name: 'Next', exact: true }).click();
+		await pastTheTimers(page);
 		await expect(scoreBox(page)).toHaveValue('7:05');
 	});
 });
 
 test.describe('the timer runs from the stored start, so a reload keeps it; Reset clears it', () => {
 	test('Fight Gone Bad reloaded 1:15 in shows SDHP 1/3 with 0:45 left, and goes on without a tap (rules out a timer that restarts or stops on reload)', async ({ page }) => {
-		await sessionStepAfterSets(page, '2027-02-08');
+		await timerStepAfterSets(page, '2027-02-08');
 		await startTimer(page);
 		await page.clock.runFor(seconds(10 + 75));
 		await expect(shown(page)).toHaveText('0:45');
 		await page.reload();
-		await expect(stepTitle(page)).toHaveText('Session');
+		await expect(stepTitle(page)).toHaveText('Fight Gone Bad');
 		await expect(timerBox(page)).toContainText(/SDHP/);
 		await expect(timerBox(page)).toContainText('1/3');
 		await expect(shown(page)).toHaveText('0:45');
@@ -249,31 +251,30 @@ test.describe('the timer runs from the stored start, so a reload keeps it; Reset
 		await expect(timerBox(page)).toContainText(/box jump/i);
 	});
 
-	test('Fran stopped with Stop and reloaded still reads 4:43, stopped (rules out losing the Stop tap on reload)', async ({ page }) => {
-		await sessionStepAfterSets(page, fran);
+	test('Fran stopped with Stop and reloaded reads 4:43 in Time, and its reopened timer is still stopped at 4:43 (rules out losing the Stop tap on reload)', async ({ page }) => {
+		await timerStepAfterSets(page, fran);
 		await startTimer(page);
 		await page.clock.runFor(seconds(10 + 4 * 60 + 43) - 500);
 		await tapStop(page);
 		await reopenTimer(page);
 		await expect(shown(page)).toHaveText('4:43');
 		await page.reload();
+		// why: re-prescribed for the plan-order guide: a stopped timer is behind the athlete, so the reload opens the Session step with its time filled
 		await expect(stepTitle(page)).toHaveText('Session');
-		await expect(shown(page)).toHaveText('4:43');
-		// why: re-prescribed for session phases: the reloaded run is already finished, so on its next tick it folds to the Timer button and fills 4:43 again
-		await page.clock.runFor(seconds(30));
 		await expect(scoreBox(page)).toHaveValue('4:43');
+		await page.clock.runFor(seconds(30));
 		await reopenTimer(page);
 		await expect(shown(page)).toHaveText('4:43');
 	});
 
 	test('Reset returns to Start timer and stays reset after a reload (rules out a Reset that leaves the stored run)', async ({ page }) => {
-		await sessionStepAfterSets(page, '2027-02-08');
+		await timerStepAfterSets(page, '2027-02-08');
 		await startTimer(page);
 		await page.clock.runFor(seconds(30));
 		await timerBox(page).getByRole('button', { name: 'Reset' }).click();
 		await expect(timerBox(page).getByRole('button', { name: 'Start timer' })).toBeVisible();
 		await page.reload();
-		await expect(stepTitle(page)).toHaveText('Session');
+		await expect(stepTitle(page)).toHaveText('Fight Gone Bad');
 		await expect(timerBox(page).getByRole('button', { name: 'Start timer' })).toBeVisible();
 		await expect(shown(page)).toHaveCount(0);
 	});

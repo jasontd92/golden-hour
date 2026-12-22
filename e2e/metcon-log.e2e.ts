@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { disclosure, expect, test } from './test.ts';
 import { captureEvidence } from './evidence.ts';
 import { servedSession } from './served-plan.ts';
+import { toTimer } from './session-mode.ts';
 import { serverRows } from './server-db.ts';
 import { e2eSyncToken } from './sync-env.ts';
 import type { PlanSession, Prescription } from '../src/lib/domain/plan.ts';
@@ -64,7 +65,6 @@ const sessionRecords = async (page: Page) =>
 		)
 	).filter((r) => r.record.kind === 'session');
 
-const stepTitle = (page: Page) => page.locator('header .title');
 const timerBox = (page: Page) => page.getByRole('region', { name: 'Timer' });
 const roundDone = (page: Page) => timerBox(page).getByRole('button', { name: 'Round done', exact: true });
 const stop = (page: Page) => timerBox(page).getByRole('button', { name: 'Stop', exact: true });
@@ -80,8 +80,9 @@ const saved = (page: Page) => page.getByTestId('saved');
 const seconds = (n: number) => n * 1000;
 const lead = 10;
 
+// why: re-prescribed for the plan-order guide: a timed step is titled with its block's name, and each timer still ahead is a step of its own (session-mode.ts)
 // why: as in metcon-timer.e2e.ts, pausing the clock makes Start timer begin at an exact time; withToken saves the sync token first so the save is pushed to the e2e server
-async function sessionStep(page: Page, date: string, { withToken = false } = {}): Promise<void> {
+async function timerStep(page: Page, date: string, { withToken = false } = {}): Promise<void> {
 	await page.clock.install({ time: new Date(`${date}T09:00:00`) });
 	if (withToken) {
 		await page.goto('/sync');
@@ -90,9 +91,7 @@ async function sessionStep(page: Page, date: string, { withToken = false } = {})
 		await expect(page.getByPlaceholder('Token saved on this device')).toBeVisible();
 	}
 	await page.goto(`/log/${date}`);
-	await expect(page.locator('footer button').first()).toBeVisible();
-	if ((await stepTitle(page).textContent()) !== 'Session') await page.getByRole('button', { name: 'Finish', exact: true }).click();
-	await expect(stepTitle(page)).toHaveText('Session');
+	await toTimer(page, date);
 	await page.clock.pauseAt(new Date(`${date}T09:30:00`));
 }
 
@@ -130,7 +129,7 @@ async function synced(page: Page, id: string): Promise<Record<string, unknown>> 
 
 test.describe('claim 1: the rounds tapped on the timer save with the session as roundTimes, and show as "Rounds m:ss · m:ss"', () => {
 	test(`AMRAP 20 (${amrap20.date}): two rounds at 4:10 and 4:20 save as roundTimes { blockIndex, prescriptionIndex, seconds: [250, 260] }, read "Rounds 4:10 · 4:20" on the saved screen and after a reload, and reach session_logs.round_times as JSON (rules out times measured from Start rather than the get-ready, cumulative times, rounds kept only in the timer run, or a column the sync leaves out)`, async ({ page }, testInfo) => {
-		await sessionStep(page, amrap20.date, { withToken: true });
+		await timerStep(page, amrap20.date, { withToken: true });
 		await startTimer(page);
 		await page.clock.runFor(afterStart(4 * 60 + 10));
 		await tap(page, roundDone(page));
@@ -156,7 +155,7 @@ test.describe('claim 1: the rounds tapped on the timer save with the session as 
 	});
 
 	test(`3 rounds for time (${threeRounds.date}): rounds of 2:30 and 2:40 and a Stop at 2:20 save all three, [150, 160, 140], and read "Rounds 2:30 · 2:40 · 2:20" (rules out dropping the round ended by Stop, or saving only the last round)`, async ({ page }) => {
-		await sessionStep(page, threeRounds.date);
+		await timerStep(page, threeRounds.date);
 		await startTimer(page);
 		await page.clock.runFor(afterStart(150));
 		await tap(page, roundDone(page));
@@ -173,7 +172,7 @@ test.describe('claim 1: the rounds tapped on the timer save with the session as 
 	});
 
 	test(`AMRAP 20 (${amrap20.date}): a round undone and tapped again saves the corrected rounds only, [100, 130] (rules out saving every tap, including the undone one)`, async ({ page }) => {
-		await sessionStep(page, amrap20.date);
+		await timerStep(page, amrap20.date);
 		await startTimer(page);
 		await page.clock.runFor(afterStart(100));
 		await tap(page, roundDone(page));
@@ -192,7 +191,7 @@ test.describe('claim 1: the rounds tapped on the timer save with the session as 
 	});
 
 	test(`AMRAP 20 (${amrap20.date}): no rounds tapped and a typed 5+12 saves with no roundTimes key and no Rounds line (rules out an empty list, or a Rounds line with nothing in it)`, async ({ page }) => {
-		await sessionStep(page, amrap20.date);
+		await timerStep(page, amrap20.date);
 		await startTimer(page);
 		await page.clock.runFor(afterStart(60));
 		await scoreFields(page);
@@ -207,7 +206,7 @@ test.describe('claim 1: the rounds tapped on the timer save with the session as 
 
 test.describe('claim 2: Fight Gone Bad takes reps per station, in each rest and as a grid on the Session step', () => {
 	test(`Fight Gone Bad (${fightGoneBad.date}): each rest shows that round's five station fields in the Timer region, the values typed there are the grid's values, the grid totals them as "Total 188 reps", and the save stores reps[round][station] with null for a blank, shows "Total 188 reps", syncs to session_logs.station_reps, and Today's Fight Gone Bad line reads "✓ 188 reps" (rules out fields shown during work, a row for the wrong round, rest values kept apart from the grid, blanks dropped so stations shift, a total of filled fields, or a column the sync leaves out)`, async ({ page }, testInfo) => {
-		await sessionStep(page, fightGoneBad.date, { withToken: true });
+		await timerStep(page, fightGoneBad.date, { withToken: true });
 		await startTimer(page);
 		await page.clock.runFor(afterStart(30));
 		await expect(timerBox(page).getByRole('textbox')).toHaveCount(0);
@@ -266,7 +265,7 @@ test.describe('claim 2: Fight Gone Bad takes reps per station, in each rest and 
 	});
 
 	test(`Fight Gone Bad (${fightGoneBad.date}): a station typed "1o" holds Save with "Fix the reps"; cleared, one count among blanks saves with nulls everywhere else (rules out saving a non-number, or requiring every station)`, async ({ page }) => {
-		await sessionStep(page, fightGoneBad.date);
+		await timerStep(page, fightGoneBad.date);
 		await scoreFields(page);
 		await effort(page, 9).click();
 		await cell(page, 'SDHP', 2).fill('1o');
@@ -291,7 +290,7 @@ test.describe('claim 2: Fight Gone Bad takes reps per station, in each rest and 
 	});
 
 	test(`Fight Gone Bad (${fightGoneBad.date}): an all-blank grid saves with no stationReps key and no Total line (rules out an all-null grid stored, or "Total 0 reps")`, async ({ page }) => {
-		await sessionStep(page, fightGoneBad.date);
+		await timerStep(page, fightGoneBad.date);
 		await scoreFields(page);
 		await expect(grid(page).getByRole('textbox')).toHaveCount(15);
 		await save(page, 9);
@@ -301,7 +300,7 @@ test.describe('claim 2: Fight Gone Bad takes reps per station, in each rest and 
 	});
 
 	test(`AMRAP 20 (${amrap20.date}): a workout that is not all timed stations shows no Reps per station grid (rules out the grid on every timed workout)`, async ({ page }) => {
-		await sessionStep(page, amrap20.date);
+		await timerStep(page, amrap20.date);
 		await scoreFields(page);
 		await expect(roundsScore(page)).toBeVisible();
 		await expect(grid(page)).toHaveCount(0);

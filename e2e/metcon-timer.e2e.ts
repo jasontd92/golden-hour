@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './test.ts';
 import { captureEvidence } from './evidence.ts';
 import { servedSession } from './served-plan.ts';
+import { logSetsUntil, stepTitle, timedSteps, toTimer } from './session-mode.ts';
 
 // why: the metcon timer redesign (whiteboard above the clock, rounds counted as you go). Each date is found in the served plan, so a head-coach rewrite re-points the spec instead of silently testing another workout
 const amrap20 = servedSession('an AMRAP 20 of bike, power cleans and pull-ups', (s) =>
@@ -28,7 +29,6 @@ const fran = servedSession('Fran with a 10 min cap', (s) =>
 	s.tests?.length === 1 && s.tests[0] === 'fran' && s.blocks.some((b) => b.prescriptions.some((p) => p.kind === 'forTime' && p.timeCapMinutes === 10))
 ).date;
 
-const stepTitle = (page: Page) => page.locator('header .title');
 const timerBox = (page: Page) => page.getByRole('region', { name: 'Timer' });
 const board = (page: Page) => page.getByRole('region', { name: 'Whiteboard' });
 const shown = (page: Page) => timerBox(page).getByRole('timer');
@@ -41,27 +41,20 @@ const timeScore = (page: Page) => page.getByRole('textbox', { name: 'Time' });
 const seconds = (n: number) => n * 1000;
 const lead = 10;
 
+// why: re-prescribed for the plan-order guide: a timed step is titled with its block's name, and each timer still ahead is a step of its own (session-mode.ts)
 // why: as in session-timer.e2e.ts, pausing the clock makes Start timer begin at an exact time, so each runFor lands on a known second
-async function sessionStep(page: Page, date: string): Promise<void> {
+async function timerStep(page: Page, date: string): Promise<void> {
 	await page.clock.install({ time: new Date(`${date}T09:00:00`) });
 	await page.goto(`/log/${date}`);
-	await expect(page.locator('footer button').first()).toBeVisible();
-	if ((await stepTitle(page).textContent()) !== 'Session') await page.getByRole('button', { name: 'Finish', exact: true }).click();
-	await expect(stepTitle(page)).toHaveText('Session');
+	await toTimer(page, date);
 	await page.clock.pauseAt(new Date(`${date}T09:30:00`));
 }
 
-// why: Finish early is not saved, so only a day whose sets are all logged reopens on the Session step after a reload
-async function sessionStepAfterSets(page: Page, date: string): Promise<void> {
+// why: with every set logged the timer step is reached in the plan's order, not by Finish
+async function timerStepAfterSets(page: Page, date: string): Promise<void> {
 	await page.clock.install({ time: new Date(`${date}T09:00:00`) });
 	await page.goto(`/log/${date}`);
-	const next = page.getByRole('button', { name: 'Next', exact: true });
-	await expect(page.getByRole('button', { name: 'Done', exact: true }).or(next)).toBeVisible();
-	for (let set = 0; set < 60 && (await stepTitle(page).textContent()) !== 'Session'; set++) {
-		if (!(await next.isVisible())) await page.getByRole('button', { name: 'Done', exact: true }).click();
-		await next.click();
-	}
-	await expect(stepTitle(page)).toHaveText('Session');
+	await logSetsUntil(page, timedSteps(date)[0]!);
 	await page.clock.pauseAt(new Date(`${date}T09:30:00`));
 }
 
@@ -85,7 +78,7 @@ async function reopenTimer(page: Page): Promise<void> {
 
 test.describe('claim 1: a Whiteboard region shows the timed workout as written, before, during and after the clock', () => {
 	test(`AMRAP 20 (${amrap20}): the Whiteboard reads "AMRAP 20", one item per movement written exactly as Today writes it ("6 hang power cleans", "3 strict pull-ups"), and the block notes, before Start, in the get-ready, while running and reopened after the finish (rules out a board shown only before Start, a board inside the clock region, one line for the whole workout, a board that drops the coach's variant, or dropped notes)`, async ({ page }, testInfo) => {
-		await sessionStep(page, amrap20);
+		await timerStep(page, amrap20);
 		const items = board(page).getByRole('listitem');
 		const asWritten = async () => {
 			await expect(board(page)).toBeVisible();
@@ -113,14 +106,14 @@ test.describe('claim 1: a Whiteboard region shows the timed workout as written, 
 	});
 
 	test(`3 rounds for time (${threeRounds}): the scheme line reads "3 rounds for time" and the push press item carries its 35 lb load (rules out a scheme line that drops the round count, or movements without loads)`, async ({ page }) => {
-		await sessionStep(page, threeRounds);
+		await timerStep(page, threeRounds);
 		await expect(board(page)).toContainText('3 rounds for time');
 		await expect(board(page).getByRole('listitem')).toHaveCount(3);
 		await expect(board(page).getByRole('listitem').filter({ hasText: /push press/i })).toContainText(/10 push press.*35 lb/i);
 	});
 
 	test(`Fight Gone Bad (${fightGoneBad}): only the movement being worked is aria-current="step", moving thruster → SDHP with the phase, none during rest, thruster again in round 2 (rules out a highlight stuck on the first movement, more than one current item, or a highlight left on during rest)`, async ({ page }, testInfo) => {
-		await sessionStep(page, fightGoneBad);
+		await timerStep(page, fightGoneBad);
 		const items = board(page).getByRole('listitem');
 		const current = board(page).locator('li[aria-current="step"]');
 		await expect(items).toHaveCount(5);
@@ -155,7 +148,7 @@ test.describe('claim 1: a Whiteboard region shows the timed workout as written, 
 
 test.describe('claim 2: AMRAP and multi-round for time count rounds with Round done', () => {
 	test(`AMRAP 20 (${amrap20}): Round done is shown but disabled in the get-ready, then each tap counts a round with "Last round" timed from the end of the get-ready or the previous tap, and Undo round removes only the last tap (rules out a split timed from Start, a cumulative time, an Undo that clears all, or a button hidden during the get-ready)`, async ({ page }, testInfo) => {
-		await sessionStep(page, amrap20);
+		await timerStep(page, amrap20);
 		await startTimer(page);
 		await expect(shown(page)).toHaveText('10');
 		await expect(roundDone(page)).toBeVisible();
@@ -188,7 +181,7 @@ test.describe('claim 2: AMRAP and multi-round for time count rounds with Round d
 	});
 
 	test(`3 rounds for time (${threeRounds}): dots read "n of 3 rounds done", the third round's button reads Stop and stops the clock, Time fills with the total, and the finished timer lists all three round times (rules out Stop on the first round, a clock that keeps running after the last round, a total that includes the get-ready, or a finish showing only the last round)`, async ({ page }, testInfo) => {
-		await sessionStep(page, threeRounds);
+		await timerStep(page, threeRounds);
 		await startTimer(page);
 		await expect(roundDone(page)).toBeDisabled();
 		await expect(stop(page)).toHaveCount(0);
@@ -223,7 +216,7 @@ test.describe('claim 2: AMRAP and multi-round for time count rounds with Round d
 	});
 
 	test(`3 rounds for time (${threeRounds}): Undo round after the second tap turns Stop back into Round done (rules out an Undo that leaves the last-round Stop armed, so the next tap would stop the clock a round early)`, async ({ page }) => {
-		await sessionStep(page, threeRounds);
+		await timerStep(page, threeRounds);
 		await startTimer(page);
 		await page.clock.runFor(afterStart(100));
 		await tap(page, roundDone(page));
@@ -243,7 +236,7 @@ test.describe('claim 2: AMRAP and multi-round for time count rounds with Round d
 
 test.describe('claim 3: an AMRAP\'s counted rounds fill an empty Rounds + reps score, never a typed one', () => {
 	test(`AMRAP 20 (${amrap20}): two rounds counted and the clock runs out: Rounds + reps reads 2, and the reopened timer lists both round times (rules out no fill, a fill with the split time, or a finished timer that drops the rounds)`, async ({ page }) => {
-		await sessionStep(page, amrap20);
+		await timerStep(page, amrap20);
 		await startTimer(page);
 		await page.clock.runFor(afterStart(4 * 60 + 10));
 		await tap(page, roundDone(page));
@@ -259,7 +252,7 @@ test.describe('claim 3: an AMRAP\'s counted rounds fill an empty Rounds + reps s
 	});
 
 	test(`AMRAP 20 (${amrap20}): Enter score mid-timer with three rounds counted fills Rounds + reps with 3 (rules out a fill only when the clock runs out)`, async ({ page }) => {
-		await sessionStep(page, amrap20);
+		await timerStep(page, amrap20);
 		await startTimer(page);
 		await page.clock.runFor(afterStart(60));
 		for (let round = 0; round < 3; round++) {
@@ -272,7 +265,7 @@ test.describe('claim 3: an AMRAP\'s counted rounds fill an empty Rounds + reps s
 	});
 
 	test(`AMRAP 20 (${amrap20}): a typed 5+12 is kept when the reopened timer counts two rounds and runs out (rules out overwriting the athlete's own score)`, async ({ page }) => {
-		await sessionStep(page, amrap20);
+		await timerStep(page, amrap20);
 		await page.getByRole('button', { name: 'Enter score', exact: true }).click();
 		await roundsScore(page).fill('5+12');
 		await expect(roundsScore(page)).toHaveValue('5+12');
@@ -287,7 +280,7 @@ test.describe('claim 3: an AMRAP\'s counted rounds fill an empty Rounds + reps s
 	});
 
 	test(`AMRAP 20 (${amrap20}): no rounds counted and the clock runs out leaves Rounds + reps empty (rules out filling 0)`, async ({ page }) => {
-		await sessionStep(page, amrap20);
+		await timerStep(page, amrap20);
 		await startTimer(page);
 		await page.clock.runFor(afterStart(20 * 60 + 1));
 		await expect(roundsScore(page)).toHaveValue('');
@@ -296,7 +289,7 @@ test.describe('claim 3: an AMRAP\'s counted rounds fill an empty Rounds + reps s
 
 test.describe('claim 4: round taps are stored with the timer run, so a reload keeps them', () => {
 	test(`AMRAP 20 (${amrap20}): two rounds, reload: still "2 rounds", "Last round 2:50", Undo round, and the next tap makes 3 (rules out a count kept only in memory, or restored for display but not counted on)`, async ({ page }) => {
-		await sessionStepAfterSets(page, amrap20);
+		await timerStepAfterSets(page, amrap20);
 		await startTimer(page);
 		await page.clock.runFor(afterStart(3 * 60 + 5));
 		await tap(page, roundDone(page));
@@ -304,7 +297,7 @@ test.describe('claim 4: round taps are stored with the timer run, so a reload ke
 		await tap(page, roundDone(page));
 		await expect(timerBox(page)).toContainText('2 rounds');
 		await page.reload();
-		await expect(stepTitle(page)).toHaveText('Session');
+		await expect(stepTitle(page)).toHaveText(timedSteps(amrap20)[0]!);
 		await expect(timerBox(page)).toContainText('2 rounds');
 		await expect(timerBox(page)).toContainText('Last round 2:50');
 		await expect(undoRound(page)).toBeVisible();
@@ -313,14 +306,14 @@ test.describe('claim 4: round taps are stored with the timer run, so a reload ke
 	});
 
 	test(`3 rounds for time (${threeRounds}): two rounds, reload: "2 of 3 rounds done" and the button reads Stop (rules out a reload that forgets rounds, so the clock would need three more taps)`, async ({ page }) => {
-		await sessionStepAfterSets(page, threeRounds);
+		await timerStepAfterSets(page, threeRounds);
 		await startTimer(page);
 		await page.clock.runFor(afterStart(120));
 		await tap(page, roundDone(page));
 		await page.clock.runFor(seconds(120) - 500);
 		await tap(page, roundDone(page));
 		await page.reload();
-		await expect(stepTitle(page)).toHaveText('Session');
+		await expect(stepTitle(page)).toHaveText(timedSteps(threeRounds)[0]!);
 		await expect(dots(page)).toHaveAccessibleName('2 of 3 rounds done');
 		await expect(stop(page)).toBeVisible();
 		await expect(roundDone(page)).toHaveCount(0);
@@ -329,7 +322,7 @@ test.describe('claim 4: round taps are stored with the timer run, so a reload ke
 
 test.describe('claim 5: clock-paced timers name the minute and take no round taps; Fran keeps Stop; Reset clears the run', () => {
 	test(`EMOM 8 (${emom8}): "Minute 1/8" under the clock, then "Minute 2/8", and no Round done (rules out a bare 1/8 with no word, or round counting on a clock-paced timer)`, async ({ page }) => {
-		await sessionStep(page, emom8);
+		await timerStep(page, emom8);
 		await startTimer(page);
 		await expect(roundDone(page)).toHaveCount(0);
 		await page.clock.runFor(afterStart(1));
@@ -341,7 +334,7 @@ test.describe('claim 5: clock-paced timers name the minute and take no round tap
 	});
 
 	test(`Fight Gone Bad (${fightGoneBad}): intervals take no Round done (rules out round counting on every multi-round timer)`, async ({ page }) => {
-		await sessionStep(page, fightGoneBad);
+		await timerStep(page, fightGoneBad);
 		await startTimer(page);
 		await expect(roundDone(page)).toHaveCount(0);
 		await page.clock.runFor(afterStart(30));
@@ -350,7 +343,7 @@ test.describe('claim 5: clock-paced timers name the minute and take no round tap
 	});
 
 	test(`Fran (${fran}): a single-round for time shows Stop from the start, with no Round done and no round dots (rules out counting rounds on a one-round workout)`, async ({ page }) => {
-		await sessionStep(page, fran);
+		await timerStep(page, fran);
 		await startTimer(page);
 		await page.clock.runFor(afterStart(30));
 		await expect(stop(page)).toBeVisible();
@@ -360,7 +353,7 @@ test.describe('claim 5: clock-paced timers name the minute and take no round tap
 	});
 
 	test(`AMRAP 20 (${amrap20}): Reset after two rounds returns to Start timer, and a fresh start counts from zero, also after a reload (rules out a Reset that keeps the stored rounds)`, async ({ page }) => {
-		await sessionStepAfterSets(page, amrap20);
+		await timerStepAfterSets(page, amrap20);
 		await startTimer(page);
 		await page.clock.runFor(afterStart(60));
 		await tap(page, roundDone(page));
@@ -370,7 +363,7 @@ test.describe('claim 5: clock-paced timers name the minute and take no round tap
 		await timerBox(page).getByRole('button', { name: 'Reset' }).click();
 		await expect(timerBox(page).getByRole('button', { name: 'Start timer' })).toBeVisible();
 		await page.reload();
-		await expect(stepTitle(page)).toHaveText('Session');
+		await expect(stepTitle(page)).toHaveText(timedSteps(amrap20)[0]!);
 		await expect(timerBox(page).getByRole('button', { name: 'Start timer' })).toBeVisible();
 		await startTimer(page);
 		await page.clock.runFor(afterStart(5));
