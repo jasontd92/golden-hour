@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LocationCalendar } from '#lib/domain/locations.ts';
 import { PlanWeek, type PlanSession } from '#lib/domain/plan.ts';
+import { withTimedHolds } from './fixtures/timed-holds.ts';
 
 // why: no model calls. runGateway is replaced by a script of answers and throws; coach() is exercised as production calls it, with a provider/model id.
 type Step = { output: unknown; costUsd: number; seconds: number } | { throw: Error & { costUsd?: number; modelFault?: boolean } };
@@ -23,8 +24,8 @@ vi.mock('./head-coach/gateway.ts', async (importOriginal) => {
 const { coach, weekDays } = await import('./head-coach.ts');
 const { weekMonday } = await import('./head-coach/context.ts');
 
-// why: a frozen copy of the live head-coach week 2 and its calendar, which pass validation as written, so a valid answer is real coach output
-const validWeek = (): PlanSession[] => PlanWeek.parse(JSON.parse(readFileSync('scripts/fixtures/coach-retry/week-02.json', 'utf8')));
+// why: a frozen copy of the live head-coach week 2 and its calendar, so a valid answer is real coach output. Re-prescribed for timed holds: its plank and L-sit are written as holdSets, the only change it needs to pass validation today
+const validWeek = (): PlanSession[] => withTimedHolds(PlanWeek.parse(JSON.parse(readFileSync('scripts/fixtures/coach-retry/week-02.json', 'utf8'))));
 const calendar = LocationCalendar.parse(JSON.parse(readFileSync('scripts/fixtures/coach-retry/locations.json', 'utf8')));
 const monday = weekMonday('2026-11-30', 2);
 const request = { mode: 'write' as const, week: 2, monday, days: weekDays(monday, calendar), prior: [], tests: [] };

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LocationCalendar } from '#lib/domain/locations.ts';
 import { PlanWeek, restProblems, type PlanSession } from '#lib/domain/plan.ts';
+import { withTimedHolds } from '../../../scripts/fixtures/timed-holds.ts';
 import { loadPlan } from './plan.ts';
 
 // why: no model calls; runGateway answers from a script and keeps the messages it was sent, so coach() is exercised as the tick calls it
@@ -24,7 +25,8 @@ const { scenarios } = await import('../../../scripts/evals/coach-scenarios.ts');
 const repo = process.cwd();
 const week = (file: string): PlanSession[] => PlanWeek.parse(JSON.parse(readFileSync(path.join(repo, file), 'utf8')));
 const signed2 = week('plan/week-02.json');
-const coach2 = week('scripts/fixtures/served-2026-12-16/head-coach/weeks/week-02.json');
+// why: re-prescribed for timed holds: its plank and L-sit are holdSets, so every case here also proves the app loads a coach week that has them
+const coach2 = withTimedHolds(week('scripts/fixtures/served-2026-12-16/head-coach/weeks/week-02.json'));
 // why: the calendar that coach week was written for; under another, the location check would refuse it first
 const calendar = JSON.parse(readFileSync(path.join(repo, 'scripts/fixtures/served-2026-12-16/head-coach/locations.json'), 'utf8')) as LocationCalendar;
 const coach3 =week('plan/week-03.json').filter((s) => s.date !== '2026-12-14');
@@ -88,6 +90,10 @@ const weeks: [string, Request, PlanSession[], RegExp | undefined][] = [
 ];
 
 describe('one definition of publishable: the app, the coach\'s retry and the evals agree', () => {
+	it('the coach week carries a plank and an L-sit as holdSets (base: rules out the cases below passing with no hold for the app to load)', () => {
+		expect(coach2.flatMap((s) => s.blocks.flatMap((b) => b.prescriptions.flatMap((p) => (p.kind === 'holdSets' ? [p.movement] : []))))).toEqual(['plank', 'l_sit']);
+	});
+
 	it('the signed days a revision keeps do state rest in text (base: rules out the kept-day cases passing because there is nothing to exempt)', () => {
 		expect(kept.length).toBeGreaterThan(0);
 		expect(kept.flatMap(restProblems).length).toBeGreaterThan(0);
