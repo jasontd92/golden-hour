@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { ScoreType } from './history.ts';
 import { MovementId } from './movements.ts';
-import { SessionId } from './plan.ts';
+import { maxHoldSeconds, SessionId } from './plan.ts';
 import { AwayRecord } from './away.ts';
 import { ActivityRecord, TimeOffRecord } from './time-off.ts';
 
@@ -24,6 +24,8 @@ export const LogEntry = z.strictObject({
 	movement: MovementId,
 	load: z.number().positive().optional(),
 	reps: z.int().nonnegative(),
+	// why: a hold is one rep of this many seconds; a hold logged before the app timed them has no seconds
+	seconds: z.int().nonnegative().max(maxHoldSeconds).optional(),
 	rpe: z.number().min(1).max(10).multipleOf(0.5).optional(),
 	note: note.optional(),
 	loggedAt,

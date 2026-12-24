@@ -312,6 +312,23 @@ export function timerTicker(
 	};
 }
 
+export function briefly(ms: number): { readonly active: boolean; start: () => void } {
+	let since = $state<number | undefined>();
+	$effect(() => {
+		if (since === undefined) return;
+		const timer = setTimeout(() => (since = undefined), ms);
+		return () => clearTimeout(timer);
+	});
+	return {
+		get active() {
+			return since !== undefined;
+		},
+		start() {
+			since = Date.now();
+		}
+	};
+}
+
 export function resumeOnOpen(flow: LogFlow): void {
 	$effect(() => {
 		void untrack(() => flow.resume());

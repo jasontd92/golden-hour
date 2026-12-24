@@ -16,13 +16,13 @@
 	import { savedRun, saveRun } from './timer-run.ts';
 	import { estimatedOneRm } from '#lib/domain/strength.ts';
 	import { deviceId } from './device.ts';
-	import { followTimers, logSync, requestSync, restCountdown, resumeOnOpen } from './effects.svelte.ts';
+	import { briefly, followTimers, logSync, requestSync, restCountdown, resumeOnOpen, timerTicker } from './effects.svelte.ts';
 	import { persistLocalLog } from './effects.ts';
 	import { LogFlow, sessionStepLabel } from './flow.svelte.ts';
 	import { localLog } from './local.ts';
 	import { formatRest, rememberedRest, rememberRest } from './rest.ts';
 	import { clockDigits, durationDigits, durationText, paceText, readStationReps, rpeScale, runLines, scoredName, scoreField, scoreText, splitsText, steadyName } from './session-step.ts';
-	import { canSkip, offTarget, repRange, stepTitle } from './steps.ts';
+	import { canSkip, holdTarget, offHold, offTarget, repRange, stepTitle, type Hold } from './steps.ts';
 
 	let { session, last = [], today }: { session: PlanSession; last?: LastScore[]; today: string } = $props();
 
@@ -76,6 +76,24 @@
 		flow.readTimers();
 	}
 	const rest = restCountdown(() => flow.restEndsAt);
+	const holdClock = timerTicker(() => flow.holdRun, () => flow.holdPhases, (seconds) => endHold(() => flow.holdEnded(seconds)));
+	const holdAt = $derived(flow.holdRun ? timerAt(flow.holdPhases, flow.holdRun, holdClock.now) : undefined);
+	// why: the clock is the next step until the hold has been timed; then saving it is
+	const holdFirst = $derived(flow.canTime && !flow.timed);
+
+	// why: Next takes Stop's place the moment a hold ends, so a tap meant for Stop must not skip the rest
+	const settle = briefly(1000);
+	function endHold(end: () => Promise<void>): void {
+		settle.start();
+		void end();
+	}
+
+	function startHold(): void {
+		unlockAudio();
+		noteOpen = false;
+		flow.startHold();
+		holdClock.sync();
+	}
 
 	let noteOpen = $state(false);
 	let changingAt = $state<number>();
@@ -153,7 +171,7 @@
 			{#if flow.savedSession}
 				<Button variant="quiet" href={resolve('/')}>Finish</Button>
 			{:else}
-				<Button variant="quiet" disabled={!flow.ready || (flow.onSession && !flow.piece)} onclick={() => ((noteOpen = false), flow.finishEarly())}>Finish</Button>
+				<Button variant="quiet" disabled={!flow.ready || holdAt !== undefined || (flow.onSession && !flow.piece)} onclick={() => ((noteOpen = false), flow.finishEarly())}>Finish</Button>
 			{/if}
 		</span>
 	</header>
@@ -298,15 +316,23 @@
 				{:else if load !== undefined}
 					<div class="load-change">
 						{#if changingLoad && !saved}<button type="button" class="step small" aria-label="Lighter" onclick={() => flow.lighter()}>−</button>{/if}
-						<button type="button" class="load num load-button" class:logged={saved !== undefined && flow.restEndsAt !== undefined} aria-label="{load} lb, change weight" disabled={saved !== undefined || step.enterLoad === true} onclick={() => (changingAt = changingLoad ? undefined : flow.index)}>{load}</button>
+						<button type="button" class="load num load-button" class:logged={holdAt !== undefined || (saved !== undefined && flow.restEndsAt !== undefined)} aria-label="{load} lb, change weight" disabled={saved !== undefined || step.enterLoad === true} onclick={() => (changingAt = changingLoad ? undefined : flow.index)}>{load}</button>
 						{#if changingLoad && !saved}<button type="button" class="step small" aria-label="Heavier" onclick={() => flow.heavier()}>+</button>{/if}
 					</div>
-					<div class="sub">{#if load !== step.load && step.load !== undefined}<s class="num">{step.load}</s>&nbsp;{/if}lb{#if reps !== undefined && (saved || step.amrap)}&nbsp;·&nbsp;<span class="num">{reps}</span>{#if step.amrap}<span class="plus">+</span>{/if}&nbsp;{reps === 1 ? 'rep' : 'reps'}{#if offTarget(step, reps)}&nbsp;<s class="num">{step.repsTo === undefined ? step.reps : `${step.reps}-${step.repsTo}`}</s>{/if}{/if}</div>
+					<div class="sub">{#if load !== step.load && step.load !== undefined}<s class="num">{step.load}</s>&nbsp;{/if}lb{#if step.hold}{#if saved}&nbsp;·&nbsp;<span class="num">{saved.seconds ?? '–'}</span>&nbsp;s{@render missed(step.hold, saved.seconds)}{/if}{:else if reps !== undefined && (saved || step.amrap)}&nbsp;·&nbsp;<span class="num">{reps}</span>{#if step.amrap}<span class="plus">+</span>{/if}&nbsp;{reps === 1 ? 'rep' : 'reps'}{#if offTarget(step, reps)}&nbsp;<s class="num">{step.repsTo === undefined ? step.reps : `${step.reps}-${step.repsTo}`}</s>{/if}{/if}</div>
+				{:else if step.hold}
+					{#if saved}
+						<div class="load num" class:logged={flow.restEndsAt !== undefined}>{saved.seconds ?? '–'}</div>
+						<div class="sub">s{@render missed(step.hold, saved.seconds)}</div>
+					{/if}
 				{:else if saved || reps === undefined}
 					<div class="load num" class:logged={saved !== undefined && flow.restEndsAt !== undefined}>{reps ?? 'Max'}</div>
 					<div class="sub">{#if reps !== undefined}{reps === 1 ? 'rep' : 'reps'}{#if offTarget(step, reps)}&nbsp;<s class="num">{step.repsTo === undefined ? step.reps : `${step.reps}-${step.repsTo}`}</s>{/if}{/if}</div>
 				{:else if step.repsTo !== undefined}
 					<div class="sub">{repRange(step)}</div>
+				{/if}
+				{#if step.hold && !saved && (step.hold.secondsTo !== undefined || step.caption || flow.seconds !== step.hold.seconds)}
+					<div class="sub">{#if step.hold.secondsTo !== undefined || flow.seconds !== step.hold.seconds}Target <span class="num">{holdTarget(step.hold)}</span>{#if step.caption}&nbsp;·&nbsp;{/if}{/if}{step.caption ?? ''}</div>
 				{/if}
 			</div>
 			{#if step.setCount > 1}
@@ -343,6 +369,24 @@
 					</label>
 					<button type="button" class="step" aria-label="Heavier" onclick={() => flow.heavier()}>+</button>
 				</div>
+			{:else if step.hold}
+				<!-- why: the clock takes the stepper's place, under the dots, so the eye stays where the target was -->
+				{#if holdAt}
+					<div class="count hero">
+						<span class="num running" role="timer">{holdAt.index === -1 ? holdAt.left : holdAt.total}</span>
+						<span class="count-label">{#if holdAt.index === -1}Get ready{:else}of {holdTarget(step.hold)}{/if}</span>
+						<Button variant="quiet" onclick={() => flow.resetHold()}>Reset</Button>
+					</div>
+				{:else}
+					<div class="swap stepper">
+						<button type="button" class="step" aria-label="One second less" onclick={() => flow.less()}>−</button>
+						<div class="count" class:hero={load === undefined}>
+							<span class="num" aria-live="polite">{flow.seconds}</span>
+							<span class="count-label">s</span>
+						</div>
+						<button type="button" class="step" aria-label="One second more" onclick={() => flow.more()}>+</button>
+					</div>
+				{/if}
 			{:else}
 				<div class="swap stepper">
 					<button type="button" class="step" aria-label="One fewer rep" onclick={() => flow.less()}>−</button>
@@ -353,7 +397,7 @@
 					<button type="button" class="step" aria-label="One more rep" onclick={() => flow.more()}>+</button>
 				</div>
 			{/if}
-			{#if step.rateEffort && !saved}
+			{#if step.rateEffort && !saved && !holdAt}
 				<div class="effort">
 					<span class="count-label">Effort</span>
 					<Segmented choices={rpeScale} bind:value={flow.rpe} label="Set RPE" columns={5} />
@@ -366,19 +410,39 @@
 			</div>
 		{/if}
 		<footer>
-			{#if !flow.saved}
+			{#if holdAt}
+				<p class="why" aria-hidden="true"></p>
+				<Button variant="primary" disabled={holdAt.index === -1} onclick={() => endHold(() => flow.stopHold())}>Stop</Button>
+				<div class="pair"></div>
+			{:else if holdFirst}
+				<p class="why" aria-hidden="true"></p>
+				<Button variant="primary" onclick={startHold}>Start</Button>
+				<!-- why: one row, so Stop takes Start's place under the thumb when the clock runs -->
+				<div class="pair">
+					<Button variant="quiet" onclick={done}>Done</Button>
+					{#if canSkip(step)}<Button variant="quiet" onclick={() => flow.skip()}>Skip</Button>{/if}
+					<Button variant="quiet" aria-expanded={noteOpen} aria-controls="note" onclick={() => (noteOpen = !noteOpen)}>{noteOpen ? 'Hide note' : 'Add a note'}</Button>
+				</div>
+			{:else if !flow.saved}
 				<p class="why" id="done-why">{setWhy ?? ''}</p>
-				<Button variant="primary" disabled={setWhy !== undefined} aria-describedby={setWhy ? 'done-why' : undefined} onclick={done}>Done</Button>
-				{#if canSkip(step)}<Button variant="quiet" onclick={() => flow.skip()}>Skip</Button>{/if}
-				<Button variant="quiet" aria-expanded={noteOpen} aria-controls="note" onclick={() => (noteOpen = !noteOpen)}>{noteOpen ? 'Hide note' : 'Add a note'}</Button>
+				<Button variant="primary" disabled={setWhy !== undefined || settle.active} aria-describedby={setWhy ? 'done-why' : undefined} onclick={done}>Done</Button>
+				<div class="pair" class:stacked={!flow.canTime}>
+					{#if flow.canTime}<Button variant="quiet" onclick={startHold}>Start again</Button>{/if}
+					{#if canSkip(step)}<Button variant="quiet" onclick={() => flow.skip()}>Skip</Button>{/if}
+					<Button variant="quiet" aria-expanded={noteOpen} aria-controls="note" onclick={() => (noteOpen = !noteOpen)}>{noteOpen ? 'Hide note' : 'Add a note'}</Button>
+				</div>
 			{:else}
-				<Button variant="primary" aria-describedby="next-up" onclick={() => flow.advance()}>Next</Button>
+				<Button variant="primary" disabled={settle.active} aria-describedby="next-up" onclick={() => flow.advance()}>Next</Button>
 				<Button variant="quiet" onclick={() => flow.undo()}>Undo</Button>
 			{/if}
 		</footer>
 	{/if}
 </div>
 
+
+{#snippet missed(hold: Hold, seconds: number | undefined)}
+{#if seconds !== undefined && offHold(hold, seconds)}&nbsp;<s class="num">{holdTarget(hold)}</s>{/if}
+{/snippet}
 
 {#snippet stationRows(count: number, rounds: number[])}
 {@const grid = flow.stations}
@@ -569,6 +633,10 @@
 		line-height: 1;
 		font-weight: 650;
 		letter-spacing: -0.03em;
+	}
+
+	.running {
+		color: var(--accent);
 	}
 
 	.load-button {
@@ -1018,6 +1086,18 @@
 	.note textarea {
 		padding: var(--space-3);
 		resize: none;
+	}
+
+	.pair {
+		display: flex;
+		justify-content: center;
+		gap: var(--space-6);
+		min-height: 44px;
+	}
+
+	.pair.stacked {
+		flex-direction: column;
+		gap: var(--space-2);
 	}
 
 	footer {
