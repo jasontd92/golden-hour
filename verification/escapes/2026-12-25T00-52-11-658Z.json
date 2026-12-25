@@ -1,0 +1,12 @@
+{
+	"at": "2026-12-25T00:52:11.658Z",
+	"what": "main's checks were red for about 7.5 hours: #52 merged on green checks from before #54 changed the plan its tests read (evidence: #57; confidence: high)",
+	"found_by": "claude",
+	"should_have_caught": "checks",
+	"introduced_in": 52,
+	"on": "none",
+	"closed": {
+		"at": "2026-12-25T00:53:23.091Z",
+		"fixed_by": "#57 repaired the tests; strict required checks on main (ci/main-gate) stop a repeat once turned on"
+	}
+}

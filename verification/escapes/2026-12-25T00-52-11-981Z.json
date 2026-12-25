@@ -1,0 +1,11 @@
+{
+	"at": "2026-12-25T00:52:11.981Z",
+	"what": "a day with two scored tests could record only the first, so the second result was lost (evidence: #88; confidence: high)",
+	"found_by": "design-verifier",
+	"should_have_caught": "oracle",
+	"on": "none",
+	"closed": {
+		"at": "2026-12-25T00:53:23.350Z",
+		"fixed_by": "#88, which records every scored test on a day"
+	}
+}

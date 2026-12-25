@@ -1,3 +1,10 @@
+---
+paths:
+  - "src/**/*.svelte"
+  - "src/lib/ui/**"
+  - "e2e/**"
+---
+
 # Design system
 
 How Golden Hour currently meets `DESIGN.md`: its destinations, states, tokens and components. It is not a canon. It is a store of patterns, kept so that the same thing looks and behaves the same way across the app.

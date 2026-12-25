@@ -1,0 +1,12 @@
+{
+	"at": "2026-12-25T00:52:11.872Z",
+	"what": "tapping a search result did nothing on iPhone: WebKit does not focus a tapped link, so the list closed before the click landed (evidence: #85; confidence: high)",
+	"found_by": "user",
+	"should_have_caught": "e2e",
+	"introduced_in": 43,
+	"on": "none",
+	"closed": {
+		"at": "2026-12-25T00:53:23.261Z",
+		"fixed_by": "#85, e2e/search-tap.e2e.ts"
+	}
+}
