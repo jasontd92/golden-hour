@@ -4,7 +4,7 @@ import path from 'node:path';
 import { writeRecord } from '../ledger.ts';
 import { hasOracleTrailer, isLocalCheck, isTestPath, oracleTrailer } from '../provenance.ts';
 import { type Exemption, activeExemption, exemptionFile, exemptionInWorkingTree, hasTrailerLine } from '../sprint-exemption.ts';
-import { type Command, type Word, parseShell, program, readCommands } from './shell.ts';
+import { type Command, type Word, literalWord, mentionsGuarded, parseShell, pipedInto, program, readCommands } from './shell.ts';
 
 interface HookInput {
 	cwd?: string;
@@ -38,11 +38,15 @@ const carriesTrailer = (message: string, trailer: string) => hasTrailerLine(mess
 interface Invocation {
 	args: Word[];
 	dir?: Word;
+	relocated: boolean;
 }
 
 // why: a git or gh command's words after its subcommand, past the options that come before it
 function invocation(command: Command, name: string, subcommand: string[], valued: string[]): Invocation | undefined {
+	const args = command.words.slice(1);
+	if (command.words[0]?.literal === false && args.some(({ value }) => /^(commit|push|merge)$/.test(value))) throw new Error('its program is only known when it runs');
 	if (program(command) !== name) return undefined;
+	let relocated = command.relocated;
 	const before: Word[] = [];
 	let dir: Word | undefined;
 	let rest = subcommand;
@@ -53,9 +57,12 @@ function invocation(command: Command, name: string, subcommand: string[], valued
 			before.push(word);
 			if (valued.includes(word.value) && words[index + 1]) before.push(words[++index]!);
 			if (name === 'git' && word.value === '-C') dir = words[index];
+			relocated ||= /^--(git-dir|work-tree)\b/.test(word.value);
+		} else if (!word.literal) {
+			throw new Error('its subcommand is only known when it runs');
 		} else if (word.value === rest[0]) {
 			rest = rest.slice(1);
-			if (rest.length === 0) return { args: [...(name === 'gh' ? before : []), ...words.slice(index + 1)], ...(dir ? { dir } : {}) };
+			if (rest.length === 0) return { args: [...(name === 'gh' ? before : []), ...words.slice(index + 1)], ...(dir ? { dir } : {}), relocated };
 		} else return undefined;
 	}
 	return undefined;
@@ -79,21 +86,21 @@ function messageSources({ args }: Invocation): { files: string[]; commits: strin
 		else if (kind === 'trailer') texts.push(value.replace(/^([^=:]+?)\s*[=:]\s*/, '$1: '));
 		else commits.push(value);
 	}
-	return { files: files.filter((file) => file && file !== '-'), commits: commits.filter(Boolean), texts };
+	return { files: files.filter(Boolean), commits: commits.filter(Boolean), texts };
 }
 
 export function commitMessageSources(command: string): { files: string[]; commits: string[]; text: string } {
 	const commit = parseShell(command).flatMap((parsed) => gitCommand(parsed, 'commit') ?? [])[0];
 	const { files, commits, texts } = commit ? messageSources(commit) : { files: [], commits: [], texts: [] };
-	return { files, commits, text: texts.join('\n') };
+	return { files: files.filter((file) => file !== '-'), commits, text: texts.join('\n') };
 }
 
 // why: a commit with only these takes just what is staged; anything else (-a, -i, a path) can add changes that aren't
 const stagedOnly = ({ args }: Invocation) => {
 	for (let index = 0; index < args.length; index++) {
 		const { value } = args[index]!;
-		if (/^(-m|-F|-C|-c|--message|--file|--trailer|--reuse-message|--reedit-message)$/.test(value)) index++;
-		else if (!/^(-m.+|-F.+|-q|-s|-v|--(message|file|trailer|reuse-message|reedit-message)=.*|--quiet|--no-edit|--amend|--allow-empty|--signoff|--verbose)$/s.test(value)) return false;
+		if (/^(-[nqsv]*[mFCc]|--message|--file|--trailer|--reuse-message|--reedit-message)$/.test(value)) index++;
+		else if (!/^(-[nqsv]*[mF].+|-[nqsv]+|--(message|file|trailer|reuse-message|reedit-message)=.*|--quiet|--no-edit|--no-verify|--amend|--allow-empty|--signoff|--verbose)$/s.test(value)) return false;
 	}
 	return true;
 };
@@ -131,7 +138,8 @@ export function pushesToMain(args: readonly string[], branch: string): boolean {
 	const refs = named.slice(1).length > 0 ? named.slice(1) : args.includes('--tags') ? [] : [branch];
 	return refs.some((ref) => {
 		const target = ref.replace(/^\+/, '').split(':').at(-1)!;
-		return (target === 'HEAD' || target === '@' ? branch : target).replace(/^refs\/heads\//, '') === 'main';
+		const named = (target === 'HEAD' || target === '@' ? branch : target).replace(/^(refs\/)?heads\//, '');
+		return named === 'main' || named.includes('*');
 	});
 }
 
@@ -143,13 +151,13 @@ export function judgeProtectedMerge(files: readonly string[]): Verdict {
 	return touched.length === 0 ? { allow: true } : { allow: false, reason: `this PR changes ${touched.join(', ')}, which only the athlete merges; leave it open for them to merge on GitHub` };
 }
 
-const mergesByApi = (command: Command): boolean => {
+const mergesByApi = (command: Command, sent: string[] = []): boolean => {
 	const api = ghCommand(command, 'api');
-	return api !== undefined && [...api.args.map(({ value }) => value), ...command.stdin].some((text) => /\bpulls\/[^/\s]+\/merge\b/.test(text) || /\b(mergePullRequest|enablePullRequestAutoMerge)\b/.test(text));
+	return api !== undefined && [...api.args.map(({ value }) => value), ...command.stdin, ...sent].some((text) => /\bpulls\/[^/\s]+\/merge\b/.test(text) || /\b(mergePullRequest|enablePullRequestAutoMerge)\b/.test(text));
 };
 
 // why: `gh api` can merge a PR without `gh pr merge`, which would skip both merge checks
-export const mergesThroughApi = (command: string): boolean => parseShell(command).some(mergesByApi);
+export const mergesThroughApi = (command: string): boolean => parseShell(command).some((parsed) => mergesByApi(parsed));
 
 export function judgeMerge(checks: { name: string; bucket: string }[]): Verdict {
 	const blocking = checks.filter(({ bucket }) => bucket !== 'pass' && bucket !== 'skipping');
@@ -164,16 +172,30 @@ interface Shell {
 const lines = (text: string) => text.split('\n').filter(Boolean);
 const refuse = (reason: string): Verdict => ({ allow: false, reason });
 
+const said = ({ words, stdin }: Command) => [...words.slice(1).map(({ value }) => value.replaceAll('\\n', '\n')), ...stdin];
+const onlyReads = new Set(['cat', 'head', 'tail', 'wc', 'grep', 'ls', 'test', '[', 'stat', 'echo', 'printf', 'git', 'cd']);
+
+// why: the text a command prints, where the line itself shows it; anything else is refused, because it could carry the oracle trailer
+function printed(command: Command, dir: string, earlier: Command[]): string[] {
+	const [name, args] = [program(command), command.words.slice(1)];
+	if (name === 'date' || (name === 'git' && args[0]?.value === 'rev-parse')) return [];
+	if ((name === 'echo' || name === 'printf') && args.every(({ literal }) => literal)) return said(command);
+	if (name === 'cat' && !command.expands && args.every(({ literal, value }) => literal && !value.startsWith('-'))) {
+		const files = [...args.map(({ value }) => value), ...command.reads];
+		if (files.length + command.stdin.length > 0) return [...command.stdin, ...files.map((file) => messageFile(file, dir, earlier))];
+	}
+	throw new Error('its message is only known when it runs; write the message out in the command');
+}
+
 // why: writing the message file earlier in the same command is normal, and its text is there to read when a heredoc, echo or printf wrote it
 function messageFile(file: string, dir: string, earlier: Command[]): string {
 	const full = path.resolve(dir, file);
-	const writers = earlier.filter(({ writes }) => writes.some((target) => path.resolve(dir, target) === full));
-	if (writers.length === 0) return readFileSync(full, 'utf8');
-	if (writers.some((writer) => !['cat', 'echo', 'printf'].includes(program(writer)) || writer.piped || (program(writer) === 'cat' && (writer.words.length > 1 || writer.stdin.length === 0)) || writer.words.some(({ literal }) => !literal)))
-		throw new Error(`${file} is written by a command it can't read; write the file first, then commit`);
-	return [...(existsSync(full) ? [readFileSync(full, 'utf8')] : []), ...writers.flatMap(said)].join('\n');
+	const names = (value: string) => path.resolve(dir, value) === full;
+	if (earlier.some((command) => !onlyReads.has(program(command)) && command.words.slice(1).some(({ value }) => names(value)))) throw new Error(`${file} is changed earlier in the command; write the file first, then commit`);
+	const writers = earlier.filter(({ writes }) => writes.some(names));
+	if (writers.some(({ piped }) => piped)) throw new Error(`${file} is written by a pipeline; write the file first, then commit`);
+	return [...(writers.length === 0 || existsSync(full) ? [readFileSync(full, 'utf8')] : []), ...writers.flatMap((writer) => printed(writer, dir, []))].join('\n');
 }
-const said = ({ words, stdin }: Command) => [...words.slice(1).map(({ value }) => value.replaceAll('\\n', '\n')), ...stdin];
 
 function checkCommit(commit: Invocation, at: number, commands: Command[], dir: string, { run }: Shell): Verdict {
 	const amend = commit.args.some(({ value }) => value === '--amend');
@@ -186,12 +208,15 @@ function checkCommit(commit: Invocation, at: number, commands: Command[], dir: s
 		...(mayStage || !stagedOnly(commit) ? [...lines(git('diff', '--name-only')), ...lines(git('ls-files', '--others', '--exclude-standard'))] : []),
 		...(amend ? lines(git('diff-tree', '--no-commit-id', '--name-only', '-r', '--root', 'HEAD')) : [])
 	];
-	const message = [
+	const earlier = commands.slice(0, at);
+	const oracle = process.env.ROLE === 'oracle';
+	if (!oracle && (commit.args.some(({ unknown }) => unknown) || commands[at]!.expands)) throw new Error('its message is only known when it runs; write the message out in the command');
+	const standardInput = () => [...commands[at]!.stdin, ...commands[at]!.reads.map((file) => messageFile(file, dir, earlier)), ...pipedInto(commands, at).flatMap((source) => printed(source, dir, earlier))];
+	// why: the oracle may write its own trailer, so an unreadable message is no reason to refuse it
+	const message = oracle ? '' : [
 		...texts,
-		...commands[at]!.stdin,
-		// why: a message built by a substitution or a variable can hold anything the command says
-		...(commit.args.every(({ literal }) => literal) ? [] : commands.flatMap(said)),
-		...messageFiles.map((file) => messageFile(file, dir, commands.slice(0, at))),
+		...commit.args.flatMap(({ runs }) => runs.flatMap((command) => printed(command, dir, earlier))),
+		...messageFiles.flatMap((file) => (file === '-' || file === '/dev/stdin' ? standardInput() : messageFile(file, dir, earlier))),
 		...commits.map((sha) => git('show', '-s', '--format=%B', sha)),
 		...(amend ? [git('show', '-s', '--format=%B', 'HEAD')] : [])
 	].join('\n');
@@ -206,6 +231,33 @@ function checkMerge(merge: Invocation, dir: string, { run }: Shell): Verdict {
 	return verdict.allow ? judgeProtectedMerge(lines(run('gh', ['pr', 'view', ...target, '--json', 'files', '--jq', '.files[].path'], dir))) : verdict;
 }
 
+// why: a branch switched to earlier on the line is the one HEAD will name; a word that is no branch is a file to restore
+function branchAt(at: number, commands: Command[], git: (...args: string[]) => string): string {
+	const exists = (name: string) => git('for-each-ref', '--format=%(refname)', `refs/heads/${name}`, `refs/remotes/origin/${name}`).trim() !== '';
+	let branch = git('branch', '--show-current').trim();
+	for (const command of commands.slice(0, at)) {
+		const args = (gitCommand(command, 'checkout') ?? gitCommand(command, 'switch'))?.args;
+		if (!args || args.some(({ value }) => value === '--')) continue;
+		const made = args.findIndex(({ value }) => /^(-b|-B|-c|-C|--create|--orphan)$/.test(value));
+		const target = made >= 0 ? args[made + 1] : args.find(({ value }) => !value.startsWith('-') || value === '-');
+		if (target && (!target.literal || target.value === '-')) throw new Error('the branch it pushes is only known when it runs; name the branch');
+		if (target && (made >= 0 || exists(target.value))) branch = target.value;
+	}
+	return branch;
+}
+
+function checkPush(push: Invocation, at: number, commands: Command[], dir: string, { run }: Shell): Verdict {
+	const branch = branchAt(at, commands, (...args) => run('git', args, dir));
+	const args = push.args.map(({ value, literal, runs }) => {
+		if (literal) return value;
+		const asks = runs.length === 1 ? runs[0]!.words.map((word) => word.value).join(' ') : '';
+		if ((asks === 'git branch --show-current' || asks === 'git rev-parse --abbrev-ref HEAD') && /^(\$\([^)]*\)|`[^`]*`)$/.test(value)) return branch;
+		if (/[$`)]/.test(value.split(':').at(-1)!)) throw new Error('the branch it pushes to is only known when it runs; name the branch');
+		return value;
+	});
+	return pushesToMain(args, branch) ? pushToMain : { allow: true };
+}
+
 const pushToMain = refuse('main changes only through a pull request, so its tests and their source are checked; push a branch and open one');
 
 function check(source: string, shell: Shell): Verdict {
@@ -214,28 +266,30 @@ function check(source: string, shell: Shell): Verdict {
 		if (/\bgit\b[^|;&]*\b(commit|push)\b|\bgh\b[^|;&]*\b(merge|mergePullRequest)\b/.test(script) && /\b(subprocess|os\.system|child_process|execSync|execFileSync|spawnSync|spawn|exec|system|qx)\b/.test(script))
 			return refuse('this script may commit, push or merge where the guard cannot read it; run the git or gh command itself');
 	}
-	let cwd: Word = { value: shell.cwd, literal: true };
-	const inside = (dir?: Word): string => {
-		const parts = dir ? (path.isAbsolute(dir.value) ? [dir] : [cwd, dir]) : [cwd];
-		if (parts.some(({ literal }) => !literal)) throw new Error('its directory is only known when it runs; name the directory itself');
-		return path.resolve(...parts.map(({ value }) => value));
-	};
+	// why: a cd holds for the rest of its own shell and the subshells in it, never for the shell around it
+	const places = new Map<string, Word>([['', literalWord(shell.cwd)]]);
+	const place = (scope: string): Word => places.get(scope) ?? place(scope.slice(0, scope.lastIndexOf('/')));
 	for (const [at, command] of commands.entries()) {
-		if (program(command) === 'cd') {
-			const to = command.words[1];
-			if (to) cwd = { value: path.resolve(cwd.value, to.value), literal: to.literal && (cwd.literal || path.isAbsolute(to.value)) };
+		const cwd = place(command.scope);
+		const inside = (relocated: boolean, dir?: Word): string => {
+			const parts = dir ? (path.isAbsolute(dir.value) ? [dir] : [cwd, dir]) : [cwd];
+			if (relocated || parts.some(({ literal }) => !literal)) throw new Error('its directory is only known when it runs; cd to the directory by name first');
+			return path.resolve(...parts.map(({ value }) => value));
+		};
+		if (/^(cd|pushd|popd)$/.test(program(command))) {
+			const to = command.words.slice(1).find(({ value }) => !/^-[LPe]$|^--$/.test(value)) ?? literalWord(process.env.HOME ?? '');
+			const known = to.literal && to.value !== '-' && program(command) !== 'popd' && (cwd.literal || path.isAbsolute(to.value));
+			if (!command.piped && !command.pipes) places.set(command.scope, { ...literalWord(path.resolve(cwd.value, to.value)), literal: known });
 			continue;
 		}
 		const commit = gitCommand(command, 'commit');
 		const push = gitCommand(command, 'push');
 		const merge = ghCommand(command, 'pr', 'merge');
 		let verdict: Verdict = { allow: true };
-		if (commit) verdict = checkCommit(commit, at, commands, inside(commit.dir), shell);
-		else if (push) {
-			const dir = inside(push.dir);
-			if (pushesToMain(push.args.map(({ value }) => value), shell.run('git', ['branch', '--show-current'], dir).trim())) verdict = pushToMain;
-		} else if (merge) verdict = checkMerge(merge, inside(), shell);
-		else if (mergesByApi(command)) verdict = refuse('merge a PR with `gh pr merge`, so the guard can check it');
+		if (commit) verdict = checkCommit(commit, at, commands, inside(commit.relocated, commit.dir), shell);
+		else if (push) verdict = checkPush(push, at, commands, inside(push.relocated, push.dir), shell);
+		else if (merge) verdict = checkMerge(merge, inside(false), shell);
+		else if (mergesByApi(command, pipedInto(commands, at).flatMap(said))) verdict = refuse('merge a PR with `gh pr merge`, so the guard can check it');
 		if (!verdict.allow) return verdict;
 	}
 	return { allow: true };
@@ -251,7 +305,7 @@ if (import.meta.main) {
 		if (/\bgit\b|\bgh\b/.test(command)) verdict = check(command, { run, cwd });
 	} catch (error) {
 		// why: Claude Code only blocks on exit 2, so a guard that crashes (gh with no checks yet, no network) must refuse, not wave the command through; a command it can't parse is refused only if it could be one it guards
-		if (/\bgit\b[^|;&]*\b(commit|push)\b|\bgh\b[^|;&]*\bmerge/.test(command)) verdict = refuse(`guard could not check this command, so it refuses it: ${(error as Error).message.split('\n')[0]}`);
+		if (mentionsGuarded(command)) verdict = refuse(`guard could not check this command, so it refuses it: ${(error as Error).message.split('\n')[0]}`);
 	}
 	if (!verdict.allow) {
 		try {
