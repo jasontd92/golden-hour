@@ -1,6 +1,6 @@
 import { addDays } from '#lib/domain/calendar.ts';
 import { dayLog, isActivityRecord, isSessionRecord, isSetRecord, isTimeOffRecord, type AnyRecord, type LogRecord, type SessionRecord } from '#lib/domain/log.ts';
-import type { PlanSession, Prescription } from '#lib/domain/plan.ts';
+import { isRoutine, type PlanSession, type Prescription } from '#lib/domain/plan.ts';
 import { formatScore } from '#lib/domain/score.ts';
 import { activitiesOn, dayState, type TimeOffReason } from '#lib/domain/time-off.ts';
 
@@ -87,7 +87,7 @@ function blocksOf(plan: PlanSession | undefined, sets: readonly LogRecord[], ses
 		.toSorted((a, b) => a - b)
 		.flatMap((i): RecordBlock[] => {
 			const block = plan?.blocks[i];
-			const planned = block?.prescriptions.map(setsPlanned).filter((n): n is number => n !== undefined);
+			const planned = block && isRoutine(block) ? [] : block?.prescriptions.map(setsPlanned).filter((n): n is number => n !== undefined);
 			const logged = sets.filter((s) => s.blockIndex === i);
 			const score = scores.find((s) => s.blockIndex === i);
 			const rounds = session?.roundTimes?.blockIndex === i ? session.roundTimes : undefined;

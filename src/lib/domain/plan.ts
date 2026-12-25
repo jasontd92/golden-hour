@@ -196,10 +196,13 @@ export interface FreeTextUse {
 
 const routineKinds: ReadonlySet<BlockKind> = new Set(['warmup', 'cooldown']);
 
+// why: a warm-up or cool-down is read on Today, never walked or logged (DESIGN-SYSTEM.md §1), even when the coach writes it as sets
+export const isRoutine = (block: Block) => routineKinds.has(block.kind);
+
 export const freeTextInWorkBlocks = (sessions: PlanSession[]): FreeTextUse[] =>
 	sessions.flatMap((session) =>
 		session.blocks
-			.filter((block) => !routineKinds.has(block.kind))
+			.filter((block) => !isRoutine(block))
 			.flatMap((block) =>
 				block.prescriptions.flatMap((p) =>
 					p.kind === 'freeText' ? [{ date: session.date, block: block.name, text: p.text }] : []
