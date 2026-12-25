@@ -1,6 +1,6 @@
 import { maxRunMiles, maxRunSeconds, maxSplitSeconds, maxStationReps, type RunLog, type SessionScore, type Splits, type StationReps } from '#lib/domain/log.ts';
 import { movementLabels } from '#lib/ui/movement-labels.ts';
-import { isContingency, type PlanSession } from '#lib/domain/plan.ts';
+import { isContingency, isRoutine, type PlanSession } from '#lib/domain/plan.ts';
 import { durationText } from '#lib/domain/run-text.ts';
 import { formatScore, parseScore } from '#lib/domain/score.ts';
 
@@ -19,7 +19,7 @@ const scoredKinds = { amrap: 'rounds_reps', forTime: 'time' } as const;
 // why: a session can hold two scored tests (week 13: the 400, then Grace); each gets its own score, in plan order
 export function scoredPrescriptions(session: PlanSession): ScoredPrescription[] {
 	return session.blocks.flatMap((block, blockIndex) =>
-		block.prescriptions.flatMap((p, prescriptionIndex) => (p.kind === 'amrap' || p.kind === 'forTime' ? [{ blockIndex, prescriptionIndex, type: scoredKinds[p.kind] }] : []))
+		isRoutine(block) ? [] : block.prescriptions.flatMap((p, prescriptionIndex) => (p.kind === 'amrap' || p.kind === 'forTime' ? [{ blockIndex, prescriptionIndex, type: scoredKinds[p.kind] }] : []))
 	);
 }
 
@@ -74,7 +74,7 @@ export const asksForRun = (session: PlanSession): boolean =>
 	steadyName(session) !== undefined || (session.blocks.some((block) => block.kind === 'conditioning') && scoredPrescription(session) === undefined);
 
 // why: on a day that also has a score (a mile test, then an easy run), the distance and duration are the steady block's, so the fields carry its name
-export const steadyName = (session: PlanSession): string | undefined => session.blocks.find((block) => block.prescriptions.some((p) => p.kind === 'steady'))?.name;
+export const steadyName = (session: PlanSession): string | undefined => session.blocks.find((block) => !isRoutine(block) && block.prescriptions.some((p) => p.kind === 'steady'))?.name;
 
 const miles = /^(\d{1,3})(\.\d{0,2})?$/;
 
@@ -153,6 +153,7 @@ export interface StationGrid {
 // why: an interval workout of timed stations (Fight Gone Bad) is scored by the reps done at each station, so the log asks for them
 export function stationGrid(session: PlanSession): StationGrid | undefined {
 	for (const [blockIndex, block] of session.blocks.entries()) {
+		if (isRoutine(block)) continue;
 		for (const [prescriptionIndex, p] of block.prescriptions.entries()) {
 			if (p.kind === 'intervals' && p.movements.every((m) => 'seconds' in m)) {
 				const stations = p.movements.map((m) => movementLabels[m.movement][0]);

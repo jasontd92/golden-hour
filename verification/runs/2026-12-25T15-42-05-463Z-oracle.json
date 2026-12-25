@@ -1,0 +1,11 @@
+{
+	"at": "2026-12-25T15:42:05.463Z",
+	"by": "oracle",
+	"result": "pass",
+	"tokens": 2011442,
+	"usd": 2.07,
+	"minutes": 3.97,
+	"pr": 117,
+	"caught": 4,
+	"detail": "src/lib/features/log/session-step.ts: a steady warm-up or cool-down makes the session step ask for distance and duration on a day with no steady work; src/lib/features/log/session-step.ts: with a steady warm-up, the distance and duration fields are named \"Warm-up\" instead of the steady work block; src/lib/features/log/session-step.ts: an AMRAP in a warm-up or cool-down gets its own score field, and in a warm-up it takes first place from the workout's score; src/lib/features/log/session-step.ts: timed stations in a warm-up or cool-down make the session step ask for station reps"
+}
