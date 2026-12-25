@@ -74,6 +74,8 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
         run: |
           all=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/labels" --jq '.[].name' | grep -qx screenshots && echo --all || true)
+          # why: without it a failed gh call reads as "no files changed", which skips the browser tests and still passes
+          set -o pipefail
           run=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[].filename' | node scripts/e2e-scope.ts $all)
           echo "run=$run" >> "$GITHUB_OUTPUT"
           echo "e2e: ${run:-skipped until merge}"

@@ -1,0 +1,10 @@
+{
+	"at": "2026-12-25T01:01:24.764Z",
+	"by": "oracle",
+	"result": "pass",
+	"tokens": 2095924,
+	"usd": 2.75,
+	"minutes": 11.02,
+	"caught": 1,
+	"detail": ".github/workflows/ci.yml: a failed gh call read as no files changed, so the browser tests were skipped and ci-ok passed"
+}
