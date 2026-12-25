@@ -3,12 +3,12 @@
 The agent that implements a change does not write, choose or weaken the tests that judge it.
 
 ## Roles
-- **Implementer.** Writes code. May check its own work as much as it likes, but only in `*.local.spec.ts` files, which git ignores. Its own checks are never committed and never the final word.
+- **Implementer.** Writes code. May check its own work as much as it likes, but only in `*.local.spec.ts` and `*.local.e2e.ts` files, which git ignores. Its own checks are never committed and never the final word.
 - **Oracle.** A separate session: `pnpm oracle "<brief>"`, which runs `.claude/agents/oracle.md` with `ROLE=oracle`. Gets the intent, not a tour of the code. Writes the committed tests, named for the claim each proves, in commits with the trailer `Verified-by: oracle`.
 - **Verifier / reviewer.** Fresh, after the implementation. Runs the tests and judges the gaps. Never the implementer.
 
 ## Enforced
-- The `.claude/settings.json` hook refuses a commit that stages tests (`*.spec.ts`, `*.e2e.ts`) outside the oracle session. It also refuses `gh pr merge` unless every check is green.
+- The `.claude/settings.json` hook refuses a commit that stages tests (`*.spec.ts`, `*.e2e.ts`) outside the oracle session. It also refuses `gh pr merge` unless every check is green, and any push to `main`. It reads the commands a line would run, in the directory they run in, so text that only mentions one is left alone.
 - CI's "tests come from the oracle" step fails a PR whose non-merge commits change tests without the oracle trailer.
 
 ## What needs an oracle (for briefs and PR review)
