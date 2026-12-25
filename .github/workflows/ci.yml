@@ -80,6 +80,27 @@ jobs:
           echo "run=$run" >> "$GITHUB_OUTPUT"
           echo "e2e: ${run:-skipped until merge}"
 
+  # why: the coach tick runs the unit tests on whatever the athlete and the coach wrote that night, so a test that depends on today's head-coach/ throws away a paid week. Here every day has a stay and every week is rewritten, so such a test fails in its own pull request. A tick's own commit is already tested on the real data
+  busy-calendar:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: scope
+        name: does this PR change code, tests or their data
+        run: |
+          changed=$(git diff --name-only "${{ github.event.pull_request.base.sha }}...${{ github.event.pull_request.head.sha }}")
+          if grep -qE '^(\.github|data|e2e|evals|lint|plan|schemas|scripts|src)/|^[^/]+\.(ts|js|json|yaml)$' <<< "$changed"; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "nothing the unit tests read has changed"; fi
+      - if: ${{ steps.scope.outputs.run }}
+        uses: ./.github/actions/setup
+      - if: ${{ steps.scope.outputs.run }}
+        run: node scripts/busy-head-coach.ts
+      - if: ${{ steps.scope.outputs.run }}
+        run: pnpm test:unit
+
   sync-proof:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -228,7 +249,7 @@ jobs:
 
   # why: main's ruleset requires this one result; a required job that is skipped or never starts would leave a pull request waiting, or let it through unchecked
   ci-ok:
-    needs: [checks, sync-proof, bundle-budget, e2e]
+    needs: [checks, busy-calendar, sync-proof, bundle-budget, e2e]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -236,11 +257,14 @@ jobs:
       - name: every check passed, or browser tests had nothing to check
         env:
           CHECKS: ${{ needs.checks.result }}
+          BUSY: ${{ needs.busy-calendar.result }}
+          BUSY_EXPECTED: ${{ github.event_name == 'pull_request' && 'success' || 'skipped' }}
           SYNC_PROOF: ${{ needs.sync-proof.result }}
           BUDGET: ${{ needs.bundle-budget.result }}
           E2E: ${{ needs.e2e.result }}
           E2E_OPTIONAL: ${{ github.event_name == 'pull_request' && needs.checks.outputs.e2e == '' }}
         run: |
-          echo "checks=$CHECKS sync-proof=$SYNC_PROOF bundle-budget=$BUDGET e2e=$E2E (optional: $E2E_OPTIONAL)"
+          echo "checks=$CHECKS busy-calendar=$BUSY sync-proof=$SYNC_PROOF bundle-budget=$BUDGET e2e=$E2E (optional: $E2E_OPTIONAL)"
           [ "$CHECKS $SYNC_PROOF $BUDGET" = "success success success" ]
+          [ "$BUSY" = "$BUSY_EXPECTED" ]
           [ "$E2E" = success ] || [ "$E2E $E2E_OPTIONAL" = "skipped true" ]
