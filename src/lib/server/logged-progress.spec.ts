@@ -8,8 +8,8 @@ import { formatScore } from '#lib/domain/score.ts';
 import { lifts, results, workouts } from './history-data.ts';
 import { loadPlan } from './plan.ts';
 
-// why: the real served plan and the real imported history (data/normalized); the three test days are Fran (Feb 12), CrossFit Total + pull-up max (Feb 15), and the 400 then Grace (Feb 27)
-const plan = loadPlan();
+// why: the signed block plan and the real imported history (data/normalized); the three test days are Fran (Feb 12), CrossFit Total + pull-up max (Feb 15), and the 400 then Grace (Feb 27). No coach weeks: the coach may move a test to another day
+const plan = loadPlan(undefined, {});
 const history: HistoryInputs = { workouts, results, lifts };
 const workout = (id: string) => {
 	const found = workouts.find((w) => w.id === id);

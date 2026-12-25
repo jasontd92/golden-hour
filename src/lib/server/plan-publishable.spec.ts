@@ -31,18 +31,20 @@ const coach2 = withTimedHolds(week('scripts/fixtures/served-2026-12-16/head-coac
 const calendar = JSON.parse(readFileSync(path.join(repo, 'scripts/fixtures/served-2026-12-16/head-coach/locations.json'), 'utf8')) as LocationCalendar;
 const coach3 =week('plan/week-03.json').filter((s) => s.date !== '2026-12-14');
 const files = (dir: string) => Object.fromEntries(readdirSync(dir).filter((name) => /^week-\d+\.json$/.test(name)).map((name) => [`/${dir}/${name}`, JSON.parse(readFileSync(path.join(dir, name), 'utf8')) as unknown]));
-const travel = scenarios().find((s) => s.id === 'revise-w02-travel')!;
+let travel: ReturnType<typeof scenarios>[number];
 const docs = { athlete: 'athlete', current: 'current', profiles: {} };
 let dir = '';
 
 beforeAll(() => {
 	dir = mkdtempSync(path.join(tmpdir(), 'publishable-'));
-	for (const item of ['plan', 'prompts', 'schemas']) cpSync(path.join(repo, item), path.join(dir, item), { recursive: true });
+	for (const item of ['plan', 'prompts', 'schemas', 'scripts/fixtures/coach-tick']) cpSync(path.join(repo, item), path.join(dir, item), { recursive: true });
+	process.chdir(dir);
+	// why: built before the coach's weeks below are written, since no scenario can be made about the Monday missing from week 3
+	travel = scenarios().find((s) => s.id === 'revise-w02-travel')!;
 	mkdirSync(path.join(dir, 'head-coach/weeks'), { recursive: true });
 	writeFileSync(path.join(dir, 'head-coach/weeks/week-03.json'), JSON.stringify(coach3));
 	// why: the week being written already has an older coach version, which the new one replaces; judged beside it, every date would collide
 	writeFileSync(path.join(dir, 'head-coach/weeks/week-02.json'), JSON.stringify(coach2));
-	process.chdir(dir);
 });
 afterAll(() => {
 	process.chdir(repo);

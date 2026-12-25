@@ -3,7 +3,8 @@ import type { PlanSession } from '#lib/domain/plan.ts';
 import { defaultRange, evolutionContext, progressRanges } from '#lib/domain/progress-evolution.ts';
 import { loadPlan } from './plan.ts';
 
-const plan: PlanSession[] = loadPlan();
+// why: the signed block plan alone, whichever weeks the coach has rewritten since
+const plan: PlanSession[] = loadPlan(undefined, {});
 const firstMonday = '2026-11-30';
 
 describe('evolutionContext', () => {

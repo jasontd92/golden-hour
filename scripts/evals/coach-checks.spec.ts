@@ -1,12 +1,23 @@
-import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { cpSync, readFileSync, rmSync } from 'node:fs';
+import path from 'node:path';
+import { afterAll, describe, expect, it } from 'vitest';
 import { PlanWeek, type Block, type PlanSession } from '#lib/domain/plan.ts';
+import { frozenRepo } from '../fixtures/frozen-repo.ts';
 import { checkWeek, type CheckResult } from './coach-checks.ts';
 import { grade } from './coach-eval.ts';
 import { scenarios, type Scenario } from './coach-scenarios.ts';
 
 const readWeek = (file: string): PlanSession[] => PlanWeek.parse(JSON.parse(readFileSync(file, 'utf8')));
 const accepted = () => readWeek('scripts/fixtures/coach-tick/coach-week-02.json');
+// why: scenarios are built from the coach's weeks in the working directory; this one holds the weeks 2 and 4 the coach had written by 2026-12-21, so its next week cannot fail these
+const repo = process.cwd();
+const frozen = frozenRepo();
+cpSync('e2e/fixtures/plan/week-04.json', path.join(frozen, 'head-coach/weeks/week-04.json'));
+process.chdir(frozen);
+afterAll(() => {
+	process.chdir(repo);
+	rmSync(frozen, { recursive: true, force: true });
+});
 const all = scenarios();
 const scenario = (id: string): Scenario => {
 	const found = all.find((s) => s.id === id);

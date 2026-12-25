@@ -12,6 +12,7 @@ import type { AnyRecord } from '#lib/domain/log.ts';
 import { PlanWeek } from '#lib/domain/plan.ts';
 import { planSessions } from '#lib/domain/schedule.ts';
 import { handledFingerprints, smokeDecision } from './coach-tick.ts';
+import { frozenHeadCoach } from './fixtures/frozen-repo.ts';
 
 // why: the tick runs as the workflow runs it, in a sandbox copy of the repo's data, with no network or paid model: the pull is a local server serving the real 2026-12-17 records, and the model is a fake `claude` CLI on PATH (a bare alias goes to the CLI) that answers with a valid week 4 a real model wrote (gpt-6.1-terra, eval round2b) and records the message it was sent
 const repo = process.cwd();
@@ -67,10 +68,9 @@ interface Sandbox {
 
 function sandbox(): Sandbox {
 	const dir = mkdtempSync(path.join(tmpdir(), 'coach-tick-smoke-'));
-	for (const sub of ['head-coach', 'plan', 'prompts', 'schemas', 'team', 'profiles']) cpSync(path.join(repo, sub), path.join(dir, sub), { recursive: true });
-	rmSync(path.join(dir, 'head-coach/decisions.jsonl'), { force: true });
+	for (const sub of ['plan', 'prompts', 'schemas', 'team', 'profiles']) cpSync(path.join(repo, sub), path.join(dir, sub), { recursive: true });
 	// why: only the coach's week 2 exists, as on 2026-12-17; week 4 is the one a smoke run writes
-	for (const week of ['03', '04']) rmSync(path.join(dir, `head-coach/weeks/week-${week}.json`), { force: true });
+	cpSync(frozenHeadCoach, path.join(dir, 'head-coach'), { recursive: true });
 	writeFileSync(path.join(dir, 'head-coach/decisions.jsonl'), sandboxLog);
 	mkdirSync(path.join(dir, 'bin'));
 	writeFileSync(path.join(dir, 'bin/claude'), fakeClaude);
