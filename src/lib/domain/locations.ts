@@ -102,6 +102,7 @@ const loadedWork = (p: Prescription): { movement: MovementId; load?: number }[] 
 		case 'percentSets':
 			return [{ movement: p.lift, load: p.trainingMax }];
 		case 'fixedSets':
+		case 'holdSets':
 			return [{ movement: p.movement, ...(p.load === undefined ? {} : { load: p.load }) }];
 		case 'maxReps':
 		case 'steady':

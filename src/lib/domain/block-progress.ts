@@ -17,6 +17,7 @@ function setCount(p: Prescription): number {
 		case 'percentSets':
 			return p.sets.length;
 		case 'fixedSets':
+		case 'holdSets':
 			return p.sets;
 		case 'maxReps':
 			return 1;
@@ -66,9 +67,9 @@ export function blockProgress(session: PlanSession, log: DayLog): BlockProgress[
 	});
 }
 
-const recordable = (p: Prescription | undefined) => p?.kind === 'percentSets' || (p?.kind === 'fixedSets' && p.enterLoad !== true);
+const recordable = (p: Prescription | undefined) => p?.kind === 'percentSets' || p?.kind === 'holdSets' || (p?.kind === 'fixedSets' && p.enterLoad !== true);
 
-// why: "Mark done" records prescribed values, so it only counts sets whose reps and load the plan states
+// why: "Mark done" records prescribed values, so it only counts sets whose reps (or seconds) and load the plan states
 export function unloggedRecordable(block: Block, blockIndex: number, log: DayLog): number {
 	const here = log.sets.filter((r) => r.blockIndex === blockIndex);
 	return setOrder(block).filter((slot) => recordable(block.prescriptions[slot.prescriptionIndex]) && !here.some((r) => r.prescriptionIndex === slot.prescriptionIndex && r.setIndex === slot.setIndex)).length;

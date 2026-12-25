@@ -1,7 +1,7 @@
 import path from 'node:path';
 import type { Plugin } from 'vite';
 
-// why: the coach writes head-coach/ unattended and a person may regenerate plan/, so the specs about the app's behaviour are built from, and pick their sessions from, this one frozen copy: the block plan of 2026-12-18 and a coach who has written week 2 only (the real 2026-12-08 rewrite and a few failures around it). Week 4 is the coach's own week as served on 2026-12-21 (setups, steady bike and runs, a couplet before rows; session-guide.e2e.ts); it sits in plan/ so the coach's frozen history stays as it is. What the coach writes next is proved by e2e/live.e2e.ts on the live build
+// why: the coach writes head-coach/ unattended and a person may regenerate plan/, so the specs about the app's behaviour are built from, and pick their sessions from, this one frozen copy: the block plan of 2026-12-18 and a coach who has written week 2 only (the real 2026-12-08 rewrite and a few failures around it). Week 4 is the coach's own week as served on 2026-12-21 (setups, steady bike and runs, a couplet before rows; session-guide.e2e.ts); it sits in plan/ so the coach's frozen history stays as it is. The holds of both weeks (plank, L-sit) are written as holdSets, as the live weeks were rewritten on 2026-12-24. What the coach writes next is proved by e2e/live.e2e.ts on the live build
 export const frozenDirs = { '/plan/': '/e2e/fixtures/plan/', '/head-coach/': '/e2e/fixtures/coach/' } as const;
 
 export const frozenLoaders: Record<string, string[]> = {

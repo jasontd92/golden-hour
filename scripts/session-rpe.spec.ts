@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { PlanWeek, restProblems, type Block, type PlanSession } from '#lib/domain/plan.ts';
+import { holdProblems, PlanWeek, restProblems, type Block, type PlanSession } from '#lib/domain/plan.ts';
 import { blockLines } from '#lib/features/today/prescription-lines.ts';
+import { withTimedHolds } from './fixtures/timed-holds.ts';
 import { readCalendar, validationProblems } from './head-coach.ts';
 import { withSessionRpe } from './plan-app-text.ts';
 import { blockFrom, blockText } from './plan-fixes.ts';
@@ -10,7 +11,8 @@ import { readInputs, renderPlan } from './plan-generate.ts';
 const readWeek = (file: string) => PlanWeek.parse(JSON.parse(readFileSync(file, 'utf8')));
 // why: a frozen coach week and calendar as of 2026-12-16; the live calendar changes with the athlete's trips, so a live week may rightly not fit it until the coach rewrites
 const frozen = 'scripts/fixtures/served-2026-12-16';
-const live = readWeek(`${frozen}/head-coach/weeks/week-02.json`);
+// why: re-prescribed for timed holds: that week's plank and L-sit are written as holdSets, so its rpe is all that is judged here
+const live = withTimedHolds(readWeek(`${frozen}/head-coach/weeks/week-02.json`));
 const generated = Object.entries(renderPlan(readInputs()))
 	.filter(([name]) => /^week-\d+\.json$/.test(name))
 	.flatMap(([, json]) => PlanWeek.parse(JSON.parse(json)));
@@ -70,13 +72,15 @@ describe('claim: head-coach validationProblems includes sessionRpeProblems, so t
 		expect(validationProblems(week, calendar).join('\n')).toContain('RPE 8 for the day.');
 	});
 
-	it('the v1 sample (no rpe anywhere) has one rpe problem per session beside its rest problems (rules out rpe problems replacing the rest problems)', () => {
+	it('the v1 sample (no rpe anywhere) has one rpe problem per session beside its rest and hold problems (rules out rpe problems replacing the others)', () => {
 		const v1 = readWeek('team/head-coach/samples/week-02-travel-v1.json');
 		const problems = validationProblems(v1, readCalendar('team/head-coach/samples/locations-travel-v1.json'));
 		const rest = v1.flatMap(restProblems);
-		expect(problems.slice(0, rest.length)).toEqual(rest);
-		expect(problems.slice(rest.length)).toHaveLength(v1.length);
-		for (const s of v1) expect(problems.slice(rest.length).some((p) => p.includes(s.date)), s.date).toBe(true);
+		const others = [...rest, ...v1.flatMap(holdProblems)];
+		expect(problems).toEqual(expect.arrayContaining(others));
+		const rpe = problems.filter((p) => !others.includes(p));
+		expect(rpe).toHaveLength(v1.length);
+		for (const s of v1) expect(rpe.some((p) => p.includes(s.date)), s.date).toBe(true);
 	});
 });
 

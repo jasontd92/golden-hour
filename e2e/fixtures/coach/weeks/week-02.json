@@ -129,7 +129,7 @@
 				"restSeconds": 45,
 				"prescriptions": [
 					{ "kind": "fixedSets", "movement": "v_up", "sets": 3, "reps": 15, "repsTo": 20, "rateEffort": true },
-					{ "kind": "fixedSets", "movement": "plank", "sets": 3, "reps": 1, "caption": "60 s hold", "rateEffort": true }
+					{ "kind": "holdSets", "movement": "plank", "sets": 3, "seconds": 60, "rateEffort": true }
 				],
 				"notes": "Controlled reps; last set of each within 1-2 reps of failure.",
 				"coach": "bare"
@@ -285,7 +285,7 @@
 				"hard": false,
 				"restSeconds": 60,
 				"prescriptions": [
-					{ "kind": "fixedSets", "movement": "l_sit", "sets": 4, "reps": 1, "caption": "15-20 s hold, dip bars" }
+					{ "kind": "holdSets", "movement": "l_sit", "sets": 4, "seconds": 15, "secondsTo": 20, "caption": "dip bars" }
 				],
 				"notes": "Straight legs, shoulders depressed. Stop each hold when the shape breaks; log the best.",
 				"coach": "glassman"

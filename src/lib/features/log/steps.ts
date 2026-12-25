@@ -1,9 +1,15 @@
 import { backOffAt, setOrder } from '#lib/domain/block-progress.ts';
 import type { LogRecord } from '#lib/domain/log.ts';
 import type { MovementId } from '#lib/domain/movements.ts';
-import { prescriptionRest, type Block, type PercentSet, type PlanSession, type Prescription } from '#lib/domain/plan.ts';
+import { hasSets, prescriptionRest, type Block, type PercentSet, type PlanSession, type Prescription } from '#lib/domain/plan.ts';
 import { wendlerSet } from '#lib/domain/strength.ts';
 import { movementLabels } from '#lib/ui/movement-labels.ts';
+
+// why: a set held for time has seconds where other sets have reps
+export interface Hold {
+	seconds: number;
+	secondsTo?: number;
+}
 
 export interface LogStep {
 	blockIndex: number;
@@ -15,6 +21,7 @@ export interface LogStep {
 	load?: number;
 	reps?: number;
 	repsTo?: number;
+	hold?: Hold;
 	enterLoad?: true;
 	caption?: string;
 	amrap: boolean;
@@ -27,6 +34,8 @@ export interface LogStep {
 }
 
 type SetPosition = Pick<LogRecord, 'blockIndex' | 'prescriptionIndex' | 'setIndex'>;
+
+export const holdTarget = ({ seconds, secondsTo }: Hold) => `${secondsTo === undefined ? seconds : `${seconds}-${secondsTo}`} s`;
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const repsLabel = (movement: MovementId, reps: number) => movementLabels[movement][reps === 1 ? 0 : 1];
@@ -75,6 +84,23 @@ function prescriptionSteps(p: Prescription, blockIndex: number, prescriptionInde
 				groupSummary
 			}));
 		}
+		case 'holdSets': {
+			const hold: Hold = { seconds: p.seconds, ...(p.secondsTo === undefined ? {} : { secondsTo: p.secondsTo }) };
+			const load = p.load === undefined ? '' : ` at ${p.load} lb`;
+			const groupSummary = `${p.name ?? capitalize(movementLabels[p.movement][0])} ${p.sets} × ${holdTarget(hold)}${load}`;
+			return Array.from({ length: p.sets }, (_, setIndex) => ({
+				...at,
+				setIndex,
+				setCount: p.sets,
+				movement: p.movement,
+				...(p.name === undefined ? {} : { name: p.name }),
+				...(p.load === undefined ? {} : { load: p.load }),
+				...(p.caption === undefined ? {} : { caption: p.caption }),
+				hold,
+				amrap: false,
+				groupSummary
+			}));
+		}
 		case 'maxReps':
 			return [
 				{ ...at, setIndex: 0, setCount: 1, movement: p.movement, amrap: true, groupSummary: `Max ${repsLabel(p.movement, 2)}` }
@@ -92,7 +118,7 @@ function prescriptionSteps(p: Prescription, blockIndex: number, prescriptionInde
 function blockSteps(block: Block, blockIndex: number): LogStep[] {
 	const byPrescription = block.prescriptions.map((p, i) => {
 		const rest = prescriptionRest(block, p);
-		const rate = p.kind === 'percentSets' || p.kind === 'fixedSets' || p.kind === 'maxReps' ? p.rateEffort : undefined;
+		const rate = hasSets(p) ? p.rateEffort : undefined;
 		const steps = prescriptionSteps(p, blockIndex, i).map((step) => ({
 			...step,
 			...(rate ? { rateEffort: true as const } : {}),
@@ -119,16 +145,21 @@ export const repRange = (step: LogStep) => (step.repsTo === undefined ? undefine
 export const offTarget = (step: LogStep, reps: number) =>
 	step.reps !== undefined && (reps < step.reps || reps > (step.repsTo ?? step.reps));
 
+export const offHold = ({ seconds, secondsTo }: Hold, held: number) => held < seconds || held > (secondsTo ?? seconds);
+
 export const canSkip = (step: LogStep) => step.enterLoad === true || step.optional === true;
 
 export const repsTarget = (step: LogStep) =>
 	step.reps === undefined ? 'max reps' : (repRange(step) ?? `${step.reps}${step.amrap ? ' or more' : ''} ${step.reps === 1 ? 'rep' : 'reps'}`);
 
+const setTarget = (step: LogStep, reps: number) =>
+	step.load !== undefined ? loadedSet(step.load, reps, step.amrap) : (repRange(step) ?? `${reps} ${step.name === undefined ? repsLabel(step.movement, reps) : 'reps'}`);
+
 export function nextLabel(steps: readonly LogStep[], index: number): string | undefined {
 	const next = steps[index + 1];
 	if (!next) return undefined;
-	if (next.setIndex === 0 || next.reps === undefined) return next.groupSummary;
-	const target = next.load !== undefined ? loadedSet(next.load, next.reps, next.amrap) : (repRange(next) ?? `${next.reps} ${next.name === undefined ? repsLabel(next.movement, next.reps) : 'reps'}`);
+	if (next.setIndex === 0 || (next.reps === undefined && !next.hold)) return next.groupSummary;
+	const target = next.hold ? `${next.load === undefined ? '' : `${next.load} lb × `}${holdTarget(next.hold)}` : setTarget(next, next.reps ?? 0);
 	return next.prescriptionIndex !== steps[index]?.prescriptionIndex ? `${stepTitle(next)} · ${target}` : target;
 }
 

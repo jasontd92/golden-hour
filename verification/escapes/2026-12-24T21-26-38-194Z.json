@@ -1,0 +1,11 @@
+{
+	"at": "2026-12-24T21:26:38.194Z",
+	"what": "Holds shown and logged as reps: the Dec 24 L-sits read \"1 rep\" on the logging step, with their 15 s nowhere on it",
+	"found_by": "athlete",
+	"should_have_caught": "oracle",
+	"on": "none",
+	"closed": {
+		"at": "2026-12-24T21:26:38.335Z",
+		"fixed_by": "fix/timed-holds: src/lib/domain/hold-sets.spec.ts, scripts/head-coach-holds.spec.ts and e2e/hold-timer.e2e.ts"
+	}
+}
