@@ -31,7 +31,7 @@ const writtenText = (block: PlanSession['blocks'][number]) => [
 	...(block.detail ?? []).flatMap((part) => [part.label, part.text])
 ];
 
-const setCount = (p: PlanSession['blocks'][number]['prescriptions'][number]) => (p.kind === 'percentSets' ? p.sets.length : p.kind === 'fixedSets' ? p.sets : p.kind === 'maxReps' ? 1 : undefined);
+const setCount = (p: PlanSession['blocks'][number]['prescriptions'][number]) => (p.kind === 'percentSets' ? p.sets.length : p.kind === 'fixedSets' || p.kind === 'holdSets' ? p.sets : p.kind === 'maxReps' ? 1 : undefined);
 
 // why: re-prescribed for the plan-order guide: the log opens on the file's first work, a set, a timed block or a text-only setup with work after it (DESIGN-SYSTEM.md §1); warm-ups and cool-downs are not steps
 function firstStep(session: PlanSession): string | RegExp {

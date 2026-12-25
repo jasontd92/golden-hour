@@ -1,5 +1,5 @@
 import { stationTotal, type DayLog } from '#lib/domain/log.ts';
-import { isContingency, prescriptionRest, saysRestOrAlternation, type Block, type PercentSet, type Prescription } from '#lib/domain/plan.ts';
+import { hasSets, isContingency, prescriptionRest, saysRestOrAlternation, type Block, type PercentSet, type Prescription } from '#lib/domain/plan.ts';
 import { formatScore } from '#lib/domain/score.ts';
 import { wendlerSet } from '#lib/domain/strength.ts';
 import { movementLabels } from '#lib/ui/movement-labels.ts';
@@ -12,6 +12,7 @@ export interface LinePosition {
 	prescriptionIndex: number;
 	setIndexes: number[];
 	enterLoad?: true;
+	hold?: true;
 }
 
 export interface Line {
@@ -57,6 +58,13 @@ function prescriptionLines(p: Prescription, blockName: string, prescriptionIndex
 			const enterLoad = p.enterLoad ? { enterLoad: p.enterLoad } : {};
 			return [{ ...plain(text), at: { prescriptionIndex, setIndexes: indexes(p.sets), ...enterLoad } }];
 		}
+		case 'holdSets': {
+			const load = p.load === undefined ? '' : ` at ${p.load} lb`;
+			const caption = p.caption === undefined ? '' : ` · ${p.caption}`;
+			const seconds = p.secondsTo === undefined ? p.seconds : `${p.seconds}-${p.secondsTo}`;
+			const text = `${p.name ?? capitalize(label(p.movement, 1))} ${p.sets} × ${seconds} s${load}${caption}`;
+			return [{ ...plain(text), at: { prescriptionIndex, setIndexes: indexes(p.sets), hold: true } }];
+		}
 		case 'maxReps':
 			return [{ ...plain(`Max ${label(p.movement, 2)}`), at: { prescriptionIndex, setIndexes: [0] } }];
 		case 'steady':
@@ -74,8 +82,6 @@ function prescriptionLines(p: Prescription, blockName: string, prescriptionIndex
 		}
 	}
 }
-
-const hasSets = (p: Prescription) => p.kind === 'percentSets' || p.kind === 'fixedSets' || p.kind === 'maxReps';
 
 export function restLine(block: Block): Line | undefined {
 	if (!block.prescriptions.some(hasSets) || saysRestOrAlternation(block)) return undefined;
@@ -110,7 +116,7 @@ export function blockLines(block: Block, { inline = false }: { inline?: boolean 
 
 export function loggedText(line: Line, blockIndex: number, log: DayLog): string | undefined {
 	if (!line.at) return undefined;
-	const { prescriptionIndex, setIndexes, enterLoad } = line.at;
+	const { prescriptionIndex, setIndexes, enterLoad, hold } = line.at;
 	if (setIndexes.length === 0) {
 		const scores = [...(log.session?.score ? [log.session.score] : []), ...(log.session?.otherScores ?? [])];
 		const score = scores.find((s) => s.blockIndex === blockIndex && s.prescriptionIndex === prescriptionIndex);
@@ -123,11 +129,14 @@ export function loggedText(line: Line, blockIndex: number, log: DayLog): string 
 		const passed = log.session !== undefined || log.sets.some((r) => r.blockIndex > blockIndex || (r.blockIndex === blockIndex && r.prescriptionIndex > prescriptionIndex));
 		return here ? `✓ ${here.load} lb` : passed ? 'Skipped' : undefined;
 	}
-	const reps = setIndexes.flatMap((setIndex) => {
+	const logged = setIndexes.flatMap((setIndex) => {
 		const set = log.sets.findLast(
 			(r) => r.blockIndex === blockIndex && r.prescriptionIndex === prescriptionIndex && r.setIndex === setIndex
 		);
-		return set ? [set.reps] : [];
+		return set ? [set] : [];
 	});
-	return reps.length > 0 ? `✓ ${reps.join('/')}` : undefined;
+	if (logged.length === 0) return undefined;
+	if (!hold) return `✓ ${logged.map((set) => set.reps).join('/')}`;
+	// why: a hold logged before the app timed them has no seconds, and its "1 rep" is not one second
+	return logged.some((set) => set.seconds !== undefined) ? `✓ ${logged.map((set) => set.seconds ?? '–').join('/')} s` : '✓';
 }

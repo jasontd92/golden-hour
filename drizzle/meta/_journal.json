@@ -64,6 +64,13 @@
       "when": 1797307948306,
       "tag": "0008_session_round_times",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1798146276267,
+      "tag": "0009_hold_seconds",
+      "breakpoints": true
     }
   ]
 }

@@ -13,6 +13,7 @@ export function toRow(record: LogRecord, receivedAt: string): LogEntryRow {
 		...record,
 		sessionId: record.sessionId ?? null,
 		load: record.load ?? null,
+		seconds: record.seconds ?? null,
 		rpe: record.rpe ?? null,
 		note: record.note ?? null,
 		deletedAt: record.deletedAt ?? null,
@@ -21,11 +22,12 @@ export function toRow(record: LogRecord, receivedAt: string): LogEntryRow {
 }
 
 export function toRecord(row: LogEntryRow): LogRecord {
-	const { receivedAt, sessionId, load, rpe, note, deletedAt, ...required } = row;
+	const { receivedAt, sessionId, load, seconds, rpe, note, deletedAt, ...required } = row;
 	return LogRecord.parse({
 		...required,
 		...(sessionId === null ? {} : { sessionId }),
 		...(load === null ? {} : { load }),
+		...(seconds === null ? {} : { seconds }),
 		...(rpe === null ? {} : { rpe }),
 		...(note === null ? {} : { note }),
 		...(deletedAt === null ? {} : { deletedAt })

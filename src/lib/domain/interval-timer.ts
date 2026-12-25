@@ -74,6 +74,10 @@ export function timerAt(phases: readonly Phase[], run: TimerRun, now: number): T
 	return { index: phases.length, phase: undefined, elapsed: 0, left: undefined, finished: true, total: Math.floor((start - run.startedAt) / 1000) - leadSeconds };
 }
 
+// why: open, so a hold that breaks early keeps its time; a range is two phases, so the long beep sounds at its low end and again at its high end
+export const holdPhases = (seconds: number, secondsTo?: number): Phase[] =>
+	[seconds, ...(secondsTo === undefined ? [] : [secondsTo - seconds])].map((length) => ({ kind: 'work', open: true, seconds: length }));
+
 export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
 // why: an AMRAP, and a for-time workout of more than one round, is paced by rounds: the athlete taps each one done

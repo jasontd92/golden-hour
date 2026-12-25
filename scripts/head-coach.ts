@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { LocationCalendar, calendarProblems, equipmentProblems, optionsFor } from '#lib/domain/locations.ts';
-import { PlanWeek, restProblems, sessionRpeProblems, type PlanSession } from '#lib/domain/plan.ts';
+import { holdProblems, PlanWeek, restProblems, sessionRpeProblems, type PlanSession } from '#lib/domain/plan.ts';
 import { servePlan } from '#lib/domain/serve-plan.ts';
 import { addDays, buildMessage, coachNames, liftsOf, timeTrials, outputSchema, plannedTests, stamp, weekMonday, type CoachDocs, type CoachRequest, type PlannedTest } from './head-coach/context.ts';
 import { implausibleLoads, weekDose } from './head-coach/dose.ts';
@@ -31,7 +31,7 @@ export function timeTrialCapProblems(session: PlanSession): string[] {
 }
 
 export function validationProblems(sessions: PlanSession[], calendar: LocationCalendar): string[] {
-	return [...implausibleLoads(sessions), ...calendarProblems(sessions, calendar), ...sessions.flatMap(equipmentProblems), ...sessions.flatMap(restProblems), ...sessions.flatMap(sessionRpeProblems), ...sessions.flatMap(timeTrialCapProblems)];
+	return [...implausibleLoads(sessions), ...calendarProblems(sessions, calendar), ...sessions.flatMap(equipmentProblems), ...sessions.flatMap(restProblems), ...sessions.flatMap(holdProblems), ...sessions.flatMap(sessionRpeProblems), ...sessions.flatMap(timeTrialCapProblems)];
 }
 // why: a week that loses a planned test would publish a plain session where the athlete's benchmark should be, so it fails validation and the model retries
 export function testProblems(tests: readonly PlannedTest[], sessions: readonly PlanSession[]): string[] {
