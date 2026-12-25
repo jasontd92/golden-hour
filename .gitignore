@@ -12,6 +12,7 @@ vite.config.ts.timestamp-*
 /reports
 /.stryker-tmp
 *.local.spec.ts
+*.local.e2e.ts
 /coach-sessions
 /team/evo5/rounds
 *.local.ts

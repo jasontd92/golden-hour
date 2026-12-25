@@ -5,7 +5,7 @@ import { activeExemption, exemptionInCommit, hasTrailerLine } from './sprint-exe
 // why: a test is only as honest as its data and its runner's config, so those belong to the oracle too
 export const testPaths = ['**/*.spec.ts', '**/*.e2e.ts', '**/fixtures/**', 'vite.config.ts', 'playwright.config.ts', 'stryker.config.json'];
 export const oracleTrailer = 'Verified-by: oracle';
-export const isLocalCheck = (file: string) => file.endsWith('.local.spec.ts');
+export const isLocalCheck = (file: string) => /\.local\.(spec|e2e)\.ts$/.test(file);
 export const isTestPath = (file: string) => !isLocalCheck(file) && testPaths.some((glob) => path.posix.matchesGlob(file, glob));
 export const hasOracleTrailer = (message: string) => hasTrailerLine(message, oracleTrailer);
 
@@ -21,7 +21,7 @@ export interface Commit {
 export function provenanceProblems(commits: Commit[], now = new Date()): string[] {
 	return commits.flatMap((commit) => {
 		const sha = commit.sha.slice(0, 7);
-		const local = commit.files.filter(isLocalCheck).map((file) => `${sha} commits ${file}; *.local.spec.ts checks stay uncommitted`);
+		const local = commit.files.filter(isLocalCheck).map((file) => `${sha} commits ${file}; *.local.* checks stay uncommitted`);
 		// why: the sprint exemption (`exemption` is the file's text in the commit's own tree) excuses tests only on a commit that carries its trailer, never a local check
 		const exemption = activeExemption(commit.exemption, now);
 		const accepted = [oracleTrailer, ...(exemption ? [exemption.trailer] : [])];

@@ -1,0 +1,10 @@
+{
+	"at": "2026-12-25T01:18:39.324Z",
+	"by": "oracle",
+	"result": "pass",
+	"tokens": 1059490,
+	"usd": 1.75,
+	"minutes": 6.83,
+	"caught": 14,
+	"detail": "guard: 14 faults shown by 24 failing tests, among them a cd in a subshell that moved the whole line, and unreadable messages and push destinations that were allowed"
+}

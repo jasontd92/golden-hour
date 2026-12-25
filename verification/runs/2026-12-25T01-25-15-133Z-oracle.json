@@ -1,0 +1,10 @@
+{
+	"at": "2026-12-25T01:25:15.133Z",
+	"by": "oracle",
+	"result": "pass",
+	"tokens": 403533,
+	"usd": 0.72,
+	"minutes": 2.19,
+	"caught": 1,
+	"detail": "scripts/hooks/guard.ts: a commit after an exported GIT_DIR was judged in the wrong checkout"
+}
