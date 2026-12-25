@@ -8,6 +8,7 @@ export const markdownAllowlist = [
 	'DESIGN-SYSTEM.md',
 	'CLAUDE.md',
 	'.claude/agents/**',
+	'.claude/rules/**',
 	'data/README.md',
 	'data/normalized/REPORT.md',
 	'team/**',

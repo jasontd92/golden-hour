@@ -1,0 +1,10 @@
+{
+	"at": "2026-12-25T00:57:45.512Z",
+	"by": "oracle",
+	"result": "pass",
+	"tokens": 420564,
+	"usd": 0.9,
+	"minutes": 4.29,
+	"caught": 2,
+	"detail": "scripts/oracle.ts: faultsIn strips the closing backtick from a fault that ends in a code span, so the recorded detail is garbled; scripts/oracle.ts: faultsIn counts fault lines quoted anywhere in the message, not only those it ends with, so a quoted example inflates caught and overrides a closing \"none\""
+}

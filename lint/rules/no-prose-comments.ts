@@ -4,7 +4,6 @@ type Verdict = 'ok' | 'prose' | 'tsNoReason' | 'tsIgnore' | 'eslintNoReason' | '
 
 const allowed = [
 	/^why:\s*\S/,
-	/^developer-directed-comment:\s*\S/,
 	/^@ts-expect-error\s+\S/,
 	/^eslint-disable-next-line\s+\S+.*\s--\s+\S/,
 	/^svelte-ignore\s+\S/,
@@ -33,7 +32,7 @@ export const noProseComments: Rule.RuleModule = {
 		schema: [],
 		messages: {
 			prose:
-				"Comments are banned: code documents itself through names and directories. Rename or extract a function instead; for non-obvious intent only, prefix with 'why:'.",
+				"Delete this comment, or make it unnecessary with a better name, type or test. Only if it says what a careful reader could not learn from the code right beside it, start it with 'why:'.",
 			tsNoReason: "@ts-expect-error needs a reason: '@ts-expect-error <why>'.",
 			tsIgnore: "Use '@ts-expect-error <why>' instead of @ts-ignore or @ts-nocheck.",
 			eslintNoReason:
