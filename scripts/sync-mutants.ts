@@ -90,7 +90,7 @@ export const mutants: Mutant[] = [
 		name: 'still-pending check treats session records as never pending',
 		file: 'src/lib/features/log/store.ts',
 		search: 'return stored.filter((s, i) => s?.pending && s.record',
-		replace: 'return stored.filter((s, i) => s?.pending && !isSessionRecord(s.record) && s.record',
+		replace: "return stored.filter((s, i) => s?.pending && !('kind' in s.record) && s.record",
 		changedLines: 2
 	},
 	{
@@ -167,18 +167,16 @@ const testLabel = (title: string) =>
 
 const tagged = /AssertionError: \[([a-z]+)\][^\n]*/;
 
+// why: a tagged failure proves the bug was caught as wrong data; tests without tags may fail beside it, but never count on their own, because a mutant that only crashes proves nothing
 export function verdict(failures: Failure[], status: number | null): Verdict {
 	if (failures.length === 0) return { kind: 'crashed', line: `exit ${status} with no failed test (an unhandled error?)` };
-	const tags: string[] = [];
-	for (const { test, message } of failures) {
+	const caught = failures.flatMap(({ test, message }) => {
 		const match = message.match(tagged);
 		const wrapped = message.startsWith('AssertionError') || message.startsWith('Error: Property failed');
-		if (!match || !wrapped || !(assertionTags as readonly string[]).includes(match[1]!)) {
-			return { kind: 'crashed', line: `${test}: ${message.split('\n')[0]}` };
-		}
-		tags.push(`[${match[1]}] in ${testLabel(test)}`);
-	}
-	return { kind: 'assertion', tags, line: failures[0]!.message.match(tagged)![0] };
+		return match && wrapped && (assertionTags as readonly string[]).includes(match[1]!) ? [{ tag: `[${match[1]}] in ${testLabel(test)}`, line: match[0] }] : [];
+	});
+	if (caught.length === 0) return { kind: 'crashed', line: `${failures[0]!.test}: ${failures[0]!.message.split('\n')[0]}` };
+	return { kind: 'assertion', tags: caught.map(({ tag }) => tag), line: caught[0]!.line };
 }
 
 function changedLines(original: string, file: string): { count: number; diff: string } {
