@@ -14,8 +14,10 @@ export const sessionTokens = ({ usage = {} }: SessionResult) =>
 
 // why: undefined means the oracle never said, which is not the same as catching nothing
 export function faultsIn(result: string): string[] | undefined {
-	const faults = [...result.matchAll(/^[-*\s`]*FAULT:\s*(\S.*?)`?\s*$/gm)].map(([, fault]) => fault!);
-	return faults.length > 0 ? faults : /^[-*\s`]*FAULTS:\s*none\b/m.test(result) ? [] : undefined;
+	const lines = result.split('\n').map((line) => line.trim().replace(/^[-*]\s+/, '').replace(/^`(.*)`$/, '$1')).filter(Boolean);
+	if (/^FAULTS:\s*none\b/.test(lines.at(-1) ?? '')) return [];
+	const faults = lines.slice(lines.findLastIndex((line) => !/^FAULT:\s*\S/.test(line)) + 1).map((line) => line.replace(/^FAULT:\s*/, ''));
+	return faults.length > 0 ? faults : undefined;
 }
 
 // why: the oracle runs as its own session with ROLE=oracle, and records its own cost so the ledger can weigh it against what it catches
