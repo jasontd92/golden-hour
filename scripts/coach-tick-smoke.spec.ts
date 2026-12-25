@@ -920,8 +920,22 @@ describe('claim W6: ci-ok reports on every run, and passes only when every job t
 		expect(changing('team/protocol.md')).toEqual({ status: 0, output: 'run=\n' });
 	});
 
-	it.fails('KNOWN GAP, drop .fails when fixed: when GitHub does not answer with the pull request\'s files, the checks job fails (rules out an API error that reads as "nothing rendered changed", skips the browser tests and still passes ci-ok)', () => {
-		expect(scopeStep('exit 1').status).not.toBe(0);
+	// why: on an HTTP error gh prints the error's body to stdout, where the file names go, and exits 1; a later page can fail after earlier ones were printed
+	it.each([
+		['refuses the request', `echo '{"message":"Server Error","status":"502"}'; exit 1`],
+		['fails after a first page of docs files', 'echo team/protocol.md; exit 1']
+	])('when the listing of the pull request\'s files %s, the checks job fails and gives no answer (rules out an API error that reads as "nothing rendered changed", skips the browser tests and still passes ci-ok)', (_, answer) => {
+		const { status, output } = scopeStep(`case "$2" in */files) ${answer};; esac`);
+		expect(status).not.toBe(0);
+		expect(output).toBe('');
+	});
+
+	// why: gh is still writing when grep has its match and leaves, so gh dies of a closed pipe
+	it.each([
+		['screenshots', 'run=run\n'],
+		['no-screenshots', 'run=\n']
+	])('a docs-only pull request labelled %s, with more labels after it, gives %j (rules out pipefail set before the label lookup, where grep leaving early loses --all, or a label matched by part of its name)', (label, output) => {
+		expect(scopeStep(`case "$2" in */labels) echo ${label}; sleep 0.3; echo ceo-review; echo ci;; */files) echo team/protocol.md;; esac`)).toEqual({ status: 0, output });
 	});
 });
 
