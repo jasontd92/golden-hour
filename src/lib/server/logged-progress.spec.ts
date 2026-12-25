@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { LiftsFile, Result } from '#lib/domain/history.ts';
 import type { LogRecord, SessionRecord, SessionScore } from '#lib/domain/log.ts';
 import { loggedHistory, withLogged, type HistoryInputs } from '#lib/domain/logged-results.ts';
+import type { PlanSession } from '#lib/domain/plan.ts';
 import { benchmarkDetail } from '#lib/domain/progress-detail.ts';
 import { benchmarkRows, bestOneRepMax, bestResult, liftRows, resultHistory, unitFor } from '#lib/domain/progress.ts';
 import { formatScore } from '#lib/domain/score.ts';
@@ -162,6 +163,35 @@ describe('claim 2: two scored tests on one day pair with the scores by plan orde
 		expect(loggedOf(inputs, 'grace')).toEqual([expect.objectContaining({ date: graceDay, value: 140 })]);
 		expect(rowFor(inputs, 'run-400m')).toMatchObject({ best: '1:02', setOn: graceDay });
 		expect(rowFor(inputs, 'grace')).toMatchObject({ best: '2:20', setOn: graceDay });
+	});
+});
+
+describe('claim 2b: a scored piece in a warm-up or cool-down is not one of the scores the tests pair with', () => {
+	const routine = (kind: 'warmup' | 'cooldown') => session(fran).blocks.find((b) => b.kind === kind)!;
+	const scoredPiece = (kind: 'amrap' | 'forTime') => plan.flatMap((s) => s.blocks.flatMap((b) => b.prescriptions)).find((p) => p.kind === kind)!;
+	const withScored = (kind: 'warmup' | 'cooldown', piece: 'amrap' | 'forTime') => ({ ...routine(kind), prescriptions: [...routine(kind).prescriptions, scoredPiece(piece)] });
+	const progressWith = (date: string, blocks: PlanSession['blocks'], record: SessionRecord) =>
+		withLogged(history, loggedHistory(plan.map((s) => (s.date === date ? { ...s, blocks } : s)), [record], workouts));
+
+	it.each([
+		['warmup', 'amrap'],
+		['warmup', 'forTime'],
+		['cooldown', 'amrap'],
+		['cooldown', 'forTime']
+	] as const)("Fran 4:30 on a day whose %s also holds a scored %s is still Fran's best (rules out the routine piece counted as a second score, which leaves Fran unpaired)", (kind, piece) => {
+		const [franAt] = scoredAt(fran);
+		const blocks = session(fran).blocks.map((b) => (b.kind === kind ? withScored(kind, piece) : b));
+		const inputs = progressWith(fran, blocks, sessionRecord(fran, { ...franAt!, type: 'time', value: 270 }));
+		expect(loggedOf(inputs, 'fran')).toEqual([expect.objectContaining({ date: fran, value: 270 })]);
+		expect(rowFor(inputs, 'fran')).toMatchObject({ best: '4:30', setOn: fran });
+	});
+
+	it('400 1:02 then Grace 2:20, with a scored piece in both the warm-up before and the cool-down after, stay on their own tests (rules out pairing that starts at the warm-up and shifts each score to the next test)', () => {
+		const blocks = [withScored('warmup', 'forTime'), ...session(graceDay).blocks, withScored('cooldown', 'amrap')];
+		const [fourHundredAt, graceAt] = scoredAt(graceDay).map((at) => ({ ...at, blockIndex: at.blockIndex + 1 }));
+		const inputs = progressWith(graceDay, blocks, sessionRecord(graceDay, { ...fourHundredAt!, type: 'time', value: 62 }, [{ ...graceAt!, type: 'time', value: 140 }]));
+		expect(loggedOf(inputs, 'run-400m')).toEqual([expect.objectContaining({ date: graceDay, value: 62 })]);
+		expect(loggedOf(inputs, 'grace')).toEqual([expect.objectContaining({ date: graceDay, value: 140 })]);
 	});
 });
 
