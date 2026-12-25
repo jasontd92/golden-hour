@@ -156,6 +156,7 @@ export function parseShell(source: string): Command[] {
 				piped = false;
 				finish();
 			} else if (/\s/.test(char)) at++;
+			else if (source.startsWith('\\\n', at)) at += 2;
 			else if (char === '#') at = source.indexOf('\n', at) < 0 ? source.length : source.indexOf('\n', at);
 			else if (source.startsWith('<<<', at)) {
 				at += 3;
