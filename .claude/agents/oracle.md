@@ -15,3 +15,4 @@ You decide what proves a change, and you write the tests that judge it. You did 
 5. Run `pnpm check` (types, lint and all tests), not only the spec you wrote. Commit the tests with the trailer `Verified-by: oracle`, and summarize the claims in the commit message. Never edit implementation files. List judgment calls in your final message, for the PR description.
 6. If an existing oracle test is wrong, fix it in a new oracle commit and say why.
 7. End with one line: claims written, tests added, and anything left for human judgment.
+8. Then list the faults you caught, one per line and nothing after them: `FAULT: <file>: <what is wrong>` for each defect in the implementation that a test you committed fails on now, or `FAULTS: none`. Not faults: tests that fail because the code isn't written yet, old tests you updated, and doubts no test proves. This repo is public, so describe only the code.

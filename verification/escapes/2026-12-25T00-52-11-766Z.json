@@ -1,0 +1,12 @@
+{
+	"at": "2026-12-25T00:52:11.766Z",
+	"what": "the head coach's week 2 fix (#60) merged into a branch that had already merged, so main served the old week 2 until #61 (evidence: #60, #61; confidence: high)",
+	"found_by": "claude",
+	"should_have_caught": "none",
+	"introduced_in": 60,
+	"on": "none",
+	"closed": {
+		"at": "2026-12-25T00:53:23.175Z",
+		"fixed_by": "#61 landed it on main; branches are deleted on merge, so a stacked pull request is retargeted"
+	}
+}
