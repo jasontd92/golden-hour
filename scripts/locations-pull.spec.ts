@@ -6,10 +6,11 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { AwayRecord } from '#lib/domain/away.ts';
+import { frozenHeadCoach, frozenRepo } from './fixtures/frozen-repo.ts';
 import { formatCalendar, syncCalendar } from './locations-pull.ts';
 
-// why: the committed calendar as the head coach planned week 2 from it: three days with a choice of two places
-const committed = readFileSync('head-coach/locations.json', 'utf8');
+// why: the calendar as the head coach planned week 2 from it, three days with a choice of two places; frozen, because the nightly pull rewrites the live one
+const committed = readFileSync(path.join(frozenHeadCoach, 'locations.json'), 'utf8');
 
 let n = 0;
 const stay = (from: string, to: string, place: AwayRecord['place'], loggedAt: string, extra: Partial<AwayRecord> = {}): AwayRecord => ({
@@ -118,15 +119,18 @@ describe('claim 7: pnpm head-coach pulls before planning and stops if the pull f
 		writeFileSync(path.join(bin, 'claude'), `#!/bin/sh\ntouch "${marker}"\nexit 1\n`);
 		chmodSync(path.join(bin, 'claude'), 0o755);
 		const out = mkdtempSync(path.join(tmpdir(), 'head-coach-out-'));
-		const run = spawnSync(process.execPath, ['scripts/head-coach.ts', 'write', '--week', '3', '--out', out], {
+		const cwd = frozenRepo();
+		const run = spawnSync(process.execPath, [path.resolve('scripts/head-coach.ts'), 'write', '--week', '3', '--out', out], {
+			cwd,
 			encoding: 'utf8',
 			env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, SYNC_TOKEN: 's3cret', GOLDEN_HOUR_URL: 'http://127.0.0.1:9' },
 			timeout: 60_000
 		});
 		expect(run.status).not.toBe(0);
+		expect(run.stderr).toContain('fetch failed');
 		expect(existsSync(marker)).toBe(false);
 		expect(existsSync(path.join(out, 'week-03.json'))).toBe(false);
-		expect(readFileSync('head-coach/locations.json', 'utf8')).toBe(committed);
+		expect(readFileSync(path.join(cwd, 'head-coach/locations.json'), 'utf8')).toBe(committed);
 	});
 });
 

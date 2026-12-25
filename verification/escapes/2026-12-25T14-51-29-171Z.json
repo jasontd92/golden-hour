@@ -1,0 +1,11 @@
+{
+	"at": "2026-12-25T14:51:29.171Z",
+	"what": "unit specs used the live head-coach data as their fixture, so a stay the athlete set in the app failed the coach tick's own check and a good week was thrown away",
+	"found_by": "athlete",
+	"should_have_caught": "oracle",
+	"on": "coach-tick",
+	"closed": {
+		"at": "2026-12-25T14:51:29.573Z",
+		"fixed_by": "#117, proven by scripts/live-head-coach.spec.ts and by running the suite on a rewritten head-coach/"
+	}
+}

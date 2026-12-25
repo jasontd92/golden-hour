@@ -1,6 +1,6 @@
 import type { LiftEvidence, LiftsFile, Result, ScoreUnit, Workout } from './history.ts';
 import { dayLog, type LogRecord, type SessionRecord, type SessionScore } from './log.ts';
-import type { PlanSession } from './plan.ts';
+import { isRoutine, type PlanSession } from './plan.ts';
 import { formatScore } from './score.ts';
 
 // why: the source every result logged in this app carries, so Progress can label it and a later import can find it
@@ -25,7 +25,7 @@ const liftSlug = (movement: string) => movement.replaceAll('_', '-');
 
 function scoredPrescriptions(session: PlanSession): { blockIndex: number; prescriptionIndex: number }[] {
 	return session.blocks.flatMap((block, blockIndex) =>
-		block.prescriptions.flatMap((p, prescriptionIndex) => (p.kind === 'amrap' || p.kind === 'forTime' ? [{ blockIndex, prescriptionIndex }] : []))
+		isRoutine(block) ? [] : block.prescriptions.flatMap((p, prescriptionIndex) => (p.kind === 'amrap' || p.kind === 'forTime' ? [{ blockIndex, prescriptionIndex }] : []))
 	);
 }
 

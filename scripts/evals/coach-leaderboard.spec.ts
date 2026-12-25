@@ -5,6 +5,7 @@ import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { markdownProblems } from '../check-md.ts';
 import { defaultModels } from '../coach-tick.ts';
+import { frozenHeadCoach, frozenRepo } from '../fixtures/frozen-repo.ts';
 import { leaderboard } from './coach-leaderboard.ts';
 import { readResults, type EvalResult } from './coach-eval.ts';
 import { select, summarize, table } from './coach-report.ts';
@@ -13,6 +14,14 @@ type Labelled = EvalResult & { label?: string };
 
 // why: real data. Three saved runs from evals/coach/results.jsonl (append-only): a provider failure (line 1), a gpt-6.1-terra rewrite-week (line 315, round2b) and a gpt-6.1-terra rewrite-days (line 338, round2d). They are relabelled and re-timed into three rounds, so the order the leaderboard must produce differs from alphabetical, descending alphabetical, file order and last-run order
 const saved = readResults();
+// why: re-grading reads the coach's weeks from the working directory, so both this process and the CLI below are given the same frozen ones
+const repo = process.cwd();
+const frozen = frozenRepo();
+process.chdir(frozen);
+afterAll(() => {
+	process.chdir(repo);
+	rmSync(frozen, { recursive: true, force: true });
+});
 const infraRun = saved[0]!;
 const weekRun = saved[314]!;
 const daysRun = saved[337]!;
@@ -113,9 +122,10 @@ describe('the CLI writes the file, and --check exits 1 when it differs from what
 	const jsonl = (rows: object[]) => rows.map((r) => `${JSON.stringify(r)}\n`).join('');
 
 	beforeAll(() => {
-		// why: re-grading reads the scenarios' fixtures and live weeks from the working directory, so those are linked in; the saved runs and the leaderboard are the temp directory's own
+		// why: the saved runs and the leaderboard are the temp directory's own; the rest is linked in
 		dir = mkdtempSync(path.join(tmpdir(), 'leaderboard-'));
-		for (const name of ['scripts', 'plan', 'head-coach']) symlinkSync(path.resolve(name), path.join(dir, name));
+		for (const name of ['scripts', 'plan']) symlinkSync(path.join(repo, name), path.join(dir, name));
+		symlinkSync(frozenHeadCoach, path.join(dir, 'head-coach'));
 		mkdirSync(path.join(dir, 'evals/coach'), { recursive: true });
 		writeFileSync(path.join(dir, 'evals/coach/results.jsonl'), jsonl(results.slice(0, 4)));
 	});

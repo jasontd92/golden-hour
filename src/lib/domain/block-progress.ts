@@ -1,5 +1,5 @@
 import type { DayLog } from './log.ts';
-import type { Block, PlanSession, Prescription } from './plan.ts';
+import { isRoutine, type Block, type PlanSession, type Prescription } from './plan.ts';
 
 export interface BlockProgress {
 	done: number;
@@ -40,6 +40,7 @@ export interface SetSlot {
 }
 
 export function setOrder(block: Block): SetSlot[] {
+	if (isRoutine(block)) return [];
 	const counts = block.prescriptions.map(setCount);
 	if (!block.alternate)
 		return counts

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { isTimed, type TimedPrescription } from '#lib/domain/interval-timer.ts';
-import type { Block, PlanSession } from '#lib/domain/plan.ts';
+import { isRoutine, type Block, type PlanSession } from '#lib/domain/plan.ts';
 import { schemeHeader } from '#lib/ui/workout-text.ts';
 import type { LogStep } from './steps.ts';
 
@@ -35,6 +35,7 @@ export function sessionPieces(session: PlanSession, steps: readonly LogStep[], p
 			const index = steps.findIndex((s) => s.blockIndex > blockIndex || (s.blockIndex === blockIndex && s.prescriptionIndex > prescriptionIndex));
 			return { blockIndex, name: block.name, minutes: block.minutes, before: index === -1 ? steps.length : index };
 		};
+		if (isRoutine(block)) return [];
 		if (isSetup(block)) return [{ ...at(0), kind: 'setup', lines: block.prescriptions.flatMap((p) => (p.kind === 'freeText' ? [p.text] : [])) }];
 		return block.prescriptions.flatMap((prescription, prescriptionIndex) =>
 			isTimed(prescription) ? [{ ...at(prescriptionIndex), kind: 'timed', prescriptionIndex, prescription, ...(block.notes === undefined ? {} : { notes: block.notes }) }] : []

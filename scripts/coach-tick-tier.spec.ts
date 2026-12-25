@@ -5,6 +5,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import type { AnyRecord } from '#lib/domain/log.ts';
 import { PlanWeek } from '#lib/domain/plan.ts';
 import { planSessions } from '#lib/domain/schedule.ts';
+import { frozenHeadCoach } from './fixtures/frozen-repo.ts';
 
 // why: act runs for real (record, request, coach, validation, write, restore) in a sandbox copy of the repo's data; only `ai` is scripted, so no paid call is made and each call's options are recorded; the answer is a valid week 4 a real model wrote (gpt-6.1-terra, eval round2b) and the records are the athlete's, pulled 2026-12-17
 type Step = { error?: unknown; tier?: string };
@@ -52,8 +53,8 @@ let sandbox = '';
 
 beforeAll(() => {
 	sandbox = mkdtempSync(path.join(tmpdir(), 'coach-tick-tier-'));
-	for (const sub of ['head-coach', 'plan', 'prompts', 'schemas', 'team', 'profiles']) cpSync(path.join(repo, sub), path.join(sandbox, sub), { recursive: true });
-	for (const name of readdirSync(path.join(sandbox, 'head-coach/weeks'))) if (name !== 'week-02.json') rmSync(path.join(sandbox, 'head-coach/weeks', name));
+	for (const sub of ['plan', 'prompts', 'schemas', 'team', 'profiles']) cpSync(path.join(repo, sub), path.join(sandbox, sub), { recursive: true });
+	cpSync(frozenHeadCoach, path.join(sandbox, 'head-coach'), { recursive: true });
 	process.chdir(sandbox);
 });
 afterAll(() => {

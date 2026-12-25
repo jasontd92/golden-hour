@@ -1,0 +1,11 @@
+{
+	"at": "2026-12-25T14:51:29.415Z",
+	"what": "the tick logged failures that a passing test had printed as the reason its checks failed",
+	"found_by": "athlete",
+	"should_have_caught": "oracle",
+	"on": "coach-tick",
+	"closed": {
+		"at": "2026-12-25T14:51:29.672Z",
+		"fixed_by": "#117, proven by scripts/coach-tick-test-output.spec.ts"
+	}
+}
