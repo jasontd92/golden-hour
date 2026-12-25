@@ -11,7 +11,7 @@ const headCoachWeek2 = PlanWeek.parse(JSON.parse(readFileSync('team/head-coach/s
 // why: a frozen copy of the coach week served on 2026-12-16; the live weeks pass implausibleLoads because validationProblems refuses them otherwise
 const coachWeek2 = PlanWeek.parse(JSON.parse(readFileSync('scripts/fixtures/served-2026-12-16/head-coach/weeks/week-02.json', 'utf8')));
 
-describe('weekDose on the smoke samples matches the table in team/head-coach/smoke-2026-12-06.md', () => {
+describe('weekDose on the smoke samples matches the table in team/head-coach/smoke-2026-12-06.md, less its warm-up jumps', () => {
 	// why: columns as published in section A: hard sessions, hard min, conditioning min, PR sets, other strength sets, hedges
 	const table = {
 		'neutral-1': [4, 112, 178, 3, 21, 2],
@@ -19,10 +19,74 @@ describe('weekDose on the smoke samples matches the table in team/head-coach/smo
 		'legacy-1': [2, 45, 170, 0, 42, 29],
 		'legacy-2': [3, 53, 153, 0, 28, 28]
 	} as const;
+	// why: the table is a dated measurement that counted warm-up sets; these are the box jumps in each sample's warm-ups, counted by hand
+	const warmUpJumps = { 'neutral-1': 3 + 2, 'neutral-2': 5 + 5, 'legacy-1': 3 + 3, 'legacy-2': 3 + 3 } as const;
 
-	it.each(Object.entries(table))('%s (rules out counting blocks instead of sessions, all minutes as hard, or missing a column)', (name, row) => {
+	it.each(Object.keys(table) as (keyof typeof table)[])('%s (rules out counting blocks instead of sessions, all minutes as hard, missing a column, or box jumps in a warm-up as strength sets)', (name) => {
 		const d = weekDose(smoke(name));
-		expect([d.hardSessions, d.hardMinutes, d.conditioningMinutes, d.prSets, d.otherStrengthSets, d.hedges]).toEqual([...row]);
+		const [hardSessions, hardMinutes, conditioningMinutes, prSets, otherSets, hedges] = table[name];
+		expect([d.hardSessions, d.hardMinutes, d.conditioningMinutes, d.prSets, d.otherStrengthSets, d.hedges]).toEqual([hardSessions, hardMinutes, conditioningMinutes, prSets, otherSets - warmUpJumps[name], hedges]);
+	});
+});
+
+describe('claim: sets in a warm-up or cool-down are not strength sets, and everything else still counts the whole session', () => {
+	// why: the week 5 the coach wrote in the 2026-12-25 rehearsal; each of its three warm-ups holds 4 sets of box jumps
+	const rehearsed = PlanWeek.parse(JSON.parse(readFileSync('scripts/fixtures/coach-rehearsal-2026-12-25/week-05-warm-up-sets.json', 'utf8')));
+	const whole = weekDose(rehearsed);
+	type Block = PlanSession['blocks'][number];
+	const recast = (name: string, change: Partial<Block>) => {
+		expect(rehearsed.flatMap((s) => s.blocks).filter((b) => b.name === name)).toHaveLength(1);
+		return weekDose(rehearsed.map((s) => ({ ...s, blocks: s.blocks.map((b) => (b.name === name ? { ...b, ...change } : b)) })));
+	};
+	const routine = ['warmup', 'cooldown'] as const;
+
+	it('the rehearsed week has 6 other strength sets, 3 of pull-ups and 3 of sit-ups, not 18 (rules out counting the 12 sets of warm-up jumps)', () => {
+		expect(whole.otherStrengthSets).toBe(3 + 3);
+	});
+
+	it('its main lifts, minutes, hard work and running are counted in full (rules out dropping warm-ups and cool-downs from the whole dose)', () => {
+		expect(whole).toMatchObject({
+			sessions: 3,
+			minutes: 62 + 62 + 54,
+			hardSessions: 3,
+			hardMinutes: 14 + 14 + (14 + 12),
+			conditioningMinutes: 10 + 20 + 12,
+			steadyRunMinutes: 20,
+			mainLiftSets: 3 * (3 + 5),
+			prSets: 3
+		});
+	});
+
+	it.each(routine)('percent sets in a %s are neither main-lift sets nor PR sets, and nothing else moves (rules out excluding only fixed sets, or only one of the two block kinds)', (kind) => {
+		expect(recast('Back squat', { kind })).toEqual({ ...whole, mainLiftSets: whole.mainLiftSets - 3, prSets: whole.prSets - 1 });
+	});
+
+	it.each(routine)('timed holds in a %s are not strength sets, and in a strength block they are (rules out excluding only fixed sets)', (kind) => {
+		const prescriptions: Block['prescriptions'] = [{ kind: 'holdSets', movement: 'plank', sets: 4, seconds: 30 }];
+		expect(recast('Pull-ups and sit-ups', { kind, prescriptions }).otherStrengthSets).toBe(0);
+		expect(recast('Pull-ups and sit-ups', { prescriptions }).otherStrengthSets).toBe(4);
+	});
+
+	it.each(['skill', 'conditioning', 'metcon'] as const)('sets in a %s block still count (rules out counting only blocks of kind strength)', (kind) => {
+		expect(recast('Pull-ups and sit-ups', { kind }).otherStrengthSets).toBe(6);
+	});
+
+	it.each(routine)('a %s still counts its minutes, run miles, steady running, hard work and hedges (rules out filtering every count, not only the sets)', (kind) => {
+		const work: Partial<Block> = {
+			minutes: 40,
+			hard: true,
+			notes: 'Skip this if sick.',
+			prescriptions: [
+				{ kind: 'steady', movement: 'run', minutes: 15 },
+				{ kind: 'intervals', rounds: 2, restSeconds: 60, movements: [{ movement: 'run', meters: metersPerMile }] }
+			]
+		};
+		// why: every other block is made easy, so the session's one hard block is the warm-up or cool-down
+		const session = rehearsed
+			.filter((s) => s.title === 'Press + easy run')
+			.map((s) => ({ ...s, blocks: s.blocks.map((b) => (b.name === 'Easy run' ? { ...b, ...work, kind } : { ...b, hard: false })) }));
+		expect(session).toHaveLength(1);
+		expect(weekDose(session)).toMatchObject({ minutes: 62 - 20 + 40, hardSessions: 1, hardMinutes: 40, runMiles: 2, steadyRunMinutes: 15, hedges: hedgeCount('Skip this if sick.') });
 	});
 });
 

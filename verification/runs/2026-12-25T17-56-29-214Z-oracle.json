@@ -1,0 +1,10 @@
+{
+	"at": "2026-12-25T17:56:29.214Z",
+	"by": "oracle",
+	"result": "pass",
+	"tokens": 543732,
+	"usd": 3.15,
+	"minutes": 0.35,
+	"caught": 4,
+	"detail": "scripts/busy-head-coach.ts: week 13 is written as an unchanged copy of the signed plan, so not every coach week is rewritten and a test that depends on the live week 13 still passes the job; scripts/busy-head-coach.ts: with git's status.showUntrackedFiles=no, untracked files in head-coach/ go unseen and the script overwrites them instead of refusing; .github/workflows/ci.yml: the busy-calendar scope leaves out drizzle/, prompts/, static/ and verification/, which unit tests read, so a pull request changing only those skips the suite; .github/workflows/ci.yml: a pull request that changes only data/README.md, a docs path by this workflow's own push filter, runs the whole suite"
+}

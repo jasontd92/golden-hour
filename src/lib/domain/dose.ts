@@ -1,5 +1,5 @@
 import type { MovementId } from './movements.ts';
-import type { MovementWork, PlanSession, Prescription } from './plan.ts';
+import { isRoutine, type MovementWork, type PlanSession, type Prescription } from './plan.ts';
 
 export interface WeekDose {
 	sessions: number;
@@ -43,7 +43,9 @@ const texts = (session: PlanSession) => [
 export function weekDose(sessions: PlanSession[]): WeekDose {
 	const blocks = sessions.flatMap((s) => s.blocks);
 	const prescriptions = blocks.flatMap((b) => b.prescriptions);
-	const percentSets = prescriptions.flatMap((p) => (p.kind === 'percentSets' ? p.sets : []));
+	// why: the methods count working sets; warm-up sets and jumps prepare for them (profiles/wendler.md, Volume and dose)
+	const strength = blocks.filter((b) => !isRoutine(b)).flatMap((b) => b.prescriptions);
+	const percentSets = strength.flatMap((p) => (p.kind === 'percentSets' ? p.sets : []));
 	const round1 = (n: number) => Math.round(n * 10) / 10;
 	return {
 		sessions: sessions.length,
@@ -60,7 +62,7 @@ export function weekDose(sessions: PlanSession[]): WeekDose {
 		),
 		mainLiftSets: percentSets.length,
 		prSets: percentSets.filter((s) => s.amrap).length,
-		otherStrengthSets: prescriptions.reduce((t, p) => t + (p.kind === 'fixedSets' || p.kind === 'holdSets' ? p.sets : 0), 0),
+		otherStrengthSets: strength.reduce((t, p) => t + (p.kind === 'fixedSets' || p.kind === 'holdSets' ? p.sets : 0), 0),
 		hedges: sessions.flatMap(texts).reduce((t, text) => t + hedgeCount(text), 0)
 	};
 }

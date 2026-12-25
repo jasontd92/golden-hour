@@ -864,20 +864,25 @@ describe('claim W6: ci-ok reports on every run, and passes only when every job t
 	];
 	const every = (names: string[]) =>
 		names.reduce<Record<string, Result>[]>((all, name) => all.flatMap((some) => (['success', 'failure', 'cancelled', 'skipped'] as const).map((result) => ({ ...some, [name]: result }))), [{}]);
-	const ran = new Map<string, boolean>();
-	const passes = (run: Run, results: Record<string, Result>, rendered: string) => {
-		const scope: Scope = {
-			needs: Object.fromEntries([ciOk.needs ?? []].flat().map((name) => [name, { result: results[name]!, outputs: { e2e: name === 'checks' ? rendered : '' } }]))
-		};
-		return ciOk.steps!.every((step) => {
-			if (!step.run) throw new Error(`this harness does not know ${step.uses}`);
-			if (!holds(step.if, run, scope)) return true;
-			const script = fill(step.run, run, scope);
-			const env = { ...fillAll(ciOk.env, run, scope), ...fillAll(step.env, run, scope) };
-			const key = JSON.stringify([script, env]);
-			if (!ran.has(key)) ran.set(key, spawnSync('bash', ['-e', '-c', script], { env: { PATH: process.env.PATH, ...env } }).status === 0);
-			return ran.get(key)!;
+	const quoted = (text: string) => `'${text.replaceAll("'", `'\\''`)}'`;
+	// why: one bash forks a subshell per combination; starting a process for each of the thousands of them takes most of a minute
+	const verdicts = (run: Run, all: Record<string, Result>[], rendered: string): boolean[] => {
+		const cases = all.map((results) => {
+			const scope: Scope = {
+				needs: Object.fromEntries([ciOk.needs ?? []].flat().map((name) => [name, { result: results[name]!, outputs: { e2e: name === 'checks' ? rendered : '' } }]))
+			};
+			const steps = ciOk.steps!.flatMap((step) => {
+				if (!step.run) throw new Error(`this harness does not know ${step.uses}`);
+				if (!holds(step.if, run, scope)) return [];
+				const env = Object.entries({ ...fillAll(ciOk.env, run, scope), ...fillAll(step.env, run, scope) }).map(([k, v]) => `export ${k}=${quoted(v)}`);
+				return [['( set -e', ...env, fill(step.run, run, scope), ') >/dev/null', '[ $? = 0 ] || ok=false'].join('\n')];
+			});
+			return ['ok=true', ...steps, 'echo $ok', ''].join('\n');
 		});
+		const { stdout, status } = spawnSync('bash', [], { input: cases.join(''), encoding: 'utf8', env: { PATH: process.env.PATH } });
+		const answers = stdout.trim().split('\n');
+		if (status !== 0 || answers.length !== all.length || answers.some((a) => a !== 'true' && a !== 'false')) throw new Error(`ci-ok gave ${answers.length} answers to ${all.length} combinations`);
+		return answers.map((answer) => answer === 'true');
 	};
 
 	it('its check is named ci-ok, it starts even when a job failed or the run was cancelled, and it cannot fail quietly (rules out a required check that never reports, or a red one shown green)', () => {
@@ -890,13 +895,18 @@ describe('claim W6: ci-ok reports on every run, and passes only when every job t
 		expect([ciOk.needs].flat().sort()).toEqual([...judging].sort());
 	});
 
-	it.each(contexts)('%s: over every combination of results, it passes only when all passed, except that browser tests may be skipped on a pull request that changes nothing rendered (rules out reading only "failure", counting a skipped or cancelled job as a pass, or excusing the skip on main, in the tick or where something rendered changed)', (_, run, rendered) => {
-		const wrong = every(judging).filter((results) => {
-			const others = judging.every((name) => name === 'e2e' || results[name] === 'success');
+	it.each(contexts)('%s: over every combination of results, it passes only when all passed, except that browser tests may be skipped on a pull request that changes nothing rendered, and the busy calendar is skipped off a pull request (rules out reading only "failure", counting a skipped or cancelled job as a pass, excusing skipped browser tests on main, in the tick or where something rendered changed, excusing a skipped busy calendar on a pull request, or refusing every push and tick for that skip)', (_, run, rendered) => {
+		expect(judging).toContain('busy-calendar');
+		// why: the job cannot run off a pull request, so what ci-ok would say of its success there is nobody's claim
+		const combinations = every(judging).filter((results) => run === pr || results['busy-calendar'] !== 'success');
+		const answers = verdicts(run, combinations, rendered);
+		const wrong = combinations.filter((results, i) => {
+			const others = judging.every((name) => name === 'e2e' || results[name] === (name === 'busy-calendar' && run !== pr ? 'skipped' : 'success'));
 			const excused = run === pr && rendered === '' && results.e2e === 'skipped';
-			return passes(run, results, rendered) !== (others && (results.e2e === 'success' || excused));
+			return answers[i] !== (others && (results.e2e === 'success' || excused));
 		});
 		expect(wrong).toEqual([]);
+		expect(answers).toContain(true);
 	}, 60_000);
 
 	const scopeStep = (gh: string) => {
@@ -936,6 +946,108 @@ describe('claim W6: ci-ok reports on every run, and passes only when every job t
 		['no-screenshots', 'run=\n']
 	])('a docs-only pull request labelled %s, with more labels after it, gives %j (rules out pipefail set before the label lookup, where grep leaving early loses --all, or a label matched by part of its name)', (label, output) => {
 		expect(scopeStep(`case "$2" in */labels) echo ${label}; sleep 0.3; echo ceo-review; echo ci;; */files) echo team/protocol.md;; esac`)).toEqual({ status: 0, output });
+	});
+});
+
+describe('claim W7: a pull request that changes code, tests or their data runs the unit tests on a busy head-coach/', () => {
+	const job = ci.jobs['busy-calendar']!;
+	const scopeAt = job.steps!.findIndex((s) => s.id === 'scope');
+	// why: neither the developer's git settings nor a GIT_DIR from a hook may reach the scratch repositories
+	const gitEnv = { PATH: process.env.PATH, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' };
+	const git = (dir: string, ...args: string[]) => {
+		const { status, stdout, stderr } = spawnSync('git', ['-c', 'user.name=oracle', '-c', 'user.email=oracle@example.com', ...args], { cwd: dir, encoding: 'utf8', env: gitEnv });
+		if (status !== 0) throw new Error(`git ${args.join(' ')}: ${stderr}`);
+		return stdout.trim();
+	};
+	const commit = (dir: string, files: string[], text: string) => {
+		for (const file of files) {
+			mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+			writeFileSync(path.join(dir, file), text);
+		}
+		git(dir, 'add', '-A');
+		git(dir, 'commit', '-qm', text);
+		return git(dir, 'rev-parse', 'HEAD');
+	};
+	const pull = (base: string, head: string): Run => ({ ref: 'refs/pull/1/merge', event: 'pull_request', inputs: {}, payload: { pull_request: { base: { sha: base }, head: { sha: head } } } });
+	const world = () => {
+		const dir = mkdtempSync(path.join(tmpdir(), 'busy-scope-'));
+		worlds.push(dir);
+		git(dir, 'init', '-q', '-b', 'main');
+		return { dir, start: commit(dir, ['src/app.ts', 'team/protocol.md'], 'start') };
+	};
+	// why: the job's own shell decides, on a real repository, and its answer decides which of its later steps run
+	const jobOn = (dir: string, run: Run) => {
+		const output = path.join(dir, '.git/scope-output');
+		writeFileSync(output, '');
+		const { status } = spawnSync('bash', ['-e', '-c', fill(job.steps![scopeAt]!.run, run)], { cwd: dir, env: { ...gitEnv, GITHUB_OUTPUT: output } });
+		const outputs = Object.fromEntries(readFileSync(output, 'utf8').split('\n').filter(Boolean).map((line) => line.split('=') as [string, string]));
+		const scope: Scope = { ok: status === 0, steps: { scope: { outcome: status === 0 ? 'success' : 'failure', outputs } } };
+		return { passed: status === 0, steps: job.steps!.slice(scopeAt + 1).filter((s) => holds(s.if, run, scope)).map((s) => s.run ?? s.uses) };
+	};
+	const changing = (...files: string[]) => {
+		const { dir, start } = world();
+		return jobOn(dir, pull(start, commit(dir, files, 'change')));
+	};
+	const suite = { passed: true, steps: ['./.github/actions/setup', 'node scripts/busy-head-coach.ts', 'pnpm test:unit'] };
+	const nothing = { passed: true, steps: [] };
+
+	it('it runs on a pull request and on nothing else, with the history its range needs, and may not fail quietly (rules out a second suite on every tick, a shallow checkout, or continue-on-error)', () => {
+		expect(holds(job.if, pull('a', 'b'), {})).toBe(true);
+		for (const event of ['push', 'schedule', 'workflow_dispatch']) for (const ref of ['', 'abc']) expect(holds(job.if, { ref: main, event, inputs: { ref } }, {}), event).toBe(false);
+		expect(job.steps!.slice(0, scopeAt).map((s) => [s.uses?.split('@')[0], s.with?.['fetch-depth']])).toEqual([['actions/checkout', 0]]);
+		expect([job, ...job.steps!].filter((s) => s['continue-on-error'])).toEqual([]);
+	});
+
+	it.each([
+		'src/lib/domain/dose.ts',
+		'scripts/locations-pull.spec.ts',
+		'scripts/fixtures/coach-tick/records-2026-12-17.json',
+		'e2e/today.e2e.ts',
+		'lint/rules.spec.ts',
+		'evals/round.json',
+		'plan/week-05.json',
+		'schemas/plan-week.json',
+		'data/normalized/sessions.json',
+		'.github/workflows/ci.yml',
+		'package.json',
+		'pnpm-lock.yaml',
+		'vite.config.ts',
+		'features.yaml'
+	])('%s: it sets up, writes the busy head-coach/, then runs the unit tests (rules out a list that misses code or data, or tests that run on the live calendar)', (file) => {
+		expect(changing(file)).toEqual(suite);
+	});
+
+	it.each([
+		['drizzle/0009_hold_seconds.sql', 'src/lib/server/db/migrate.spec.ts'],
+		['prompts/head-coach.md', 'scripts/head-coach/record.spec.ts'],
+		['static/manifest.webmanifest', 'src/pwa.spec.ts'],
+		['verification/unattended.json', 'scripts/unattended.spec.ts']
+	])('%s, which %s reads, runs the suite too (rules out skipping a file the unit tests read as if it were docs)', (file, reader) => {
+		expect(existsSync(path.join(repo, file))).toBe(true);
+		expect(readFileSync(path.join(repo, reader), 'utf8')).toContain(`${file.split('/')[0]}/`);
+		expect(changing(file)).toEqual(suite);
+	});
+
+	// why: the paths a push to main skips CI for are this repo's own definition of docs
+	const docs = (ci as unknown as { on: { push: { 'paths-ignore': string[] } } }).on.push['paths-ignore'].map((glob) => glob.replace('**', 'notes.md'));
+	it.each([...docs, 'DESIGN.md', 'AGENTS.md'])('a pull request that changes only %s passes without setting up or running the suite (rules out paying for the suite on docs)', (file) => {
+		expect(changing(file)).toEqual(nothing);
+	});
+
+	it('one code file among many docs runs the suite (rules out reading only the first file, or needing every file to be code)', () => {
+		expect(changing(...Array.from({ length: 40 }, (_, i) => `profiles/notes-${i}.md`), 'src/lib/domain/dose.ts', 'team/protocol.md')).toEqual(suite);
+	});
+
+	it('code that landed on main after a docs branch left it does not count (rules out comparing the two tips instead of what the pull request changed)', () => {
+		const { dir, start } = world();
+		const base = commit(dir, ['src/app.ts'], 'main moved');
+		git(dir, 'checkout', '-q', '-b', 'docs', start);
+		expect(jobOn(dir, pull(base, commit(dir, ['team/protocol.md'], 'docs')))).toEqual(nothing);
+	});
+
+	it('when the changed files cannot be listed, the job fails (rules out a git error that reads as "nothing changed" and lets the pull request through)', () => {
+		const { dir, start } = world();
+		expect(jobOn(dir, pull('0'.repeat(40), start))).toEqual({ passed: false, steps: [] });
 	});
 });
 
