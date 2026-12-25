@@ -4,7 +4,7 @@ import path from 'node:path';
 import { addDays, weekdayShort } from '#lib/domain/calendar.ts';
 import { changeId, type DecisionRecord, type WeekChange } from '#lib/domain/coach-updates.ts';
 import { LocationCalendar } from '#lib/domain/locations.ts';
-import { holdProblems, PlanWeek, sessionRpeProblems, type Location } from '#lib/domain/plan.ts';
+import { holdProblems, PlanWeek, sessionRpeProblems, type Location, type PlanSession } from '#lib/domain/plan.ts';
 import { servePlan } from '#lib/domain/serve-plan.ts';
 import { withTimedHolds } from './fixtures/timed-holds.ts';
 import { weekDose } from './head-coach/dose.ts';
@@ -13,6 +13,17 @@ import { formatCalendar } from './locations-pull.ts';
 import { compactJson, weekFileName } from './plan-generate.ts';
 
 const stays: readonly Location[] = ['hotel', 'outdoor', 'globo', 'rec'];
+
+// why: the coach may not cap a time trial, so a test day carries no cap
+const uncapped = (blocks: PlanSession['blocks']): PlanSession['blocks'] =>
+	blocks.map((b) => ({
+		...b,
+		prescriptions: b.prescriptions.map((p) => {
+			if (p.kind !== 'forTime') return p;
+			const { timeCapMinutes: _cap, ...rest } = p;
+			return rest;
+		})
+	}));
 
 export interface BusyHeadCoach {
 	calendar: LocationCalendar;
@@ -27,13 +38,13 @@ export function busyHeadCoach(plan: readonly PlanWeek[], written: PlanWeek): Bus
 	const weeks = plan.map((week) =>
 		week.map((planned) => {
 			const coached = byWeekday.get(weekdayShort(planned.date));
-			// why: the coach must keep a planned test, so a real rewrite leaves those days
-			if (!coached || planned.tests?.length) return planned;
+			if (!coached) throw new Error(`the coach's frozen week has no session for ${planned.date}`);
 			const { tests: _tests, ...rest } = coached;
-			return { ...rest, rpe: coached.rpe ?? 5, id: planned.id, date: planned.date, week: planned.week, signedBy: [] };
+			// why: the coach may rewrite a test day as long as the test's id stays, so those days are rewritten too
+			return { ...rest, ...(planned.tests ? { tests: planned.tests, blocks: uncapped(coached.blocks) } : {}), rpe: coached.rpe ?? 5, id: planned.id, date: planned.date, week: planned.week, signedBy: [] };
 		})
 	);
-	const problems = [...servePlan(plan, weeks).problems, ...weeks.flat().filter((s) => !s.tests?.length).flatMap((s) => [...holdProblems(s), ...sessionRpeProblems(s)])];
+	const problems = [...servePlan(plan, weeks).problems, ...weeks.flat().flatMap((s) => [...holdProblems(s), ...sessionRpeProblems(s)])];
 	if (problems.length > 0) throw new Error(`the coach could not have published these weeks:\n${problems.join('\n')}`);
 	const lastDay = weeks.at(-1)?.at(-1)?.date ?? blockStart;
 	const calendar: LocationCalendar = {};
@@ -51,7 +62,7 @@ export function busyHeadCoach(plan: readonly PlanWeek[], written: PlanWeek): Bus
 
 // why: it replaces head-coach/, so it stops unless git can bring back everything there: git restore head-coach && git clean -fd head-coach
 if (import.meta.main) {
-	if (execFileSync('git', ['status', '--porcelain', '--ignored', '--', 'head-coach'], { encoding: 'utf8' }) !== '') throw new Error('head-coach/ has changes that are not committed; commit or remove them first');
+	if (execFileSync('git', ['status', '--porcelain', '--ignored', '--untracked-files=all', '--', 'head-coach'], { encoding: 'utf8' }) !== '') throw new Error('head-coach/ has changes that are not committed; commit or remove them first');
 	const readWeek = (file: string) => PlanWeek.parse(JSON.parse(readFileSync(file, 'utf8')));
 	const plan = Array.from({ length: 13 }, (_, i) => readWeek(path.join('plan', weekFileName(i + 1))));
 	// why: the coach wrote this week before holds had to be timed, and could not publish it as it stands now

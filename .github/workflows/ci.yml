@@ -93,7 +93,8 @@ jobs:
         name: does this PR change code, tests or their data
         run: |
           changed=$(git diff --name-only "${{ github.event.pull_request.base.sha }}...${{ github.event.pull_request.head.sha }}")
-          if grep -qE '^(\.github|data|e2e|evals|lint|plan|schemas|scripts|src)/|^[^/]+\.(ts|js|json|yaml)$' <<< "$changed"; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "nothing the unit tests read has changed"; fi
+          # why: what counts as docs is listed, not what counts as code, so a new folder is tested until someone says otherwise
+          if grep -qvE '^(\.sprint|team|profiles)/|^data/README\.md$|^[^/]+\.md$|^$' <<< "$changed"; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "only docs changed"; fi
       - if: ${{ steps.scope.outputs.run }}
         uses: ./.github/actions/setup
       - if: ${{ steps.scope.outputs.run }}
