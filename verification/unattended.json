@@ -3,7 +3,7 @@
 		"does": "Once a night a model writes or rewrites the athlete's training week, and the result goes live in the app with nobody reading it first.",
 		"risk": "high",
 		"why": "The athlete trains from whatever it publishes, hours later, so a bad week costs a real session or an injury, and a broken one stops the app building. Until 2026-12-16 a person ran it locally and read the answer; now only checks stand between the model and the athlete.",
-		"reviewed": "2026-12-20",
+		"reviewed": "2026-12-24",
 		"workflow": ".github/workflows/coach-tick.yml",
 		"triggers": [
 			"schedule 17 0-11,22,23 * * *",
@@ -11,7 +11,8 @@
 		],
 		"writes": [
 			"contents",
-			"pull-requests"
+			"pull-requests",
+			"statuses"
 		],
 		"secrets": [
 			"AI_GATEWAY_API_KEY",
