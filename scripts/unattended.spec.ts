@@ -74,8 +74,8 @@ describe('a listed workflow whose reach changed must be judged again', () => {
 		expect(judge({ workflow: text })).toEqual([expect.stringContaining(`coach-tick: ${key} are now`)]);
 	});
 
-	it('its reach is read whole: both triggers, both writes, both secrets (rules out an entry that matches because both sides miss the same thing)', () => {
-		expect(reachOf(real)).toEqual({ triggers: ['schedule 17 0-11,22,23 * * *', 'workflow_dispatch'], writes: ['contents', 'pull-requests'], secrets: ['AI_GATEWAY_API_KEY', 'SYNC_TOKEN'] });
+	it('its reach is read whole: both triggers, all three writes, both secrets (rules out an entry that matches because both sides miss the same thing)', () => {
+		expect(reachOf(real)).toEqual({ triggers: ['schedule 17 0-11,22,23 * * *', 'workflow_dispatch'], writes: ['contents', 'pull-requests', 'statuses'], secrets: ['AI_GATEWAY_API_KEY', 'SYNC_TOKEN'] });
 	});
 });
 

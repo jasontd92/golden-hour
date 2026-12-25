@@ -1,16 +1,16 @@
 name: ci
 
 on:
+  # why: no paths-ignore here; main requires ci-ok, and a pull request that starts no run could never be merged
   pull_request:
-    paths-ignore: &docs-only
+  push:
+    branches: [main]
+    paths-ignore:
       - '.sprint/**'
       - 'team/**'
       - 'profiles/**'
       - 'README.md'
       - 'data/README.md'
-  push:
-    branches: [main]
-    paths-ignore: *docs-only
   # why: the coach tick's own pushes start no workflow, so it calls this one on its commit before that commit can reach main
   workflow_call:
     inputs:
@@ -74,9 +74,21 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
         run: |
           all=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/labels" --jq '.[].name' | grep -qx screenshots && echo --all || true)
+          # why: without it a failed gh call reads as "no files changed", which skips the browser tests and still passes
+          set -o pipefail
           run=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[].filename' | node scripts/e2e-scope.ts $all)
           echo "run=$run" >> "$GITHUB_OUTPUT"
           echo "e2e: ${run:-skipped until merge}"
+
+  sync-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: ./.github/actions/setup
+      - run: node scripts/sync-mutants.ts
 
   bundle-budget:
     runs-on: ubuntu-latest
@@ -214,36 +226,21 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@body.md >/dev/null
           fi
 
-  comment-report:
-    if: github.event_name == 'pull_request'
+  # why: main's ruleset requires this one result; a required job that is skipped or never starts would leave a pull request waiting, or let it through unchecked
+  ci-ok:
+    needs: [checks, sync-proof, bundle-budget, e2e]
+    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    permissions:
-      contents: read
-      pull-requests: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      PR: ${{ github.event.pull_request.number }}
-      BASE: ${{ github.event.pull_request.base.sha }}
-      SHA: ${{ github.event.pull_request.head.sha }}
     steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-      - name: Report new why and developer-directed comments
+      - name: every check passed, or browser tests had nothing to check
+        env:
+          CHECKS: ${{ needs.checks.result }}
+          SYNC_PROOF: ${{ needs.sync-proof.result }}
+          BUDGET: ${{ needs.bundle-budget.result }}
+          E2E: ${{ needs.e2e.result }}
+          E2E_OPTIONAL: ${{ github.event_name == 'pull_request' && needs.checks.outputs.e2e == '' }}
         run: |
-          set +e
-          node scripts/comment-report.ts "$BASE" "$SHA" > body.md
-          found=$?
-          set -e
-          [ "$found" -eq 0 ] || [ "$found" -eq 3 ] || exit "$found"
-          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
-            --jq '[.[] | select(.body | startswith("<!-- comment-report -->"))][0].id // empty')
-          if [ -n "$id" ]; then
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@body.md >/dev/null
-          elif [ "$found" -eq 0 ]; then
-            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@body.md >/dev/null
-          fi
+          echo "checks=$CHECKS sync-proof=$SYNC_PROOF bundle-budget=$BUDGET e2e=$E2E (optional: $E2E_OPTIONAL)"
+          [ "$CHECKS $SYNC_PROOF $BUDGET" = "success success success" ]
+          [ "$E2E" = success ] || [ "$E2E $E2E_OPTIONAL" = "skipped true" ]

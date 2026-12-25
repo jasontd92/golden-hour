@@ -1,5 +1,5 @@
 import { execFile, execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -327,6 +327,7 @@ interface Step {
 	'continue-on-error'?: unknown;
 }
 interface Job {
+	name?: string;
 	needs?: string | string[];
 	if?: string | boolean;
 	uses?: string;
@@ -419,6 +420,49 @@ for (const outcome of decisions) {
 }
 process.exit(decisions.includes('failed') ? 1 : 0);
 `;
+// why: GitHub as it will be: a status needs a token, statuses: write and a commit GitHub already has, and main takes no commit without ci-ok on that exact commit, whoever pushes
+const fakeGh = `
+const fs = require('node:fs');
+const { execFileSync } = require('node:child_process');
+const { GH_TOKEN, CAN_WRITE, CAN_POST, ORIGIN, STATUSES, GITHUB_REPOSITORY } = process.env;
+const fail = (why) => { console.error('gh: ' + why); process.exit(1); };
+const [command, ...rest] = process.argv.slice(2);
+if (command !== 'api') fail('this harness only knows gh api');
+if (!GH_TOKEN) fail('set the GH_TOKEN environment variable');
+let method, target;
+const fields = {};
+while (rest.length > 0) {
+	const arg = rest.shift();
+	if (arg === '-X') method = rest.shift();
+	else if (arg === '-f') {
+		const pair = rest.shift();
+		fields[pair.slice(0, pair.indexOf('='))] = pair.slice(pair.indexOf('=') + 1);
+	} else if (arg.startsWith('-') || target) fail('this harness does not know ' + arg);
+	else target = arg;
+}
+method ??= Object.keys(fields).length > 0 ? 'POST' : 'GET';
+const route = (target ?? '').replace('repos/' + GITHUB_REPOSITORY + '/', '');
+const git = (...args) => execFileSync('git', ['--git-dir', ORIGIN, ...args], { stdio: 'pipe' });
+if (method === 'DELETE' && route.startsWith('git/refs/heads/')) {
+	if (CAN_WRITE !== 'yes') fail('403: needs contents: write');
+	const ref = route.slice('git/'.length);
+	try { git('rev-parse', '--verify', ref); } catch { fail('422: no ' + ref); }
+	git('update-ref', '-d', ref);
+} else if (method === 'POST' && /^statuses\\/[0-9a-f]{40}$/.test(route)) {
+	if (CAN_POST !== 'yes') fail('403: needs statuses: write');
+	const sha = route.slice('statuses/'.length);
+	try { git('cat-file', '-e', sha + '^{commit}'); } catch { fail('422: no commit found for ' + sha); }
+	if (!['success', 'failure', 'error', 'pending'].includes(fields.state) || (fields.description ?? '').length > 140) fail('422: invalid status');
+	fs.appendFileSync(STATUSES, [sha, fields.context ?? 'default', fields.state].join(' ') + '\\n');
+} else fail('this harness does not know ' + method + ' ' + target);
+`;
+const mainRule = (statuses: string) => `#!/bin/sh
+while read -r old new ref; do
+	[ "$ref" = refs/heads/main ] || continue
+	latest=$(grep "^$new ci-ok " "${statuses}" | tail -n 1)
+	[ "$latest" = "$new ci-ok success" ] || { echo "GH013: required status check ci-ok is expected on $new" >&2; exit 1; }
+done
+`;
 const coachWeek4 = JSON.stringify(JSON.parse(readFileSync(fixtureFile('coach-week-04-eval-output.json'), 'utf8')));
 
 interface World {
@@ -429,6 +473,8 @@ interface World {
 	log: () => DecisionRecord[];
 	tip: (name: string) => string;
 	branches: () => string[];
+	statuses: string;
+	posted: () => string[];
 }
 
 const worlds: string[] = [];
@@ -445,6 +491,12 @@ function world(escapes: Record<string, object> = {}): World {
 	const at = (cwd: string, ...args: string[]) => execFileSync('git', args, { cwd, encoding: 'utf8', env: { ...process.env, ...quietGit }, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 	execFileSync('git', ['init', '-q', '--bare', '-b', 'main', origin]);
 	execFileSync('git', ['init', '-q', '-b', 'main', seed]);
+	const statuses = path.join(dir, 'statuses');
+	writeFileSync(statuses, '');
+	mkdirSync(path.join(origin, 'hooks'), { recursive: true });
+	writeFileSync(path.join(origin, 'hooks/pre-receive'), mainRule(statuses));
+	chmodSync(path.join(origin, 'hooks/pre-receive'), 0o755);
+	const others = new Set<string>();
 	at(seed, 'remote', 'add', 'origin', origin);
 	const commitTo = (ref: string, files: Record<string, string>) => {
 		for (const [file, text] of Object.entries(files)) {
@@ -453,8 +505,12 @@ function world(escapes: Record<string, object> = {}): World {
 		}
 		at(seed, 'add', '-A');
 		at(seed, 'commit', '-q', '-m', 'someone else');
+		const sha = at(seed, 'rev-parse', 'HEAD');
+		// why: someone else's commit passed its own pull request
+		appendFileSync(statuses, `${sha} ci-ok success\n`);
+		others.add(sha);
 		at(seed, 'push', '-q', 'origin', `HEAD:refs/heads/${ref}`);
-		return at(seed, 'rev-parse', 'HEAD');
+		return sha;
 	};
 	commitTo('main', {
 		'head-coach/decisions.jsonl': seededLog,
@@ -466,7 +522,8 @@ function world(escapes: Record<string, object> = {}): World {
 	writeFileSync(path.join(dir, 'tick.cjs'), fakeTick);
 	// why: the repo's own scripts run for real from this checkout, on the sandbox's files; only the tick, which would call a model, is a stand-in
 	writeFileSync(path.join(dir, 'bin/node'), `#!/bin/sh\ncase "$1" in\n\tscripts/coach-tick.ts) shift; exec "${process.execPath}" "${dir}/tick.cjs" "$@";;\n\tscripts/*) script="$1"; shift; exec "${process.execPath}" "${repo}/$script" "$@";;\n\t*) exec "${process.execPath}" "$@";;\nesac\n`);
-	writeFileSync(path.join(dir, 'bin/gh'), `#!/bin/sh\n[ "$CAN_WRITE" = yes ] || exit 1\n[ "$1 $2 $3" = "api -X DELETE" ] || exit 1\nexec git --git-dir "${origin}" update-ref -d "\${4#*/git/}"\n`);
+	writeFileSync(path.join(dir, 'gh.cjs'), fakeGh);
+	writeFileSync(path.join(dir, 'bin/gh'), `#!/bin/sh\nexec "${process.execPath}" "${dir}/gh.cjs" "$@"\n`);
 	for (const name of ['node', 'gh']) chmodSync(path.join(dir, 'bin', name), 0o755);
 	const git = (...args: string[]) => at(origin, ...args);
 	return {
@@ -476,7 +533,9 @@ function world(escapes: Record<string, object> = {}): World {
 		commitTo,
 		log: () => git('show', 'main:head-coach/decisions.jsonl').split('\n').filter(Boolean).map((line) => JSON.parse(line) as DecisionRecord),
 		tip: (name) => git('rev-parse', `refs/heads/${name}`),
-		branches: () => git('for-each-ref', '--format=%(refname:short)', 'refs/heads').split('\n').filter((name) => name !== 'main' && name !== 'feat/coach-batch')
+		branches: () => git('for-each-ref', '--format=%(refname:short)', 'refs/heads').split('\n').filter((name) => name !== 'main' && name !== 'feat/coach-batch'),
+		statuses,
+		posted: () => readFileSync(statuses, 'utf8').split('\n').filter((line) => line && !others.has(line.split(' ')[0]!))
 	};
 }
 
@@ -487,6 +546,7 @@ interface Scenario {
 	// why: a person cancels the whole run while CI is going
 	cancelRun?: boolean;
 	duringCi?: () => void;
+	graph?: Workflow;
 }
 interface Outcome {
 	conclusion: 'success' | 'failure' | 'cancelled';
@@ -497,7 +557,7 @@ interface Outcome {
 }
 
 let runId = 100;
-function runWorkflow(w: World, run: Run, { decisions = ['applied'], crash = false, ci: verdict = 'success', cancelRun = false, duringCi }: Scenario = {}): Outcome {
+function runWorkflow(w: World, run: Run, { decisions = ['applied'], crash = false, ci: verdict = 'success', cancelRun = false, duringCi, graph = workflow }: Scenario = {}): Outcome {
 	const id = String(runId++);
 	const calls = path.join(w.dir, `tick-calls-${id}`);
 	writeFileSync(calls, '');
@@ -505,13 +565,14 @@ function runWorkflow(w: World, run: Run, { decisions = ['applied'], crash = fals
 	const checked: string[] = [];
 	let cancelled = false;
 	let output = '';
-	const needsOf = (name: string): string[] => [workflow.jobs[name]?.needs ?? []].flat();
+	const needsOf = (name: string): string[] => [graph.jobs[name]?.needs ?? []].flat();
 	const ancestors = (name: string): string[] => needsOf(name).flatMap((need) => [need, ...ancestors(need)]);
 
 	const runJob = (name: string, job: Job, scope: Scope): { result: Result; outputs: Record<string, string> } => {
 		const cwd = path.join(w.dir, `${id}-${name}`);
 		mkdirSync(cwd);
-		const canWrite = (job.permissions ?? workflow.permissions)?.contents === 'write';
+		const permissions = job.permissions ?? graph.permissions;
+		const canWrite = permissions?.contents === 'write';
 		const git = (...args: string[]) => execFileSync('git', args, { cwd, env: { ...process.env, ...quietGit }, stdio: ['ignore', 'pipe', 'pipe'] });
 		const steps: NonNullable<Scope['steps']> = {};
 		let ok = true;
@@ -548,6 +609,9 @@ function runWorkflow(w: World, run: Run, { decisions = ['applied'], crash = fals
 							GITHUB_SERVER_URL: 'https://github.com',
 							GITHUB_REPOSITORY: 'jasontd92/golden-hour',
 							CAN_WRITE: canWrite ? 'yes' : 'no',
+							CAN_POST: permissions?.statuses === 'write' ? 'yes' : 'no',
+							ORIGIN: w.origin,
+							STATUSES: w.statuses,
 							FAKE_TICK: JSON.stringify({ calls, decisions, crash, week: coachWeek4 }),
 							...fillAll(job.env, run, here),
 							...fillAll(step.env, run, here)
@@ -564,10 +628,10 @@ function runWorkflow(w: World, run: Run, { decisions = ['applied'], crash = fals
 		return { result: ok ? 'success' : 'failure', outputs: fillAll(job.outputs, run, { ...scope, steps }) };
 	};
 
-	const waiting = Object.keys(workflow.jobs);
+	const waiting = Object.keys(graph.jobs);
 	while (waiting.length > 0) {
 		const name = waiting.splice(waiting.findIndex((job) => needsOf(job).every((need) => need in done)), 1)[0]!;
-		const job = workflow.jobs[name]!;
+		const job = graph.jobs[name]!;
 		const scope: Scope = { needs: Object.fromEntries(needsOf(name).map((need) => [need, done[need]!])), ok: ancestors(name).every((need) => done[need]!.result === 'success'), cancelled };
 		if (!holds(job.if, run, scope)) done[name] = { result: 'skipped', outputs: {} };
 		else if (job.uses === './.github/workflows/ci.yml') {
@@ -611,6 +675,7 @@ describe('claim W1: nothing the model wrote reaches main except the exact commit
 				expect(w.git('rev-parse', 'main^')).toBe(before);
 				expect(changedOnMain(w, before)).toEqual(['head-coach/changes/2026-12-18-w04-week.json', 'head-coach/decisions.jsonl', 'head-coach/weeks/week-04.json']);
 			} else expect(w.tip('main')).toBe(before);
+			expect(w.posted(), 'ci-ok only on the commit CI passed, and only from main').toEqual(publishes(name) ? [`${out.checked[0]} ci-ok success`] : []);
 			expect(w.branches(), 'a candidate that passed is tidied away').toEqual([]);
 		}, 60_000);
 	}
@@ -626,7 +691,9 @@ describe('claim W1: nothing the model wrote reaches main except the exact commit
 		expect(added).toEqual([expect.objectContaining({ fingerprint: 'fp-rewrite-week', outcome: 'failed', costUsd: 0.09, attempts: 2, error: expect.stringMatching(/CI.*\/jasontd92\/golden-hour\/actions\/runs\/\d+/) })]);
 		expect(added[0]).not.toHaveProperty('change');
 		expect(added[0]).not.toHaveProperty('dose');
-		expect(w.branches(), 'the refused candidate is kept to reproduce from').toHaveLength(1);
+		expect(w.posted(), 'ci-ok on the log commit alone, never on the refused candidate').toEqual([`${w.tip('main')} ci-ok success`]);
+		expect(w.tip('main')).not.toBe(out.checked[0]);
+		expect(w.branches().map(w.tip), 'the refused candidate is kept to reproduce from, and the branch that carried the log commit is gone').toEqual(out.checked);
 	}, 60_000);
 
 	it('CI refusing the same decision twice: the Coach screen says it will try tomorrow, then that it stopped, and the tick counts it handled only after the second (rules out a refusal that leaves no failure, so the same answer is paid for every day)', () => {
@@ -651,6 +718,7 @@ describe('claim W1: nothing the model wrote reaches main except the exact commit
 		const before = w.tip('main');
 		const out = runWorkflow(w, run, scenario);
 		expect(w.tip('main'), out.output).toBe(before);
+		expect(w.posted()).toEqual([]);
 		expect(out.conclusion).toBe(scenario.crash || scenario.ci === 'failure' ? 'failure' : scenario.cancelRun ? 'cancelled' : 'success');
 	}, 60_000);
 
@@ -676,6 +744,45 @@ describe('claim W1: nothing the model wrote reaches main except the exact commit
 		runWorkflow(w, scheduled, { decisions: ['applied', 'failed'], ci: 'failure' });
 		expect(changedOnMain(w, before)).toEqual(['head-coach/decisions.jsonl']);
 		expect(w.log().slice(1)).toEqual([expect.objectContaining({ outcome: 'failed', error: expect.stringContaining('CI refused') }), expect.objectContaining({ outcome: 'failed', error: 'the tick own error' })]);
+	}, 60_000);
+});
+
+describe('claim W5: the tick publishes under main\'s rule, not around it', () => {
+	const changed = (change: (jobs: Record<string, Job>) => void) => {
+		const graph = structuredClone(workflow);
+		change(graph.jobs);
+		return graph;
+	};
+	const rewrite = (job: Job, from: RegExp, to: string) => {
+		const step = job.steps?.find((s) => s.run && from.test(s.run));
+		if (!step) throw new Error(`the text to break is gone: ${from}`);
+		step.run = step.run!.replace(from, () => to);
+	};
+
+	it.each<[string, (job: Job) => void]>([
+		['posts no ci-ok', (job) => rewrite(job, /^gh api .*statuses.*$/m, 'true')],
+		['may not write statuses', (job) => { delete job.permissions!.statuses; }],
+		['has no token for gh', (job) => { delete job.env!.GH_TOKEN; }],
+		['posts it under another name', (job) => rewrite(job, /context=ci-ok/, 'context=ci')],
+		['posts it as a failure', (job) => rewrite(job, /state=success/, 'state=failure')],
+		['posts it on the commit before', (job) => rewrite(job, /statuses\/(\$CANDIDATE|\$\(git rev-parse HEAD\))/, 'statuses/$(git rev-parse HEAD^)')]
+	])('a job that %s moves main neither for a green week nor for a refusal, and the run is red (rules out a fake origin that lets anything through, so the claims above would prove nothing)', (_, breakIt) => {
+		for (const [name, verdict] of [['publish', 'success'], ['refuse', 'failure']] as const) {
+			const w = world();
+			const before = w.tip('main');
+			const out = runWorkflow(w, scheduled, { ci: verdict, graph: changed((jobs) => breakIt(jobs[name]!)) });
+			expect(out.results[name], out.output).toBe('failure');
+			expect(out.conclusion).toBe('failure');
+			expect(w.tip('main')).toBe(before);
+		}
+	}, 60_000);
+
+	it('ci-ok for a refusal whose commit is not on GitHub yet is refused, and main does not move (rules out a rehearsal that forgives the wrong order)', () => {
+		const w = world();
+		const before = w.tip('main');
+		const out = runWorkflow(w, scheduled, { ci: 'failure', graph: changed((jobs) => rewrite(jobs.refuse!, /^git push origin "HEAD:.*$/m, 'true')) });
+		expect(out.output).toContain('422: no commit found');
+		expect(w.tip('main')).toBe(before);
 	}, 60_000);
 });
 
@@ -709,16 +816,18 @@ describe('claim W4: the CI the coach\'s commit passes is the CI a merge to main 
 	// why: a called workflow keeps its caller's event, so nothing in ci.yml may depend on being a push
 	it.each(['schedule', 'workflow_dispatch'])('called from a %s run, it runs every job and command a push to main runs, browser tests included (rules out a job skipped because the event is not a push, which counts as a pass)', (event) => {
 		expect(commands(ran({ ref: main, event, inputs: { ref: sha } }))).toEqual(merged);
-		expect(Object.keys(merged).sort()).toEqual(['bundle-budget', 'checks', 'e2e']);
+		expect(Object.keys(merged).sort()).toEqual(['bundle-budget', 'checks', 'ci-ok', 'e2e', 'sync-proof']);
 		expect(merged.checks).toEqual(expect.arrayContaining(['pnpm typecheck', 'pnpm lint', 'pnpm policy', 'pnpm test:unit']));
 		expect(merged['bundle-budget']).toEqual(expect.arrayContaining(['pnpm build', 'node scripts/budgets.ts']));
 		expect(merged.e2e).toContain('pnpm test:e2e');
+		expect(merged['sync-proof']).toContain('node scripts/sync-mutants.ts');
 	});
 
 	it('each of those jobs checks out the commit it was given, and no job or step may fail quietly (rules out testing main instead of the candidate, or continue-on-error)', () => {
 		const run: Run = { ref: main, event: 'schedule', inputs: { ref: sha } };
 		for (const [name, steps] of Object.entries(ran(run))) {
-			expect(steps.filter((s) => s.uses?.startsWith('actions/checkout@')).map((s) => fill(s.with?.ref, run)), name).toEqual([sha]);
+			// why: ci-ok reads only the other jobs' results
+			expect(steps.filter((s) => s.uses?.startsWith('actions/checkout@')).map((s) => fill(s.with?.ref, run)), name).toEqual(name === 'ci-ok' ? [] : [sha]);
 			expect([ci.jobs[name]!, ...steps].filter((s) => s['continue-on-error']), name).toEqual([]);
 		}
 	});
@@ -738,6 +847,95 @@ describe('claim W4: the CI the coach\'s commit passes is the CI a merge to main 
 		const rank = (level: string | undefined) => ['read', 'write'].indexOf(level ?? '');
 		const asked = Object.values(ci.jobs).flatMap((job) => Object.entries(job.permissions ?? ci.permissions ?? {}));
 		expect(asked.filter(([scope, level]) => rank(granted[scope]) < rank(level))).toEqual([]);
+	});
+});
+
+describe('claim W6: ci-ok reports on every run, and passes only when every job that judges the commit passed', () => {
+	const ciOk = ci.jobs['ci-ok']!;
+	// why: evidence only posts screenshots; any other job added to ci.yml counts as judging until it is named here
+	const judging = Object.keys(ci.jobs).filter((name) => name !== 'ci-ok' && name !== 'evidence');
+	const pr: Run = { ref: 'refs/pull/1/merge', event: 'pull_request', inputs: {} };
+	const contexts: [string, Run, string][] = [
+		['a pull request that changes nothing rendered', pr, ''],
+		['a pull request that changes what is rendered', pr, 'run'],
+		['a push to main', { ref: main, event: 'push', inputs: {} }, ''],
+		['the scheduled coach tick', { ref: main, event: 'schedule', inputs: { ref: 'abc' } }, ''],
+		['a dispatched coach tick', { ref: main, event: 'workflow_dispatch', inputs: { ref: 'abc' } }, '']
+	];
+	const every = (names: string[]) =>
+		names.reduce<Record<string, Result>[]>((all, name) => all.flatMap((some) => (['success', 'failure', 'cancelled', 'skipped'] as const).map((result) => ({ ...some, [name]: result }))), [{}]);
+	const ran = new Map<string, boolean>();
+	const passes = (run: Run, results: Record<string, Result>, rendered: string) => {
+		const scope: Scope = {
+			needs: Object.fromEntries([ciOk.needs ?? []].flat().map((name) => [name, { result: results[name]!, outputs: { e2e: name === 'checks' ? rendered : '' } }]))
+		};
+		return ciOk.steps!.every((step) => {
+			if (!step.run) throw new Error(`this harness does not know ${step.uses}`);
+			if (!holds(step.if, run, scope)) return true;
+			const script = fill(step.run, run, scope);
+			const env = { ...fillAll(ciOk.env, run, scope), ...fillAll(step.env, run, scope) };
+			const key = JSON.stringify([script, env]);
+			if (!ran.has(key)) ran.set(key, spawnSync('bash', ['-e', '-c', script], { env: { PATH: process.env.PATH, ...env } }).status === 0);
+			return ran.get(key)!;
+		});
+	};
+
+	it('its check is named ci-ok, it starts even when a job failed or the run was cancelled, and it cannot fail quietly (rules out a required check that never reports, or a red one shown green)', () => {
+		expect(ciOk.name ?? 'ci-ok').toBe('ci-ok');
+		for (const cancelled of [false, true]) expect(holds(ciOk.if, pr, { ok: false, cancelled })).toBe(true);
+		expect([ciOk, ...ciOk.steps!].filter((s) => s['continue-on-error'])).toEqual([]);
+	});
+
+	it('it waits for every job that judges the commit (rules out a job added later that main never requires)', () => {
+		expect([ciOk.needs].flat().sort()).toEqual([...judging].sort());
+	});
+
+	it.each(contexts)('%s: over every combination of results, it passes only when all passed, except that browser tests may be skipped on a pull request that changes nothing rendered (rules out reading only "failure", counting a skipped or cancelled job as a pass, or excusing the skip on main, in the tick or where something rendered changed)', (_, run, rendered) => {
+		const wrong = every(judging).filter((results) => {
+			const others = judging.every((name) => name === 'e2e' || results[name] === 'success');
+			const excused = run === pr && rendered === '' && results.e2e === 'skipped';
+			return passes(run, results, rendered) !== (others && (results.e2e === 'success' || excused));
+		});
+		expect(wrong).toEqual([]);
+	}, 60_000);
+
+	const scopeStep = (gh: string) => {
+		const dir = mkdtempSync(path.join(tmpdir(), 'e2e-scope-'));
+		worlds.push(dir);
+		const step: Step & { shell?: string } = ci.jobs.checks!.steps!.find((s) => s.id === 'e2e-scope')!;
+		writeFileSync(path.join(dir, 'gh'), `#!/bin/sh\n${gh}\n`);
+		chmodSync(path.join(dir, 'gh'), 0o755);
+		const output = path.join(dir, 'out');
+		writeFileSync(output, '');
+		// why: GitHub runs a step that names no shell with bash -e and no pipefail
+		const { status } = spawnSync('bash', [...(step.shell === 'bash' ? ['-eo', 'pipefail'] : ['-e']), '-c', step.run!], {
+			env: { PATH: `${dir}:${process.env.PATH}`, PR: '1', GH_TOKEN: 'fixture', GITHUB_REPOSITORY: 'jasontd92/golden-hour', GITHUB_OUTPUT: output }
+		});
+		return { status, output: readFileSync(output, 'utf8') };
+	};
+	const changing = (file: string) => scopeStep(`case "$2" in */files) echo ${file};; esac`);
+
+	it('the checks job says "run" for a file that is rendered and nothing for a docs file (rules out an excuse that never applies, or always does)', () => {
+		expect(changing('src/routes/+page.svelte')).toEqual({ status: 0, output: 'run=run\n' });
+		expect(changing('team/protocol.md')).toEqual({ status: 0, output: 'run=\n' });
+	});
+
+	// why: on an HTTP error gh prints the error's body to stdout, where the file names go, and exits 1; a later page can fail after earlier ones were printed
+	it.each([
+		['refuses the request', `echo '{"message":"Server Error","status":"502"}'; exit 1`],
+		['fails after a first page of docs files', 'echo team/protocol.md; exit 1']
+	])('when the listing of the pull request\'s files %s, the checks job fails and gives no answer (rules out an API error that reads as "nothing rendered changed", skips the browser tests and still passes ci-ok)', (_, answer) => {
+		const { status, output } = scopeStep(`case "$2" in */files) ${answer};; esac`);
+		expect(status).not.toBe(0);
+		expect(output).toBe('');
+	});
+
+	// why: gh is still writing when grep has its match and leaves, so gh dies of a closed pipe
+	it.each([
+		['screenshots', 'run=run\n'],
+		['no-screenshots', 'run=\n']
+	])('a docs-only pull request labelled %s, with more labels after it, gives %j (rules out pipefail set before the label lookup, where grep leaving early loses --all, or a label matched by part of its name)', (label, output) => {
+		expect(scopeStep(`case "$2" in */labels) echo ${label}; sleep 0.3; echo ceo-review; echo ci;; */files) echo team/protocol.md;; esac`)).toEqual({ status: 0, output });
 	});
 });
 
