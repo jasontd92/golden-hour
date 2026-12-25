@@ -34,7 +34,7 @@
 
 	type Primary = { label: string; href: string } | { label: string; timeOff: TimeOffRecord };
 
-	// why: one primary per screen (DESIGN.md §4 Day): Start, Continue, Review, Log it or I’m back; Start and today’s Continue only where the screen offers the session flow
+	// why: one primary per screen (DESIGN.md §4 Day): Start, Continue, Review, Log it or I’m back; `start` is for today, or the next session on Today, never another day ahead
 	const primary = $derived.by((): Primary | undefined => {
 		if (day.kind === 'off') return day.timeOff.to === undefined && date <= today ? { label: 'I’m back', timeOff: day.timeOff } : undefined;
 		if (!session) return undefined;

@@ -44,7 +44,7 @@
 	<Plan picked={found.split('~')[0]} plan={data.plan} today={clock.today} stateOf={(date, session) => loggedSessions.state(date, session, clock.today)} whereOf={(date, session) => loggedSessions.where(date, session)}>
 		{#snippet session(session, dayLabel)}
 			<SessionView {session} {dayLabel} state={loggedSessions.state(session.date, session, clock.today)} nested log={loggedSessions.on(session.date)} last={loggedSessions.lastScores(session, data.lastScores)} today={clock.today} markDone={(i) => dayRecords.markDone(session, i)} undoMark={(ids) => dayRecords.unmark(ids)}>
-				{#snippet under()}<DayActions date={session.date} {session} today={clock.today} />{/snippet}
+				{#snippet under()}<DayActions date={session.date} {session} today={clock.today} start={data.startEnabled && session.date === clock.today} />{/snippet}
 			</SessionView>
 		{/snippet}
 		{#snippet actions(date, session)}
