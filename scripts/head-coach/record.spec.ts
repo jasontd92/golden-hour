@@ -5,6 +5,7 @@ import { AnyRecord } from '#lib/domain/log.ts';
 import { PlanWeek } from '#lib/domain/plan.ts';
 import { planSessions } from '#lib/domain/schedule.ts';
 import { formatScore } from '#lib/domain/score.ts';
+import { withTimedHolds } from '../fixtures/timed-holds.ts';
 import { readDocs, weekDays } from '../head-coach.ts';
 import { buildMessage, weekMonday, type CoachRequest } from './context.ts';
 import { athleteRecord, quoteAthleteText, recordLine, recordSection, recordWindow, type RecordDay } from './record.ts';
@@ -209,6 +210,20 @@ describe('claim R4: every kind of logging reaches the record', () => {
 			expect((day?.blocks ?? []).filter((b) => b.loggedSets.length === 0), date).toEqual([]);
 		}
 		expect(dayOf(days, '2026-12-24')?.notes).toContain('fever');
+	});
+});
+
+describe('claim R6: the coach reads how long a hold was held', () => {
+	const timedWeek = withTimedHolds(week('coach-week-02.json'));
+	const at = timedWeek.find((s) => s.date === '2026-12-10')!.blocks.findIndex((b) => b.name === 'L-sit');
+	const held = (setIndex: number, over: object) => set('2026-12-10', at, setIndex, { movement: 'l_sit', reps: 1, load: undefined, ...over });
+	const days = athleteRecord({ plan: planSessions([timedWeek]), records: [held(0, { seconds: 17 }), held(1, {})], today: '2026-12-12', from: '2026-12-07', to: '2026-12-13' });
+
+	it('the L-sit block plans 4 sets and shows 17 s on the timed hold; one logged before holds were timed has no seconds (rules out the coach reading only "1 rep", or a made-up time)', () => {
+		const block = dayOf(days, '2026-12-10')?.blocks?.find((b) => b.block === 'L-sit');
+		expect(block?.plannedSets).toBe(4);
+		expect(block?.loggedSets).toEqual([{ movement: 'l_sit', reps: 1, seconds: 17 }, { movement: 'l_sit', reps: 1 }]);
+		expect(recordSection(days)).toContain('"seconds":17');
 	});
 });
 

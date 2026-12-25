@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { PlanWeek, restProblems, sessionRpeProblems, type PlanSession } from '#lib/domain/plan.ts';
+import { holdProblems, PlanWeek, restProblems, sessionRpeProblems, type PlanSession } from '#lib/domain/plan.ts';
 import { mergeRevision, readCalendar, validationProblems, weekDays } from './head-coach.ts';
 
 const readWeek = (file: string) => PlanWeek.parse(JSON.parse(readFileSync(file, 'utf8')));
@@ -47,12 +47,15 @@ describe('validationProblems on the frozen first travel week and calendar', () =
 
 	// why: re-prescribed for the typed-rest change: v1 predates the rest fields, so its only problems are now rest problems
 	// why: re-prescribed again for session phases: v1 also predates the rpe field, so each of its sessions adds one rpe problem after the rest problems
-	it('the v1 head-coach week 2 passes loads, calendar and equipment against the v1 calendar; its only problems are its rest problems and one missing rpe per session (rules out the script rejecting its own output, or validation leaving rest or rpe out so the model never retries)', () => {
+	// why: re-prescribed again for timed holds: v1 writes its Dec 8 plank as "3 x 1, 60 s hold", so it adds one hold problem
+	it('the v1 head-coach week 2 passes loads, calendar and equipment against the v1 calendar; its only problems are its rest problems, its plank written as reps and one missing rpe per session (rules out the script rejecting its own output, or validation leaving rest, holds or rpe out so the model never retries)', () => {
 		const rest = coach2.flatMap(restProblems);
 		const rpe = coach2.flatMap(sessionRpeProblems);
 		expect(rest.length).toBeGreaterThan(0);
 		expect(rpe).toHaveLength(coach2.length);
-		expect(validationProblems(coach2, calendar)).toEqual([...rest, ...rpe]);
+		const holds = coach2.flatMap(holdProblems);
+		expect(holds).toEqual([expect.stringContaining('2026-12-08 Trunk')]);
+		expect(validationProblems(coach2, calendar).toSorted()).toEqual([...rest, ...holds, ...rpe].toSorted());
 	});
 
 	it('the committee week 2 (all at home; the v1 calendar has Dec 7-10 globo or outdoor) fails on the calendar (rules out validation that skips the calendar)', () => {

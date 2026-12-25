@@ -9,7 +9,7 @@ export function remainingSets(session: PlanSession, blockIndex: number, records:
 	const steps = logSteps(session);
 	const logged = loggedAt(steps, records.filter((r) => r.sessionDate === session.date));
 	return steps.flatMap((step, i) =>
-		step.blockIndex !== blockIndex || logged[i] || step.enterLoad || step.reps === undefined
+		step.blockIndex !== blockIndex || logged[i] || step.enterLoad || (step.reps === undefined && !step.hold)
 			? []
 			: [
 					{
@@ -19,7 +19,8 @@ export function remainingSets(session: PlanSession, blockIndex: number, records:
 						prescriptionIndex: step.prescriptionIndex,
 						setIndex: step.setIndex,
 						movement: step.movement,
-						reps: step.reps,
+						reps: step.reps ?? 1,
+						...(step.hold ? { seconds: step.hold.seconds } : {}),
 						...(step.load === undefined ? {} : { load: step.load })
 					}
 				]
