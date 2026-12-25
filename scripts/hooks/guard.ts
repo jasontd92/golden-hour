@@ -269,11 +269,13 @@ function check(source: string, shell: Shell): Verdict {
 	// why: a cd holds for the rest of its own shell and the subshells in it, never for the shell around it
 	const places = new Map<string, Word>([['', literalWord(shell.cwd)]]);
 	const place = (scope: string): Word => places.get(scope) ?? place(scope.slice(0, scope.lastIndexOf('/')));
+	let exported = false;
 	for (const [at, command] of commands.entries()) {
 		const cwd = place(command.scope);
+		exported ||= /^(export|declare|typeset)$/.test(program(command)) && command.words.some(({ value }) => /^GIT_(DIR|WORK_TREE)=/.test(value));
 		const inside = (relocated: boolean, dir?: Word): string => {
 			const parts = dir ? (path.isAbsolute(dir.value) ? [dir] : [cwd, dir]) : [cwd];
-			if (relocated || parts.some(({ literal }) => !literal)) throw new Error('its directory is only known when it runs; cd to the directory by name first');
+			if (relocated || exported || parts.some(({ literal }) => !literal)) throw new Error('its directory is only known when it runs; cd to the directory by name first');
 			return path.resolve(...parts.map(({ value }) => value));
 		};
 		if (/^(cd|pushd|popd)$/.test(program(command))) {
