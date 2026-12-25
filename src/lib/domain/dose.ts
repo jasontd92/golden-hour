@@ -60,7 +60,7 @@ export function weekDose(sessions: PlanSession[]): WeekDose {
 		),
 		mainLiftSets: percentSets.length,
 		prSets: percentSets.filter((s) => s.amrap).length,
-		otherStrengthSets: prescriptions.reduce((t, p) => t + (p.kind === 'fixedSets' ? p.sets : 0), 0),
+		otherStrengthSets: prescriptions.reduce((t, p) => t + (p.kind === 'fixedSets' || p.kind === 'holdSets' ? p.sets : 0), 0),
 		hedges: sessions.flatMap(texts).reduce((t, text) => t + hedgeCount(text), 0)
 	};
 }
@@ -70,6 +70,7 @@ const movementsOf = (p: Prescription): MovementId[] => {
 		case 'percentSets':
 			return [p.lift];
 		case 'fixedSets':
+		case 'holdSets':
 		case 'maxReps':
 		case 'steady':
 			return [p.movement];
@@ -100,7 +101,7 @@ export function implausibleLoads(sessions: PlanSession[]): string[] {
 	return sessions.flatMap((s) =>
 		s.blocks.flatMap((b) =>
 			b.prescriptions.flatMap((p) => {
-				const loads = p.kind === 'fixedSets' ? [p.load] : 'movements' in p ? p.movements.map((m) => m.load) : [];
+				const loads = p.kind === 'fixedSets' || p.kind === 'holdSets' ? [p.load] : 'movements' in p ? p.movements.map((m) => m.load) : [];
 				return loads
 					.filter((load): load is number => load !== undefined && load < smallestLoadLb)
 					.map((load) => `${s.date} ${b.name}: load ${load} lb is below the smallest plate; omit load for bodyweight work.`);

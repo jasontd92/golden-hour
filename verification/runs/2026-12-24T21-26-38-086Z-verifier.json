@@ -1,0 +1,9 @@
+{
+	"at": "2026-12-24T21:26:38.086Z",
+	"by": "verifier",
+	"result": "pass",
+	"caught": 4,
+	"tokens": 208165,
+	"minutes": 7.4,
+	"detail": "Timed holds: a late Stop tap hit Next and skipped the rest; no way to time again after Undo; Finish dropped a running hold; holdProblems missed and over-refused cases"
+}

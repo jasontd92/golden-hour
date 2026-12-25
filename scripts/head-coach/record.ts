@@ -9,6 +9,7 @@ import { activitiesOn, dayState, type TimeOffReason } from '#lib/domain/time-off
 export interface RecordSet {
 	movement: string;
 	reps: number;
+	seconds?: number;
 	load?: number;
 	rpe?: number;
 }
@@ -61,6 +62,7 @@ const setsPlanned = (p: Prescription | undefined): number | undefined => {
 		case 'percentSets':
 			return p.sets.length;
 		case 'fixedSets':
+		case 'holdSets':
 			return p.sets;
 		case 'maxReps':
 			return 1;
@@ -93,7 +95,7 @@ function blocksOf(plan: PlanSession | undefined, sets: readonly LogRecord[], ses
 			const entry: RecordBlock = {
 				block: block?.name ?? `block ${i + 1}`,
 				...(planned?.length ? { plannedSets: planned.reduce((a, b) => a + b, 0) } : {}),
-				loggedSets: logged.map((s) => ({ movement: s.movement, reps: s.reps, ...(s.load !== undefined ? { load: s.load } : {}), ...(s.rpe !== undefined ? { rpe: s.rpe } : {}) })),
+				loggedSets: logged.map((s) => ({ movement: s.movement, reps: s.reps, ...(s.seconds !== undefined ? { seconds: s.seconds } : {}), ...(s.load !== undefined ? { load: s.load } : {}), ...(s.rpe !== undefined ? { rpe: s.rpe } : {}) })),
 				...(score ? { score: `${formatScore(score.value, score.type)} (${score.type})` } : {}),
 				...(rounds ? { roundTimes: rounds.seconds.map(clock) } : {}),
 				...(stations ? { stationRepsTotal: stations.reps.flat().reduce<number>((sum, r) => sum + (r ?? 0), 0) } : {})

@@ -10,6 +10,7 @@ export const logEntries = sqliteTable('log_entries', {
 	movement: text('movement').notNull(),
 	load: real('load'),
 	reps: integer('reps').notNull(),
+	seconds: integer('seconds'),
 	rpe: real('rpe'),
 	note: text('note'),
 	loggedAt: text('logged_at').notNull(),

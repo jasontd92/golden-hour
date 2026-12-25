@@ -46,6 +46,9 @@ export type MovementWork = z.infer<typeof MovementWork>;
 
 const movements = z.array(MovementWork).min(1);
 
+export const maxHoldSeconds = 3600;
+const holdSeconds = positiveInt.max(maxHoldSeconds);
+
 const rateEffort = z
 	.literal(true)
 	.optional()
@@ -80,6 +83,21 @@ export const Prescription = z.discriminatedUnion('kind', [
 			rateEffort
 		})
 		.refine((p) => p.repsTo === undefined || p.repsTo > p.reps, { message: 'repsTo is above reps' }),
+	z
+		.strictObject({
+			kind: z.literal('holdSets'),
+			movement: MovementId,
+			name: z.string().min(1).max(40).optional(),
+			sets: positiveInt,
+			seconds: holdSeconds.describe('Seconds to hold each set; the low end when secondsTo is given.'),
+			secondsTo: holdSeconds.optional().describe('The high end of a range (15-20 s). Leave out for a single target.'),
+			load: loadLb.optional(),
+			caption: z.string().min(1).max(40).optional().describe('How the hold is set up (dip bars). Never its time.'),
+			restSeconds: setRest.optional(),
+			rateEffort
+		})
+		.refine((p) => p.secondsTo === undefined || p.secondsTo > p.seconds, { message: 'secondsTo is above seconds' })
+		.describe('Sets of a position held for time (L-sit, plank). The app times each hold and logs its seconds; never write a hold as reps.'),
 	z.strictObject({ kind: z.literal('maxReps'), movement: MovementId, rateEffort }),
 	z.strictObject({ kind: z.literal('amrap'), minutes: positiveInt, movements }),
 	z.strictObject({
@@ -189,10 +207,12 @@ export const freeTextInWorkBlocks = (sessions: PlanSession[]): FreeTextUse[] =>
 			)
 	);
 
-const loggable = (p: Prescription) => p.kind === 'percentSets' || p.kind === 'fixedSets' || p.kind === 'maxReps';
+export type SetPrescription = Extract<Prescription, { kind: 'percentSets' | 'fixedSets' | 'holdSets' | 'maxReps' }>;
+
+export const hasSets = (p: Prescription): p is SetPrescription => p.kind === 'percentSets' || p.kind === 'fixedSets' || p.kind === 'holdSets' || p.kind === 'maxReps';
 
 export const prescriptionRest = (block: Block, p: Prescription): number | undefined =>
-	(p.kind === 'percentSets' || p.kind === 'fixedSets' ? p.restSeconds : undefined) ?? block.restSeconds;
+	(p.kind === 'percentSets' || p.kind === 'fixedSets' || p.kind === 'holdSets' ? p.restSeconds : undefined) ?? block.restSeconds;
 
 const statesRest = /\d+(?:\s*[-–]\s*\d+)?\s*(?:s|sec|secs|seconds?|min|mins|minutes?)\s+(?:of\s+)?rest\b|\d\s*(?:s|sec|secs|seconds?|min|mins|minutes?)\s+of\s+recovery\b|\brest(?:\s+\w+){0,3}?\s+\d+(?:\s*[-–]\s*\d+)?\s*(?:s|sec|secs|seconds?|min|mins|minutes?)\b/i;
 const statesAlternation = /\balternat/i;
@@ -237,7 +257,7 @@ export function sessionRpeProblems(session: PlanSession): string[] {
 export function restProblems(session: PlanSession): string[] {
 	return session.blocks.flatMap((block) => {
 		const at = `${session.date} ${block.name}`;
-		const sets = block.prescriptions.filter(loggable);
+		const sets = block.prescriptions.filter(hasSets);
 		return [
 			...(sets.some((p) => prescriptionRest(block, p) === undefined) ? [`${at}: a block with sets to log states restSeconds`] : []),
 			...(block.alternate && sets.length < 2 ? [`${at}: alternate needs two or more set prescriptions`] : []),
@@ -247,6 +267,45 @@ export function restProblems(session: PlanSession): string[] {
 		];
 	});
 }
+
+const heldMovements: ReadonlySet<MovementId> = new Set(['l_sit', 'plank']);
+const heldPosition = /\b(?:l-sits?|planks?|dead hangs?|wall sits?|handstand holds?)\b/i;
+const saysHold = /\bholds?\b/i;
+const statesSeconds = /(\d+)[\s-]*(?:s|secs?|seconds?)\b/i;
+
+// why: a pause inside a rep ("2 s hold" on sets of 5, or on a loaded single) is not a set held for time
+function timeAsReps(p: Extract<Prescription, { kind: 'fixedSets' }>): boolean {
+	const text = `${p.name ?? ''} ${p.caption ?? ''}`;
+	const seconds = statesSeconds.exec(text)?.[1];
+	if (!saysHold.test(text)) return false;
+	if (seconds === undefined) return saysHold.test(p.name ?? '');
+	return Number(seconds) === p.reps || (p.reps === 1 && p.load === undefined && !p.enterLoad);
+}
+
+// why: a hold written as reps ("4 × 1", its time in the caption) is shown and logged as "1 rep", so the time must be the typed field
+function holdAsReps(p: Prescription): boolean {
+	switch (p.kind) {
+		case 'fixedSets':
+			return heldMovements.has(p.movement) || heldPosition.test(p.name ?? '') || timeAsReps(p);
+		case 'maxReps':
+			return heldMovements.has(p.movement);
+		case 'amrap':
+		case 'emom':
+		case 'forTime':
+		case 'intervals':
+			return p.movements.some((m) => heldMovements.has(m.movement) && 'reps' in m);
+		case 'percentSets':
+		case 'holdSets':
+		case 'steady':
+		case 'freeText':
+			return false;
+	}
+}
+
+export const holdProblems = (session: PlanSession): string[] =>
+	session.blocks.flatMap((block) =>
+		block.prescriptions.some(holdAsReps) ? [`${session.date} ${block.name}: a hold is timed, not counted; write its sets as holdSets with seconds, or as seconds inside a workout (a max hold with no target is freeText)`] : []
+	);
 
 // why: a contingency ("If ...", "Short of time ...") is for the rare day it applies, so screens keep it a tap away
 const contingency = /^(?:if |when |short of |time left|pain\b|poor sleep|missed\b)|\?\s/i;

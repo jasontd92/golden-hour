@@ -298,7 +298,7 @@
 				"hard": false,
 				"restSeconds": 60,
 				"prescriptions": [
-					{ "kind": "fixedSets", "movement": "l_sit", "sets": 4, "reps": 1, "caption": "15-second hold" }
+					{ "kind": "holdSets", "movement": "l_sit", "sets": 4, "seconds": 15 }
 				],
 				"notes": "Straight legs and depressed shoulders.",
 				"coach": "glassman"

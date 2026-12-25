@@ -1,6 +1,6 @@
 import type { LogRecord, RoundTimes, RunLog, SessionRecord, SessionScore } from '#lib/domain/log.ts';
-import { clock, timerAt, timerPhases, type TimerRun } from '#lib/domain/interval-timer.ts';
-import type { PlanSession, SessionId } from '#lib/domain/plan.ts';
+import { clock, holdPhases, timerAt, timerPhases, type Phase, type TimerRun } from '#lib/domain/interval-timer.ts';
+import { maxHoldSeconds, type PlanSession, type SessionId } from '#lib/domain/plan.ts';
 import { newLogEntry, newSessionLog } from './entry.ts';
 import { pieceLabel, sessionPieces, type Piece, type PieceProgress, type TimedPiece } from './pieces.ts';
 import { wallClock, type Rest } from './rest.ts';
@@ -35,6 +35,10 @@ export const sessionStepLabel = 'Session';
 export class LogFlow {
 	index = $state(0);
 	reps = $state(0);
+	seconds = $state(0);
+	holdRun = $state<TimerRun | undefined>();
+	// why: once a hold has been timed, its seconds are in the field and saving is the next step, not starting again
+	timed = $state(false);
 	load = $state<number | undefined>();
 	rpe = $state<number | undefined>();
 	note = $state('');
@@ -309,6 +313,9 @@ export class LogFlow {
 		this.saved = saved;
 		this.restEndsAt = restEndsAt;
 		this.reps = saved?.reps ?? this.steps[index]?.reps ?? 0;
+		this.seconds = saved?.seconds ?? this.steps[index]?.hold?.seconds ?? 0;
+		this.holdRun = undefined;
+		this.timed = false;
 		this.load = saved?.load;
 		this.rpe = saved?.rpe;
 		this.note = saved?.note ?? '';
@@ -408,7 +415,7 @@ export class LogFlow {
 	}
 
 	finishEarly(): void {
-		if (this.#busy) return;
+		if (this.#busy || this.holdRun) return;
 		this.#leaveTimer();
 		this.#setsEnded = true;
 		if (this.piece) this.#passed = this.pieces.length;
@@ -420,11 +427,51 @@ export class LogFlow {
 	}
 
 	less(): void {
-		this.reps = Math.max(0, this.reps - 1);
+		if (this.step?.hold) this.seconds = Math.max(0, this.seconds - 1);
+		else this.reps = Math.max(0, this.reps - 1);
 	}
 
 	more(): void {
-		this.reps += 1;
+		if (this.step?.hold) this.seconds = Math.min(maxHoldSeconds, this.seconds + 1);
+		else this.reps += 1;
+	}
+
+	get holdPhases(): Phase[] {
+		const hold = this.step?.hold;
+		return hold ? holdPhases(hold.seconds, hold.secondsTo) : [];
+	}
+
+	// why: a past day fixes the record, so its holds are typed, not timed
+	get canTime(): boolean {
+		return this.step?.hold !== undefined && !this.saved && this.#deps.past !== true;
+	}
+
+	startHold(): void {
+		if (this.canTime && !this.holdRun) this.holdRun = { startedAt: this.#now().getTime(), marks: [] };
+	}
+
+	resetHold(): void {
+		this.holdRun = undefined;
+	}
+
+	async stopHold(): Promise<void> {
+		const run = this.holdRun;
+		if (!run) return;
+		const now = this.#now().getTime();
+		const at = timerAt(this.holdPhases, run, now);
+		if (at.index === -1) return;
+		// why: a tap in the first second is a slip, not a hold
+		if (at.total === 0) this.resetHold();
+		else await this.holdEnded(at.total);
+	}
+
+	// why: the rest starts when the hold ends, so the set saves itself with Undo in place; a set that asks for its effort waits for that answer
+	async holdEnded(seconds: number): Promise<void> {
+		if (!this.holdRun) return;
+		this.holdRun = undefined;
+		this.seconds = seconds;
+		this.timed = true;
+		if (!this.step?.rateEffort) await this.done();
 	}
 
 	async #guarded(work: () => Promise<void>): Promise<void> {
@@ -441,7 +488,7 @@ export class LogFlow {
 		if (this.onSession) return this.#doneSession();
 		const step = this.step;
 		const load = this.shownLoad;
-		if (!step || this.saved || this.loadMissing) return;
+		if (!step || this.saved || this.loadMissing || this.holdRun) return;
 		await this.#guarded(async () => {
 			const note = this.note.trim();
 			const entry = newLogEntry(
@@ -452,7 +499,7 @@ export class LogFlow {
 					prescriptionIndex: step.prescriptionIndex,
 					setIndex: step.setIndex,
 					movement: step.movement,
-					reps: this.reps,
+					...(step.hold ? { reps: 1, seconds: this.seconds } : { reps: this.reps }),
 					...(load === undefined ? {} : { load }),
 					...(this.rpe === undefined ? {} : { rpe: this.rpe }),
 					...(note ? { note } : {})
@@ -525,6 +572,8 @@ export class LogFlow {
 		await this.#guarded(async () => {
 			await (await this.#deps.store()).undo(saved.id, this.#now());
 			this.#deps.keepRest(undefined);
+			// why: an undone hold is there to be corrected, also when the page was reloaded since it was timed
+			this.timed = 'seconds' in saved && saved.seconds !== undefined;
 			this.saved = undefined;
 			this.savedSession = undefined;
 			this.restEndsAt = undefined;

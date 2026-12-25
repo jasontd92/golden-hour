@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LocationCalendar } from '#lib/domain/locations.ts';
 import { PlanWeek, type PlanSession } from '#lib/domain/plan.ts';
 import { coach, readDocs, testProblems, validationProblems, weekDays } from './head-coach.ts';
+import { withTimedHolds } from './fixtures/timed-holds.ts';
 import { buildMessage, plannedTests, weekMonday, type CoachRequest } from './head-coach/context.ts';
 
 // why: no model calls; the gateway answers from a queue, so coach() runs its real validate-and-retry loop offline
@@ -18,7 +19,8 @@ vi.mock('./head-coach/gateway.ts', () => ({
 // why: real data, the block plan's weeks frozen as fixtures (identical to plan/week-NN.json on 2026-12-16) and the coach's live rewrite of week 2
 const week = (name: string): PlanSession[] => PlanWeek.parse(JSON.parse(readFileSync(new URL(`fixtures/coach-tick/${name}`, import.meta.url), 'utf8')));
 const week2 = week('plan-week-02.json');
-const coachWeek2 = week('coach-week-02.json');
+// why: re-prescribed for timed holds: its plank and L-sit are written as holdSets, or validation would refuse the week for its holds and no claim about tests could be judged
+const coachWeek2 = withTimedHolds(week('coach-week-02.json'));
 const week3 = week('plan-week-03.json');
 const week4 = week('plan-week-04.json');
 const week12 = week('plan-week-12.json');
