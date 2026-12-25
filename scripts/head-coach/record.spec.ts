@@ -379,6 +379,21 @@ describe('claim I3: the coach\'s system prompt treats the record as evidence, ne
 	});
 });
 
+describe('claim: the record never reports a warm-up or cool-down as planned sets that were missed', () => {
+	// why: three days of the coach's real week 5 (rehearsal of 2026-12-25), the first to write a warm-up as text plus sets
+	const written = PlanWeek.parse(JSON.parse(readFileSync(new URL('../fixtures/coach-rehearsal-2026-12-25/week-05-warm-up-sets.json', import.meta.url), 'utf8')));
+	const cooledDown = PlanWeek.parse(written.map((s) => ({ ...s, blocks: s.blocks.map((b) => (b.kind === 'cooldown' ? { ...b, restSeconds: 30, prescriptions: s.blocks[0]!.prescriptions } : b)) })));
+
+	it.each([['as written, in the warm-up', written], ['in the cool-down too', cooledDown]])('box jumps %s: a saved day and a blank day list neither, and still list every block of work with its planned sets (rules out "plannedSets":4 with none logged, or losing real misses)', (_, sessions) => {
+		const days = athleteRecord({ plan: sessions, records: [session('2026-12-28')], from: '2026-12-28', to: '2027-01-03', today: '2027-01-03' });
+		expect(days.map((d) => [d.date, d.state, d.blocks?.map((b) => [b.block, b.plannedSets, b.loggedSets.length])])).toEqual([
+			['2026-12-28', 'done', [['Back squat', 3, 0], ['Squat FSL', 5, 0], ['Pull-ups and sit-ups', 6, 0]]],
+			['2026-12-29', 'not logged', [['Shoulder press', 3, 0], ['Press FSL', 5, 0]]],
+			['2027-01-01', 'not logged', [['Deadlift', 3, 0], ['Deadlift FSL', 5, 0]]]
+		]);
+	});
+});
+
 describe('claim 2: a blank day is told to the judge as unknown, a day marked off as missed', () => {
 	it('the section says "not logged" may have been trained and is not missed, and that "off" is a day the athlete did not train (rules out a judge left to read a blank day as a miss, which is how the tick itself read it until 2026-12-20)', () => {
 		const said = recordSection([{ date: '2027-01-04', weekday: 'mon', state: 'not logged' }]);

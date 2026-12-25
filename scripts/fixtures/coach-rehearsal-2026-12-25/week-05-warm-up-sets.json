@@ -1,0 +1,510 @@
+[
+	{
+		"id": "evo5-w05-mon",
+		"date": "2026-12-28",
+		"week": 5,
+		"title": "Squat + easy bike",
+		"why": "Wendler starts the next wave with the squat TM up 10 lb after 205×5. Full FSL supports the lagging lifts; easy bike leaves room for Wednesday's run. Assistance is shorter to keep the session near an hour.",
+		"rpe": 7,
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warm-up",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"restSeconds": 30,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Easy bike, squat mobility and bar-to-moderate squat warm-up sets."
+					},
+					{
+						"kind": "fixedSets",
+						"movement": "box_jump",
+						"sets": 4,
+						"reps": 3,
+						"caption": "20-inch box; step down"
+					}
+				],
+				"coach": "wendler"
+			},
+			{
+				"name": "Back squat",
+				"kind": "strength",
+				"minutes": 14,
+				"hard": true,
+				"restSeconds": 120,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "back_squat",
+						"trainingMax": 225,
+						"sets": [
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.75,
+								"reps": 5,
+								"amrap": false
+							}
+						]
+					},
+					{
+						"kind": "percentSets",
+						"lift": "back_squat",
+						"trainingMax": 225,
+						"sets": [
+							{
+								"pct": 0.85,
+								"reps": 5,
+								"amrap": true
+							}
+						],
+						"rateEffort": true
+					}
+				],
+				"notes": "About 145, 170 and 190 lb. Top set: leave one clean rep in reserve.",
+				"coach": "wendler"
+			},
+			{
+				"name": "Squat FSL",
+				"kind": "strength",
+				"minutes": 8,
+				"hard": false,
+				"restSeconds": 60,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "back_squat",
+						"trainingMax": 225,
+						"sets": [
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							}
+						]
+					}
+				],
+				"notes": "Five crisp sets at approximately 145 lb.",
+				"coach": "wendler"
+			},
+			{
+				"name": "Pull-ups and sit-ups",
+				"kind": "strength",
+				"minutes": 10,
+				"hard": false,
+				"alternate": true,
+				"restSeconds": 60,
+				"prescriptions": [
+					{
+						"kind": "fixedSets",
+						"movement": "pull_up",
+						"sets": 3,
+						"reps": 6
+					},
+					{
+						"kind": "fixedSets",
+						"movement": "sit_up",
+						"sets": 3,
+						"reps": 15
+					}
+				],
+				"notes": "Strict pull-ups from a dead hang; controlled trunk work.",
+				"coach": "glassman"
+			},
+			{
+				"name": "Transition",
+				"kind": "skill",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Put away the bar and prepare the assault bike."
+					}
+				],
+				"coach": "glassman"
+			},
+			{
+				"name": "Easy bike",
+				"kind": "conditioning",
+				"minutes": 10,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "steady",
+						"movement": "bike",
+						"minutes": 10
+					}
+				],
+				"notes": "Conversational throughout; record distance.",
+				"coach": "seiler"
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Walk and stretch hips and calves."
+					}
+				],
+				"coach": "glassman"
+			}
+		]
+	},
+	{
+		"id": "evo5-w05-tue",
+		"date": "2026-12-29",
+		"week": 5,
+		"title": "Press + easy run",
+		"why": "Wendler's press TM rises 5 lb after 130×5, with full FSL. FIRST's easy run maintains running frequency; Seiler's conversational effort takes priority over FIRST's faster prescription before intervals.",
+		"rpe": 6,
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warm-up",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"restSeconds": 30,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Easy movement, shoulder preparation and press warm-up sets from the empty bar."
+					},
+					{
+						"kind": "fixedSets",
+						"movement": "box_jump",
+						"sets": 4,
+						"reps": 3,
+						"caption": "20-inch box; step down"
+					}
+				],
+				"coach": "wendler"
+			},
+			{
+				"name": "Shoulder press",
+				"kind": "strength",
+				"minutes": 14,
+				"hard": true,
+				"restSeconds": 120,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "shoulder_press",
+						"trainingMax": 140,
+						"sets": [
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.75,
+								"reps": 5,
+								"amrap": false
+							}
+						]
+					},
+					{
+						"kind": "percentSets",
+						"lift": "shoulder_press",
+						"trainingMax": 140,
+						"sets": [
+							{
+								"pct": 0.85,
+								"reps": 5,
+								"amrap": true
+							}
+						],
+						"rateEffort": true
+					}
+				],
+				"notes": "Approximately 90, 105 and 120 lb. Top set: leave one clean rep in reserve.",
+				"coach": "wendler"
+			},
+			{
+				"name": "Press FSL",
+				"kind": "strength",
+				"minutes": 8,
+				"hard": false,
+				"restSeconds": 60,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "shoulder_press",
+						"trainingMax": 140,
+						"sets": [
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							}
+						]
+					}
+				],
+				"notes": "Five crisp sets at approximately 90 lb.",
+				"coach": "wendler"
+			},
+			{
+				"name": "Transition",
+				"kind": "skill",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Put away the bar and prepare the treadmill."
+					}
+				],
+				"coach": "glassman"
+			},
+			{
+				"name": "Easy run",
+				"kind": "conditioning",
+				"minutes": 20,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "steady",
+						"movement": "run",
+						"minutes": 20
+					}
+				],
+				"notes": "About 10:00–10:45 per mile; full-sentence conversation takes priority.",
+				"coach": "first"
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Walk and stretch calves and hips."
+					}
+				],
+				"coach": "first"
+			}
+		]
+	},
+	{
+		"id": "evo5-w05-fri",
+		"date": "2027-01-01",
+		"week": 5,
+		"title": "Deadlift + bike couplet",
+		"why": "Wendler's deadlift starts the new wave at the existing TM: the week-3 lift was missed and week-4 completion is unknown. Full FSL addresses lift volume; Glassman's short couplet avoids repeating the hinge-heavy triplet.",
+		"rpe": 8,
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Warm-up",
+				"kind": "warmup",
+				"minutes": 10,
+				"hard": false,
+				"restSeconds": 30,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Easy bike, hinge preparation and bar-to-moderate deadlift warm-up sets."
+					},
+					{
+						"kind": "fixedSets",
+						"movement": "box_jump",
+						"sets": 4,
+						"reps": 3,
+						"caption": "20-inch box; step down"
+					}
+				],
+				"coach": "wendler"
+			},
+			{
+				"name": "Deadlift",
+				"kind": "strength",
+				"minutes": 14,
+				"hard": true,
+				"restSeconds": 120,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "deadlift",
+						"trainingMax": 280,
+						"sets": [
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.75,
+								"reps": 5,
+								"amrap": false
+							}
+						]
+					},
+					{
+						"kind": "percentSets",
+						"lift": "deadlift",
+						"trainingMax": 280,
+						"sets": [
+							{
+								"pct": 0.85,
+								"reps": 5,
+								"amrap": true
+							}
+						],
+						"rateEffort": true
+					}
+				],
+				"notes": "Approximately 180, 210 and 240 lb. Top set: leave one clean rep in reserve.",
+				"coach": "wendler"
+			},
+			{
+				"name": "Deadlift FSL",
+				"kind": "strength",
+				"minutes": 8,
+				"hard": false,
+				"restSeconds": 60,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "deadlift",
+						"trainingMax": 280,
+						"sets": [
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							},
+							{
+								"pct": 0.65,
+								"reps": 5,
+								"amrap": false
+							}
+						]
+					}
+				],
+				"notes": "Five sets at approximately 180 lb; reset each rep.",
+				"coach": "wendler"
+			},
+			{
+				"name": "Transition",
+				"kind": "skill",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Put away the bar and prepare the assault bike."
+					}
+				],
+				"coach": "glassman"
+			},
+			{
+				"name": "Bike and burpees",
+				"kind": "metcon",
+				"minutes": 12,
+				"hard": true,
+				"prescriptions": [
+					{
+						"kind": "forTime",
+						"rounds": 4,
+						"timeCapMinutes": 10,
+						"movements": [
+							{
+								"movement": "bike",
+								"meters": 321.8688
+							},
+							{
+								"movement": "burpee",
+								"reps": 8
+							}
+						]
+					}
+				],
+				"notes": "Bike 0.2 mile each round; push a repeatable pace and record the time.",
+				"coach": "glassman"
+			},
+			{
+				"name": "Cool-down",
+				"kind": "cooldown",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{
+						"kind": "freeText",
+						"text": "Walk and stretch hips and hamstrings."
+					}
+				],
+				"coach": "glassman"
+			}
+		]
+	}
+]
