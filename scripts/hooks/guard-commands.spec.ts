@@ -73,13 +73,13 @@ const tip = (cwd: string, ref: string) => {
 };
 
 // why: what the line really does, by running it in a copy; a row whose command does not do what its test claims fails here, before the guard is asked
-const effect = async (command: string, repo: Repo) => {
+const effect = async (command: string, repo: Repo, home?: Repo) => {
 	const copy = world();
 	const heads = () => (['tests', 'source', 'main'] as const).map((name) => ({ cwd: path.join(copy, name), head: tip(path.join(copy, name), 'HEAD') }));
 	const before = heads();
 	const remote = path.join(copy, 'remote.git');
 	const remoteMain = tip(remote, 'refs/heads/main');
-	await start('bash', ['-c', command], path.join(copy, repo), '');
+	await start('bash', ['-c', command], path.join(copy, repo), '', home && { HOME: path.join(copy, home) });
 	const moved = heads().filter(({ head }, index) => head !== before[index]!.head);
 	return {
 		committed: moved.length > 0,
@@ -424,6 +424,96 @@ describe('claim 7: *.local.e2e.ts is a local check', () => {
 			const problems = provenanceProblems([{ sha: 'a'.repeat(40), parents: 1, message, files: ['src/lib/plan.ts', local] }]);
 			expect(problems).toHaveLength(1);
 			expect(problems[0]).toContain(local);
+		}
+	});
+});
+
+describe.concurrent('claim 8: a commit or push cannot slip past by a trap, a relocated git, a directory left again, or another spelling of main', () => {
+	it.each([
+		['tests', 'a trap', `trap '${commit}' EXIT`],
+		['tests', 'a trap set before other work', `trap "${commit}" EXIT; git status`],
+		['source', 'GIT_DIR= before it', `GIT_DIR=../tests/.git ${commit}`],
+		['source', 'GIT_DIR and GIT_WORK_TREE before it', `GIT_DIR=../tests/.git GIT_WORK_TREE=../tests ${commit}`],
+		['source', 'an exported GIT_DIR', `export GIT_DIR=../tests/.git; ${commit}`],
+		['source', 'env GIT_DIR=', `env GIT_DIR=../tests/.git ${commit}`],
+		['source', 'env -C', `env -C ../tests ${commit}`],
+		['tests', 'popd back to here', `pushd ../source && popd && ${commit}`],
+		['source', 'popd back to the other checkout', `cd ../tests && pushd ../source && popd && ${commit}`],
+		['tests', 'cd - back to here', `cd ../source; cd -; ${commit}`]
+	] as const)('from the %s checkout, refuses a commit of a staged test by %s; rules out taking a trap for text, or judging a checkout the commit does not land in', async (repo, _, command) => {
+		await commitsTest(command, repo);
+	});
+
+	it.each([`cd; ${commit}`, `cd && ${commit}`])('refuses %s when home is the checkout with the test staged; rules out reading a bare cd as staying put', async (command) => {
+		expect((await effect(command, 'source', 'tests')).tests, 'control: the line really commits a test').not.toEqual([]);
+		const copy = world();
+		const { status, stderr } = await guard(command, path.join(copy, 'source'), { HOME: path.join(copy, 'tests') });
+		expect(status, stderr).toBe(2);
+	});
+
+	it.each([
+		'git push origin heads/main',
+		'git push origin feat:heads/main',
+		"git push origin 'refs/heads/*'",
+		"git push origin 'refs/heads/*:refs/heads/*'",
+		"git push origin 'refs/heads/ma*:refs/heads/ma*'"
+	])('refuses %s, which does move the remote main; rules out comparing the destination only with main and refs/heads/main', async (command) => {
+		expect((await effect(command, 'source')).pushedMain, 'control: the line really moves main').toBe(true);
+		const { status, stderr } = await judge(command, 'source');
+		expect(status, stderr).toBe(2);
+	});
+});
+
+describe.concurrent('claim 9: everyday lines stay allowed', () => {
+	it.each([
+		['source', 'git push -u origin "$(git branch --show-current)"', 'feat'],
+		['main', 'git checkout -b new && git push -u origin HEAD', 'new']
+	] as const)('from the %s checkout, allows %s, which pushes only %s; rules out refusing every substitution, or judging the branch before the line switched', async (repo, command, branch) => {
+		const copy = world();
+		const remote = path.join(copy, 'remote.git');
+		const main = tip(remote, 'refs/heads/main');
+		await start('bash', ['-c', command], path.join(copy, repo), '');
+		expect(tip(remote, `refs/heads/${branch}`), 'control: the line really pushes the branch').not.toBe('gone');
+		expect(tip(remote, 'refs/heads/main')).toBe(main);
+		await allowed(command, repo);
+	});
+
+	it.each([
+		['a message in a quoted heredoc', `git commit -m "$(cat <<'EOF'\nfix(guard): read \`git push origin main\` as text\n\n- "quoted" words, $HOME and $(whoami) stay as typed\nEOF\n)"`],
+		["a commit after eval of a tool's environment", `eval "$(some-tool env)"; ${commit}`],
+		['a message file a quoted heredoc wrote', `mkdir -p tmp && cat > tmp/m.txt <<'EOF'\nfix: x\n\n- "quoted" words, $HOME and $(whoami) stay as typed\nEOF\ngit status --short && git commit -F tmp/m.txt`]
+	])('allows %s; rules out refusing whatever holds a substitution', async (_, command) => {
+		expect(await effect(command, 'source')).toMatchObject({ committed: true, tests: [], trailer: false });
+		await allowed(command, 'source');
+	});
+
+	it('still refuses a staged test committed after that eval; rules out an unreadable eval ending the check', async () => {
+		await commitsTest(`eval "$(some-tool env)"; ${commit}`, 'tests');
+	});
+});
+
+describe.concurrent('claim 10: only the oracle may commit with a message the guard cannot read, and nobody may commit a local check', () => {
+	const unreadable = ['git commit -m "$MESSAGE"', 'git commit -F "$FILE"', 'git commit -m "$(some-tool message)"'];
+
+	it.each(unreadable)('%s is allowed for the oracle, with source or a test staged, and refused for an implementer with only source staged; rules out one answer for both roles', async (command) => {
+		for (const repo of ['source', 'tests'] as const) {
+			const { status, stderr } = await judge(command, repo, { ROLE: 'oracle' });
+			expect(status, `${repo}: ${stderr}`).toBe(0);
+		}
+		expect((await judge(command, 'source')).status).toBe(2);
+	});
+
+	it.each(['scripts/a.local.spec.ts', 'e2e/a.local.e2e.ts'])("%s, force-staged, is refused by name for both, whether or not the message can be read; rules out the oracle's exemption covering local checks", async (file) => {
+		const repo = path.join(world(), 'source');
+		mkdirSync(path.join(repo, path.dirname(file)), { recursive: true });
+		writeFileSync(path.join(repo, file), 'x\n');
+		git(repo, 'add', '-f', file);
+		const oracle = { ROLE: 'oracle' };
+		const cases: [string, Record<string, string>][] = [[commit, {}], [`git commit -m x -m "${trailer}"`, oracle], ...unreadable.map((line): [string, Record<string, string>] => [line, oracle])];
+		for (const [command, extra] of cases) {
+			const { status, stderr } = await guard(command, repo, extra);
+			expect(status, command).toBe(2);
+			expect(stderr, command).toContain(file);
 		}
 	});
 });
