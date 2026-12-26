@@ -5,7 +5,6 @@
 	import { dayRecords, loggedSessions, trackLoggedSessions } from '#lib/features/log/effects.svelte.ts';
 	import SessionView from '#lib/features/today/SessionView.svelte';
 	import { clock } from '#lib/ui/clock.svelte.ts';
-	import { showsView } from '#lib/ui/viewport.svelte.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -30,6 +29,6 @@
 		undoMark={(ids) => dayRecords.unmark(ids)}
 	>
 		{#snippet under()}<DayActions {date} session={data.session} today={clock.today} part="secondary" />{/snippet}
-		{#snippet dock()}<DayActions {date} session={data.session} today={clock.today} part="primary" start={data.startEnabled && date === clock.today && showsView('phone')} />{/snippet}
+		{#snippet dock()}<DayActions {date} session={data.session} today={clock.today} part="primary" start={data.startEnabled && date === clock.today} />{/snippet}
 	</SessionView>
 {/key}

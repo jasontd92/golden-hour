@@ -27,7 +27,7 @@ New UI composes what is here, and a new state, token or component variant is a c
 | **Plan** | tab (week view; `‹ Week N-1 · This week · Week N+1 ›` under the header, URL `/week?w=N`) | tab (13-week grid and pane) | days, weeks, phases, time off, locations |
 | **Progress** | tab | tab | benchmarks, lifts, history, charts |
 | **Day** | pushed from Plan or search | pane selection | one session, its log, its day actions |
-| **Session** (logging) | full-screen mode | the same mode in a centred phone column, for past days only | the guided log flow |
+| **Session** (logging) | full-screen mode | the same mode in a centred phone column | the guided log flow |
 | **Rules** | pushed, linked from every time-off state and from Plan | same | return rules |
 | **Sync** | pushed from the sync mark, or the quiet Sync link on Plan | same | token and pending count |
 | **Coach** | pushed from the quiet Coach link on Plan, or Today's coach row | same (the Coach link in the nav) | when the next week is written; each coach update, newest first, grouped by week; what makes the coach act and what it reads when it writes |
@@ -35,7 +35,7 @@ New UI composes what is here, and a new state, token or component variant is a c
 
 Rules:
 - The same destination has the same name everywhere. Destinations both devices have use identical labels. Desktop has no Today tab: Today is Plan's default selection.
-- Desktop offers no Start or Continue for today: today is trained on the phone. Past days keep Log it and Continue, which fix the record.
+- **Any device can train today.** Today's session offers Start, then Continue, wherever its day is shown: Today, Day and the desktop pane. The phone is the likely choice, never a requirement. A block with no sets to mark (a metcon, a run) is timed and scored in Session, so without this it has no way to be logged. A future day offers neither, except the next session on the phone's Today.
 - A pushed screen has a back control at its top left: a chevron followed by the name of the screen it returns to. It returns to where it came from; opened from outside the app, it returns to its parent tab.
 - The highlighted tab on a pushed screen is where the destination lives (Day, Rules and Coach → Plan; Progress detail → Progress). The back label says where you came from, so the two may differ. Sync belongs to no tab and highlights the tab it was opened from.
 - The active tab is marked by more than font weight: an indicator, or a filled icon.
