@@ -1,0 +1,450 @@
+[
+	{
+		"id": "evo5-w05-mon",
+		"date": "2026-12-28",
+		"week": 5,
+		"title": "Squat + bike couplet",
+		"why": "Wendler starts a new wave at a 225 lb squat TM after the completed cycle. Glassman's short couplet adds variety without repeating Fran's thrusters; easy biking finishes the day.",
+		"label": "Squat",
+		"rpe": 8,
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Squat preparation",
+				"kind": "warmup",
+				"minutes": 8,
+				"hard": false,
+				"restSeconds": 45,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "box_jump", "sets": 4, "reps": 3, "caption": "20-inch box; step down" },
+					{ "kind": "freeText", "text": "Ramp the squat from the empty bar through 95 lb and 125 lb for 5 reps each." }
+				],
+				"coach": "wendler"
+			},
+			{
+				"name": "Back squat",
+				"kind": "strength",
+				"minutes": 15,
+				"hard": true,
+				"restSeconds": 120,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "back_squat",
+						"trainingMax": 225,
+						"sets": [
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.75, "reps": 5, "amrap": false }
+						]
+					},
+					{
+						"kind": "percentSets",
+						"lift": "back_squat",
+						"trainingMax": 225,
+						"sets": [
+							{ "pct": 0.85, "reps": 5, "amrap": true }
+						],
+						"rateEffort": true
+					},
+					{
+						"kind": "percentSets",
+						"lift": "back_squat",
+						"trainingMax": 225,
+						"sets": [
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false }
+						],
+						"restSeconds": 60
+					}
+				],
+				"notes": "Working loads 145, 170 and 190 lb; FSL 145 lb. Leave one clean rep in reserve on the PR set.",
+				"coach": "wendler"
+			},
+			{
+				"name": "Ring support practice",
+				"kind": "skill",
+				"minutes": 8,
+				"hard": false,
+				"restSeconds": 60,
+				"prescriptions": [
+					{ "kind": "holdSets", "movement": "l_sit", "name": "Tuck support on low rings", "sets": 4, "seconds": 10, "caption": "Rings set for supported tuck" }
+				],
+				"notes": "Press rings down, hold the torso upright and bring knees toward hip height.",
+				"coach": "glassman"
+			},
+			{
+				"name": "Bike and ring rows",
+				"kind": "metcon",
+				"minutes": 15,
+				"hard": true,
+				"prescriptions": [
+					{
+						"kind": "forTime",
+						"rounds": 4,
+						"timeCapMinutes": 12,
+						"movements": [
+							{ "movement": "bike", "meters": 402.336 },
+							{ "movement": "ring_row", "reps": 10 }
+						]
+					}
+				],
+				"notes": "Quarter-mile bike each round. Keep the ring-row body angle consistent and record total time.",
+				"coach": "glassman"
+			},
+			{
+				"name": "Easy bike",
+				"kind": "conditioning",
+				"minutes": 12,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "steady", "movement": "bike", "minutes": 12 }
+				],
+				"notes": "Settle to a conversational effort after the couplet.",
+				"coach": "seiler"
+			}
+		]
+	},
+	{
+		"id": "evo5-w05-tue",
+		"date": "2026-12-29",
+		"week": 5,
+		"title": "Press + easy run",
+		"why": "Wendler raises the press TM after the completed work. Bare adds upper-body volume; FIRST's easy run maintains frequency, with Seiler's conversational effort taking priority over FIRST's faster tempo.",
+		"label": "Press",
+		"rpe": 7,
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Press preparation",
+				"kind": "warmup",
+				"minutes": 7,
+				"hard": false,
+				"restSeconds": 45,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "box_jump", "sets": 4, "reps": 3, "caption": "20-inch box; step down" },
+					{ "kind": "freeText", "text": "Press 45 lb for 5, 65 lb for 5 and 80 lb for 3." }
+				],
+				"coach": "wendler"
+			},
+			{
+				"name": "Shoulder press",
+				"kind": "strength",
+				"minutes": 15,
+				"hard": true,
+				"restSeconds": 120,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "shoulder_press",
+						"trainingMax": 140,
+						"sets": [
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.75, "reps": 5, "amrap": false }
+						]
+					},
+					{
+						"kind": "percentSets",
+						"lift": "shoulder_press",
+						"trainingMax": 140,
+						"sets": [
+							{ "pct": 0.85, "reps": 5, "amrap": true }
+						],
+						"rateEffort": true
+					},
+					{
+						"kind": "percentSets",
+						"lift": "shoulder_press",
+						"trainingMax": 140,
+						"sets": [
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false }
+						],
+						"restSeconds": 60
+					}
+				],
+				"notes": "Working loads 90, 105 and 120 lb; FSL 90 lb. Leave one clean rep in reserve on the PR set.",
+				"coach": "wendler"
+			},
+			{
+				"name": "Push-ups and rows",
+				"kind": "strength",
+				"minutes": 14,
+				"hard": true,
+				"alternate": true,
+				"restSeconds": 75,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "push_up", "name": "Vest push-up", "sets": 4, "reps": 8, "repsTo": 12, "load": 30, "rateEffort": true },
+					{ "kind": "fixedSets", "movement": "weighted_row", "name": "Barbell row", "sets": 4, "reps": 8, "repsTo": 10, "load": 115, "rateEffort": true }
+				],
+				"notes": "Aim for 1–2 clean reps in reserve; keep the row torso angle consistent.",
+				"coach": "bare"
+			},
+			{
+				"name": "Easy run",
+				"kind": "conditioning",
+				"minutes": 25,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "steady", "movement": "run", "minutes": 25 }
+				],
+				"notes": "Start gently; approximately 10:15–11:00 per mile, with full sentences taking priority.",
+				"coach": "first"
+			}
+		]
+	},
+	{
+		"id": "evo5-w05-wed",
+		"date": "2026-12-30",
+		"week": 5,
+		"title": "800 m repeats",
+		"why": "Hinshaw's even-split intervals use the recent 4:05–4:10 repeats. Four slightly slower reps replace five because that session was rated 10; Seiler keeps this the week's only hard run.",
+		"label": "Intervals",
+		"rpe": 8,
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Run preparation",
+				"kind": "warmup",
+				"minutes": 12,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "steady", "movement": "run", "minutes": 9 },
+					{ "kind": "freeText", "text": "Then three relaxed 20-second strides, building toward interval pace, with easy walking between." }
+				],
+				"notes": "Prepare for the faster running without sprinting.",
+				"coach": "hinshaw"
+			},
+			{
+				"name": "4 x 800 m",
+				"kind": "conditioning",
+				"minutes": 26,
+				"hard": true,
+				"prescriptions": [
+					{
+						"kind": "intervals",
+						"rounds": 4,
+						"restSeconds": 150,
+						"movements": [
+							{ "movement": "run", "meters": 800 }
+						]
+					},
+					{ "kind": "freeText", "text": "Use the recovery intervals for an easy jog, approximately 400 m." }
+				],
+				"notes": "Target 4:10–4:15 per 800 m; match the first and last splits.",
+				"coach": "hinshaw"
+			},
+			{
+				"name": "Easy running",
+				"kind": "conditioning",
+				"minutes": 17,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "steady", "movement": "run", "minutes": 17 }
+				],
+				"notes": "Return to conversational effort; let breathing settle.",
+				"coach": "seiler"
+			}
+		]
+	},
+	{
+		"id": "evo5-w05-thu",
+		"date": "2026-12-31",
+		"week": 5,
+		"title": "Upper strength + easy bike",
+		"why": "Bare's upper-body work uses the logged 45 lb floor press and 115 lb row as references. Glassman develops strict pulling and support mechanics; Seiler's easy bike preserves tomorrow's deadlift.",
+		"rpe": 6,
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Upper-body preparation",
+				"kind": "warmup",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Perform 10 easy ring rows, 10 unweighted push-ups and 8 floor presses with 25 lb dumbbells." }
+				],
+				"coach": "bare"
+			},
+			{
+				"name": "Strict pull-ups",
+				"kind": "strength",
+				"minutes": 10,
+				"hard": false,
+				"restSeconds": 75,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "pull_up", "sets": 5, "reps": 6 }
+				],
+				"notes": "Dead hang to chin over bar; keep each rep controlled.",
+				"coach": "glassman"
+			},
+			{
+				"name": "Floor press and ring row",
+				"kind": "strength",
+				"minutes": 14,
+				"hard": true,
+				"alternate": true,
+				"restSeconds": 75,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "bench_press", "name": "DB floor press", "sets": 4, "reps": 10, "repsTo": 12, "load": 45 },
+					{ "kind": "fixedSets", "movement": "ring_row", "sets": 4, "reps": 10, "repsTo": 12, "rateEffort": true }
+				],
+				"notes": "Floor press: three-second lower and brief floor pause. Set the ring-row angle for 1–2 reps in reserve.",
+				"coach": "bare"
+			},
+			{
+				"name": "Ring support practice",
+				"kind": "skill",
+				"minutes": 7,
+				"hard": false,
+				"restSeconds": 60,
+				"prescriptions": [
+					{ "kind": "holdSets", "movement": "l_sit", "name": "Tuck support on low rings", "sets": 4, "seconds": 10, "caption": "Rings set for supported tuck" }
+				],
+				"notes": "Keep shoulders pressed down and knees lifted; practise a stable support.",
+				"coach": "glassman"
+			},
+			{
+				"name": "Easy assault bike",
+				"kind": "conditioning",
+				"minutes": 22,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "steady", "movement": "bike", "minutes": 22 }
+				],
+				"notes": "Conversational throughout; record distance.",
+				"coach": "seiler"
+			}
+		]
+	},
+	{
+		"id": "evo5-w05-fri",
+		"date": "2027-01-01",
+		"week": 5,
+		"title": "Deadlift + triplet",
+		"why": "Wendler holds the 280 lb deadlift TM because the final heavy session was missed. Glassman's longer triplet follows the lift without another loaded hinge, addressing the previous triplet's local fatigue.",
+		"label": "Deadlift",
+		"rpe": 8,
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Deadlift preparation",
+				"kind": "warmup",
+				"minutes": 8,
+				"hard": false,
+				"restSeconds": 45,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "box_jump", "sets": 4, "reps": 3, "caption": "20-inch box; step down" },
+					{ "kind": "freeText", "text": "Deadlift 95 lb for 5, 135 lb for 5 and 165 lb for 3." }
+				],
+				"coach": "wendler"
+			},
+			{
+				"name": "Deadlift",
+				"kind": "strength",
+				"minutes": 15,
+				"hard": true,
+				"restSeconds": 120,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "deadlift",
+						"trainingMax": 280,
+						"sets": [
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.75, "reps": 5, "amrap": false }
+						]
+					},
+					{
+						"kind": "percentSets",
+						"lift": "deadlift",
+						"trainingMax": 280,
+						"sets": [
+							{ "pct": 0.85, "reps": 5, "amrap": true }
+						],
+						"rateEffort": true
+					},
+					{
+						"kind": "percentSets",
+						"lift": "deadlift",
+						"trainingMax": 280,
+						"sets": [
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false }
+						],
+						"restSeconds": 60
+					}
+				],
+				"notes": "Working loads 180, 225 and 250 lb; FSL 180 lb. Reset each rep; leave one clean rep in reserve.",
+				"coach": "wendler"
+			},
+			{
+				"name": "Bike, push press, sit-ups",
+				"kind": "metcon",
+				"minutes": 23,
+				"hard": true,
+				"prescriptions": [
+					{
+						"kind": "amrap",
+						"minutes": 20,
+						"movements": [
+							{ "movement": "bike", "meters": 482.8032 },
+							{ "movement": "push_press", "load": 25, "reps": 8 },
+							{ "movement": "sit_up", "reps": 12 }
+						]
+					}
+				],
+				"notes": "Bike 0.3 mile per round; push press uses two 25 lb dumbbells. Aim for even rounds.",
+				"coach": "glassman"
+			},
+			{
+				"name": "Easy bike",
+				"kind": "cooldown",
+				"minutes": 8,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "steady", "movement": "bike", "minutes": 8 }
+				],
+				"notes": "Ease down until breathing is conversational.",
+				"coach": "seiler"
+			}
+		]
+	},
+	{
+		"id": "evo5-w05-sat",
+		"date": "2027-01-02",
+		"week": 5,
+		"title": "Long easy run",
+		"why": "FIRST's long-run purpose is running-specific endurance. Seiler's easy effort overrides FIRST's faster long-run pace; 65 minutes stays near the recent six-mile prescription while the last Saturday's result is unknown.",
+		"label": "Long run",
+		"rpe": 4,
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Long easy run",
+				"kind": "conditioning",
+				"minutes": 65,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "steady", "movement": "run", "minutes": 65 }
+				],
+				"notes": "Start gently; approximately 10:15–11:00 per mile. Keep conversation comfortable and record distance.",
+				"coach": "first"
+			}
+		]
+	}
+]
