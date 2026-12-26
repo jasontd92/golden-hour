@@ -96,6 +96,8 @@ async function cellsAt(page: Page, width: number, height: number, today: string,
 		// why: Wed Dec 9 (5 x 800 m, hard) saved gives a cell two marks, the densest cell the grid draws, the one that overflowed
 		await seedLog(page, [{ id: '01938a5e-0000-7000-8000-000000000799', kind: 'session', sessionDate: '2026-12-09', rpe: 8, loggedAt: '2026-12-09T17:00:00.000-07:00', deviceId: 'e2e' }]);
 		await page.reload();
+		// why: the grid is drawn before the log is read; measured then, the two-mark cell has one mark and an overflow would go unseen
+		await expect(page.getByRole('button', { name: /^Wed Dec 9, .*, done$/ })).toBeVisible();
 	}
 	await expect(page.getByRole('grid', { name: 'Weeks and days' })).toBeVisible();
 	if (!paneOpen) await page.keyboard.press('Escape');

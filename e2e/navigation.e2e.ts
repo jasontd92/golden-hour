@@ -97,8 +97,12 @@ test.describe('at 320 px', () => {
 	for (const path of ['/', '/week', '/progress', '/day/2026-12-08', '/progress/benchmarks/fran']) {
 		test(`nothing in the header overlaps the title on ${path}`, async ({ page }) => {
 			await openOn(page, '2026-12-07', path);
+			const search = page.getByRole('search');
+			const back = page.getByRole('link', { name: /^Back to / });
+			// why: the search field is a dynamic import, drawn after hydration; counted before that, it would be skipped and nothing checked
+			await expect(search.or(back)).toBeVisible();
 			const title = (await page.getByRole('heading', { level: 1 }).first().boundingBox())!;
-			for (const control of [page.getByRole('search'), page.getByRole('link', { name: /^Back to / })]) {
+			for (const control of [search, back]) {
 				if ((await control.count()) === 0) continue;
 				const box = (await control.boundingBox())!;
 				const apart = box.y + box.height <= title.y || box.x + box.width <= title.x || title.x + title.width <= box.x;
