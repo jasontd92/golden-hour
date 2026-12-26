@@ -1,0 +1,10 @@
+{
+	"at": "2026-12-26T00:58:05.538Z",
+	"by": "oracle",
+	"result": "pass",
+	"tokens": 2157465,
+	"usd": 2.9,
+	"minutes": 21.86,
+	"caught": 2,
+	"detail": "src/lib/features/log/flow.svelte.ts: only opening an unsaved day whose clock has finished fills its score and replaces the kept progress of the day being trained; src/lib/features/log/flow.svelte.ts: after Undo, a corrected result is lost on reload because the undone record overwrites the kept draft"
+}
