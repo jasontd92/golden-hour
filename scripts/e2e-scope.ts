@@ -1,7 +1,9 @@
 import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-const rendered = ['src/**', 'static/**', 'data/curated/**', 'data/normalized/**', 'plan/**', 'head-coach/**', 'e2e/**', 'playwright.config.ts'];
+// why: a package or a build setting can change every page without a line of src/ changing
+const build = ['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'vite.config.ts'];
+const rendered = [...build, 'src/**', 'static/**', 'data/curated/**', 'data/normalized/**', 'plan/**', 'head-coach/**', 'e2e/**', 'playwright.config.ts'];
 const notRendered = ['**/*.spec.ts', '**/*.test.ts', 'src/routes/api/**', 'src/lib/server/**', 'src/env.ts'];
 const everyPage = ['src/routes/+layout.*', 'src/app.html', 'src/lib/ui/**'];
 const matches = (file: string, globs: string[]) => globs.some((glob) => path.posix.matchesGlob(file, glob));
