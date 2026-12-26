@@ -19,10 +19,13 @@ export async function toTimer(page: Page, date: string): Promise<void> {
 	await expect(stepTitle(page)).toHaveText(first);
 }
 
-// why: "Enter score" leaves the last scored timer, "Skip timer" any other; one tap per timer still ahead
+// why: "Enter score" or "Skip timer" leaves the last timer for the session step; on a timer with work after it, it opens that piece's own result, left blank here with Next
 export async function pastTheTimers(page: Page): Promise<void> {
 	const leave = button(page, /^(Enter score|Skip timer)$/);
-	for (let timer = 0; timer < 4 && (await stepTitle(page).textContent()) !== 'Session'; timer++) await leave.click();
+	for (let timer = 0; timer < 4 && (await stepTitle(page).textContent()) !== 'Session'; timer++) {
+		await leave.click();
+		if (await page.getByTestId('piece-result').isVisible()) await button(page, 'Next').click();
+	}
 	await expect(stepTitle(page)).toHaveText('Session');
 }
 

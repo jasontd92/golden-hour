@@ -335,11 +335,15 @@ export function resumeOnOpen(flow: LogFlow): void {
 	});
 }
 
-// why: a timer folded away on the session step still fills its field the moment it ends
+// why: a timer folded away behind the fields still fills its own the moment it ends
 export function followTimers(flow: LogFlow): void {
 	$effect(() => {
-		if (!flow.onSession || flow.piece || flow.savedSession) return;
+		if (flow.savedSession || !(flow.entering || (flow.onSession && !flow.piece))) return;
 		const timer = setInterval(() => flow.readTimers(), 500);
 		return () => clearInterval(timer);
 	});
+}
+
+export function keepDrafts(flow: LogFlow): void {
+	$effect(() => flow.keepDraft());
 }
