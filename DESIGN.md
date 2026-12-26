@@ -30,6 +30,8 @@ Each principle is a question a reviewer asks of every screen. The sources are Ni
 - A change the coach has not yet acted on shows as pending on the affected days, and resolves in place when the coach rewrites them.
 
 ## 3. Device roles
+These are what each device is best at, not limits: today can be trained and logged on either.
+
 - **Phone** is for today and this week: train, log, glance a week ahead or back. Thumb reach, one column, the primary action within the thumb's reach.
 - **Desktop** is for the block and beyond: plan, review, fix the record, and see progress. It may compose several destinations on one screen, but each region still follows principle 5.
 
