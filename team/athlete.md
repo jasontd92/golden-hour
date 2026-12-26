@@ -9,12 +9,8 @@
 
 ## Hard constraints
 - **Days:** 6 training days max, Monday–Saturday. Never Sunday.
-- **Session length:** about 60 minutes including warmup and cooldown. Saturday may run longer, once a week, for long aerobic work.
-- Fixed time in each session (past practice):
-  - warmup 10 min
-  - cooldown 5 min
-  - modality transition 5 min
-  - Wendler lift 12–15 min
+- **Session length:** about 60 minutes. For an athlete at this level that is not much time, and most days there is a productive way to use all of it. Saturday may run longer, once a week, for long aerobic work.
+- Wendler lift: 12–15 min (past practice).
 - **Home gym (primary since fall 2024):**
   - Olympic barbell + 415 lb of plates
   - Dumbbell pairs: 80, 45, 35, 25, 20, 15 lb
@@ -34,6 +30,7 @@
 - Running frequency: has leaned toward about 3 runs/week, based on Jeff Galloway's 1980s book (most likely "Galloway's Book on Running", 1984) and the FIRST studies. This is only a reference from the athlete's limited reading, NOT a constraint. If newer research has refined or disproven it, follow the newer evidence and say so plainly.
 - Wants to avoid the CrossFit trap of constantly randomized WODs that hamper progression, while still building the diverse fitness CrossFit aims for. Wants TRUE CrossFit methodology (CrossFit Journal / L1), not gym folklore.
 - Reusing past WODs occasionally is welcome (reference points across years), but not a priority. Training quality and methodology fit come first.
+- **Warmups and cooldowns earn their keep** (2026-12-25). They are there only when they add something to the workout, and then they are intentional: bringing the heart rate down under control after an RPE 9-10 workout is fair; a cooldown on an easy day where it never rose is fluff. Not every day needs either one. They follow from the progression of the whole session: whether to have one, whether to name it, and in what form.
 - Body composition matters and is tracked in MacroFactor. It is a secondary goal.
 - **No leg isolation, ever.** The athlete's direction (2026-11-30), for every coach: "i don't ever want to islation train legs. They should be quality focused for heavy compound lifts, metcons, and running. I'm not concerned with leg bodybuilding." Legs are trained by heavy compound lifts, metcons and running only.
 

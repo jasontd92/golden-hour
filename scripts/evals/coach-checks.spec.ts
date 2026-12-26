@@ -4,7 +4,9 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { PlanWeek, type Block, type PlanSession } from '#lib/domain/plan.ts';
 import { frozenRepo } from '../fixtures/frozen-repo.ts';
 import { checkWeek, type CheckResult } from './coach-checks.ts';
-import { grade } from './coach-eval.ts';
+import { promptFile, readDocs } from '../head-coach.ts';
+import { grade, readResults, type EvalResult } from './coach-eval.ts';
+import { select, summarize, table } from './coach-report.ts';
 import { scenarios, type Scenario } from './coach-scenarios.ts';
 
 const readWeek = (file: string): PlanSession[] => PlanWeek.parse(JSON.parse(readFileSync(file, 'utf8')));
@@ -394,6 +396,171 @@ describe('claim 4: scenarios', () => {
 
 	it('revise-w01-unavailable sees exactly the time off it is about (rules out an injection that drops one of its days)', () => {
 		expect(scenario('revise-w01-unavailable').expect.offDates).toEqual(['2026-12-03', '2026-12-04']);
+	});
+});
+
+describe('claim 6: warmups and cooldowns earn their keep', () => {
+	type Saved = EvalResult & { label?: string };
+	// why: real coach output from evals/coach/results.jsonl (append-only): the round written from the old brief, with 10 min and 5 min in every session, and the round written from the new one
+	const saved = readResults() as Saved[];
+	const savedRun = (label: string, id: string): Saved & { output: PlanSession[] } => {
+		const found = saved.find((r) => r.label === label && r.scenario === id && r.output);
+		if (!found?.output) throw new Error(`no saved run ${label} ${id}`);
+		return { ...found, output: clone(found.output) };
+	};
+	const oldWeek = () => savedRun('progression-old', 'write-w04-home').output;
+	const newWeek = () => savedRun('progression-new2', 'write-w04-home').output;
+	const write = () => scenario('write-w04-home');
+
+	const easy = 'no-cooldown-on-easy-days';
+	const template = 'routine-not-templated';
+	const daysNamed = (c: CheckResult) => c.detail?.match(/\d{4}-\d{2}-\d{2}/g) ?? [];
+	const routine = (kind: 'warmup' | 'cooldown', minutes: number): Block => ({ name: kind, kind, minutes, hard: false, prescriptions: [{ kind: 'freeText', text: 'Easy bike.' }] });
+	const withRoutine = (s: PlanSession, warmup: number[], cooldown: number[]): PlanSession => ({
+		...s,
+		blocks: [...warmup.map((m) => routine('warmup', m)), ...s.blocks.filter((b) => b.kind !== 'warmup' && b.kind !== 'cooldown'), ...cooldown.map((m) => routine('cooldown', m))]
+	});
+	const passes = (id: string, returned: PlanSession[]) => result(grade(write(), returned), id).pass;
+
+	describe('on real output', () => {
+		it('the old-brief week fails both, naming its four easy days, the two at RPE 5 included, and neither hard day (rules out rpe < 5, or flagging every cooldown)', () => {
+			const checks = grade(write(), oldWeek());
+			expect(daysNamed(result(checks, easy))).toEqual(['2026-12-21', '2026-12-22', '2026-12-24', '2026-12-26']);
+			expect(result(checks, easy).pass).toBe(false);
+			expect(result(checks, template).pass).toBe(false);
+		});
+
+		it('the new-brief week passes both (rules out checks no real week can pass)', () => {
+			expect(passes(easy, newWeek())).toBe(true);
+			expect(passes(template, newWeek())).toBe(true);
+		});
+	});
+
+	describe(easy, () => {
+		const oneDay = (rpe: number | undefined, hard: boolean, cooldown: number[]) => {
+			const { rpe: _planned, ...day } = withRoutine(newWeek()[0]!, [8], cooldown);
+			const blocks = day.blocks.map((b, i) => ({ ...b, hard: hard && i === 1 }));
+			return [{ ...day, blocks, ...(rpe === undefined ? {} : { rpe }) }];
+		};
+
+		it.each([
+			{ day: 'RPE 5 with no hard block fails', rpe: 5, hard: false, pass: false, wrong: 'rpe < 5' },
+			{ day: 'RPE 6 with no hard block passes', rpe: 6, hard: false, pass: true, wrong: 'rpe <= 6, or no hard block alone' },
+			{ day: 'RPE 5 with a hard block passes', rpe: 5, hard: true, pass: true, wrong: 'RPE alone' },
+			{ day: 'RPE 9 with a hard block passes', rpe: 9, hard: true, pass: true, wrong: 'refusing the cooldown the athlete calls fair' },
+			{ day: 'no planned RPE passes', rpe: undefined, hard: false, pass: true, wrong: 'reading a missing RPE as easy' }
+		])('a cooldown on a day at $day (rules out $wrong)', ({ rpe, hard, pass }) => {
+			expect(passes(easy, oneDay(rpe, hard, [5]))).toBe(pass);
+		});
+
+		it('an easy day with a warmup and no cooldown passes (rules out flagging any routine block)', () => {
+			expect(passes(easy, oneDay(4, false, []))).toBe(true);
+		});
+
+		it('its length never decides: 1 min fails on an easy day and 20 min passes on a hard one (rules out a minimum or maximum length)', () => {
+			expect(passes(easy, oneDay(4, false, [1]))).toBe(false);
+			expect(passes(easy, oneDay(9, true, [20]))).toBe(true);
+		});
+	});
+
+	describe(template, () => {
+		const week = (...days: [number[], number[]][]) => days.map(([w, c], i) => withRoutine(newWeek()[i]!, w, c));
+		const same = (n: number, w: number[], c: number[]) => week(...Array.from({ length: n }, (): [number[], number[]] => [w, c]));
+
+		it('four alike fail and three alike pass (rules out more than four, or three or more)', () => {
+			expect(passes(template, same(4, [10], [5]))).toBe(false);
+			expect(passes(template, same(3, [10], [5]))).toBe(true);
+		});
+
+		it.each([
+			['a warmup only', [7], []],
+			['a cooldown only', [], [4]],
+			['lengths nobody suggested', [3], [2]]
+		])('six days alike with %s fail (rules out looking for 10 and 5, or needing both blocks)', (_, w, c) => {
+			expect(passes(template, same(6, w, c))).toBe(false);
+		});
+
+		it('six days with neither pass (rules out punishing the week that leaves both out)', () => {
+			expect(passes(template, same(6, [], []))).toBe(true);
+		});
+
+		it('one day of six that differs, by a minute or by having neither, passes (rules out flagging a majority, or skipping the days with neither)', () => {
+			const alike = Array.from({ length: 5 }, (): [number[], number[]] => [[10], [5]]);
+			expect(passes(template, week(...alike, [[11], [5]]))).toBe(true);
+			expect(passes(template, week(...alike, [[10], [4]]))).toBe(true);
+			expect(passes(template, week(...alike, [[], []]))).toBe(true);
+		});
+
+		it('10 and 5 beside 5 and 10 passes, and a warmup split 6 + 4 counts as 10 (rules out comparing the total, or only the first block)', () => {
+			expect(passes(template, week([[10], [5]], [[10], [5]], [[10], [5]], [[5], [10]]))).toBe(true);
+			expect(passes(template, week([[10], [5]], [[10], [5]], [[10], [5]], [[6, 4], [5]]))).toBe(false);
+		});
+	});
+
+	describe('only the days the coach returned are graded', () => {
+		const revision = () => scenario('revise-w02-time-off');
+
+		it('a clean revision passes though a kept day is easy with a cooldown (rules out blaming the coach for days behind the change)', () => {
+			const s = revision();
+			const kept = s.original.filter((x) => x.date < s.expect.from!);
+			expect(kept.some((x) => x.rpe === 3 && x.blocks.some((b) => b.kind === 'cooldown'))).toBe(true);
+			expect(result(grade(s, savedRun('progression-new2-check', s.id).output), easy).pass).toBe(true);
+		});
+
+		it('an old-brief revision names only its own easy day, even when the model also returns the days behind (rules out grading the merged week or the raw answer)', () => {
+			const s = revision();
+			const own = savedRun('progression-old-check', s.id).output;
+			const raw = [...clone(s.original.filter((x) => x.date < s.expect.from!)), ...own];
+			for (const output of [own, raw]) expect(daysNamed(result(grade(s, output), easy))).toEqual(['2026-12-12']);
+		});
+
+		it('two returned days alike pass though the merged week has four or more alike, and four returned days alike fail though a kept day differs (rules out counting kept days)', () => {
+			const all6 = accepted().map((x) => withRoutine(x, [10], [5]));
+			const graded = (returned: PlanSession[], merged: PlanSession[]) => result(checkWeek({ job: 'rewrite-days', week: 2, monday: '2026-12-07', from: returned[0]!.date }, returned, merged, merged), template).pass;
+			expect(graded(all6.slice(4), all6)).toBe(true);
+			expect(graded(all6.slice(2), [withRoutine(all6[0]!, [], []), ...all6.slice(1)])).toBe(false);
+		});
+	});
+
+	describe('they report without gating', () => {
+		const base = (): Saved => ({ ...savedRun('progression-new2', 'write-w04-home'), model: 'lab/clean', costUsd: 0.2 });
+		// why: two short blocks on every day fail both checks and leave each session under 90 min
+		const planted = (): Saved => ({ ...base(), model: 'lab/planted', costUsd: 0.1, output: newWeek().map((s) => withRoutine(s, [3], [2])) });
+
+		it('both are contested on a write and on a revision (rules out a property or invariant on either job)', () => {
+			for (const id of ['write-w04-home', 'revise-w02-time-off']) {
+				const checks = grade(scenario(id), clone(scenario(id).original));
+				expect([result(checks, easy).tier, result(checks, template).tier], id).toEqual(['contested', 'contested']);
+			}
+		});
+
+		it('a cheaper model that fails both is still selected, with its gated rates untouched and both failures in the report (rules out a gate, or a check nobody sees)', () => {
+			const summaries = summarize([base(), planted()]);
+			const [clean, fails] = ['lab/clean', 'lab/planted'].map((m) => summaries.find((s) => s.model === m)!);
+			expect([clean!.contested[easy]?.passed, clean!.contested[template]?.passed]).toEqual([1, 1]);
+			expect([fails!.contested[easy]?.passed, fails!.contested[template]?.passed]).toEqual([0, 0]);
+			for (const rate of ['invariant', 'firstAttempt', 'property', 'heldOutProperty'] as const) expect(fails![rate], rate).toEqual(clean![rate]);
+			expect(select(summaries, 'rewrite-week')?.model).toBe('lab/planted');
+			expect(table(summaries)).toContain(`${easy} 0/1`);
+			expect(table(summaries)).toContain(`${template} 0/1`);
+		});
+	});
+
+	describe('nothing the coach is told sets a warmup or cooldown length', () => {
+		const routineWord = String.raw`(?:warm|cool)(?:ing)?[- ]?(?:up|down)s?`;
+		const minutes = String.raw`\d+(?:\s*[-–]\s*\d+)?[\s-]*min`;
+		const setsLength = new RegExp(String.raw`\b${routineWord}\b[^.;,\n]{0,20}?\b${minutes}|\b${minutes}(?:ute)?s?\s+(?:of\s+)?${routineWord}\b`, 'i');
+
+		it('the search sees a length in each usual form (rules out a search that can find nothing)', () => {
+			for (const text of ['  - warmup 10 min', '- cooldown: 5 min', 'a 10-minute warm-up', '5–10 minutes of cooling down']) expect(setsLength.test(text), text).toBe(true);
+			expect(setsLength.test('about 60 minutes. Warmups follow from the session')).toBe(false);
+		});
+
+		it('the prompt, the athlete brief, the current state, every profile and the schema set none (rules out dropping the lengths from one file while another still hands them over)', () => {
+			const docs = readDocs('.');
+			const told = { prompt: readFileSync(promptFile, 'utf8'), athlete: docs.athlete, current: docs.current, ...docs.profiles, schema: readFileSync('schemas/plan-week.json', 'utf8') };
+			expect(Object.entries(told).filter(([, text]) => setsLength.test(text)).map(([name]) => name)).toEqual([]);
+		});
 	});
 });
 
