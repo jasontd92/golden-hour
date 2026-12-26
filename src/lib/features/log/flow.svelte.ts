@@ -67,6 +67,7 @@ export class LogFlow {
 	setupEndsAt = $state<number | undefined>();
 	entering = $state(false);
 	#keptDraft = '';
+	#corrects: string | undefined;
 	readonly #scored: ScoredPrescription | undefined;
 	readonly #canCap: boolean;
 	readonly #others: ScoredPrescription[];
@@ -216,7 +217,7 @@ export class LogFlow {
 		const { setupEndsAt } = this;
 		const draft = this.#draft;
 		this.#keptDraft = JSON.stringify(draft);
-		this.#deps.keepPieces?.({ sessionDate: this.sessionDate, passed: this.#passed, fills: this.#fills, draft, ...(setupEndsAt === undefined ? {} : { setupEndsAt }), ...(this.#setsEnded ? { setsEnded: true } : {}) });
+		this.#deps.keepPieces?.({ sessionDate: this.sessionDate, passed: this.#passed, fills: this.#fills, draft, ...(this.#corrects === undefined ? {} : { corrects: this.#corrects }), ...(setupEndsAt === undefined ? {} : { setupEndsAt }), ...(this.#setsEnded ? { setsEnded: true } : {}) });
 	}
 
 	// why: a setup counts down from the moment the work before it ends; one that opens the session has nothing to count from
@@ -265,7 +266,7 @@ export class LogFlow {
 
 	#keepFill(field: string, text: string): void {
 		this.#fills[field] = text;
-		this.#keepPieces();
+		if (this.ready) this.#keepPieces();
 	}
 
 	#finishedSeconds(piece: TimedPiece): number | undefined {
@@ -451,6 +452,8 @@ export class LogFlow {
 		if (last && resting !== undefined && !sessionLog) this.#show(lastIndex, last, resting);
 		else if (reached === this.steps.length || sessionLog) this.#showSession();
 		else this.#show(Math.max(0, firstOpen));
+		this.#corrects = this.#existing?.deletedAt && progress?.corrects === this.#existing.id ? this.#existing.id : undefined;
+		if (this.#corrects && progress?.draft) this.#restoreDraft(progress.draft);
 		// why: a finished clock opens the fields itself, and a running one is what the athlete came back to
 		this.entering = this.#resultTyped && this.piece?.kind === 'timed' && this.#deps.timerRun?.(this.piece) === undefined;
 		this.#keptDraft = JSON.stringify(this.#draft);
@@ -622,6 +625,7 @@ export class LogFlow {
 			);
 			this.savedSession = this.#existing = await (await this.#deps.store()).saveSession(sessionLog);
 			this.#passed = this.pieces.length;
+			this.#corrects = undefined;
 			this.#deps.keepRest(undefined);
 			this.#keepPieces();
 			this.#deps.saved();
@@ -649,6 +653,10 @@ export class LogFlow {
 			this.#deps.keepRest(undefined);
 			// why: an undone hold is there to be corrected, also when the page was reloaded since it was timed
 			this.timed = 'seconds' in saved && saved.seconds !== undefined;
+			if (this.savedSession) {
+				this.#corrects = saved.id;
+				this.#keepPieces();
+			}
 			this.saved = undefined;
 			this.savedSession = undefined;
 			this.restEndsAt = undefined;

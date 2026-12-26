@@ -76,7 +76,9 @@ const PieceProgress = z.strictObject({
 	setsEnded: z.literal(true).optional(),
 	fills: z.record(z.string(), z.string()),
 	// why: results are entered as the work ends but saved with the session, so until then only this keeps them
-	draft: Draft.optional()
+	draft: Draft.optional(),
+	// why: the undone record this draft corrects; without it the draft may be older than a record saved on another device
+	corrects: z.string().optional()
 });
 export type PieceProgress = z.infer<typeof PieceProgress>;
 
