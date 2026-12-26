@@ -379,7 +379,9 @@ describe('the browser tests in shards', () => {
 		expect(script).toBe('playwright test');
 		interface Suite { title?: string; suites?: Suite[]; specs?: { title: string; file: string; line: number; column: number; tests: { projectName: string }[] }[] }
 		const testsIn = async (args: string[]) => {
-			const { status, stdout, stderr } = await exec(path.join(repo, 'node_modules/.bin/playwright'), ['test', '--list', '--reporter=json', ...args], { cwd: repo, env: process.env });
+			// why: Playwright's default compile cache is shared, and a listing that reads a file another is still writing puts its tests at the wrong line
+			const env = { ...process.env, PWTEST_CACHE_DIR: mkdtempSync(path.join(scratch, 'playwright-cache-')) };
+			const { status, stdout, stderr } = await exec(path.join(repo, 'node_modules/.bin/playwright'), ['test', '--list', '--reporter=json', ...args], { cwd: repo, env });
 			expect(status, stderr).toBe(0);
 			// why: the listing gives one id to a test that runs in two projects, so a test is told apart by its place, its titles and its project
 			const walk = (suite: Suite, above = ''): { key: string; file: string }[] => [
