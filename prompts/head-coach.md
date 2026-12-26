@@ -38,5 +38,13 @@ A week is a JSON array of sessions matching the schema you are given.
 - Each block's `coach` is the coach whose method it applies.
 - `location` is where the athlete will be that day. The `<where>` section lists each date's location, or the choices for that date, and what each place has. Program only what that place has; equipment it has only sometimes is not something to plan on. When a date offers a choice, pick the one that serves the week best and say why in `why`.
 
+## Session progression
+Design each session as one progression: what it is for, what the athlete must be ready for, and how it should end. Warmups and cooldowns follow from that; they are never a default, and many sessions need neither as a named block.
+- Include one only when it adds something the session would lose without it, and make its content specific to that job.
+- Prepare for the first demanding effort, and later only for what is new. Easy work builds into itself.
+- Wind down when a session ends near maximal effort and nothing easier follows. Easy work placed last already does this.
+- Where preparation can also be training (ramp sets, jumps, skill practice, easy miles), program it as that.
+- Stretching or mobility needs a stated target.
+
 ## Rewriting a week
 When you are given the current week and a change (missed days, travel, different equipment, feedback on dose or intensity), return the days from the change onward. Keep what the week was for: decide which sessions matter most this week, keep those (moved if needed), and let the rest go. Do not double up sessions to catch up. Feedback on dose or intensity is evidence about the athlete; apply it through the owning coach's method.

@@ -1,6 +1,6 @@
 import type { PlanSession } from '#lib/domain/plan.ts';
 import { addDays } from '#lib/domain/calendar.ts';
-import { sessionMinutes } from '#lib/domain/plan.ts';
+import { isHardSession, sessionMinutes } from '#lib/domain/plan.ts';
 import { hedgeCount, weekDose } from '../head-coach/dose.ts';
 
 export type CheckTier = 'invariant' | 'property' | 'contested';
@@ -44,6 +44,19 @@ export const hedgeClauses = (sessions: readonly PlanSession[]) =>
 const runPattern = /\brun\b|"run"|\btempo\b|\bmile|\b\d{3,5}\s?m\b|\b10k\b|\b5k\b/;
 export const isRunSession = (s: PlanSession) => runPattern.test(prescribedText(s));
 
+const minutesOf = (s: PlanSession, kind: 'warmup' | 'cooldown') => s.blocks.filter((b) => b.kind === kind && !b.optional).reduce((sum, b) => sum + b.minutes, 0);
+
+const easyRpe = 5;
+const isEasySession = (s: PlanSession) => !isHardSession(s) && s.rpe !== undefined && s.rpe <= easyRpe;
+export const easyCooldowns = (sessions: readonly PlanSession[]) => sessions.filter((s) => isEasySession(s) && minutesOf(s, 'cooldown') > 0).map((s) => s.date);
+
+const templateFrom = 4;
+export function templatedRoutine(sessions: readonly PlanSession[]): string | undefined {
+	const pairs = new Set(sessions.map((s) => `${minutesOf(s, 'warmup')}/${minutesOf(s, 'cooldown')}`));
+	const [only] = pairs;
+	return sessions.length >= templateFrom && pairs.size === 1 && only !== '0/0' ? only : undefined;
+}
+
 const check = (id: string, tier: CheckTier, source: string, pass: boolean, detail?: string): CheckResult => ({ id, tier, source, pass, ...(pass || !detail ? {} : { detail }) });
 
 // why: the merged week is what the athlete sees; a revision is judged on it, the returned days on their window
@@ -68,7 +81,9 @@ export function checkWeek(expect: ScenarioExpect, returned: readonly PlanSession
 		check('hedges-at-most-3', 'property', 'athlete temperament', hedges <= 3, `${hedges} hedges`),
 		check('sessions-at-most-90-min', 'property', 'glassman', long.length === 0, long.join(', ')),
 		check('hard-sessions-1-to-3', 'contested', 'seiler vs glassman', dose.hardSessions >= 1 && dose.hardSessions <= 3, `${dose.hardSessions} hard sessions`),
-		check('pr-sets-present', 'contested', 'wendler original/anchor vs leader', dose.prSets > 0, `${dose.prSets} PR sets`)
+		check('pr-sets-present', 'contested', 'wendler original/anchor vs leader', dose.prSets > 0, `${dose.prSets} PR sets`),
+		check('no-cooldown-on-easy-days', 'contested', 'athlete: warmups and cooldowns earn their keep', easyCooldowns(returned).length === 0, `cooldown on easy ${easyCooldowns(returned).join(',')}`),
+		check('routine-not-templated', 'contested', 'athlete: warmups and cooldowns earn their keep', templatedRoutine(returned) === undefined, `every day ${templatedRoutine(returned) ?? ''} min warmup/cooldown`)
 	];
 	if (!retest && expect.job === 'rewrite-week') {
 		const missing = mainLifts.filter((l) => liftDays(l) === 0);
