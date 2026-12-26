@@ -16,7 +16,7 @@
 	import { savedRun, saveRun } from './timer-run.ts';
 	import { estimatedOneRm } from '#lib/domain/strength.ts';
 	import { deviceId } from './device.ts';
-	import { briefly, followTimers, logSync, requestSync, restCountdown, resumeOnOpen, timerTicker } from './effects.svelte.ts';
+	import { briefly, followTimers, keepDrafts, logSync, requestSync, restCountdown, resumeOnOpen, timerTicker } from './effects.svelte.ts';
 	import { persistLocalLog } from './effects.ts';
 	import { LogFlow, sessionStepLabel } from './flow.svelte.ts';
 	import { localLog } from './local.ts';
@@ -55,6 +55,7 @@
 	);
 	resumeOnOpen(flow);
 	followTimers(flow);
+	keepDrafts(flow);
 	const runText = $derived(runLines(session));
 	const timed = $derived(flow.timedBehind);
 	const pieceText = $derived.by(() => {
@@ -105,9 +106,10 @@
 		return total && rest.left !== undefined ? Math.min(1, rest.left / total) : undefined;
 	});
 	// why: DESIGN.md §7, a disabled primary says why when the reason is not obvious
-	const sessionWhy = $derived(
-		flow.scoreInvalid || flow.otherScoresInvalid ? 'Fix the score' : flow.distanceInvalid ? 'Fix the distance' : flow.durationInvalid ? 'Fix the duration' : flow.splitsInvalid ? 'Fix the splits' : flow.stationsInvalid ? 'Fix the reps' : flow.sessionRpe === undefined ? 'Pick an RPE' : undefined
+	const fieldWhy = $derived(
+		flow.scoreInvalid || flow.otherScoresInvalid ? 'Fix the score' : flow.distanceInvalid ? 'Fix the distance' : flow.durationInvalid ? 'Fix the duration' : flow.splitsInvalid ? 'Fix the splits' : flow.stationsInvalid ? 'Fix the reps' : undefined
 	);
+	const sessionWhy = $derived(fieldWhy ?? (flow.sessionRpe === undefined ? 'Pick an RPE' : undefined));
 	const pace = $derived.by(() => {
 		const run = flow.run;
 		return run && run !== 'invalid' ? paceText(run) : undefined;
@@ -178,7 +180,7 @@
 	{#if flow.ready && flow.piece}
 		{@const piece = flow.piece}
 		{#key piece}
-			<PieceStep {flow} {piece} text={pieceText} resting={pieceResting} />
+			<PieceStep {flow} {piece} text={pieceText} resting={pieceResting} result={pieceResult} why={fieldWhy} />
 		{/key}
 	{:else if flow.ready && flow.onSession}
 		<main>
@@ -221,60 +223,9 @@
 				{/if}
 				<div class="swap session-fields">
 					{#if !flow.scored}{@render runFields()}{/if}
-					{#if flow.scored}
-						{@const field = scoreField[flow.scored.type]}
-						<!-- why: on a two-score day each score keeps its own cap and the run test's splits beside it, named for its block -->
-						<div class="score-group" class:grouped={named} role={named ? 'group' : undefined} aria-label={named ? scoredName(session, flow.scored) : undefined}>
-							<label class="score">
-								<span>{named && flow.scored ? `${scoredName(session, flow.scored)} · ${field.label}` : field.label}</span>
-								<input
-									class="num"
-									type="text"
-									inputmode={field.inputmode}
-									autocomplete="off"
-									placeholder={field.placeholder}
-									value={flow.score}
-									aria-invalid={flow.scoreInvalid}
-									aria-describedby={flow.scoreInvalid ? 'score-hint' : undefined}
-									oninput={typeScore}
-								/>
-							</label>
-							{#if flow.scoreInvalid}<p class="hint" id="score-hint">{field.hint}</p>{:else if flow.scored.type === 'rounds_reps' && /^\d+$/.test(flow.score.trim())}<p class="hint">Add +reps for a part round</p>{/if}
-							{#if session.tests?.length === 1 && last[0] && !flow.capped}<p class="hint last">Last {last[0].score} · {ago(last[0].date, today)}</p>{/if}
-							{#if flow.canCap}<Button variant="quiet" aria-pressed={flow.capped} onclick={() => flow.toggleCap()}>{flow.capped ? 'Finished' : 'Hit the cap'}</Button>{/if}
-							{@render splitFields()}
-						</div>
-					{:else}
-						{@render splitFields()}
-					{/if}
-					{#if flow.stations}
-						<fieldset class="station-grid" data-testid="station-reps">
-							<legend>Reps per station</legend>
-							{@render stationRows(flow.stations.stations.length, Array.from({ length: flow.stations.rounds }, (_, r) => r))}
-							<p class="station-total" aria-live="polite">{#if stationSum !== undefined}Total <span class="num">{stationSum}</span> reps{/if}</p>
-						</fieldset>
-					{/if}
-					{#each flow.others as other, i (`${other.blockIndex}:${other.prescriptionIndex}`)}
-						{@const field = scoreField[other.type]}
-						<div class="score-group grouped" role="group" aria-label={scoredName(session, other)}>
-							<label class="score">
-								<span>{scoredName(session, other)} · {field.label}</span>
-								<input
-									class="num"
-									type="text"
-									inputmode={field.inputmode}
-									autocomplete="off"
-									placeholder={field.placeholder}
-									value={flow.otherScoreTexts[i]}
-									aria-invalid={flow.otherScoreInvalid(i)}
-									aria-describedby={flow.otherScoreInvalid(i) ? `score-hint-${i}` : undefined}
-									oninput={(event) => typeOtherScore(i, event)}
-								/>
-							</label>
-							{#if flow.otherScoreInvalid(i)}<p class="hint" id="score-hint-{i}">{field.hint}</p>{/if}
-							{#if flow.canCapOther(i)}<Button variant="quiet" aria-pressed={flow.othersCapped[i]} onclick={() => flow.toggleOtherCap(i)}>{flow.othersCapped[i] ? 'Finished' : 'Hit the cap'}</Button>{/if}
-						</div>
-					{/each}
+					{@render firstScore()}
+					{@render stationFields()}
+					{#each flow.others as other, i (`${other.blockIndex}:${other.prescriptionIndex}`)}{@render otherScore(i)}{/each}
 					{#if flow.scored}{@render runFields()}{/if}
 					{#if !flow.scoreInvalid}
 						<div class="whole-day">
@@ -477,6 +428,77 @@
 		{@render stationRows(flow.stations.stations.length, [round - 1])}
 	</fieldset>
 {/if}
+{/snippet}
+
+{#snippet firstScore()}
+{#if flow.scored}
+	{@const field = scoreField[flow.scored.type]}
+	<!-- why: on a two-score day each score keeps its own cap and the run test's splits beside it, named for its block -->
+	<div class="score-group" class:grouped={named} role={named ? 'group' : undefined} aria-label={named ? scoredName(session, flow.scored) : undefined}>
+		<label class="score">
+			<span>{named && flow.scored ? `${scoredName(session, flow.scored)} · ${field.label}` : field.label}</span>
+			<input
+				class="num"
+				type="text"
+				inputmode={field.inputmode}
+				autocomplete="off"
+				placeholder={field.placeholder}
+				value={flow.score}
+				aria-invalid={flow.scoreInvalid}
+				aria-describedby={flow.scoreInvalid ? 'score-hint' : undefined}
+				oninput={typeScore}
+			/>
+		</label>
+		{#if flow.scoreInvalid}<p class="hint" id="score-hint">{field.hint}</p>{:else if flow.scored.type === 'rounds_reps' && /^\d+$/.test(flow.score.trim())}<p class="hint">Add +reps for a part round</p>{/if}
+		{#if session.tests?.length === 1 && last[0] && !flow.capped}<p class="hint last">Last {last[0].score} · {ago(last[0].date, today)}</p>{/if}
+		{#if flow.canCap}<Button variant="quiet" aria-pressed={flow.capped} onclick={() => flow.toggleCap()}>{flow.capped ? 'Finished' : 'Hit the cap'}</Button>{/if}
+		{@render splitFields()}
+	</div>
+{:else}
+	{@render splitFields()}
+{/if}
+{/snippet}
+
+{#snippet otherScore(i: number)}
+{@const other = flow.others[i]}
+{#if other}
+	{@const field = scoreField[other.type]}
+	<div class="score-group grouped" role="group" aria-label={scoredName(session, other)}>
+		<label class="score">
+			<span>{scoredName(session, other)} · {field.label}</span>
+			<input
+				class="num"
+				type="text"
+				inputmode={field.inputmode}
+				autocomplete="off"
+				placeholder={field.placeholder}
+				value={flow.otherScoreTexts[i]}
+				aria-invalid={flow.otherScoreInvalid(i)}
+				aria-describedby={flow.otherScoreInvalid(i) ? `score-hint-${i}` : undefined}
+				oninput={(event) => typeOtherScore(i, event)}
+			/>
+		</label>
+		{#if flow.otherScoreInvalid(i)}<p class="hint" id="score-hint-{i}">{field.hint}</p>{/if}
+		{#if flow.canCapOther(i)}<Button variant="quiet" aria-pressed={flow.othersCapped[i]} onclick={() => flow.toggleOtherCap(i)}>{flow.othersCapped[i] ? 'Finished' : 'Hit the cap'}</Button>{/if}
+	</div>
+{/if}
+{/snippet}
+
+{#snippet stationFields()}
+{#if flow.stations}
+	<fieldset class="station-grid" data-testid="station-reps">
+		<legend>Reps per station</legend>
+		{@render stationRows(flow.stations.stations.length, Array.from({ length: flow.stations.rounds }, (_, r) => r))}
+		<p class="station-total" aria-live="polite">{#if stationSum !== undefined}Total <span class="num">{stationSum}</span> reps{/if}</p>
+	</fieldset>
+{/if}
+{/snippet}
+
+{#snippet pieceResult()}
+{@const result = flow.result}
+<div class="swap session-fields" data-testid="piece-result">
+	{#if result?.kind === 'score'}{@render firstScore()}{:else if result?.kind === 'otherScore'}{@render otherScore(result.index)}{:else if result?.kind === 'stations'}{@render stationFields()}{:else if result?.kind === 'run'}{@render runFields()}{/if}
+</div>
 {/snippet}
 
 {#snippet runFields()}

@@ -2,7 +2,7 @@ import type { LogRecord, RoundTimes, RunLog, SessionRecord, SessionScore } from 
 import { clock, holdPhases, timerAt, timerPhases, type Phase, type TimerRun } from '#lib/domain/interval-timer.ts';
 import { maxHoldSeconds, type PlanSession, type SessionId } from '#lib/domain/plan.ts';
 import { newLogEntry, newSessionLog } from './entry.ts';
-import { pieceLabel, sessionPieces, type Piece, type PieceProgress, type TimedPiece } from './pieces.ts';
+import { pieceLabel, sessionPieces, type Draft, type Piece, type PieceProgress, type TimedPiece } from './pieces.ts';
 import { wallClock, type Rest } from './rest.ts';
 import { asksForRun, emptyStationTexts, readStationRep, readStationReps, stationGrid, stationTexts, type StationGrid, durationText, readDistance, readDuration, hasCap, readRun, readScore, readSplit, readSplits, scoredPrescriptions, scoreText, splitsFor, splitsText, type ScoredPrescription } from './session-step.ts';
 import { canSkip, loggedAt, logSteps, nextLabel, passedOver, type LogStep } from './steps.ts';
@@ -29,6 +29,10 @@ const emptyBar = 45;
 const loadStep = 5;
 
 const capFill = 'cap ';
+
+export type PieceResult = { kind: 'score' } | { kind: 'otherScore'; index: number } | { kind: 'run' } | { kind: 'stations' };
+
+const isAt = (at: { blockIndex: number; prescriptionIndex: number } | undefined, piece: TimedPiece) => at?.blockIndex === piece.blockIndex && at.prescriptionIndex === piece.prescriptionIndex;
 
 export const sessionStepLabel = 'Session';
 
@@ -61,6 +65,8 @@ export class LogFlow {
 	// why: what the timers last put in each field, so a value the athlete typed over it is told apart from it
 	#fills: Record<string, string> = {};
 	setupEndsAt = $state<number | undefined>();
+	entering = $state(false);
+	#keptDraft = '';
 	readonly #scored: ScoredPrescription | undefined;
 	readonly #canCap: boolean;
 	readonly #others: ScoredPrescription[];
@@ -113,6 +119,47 @@ export class LogFlow {
 		return this.piece !== undefined && this.onSession && this.#passed === this.pieces.length - 1;
 	}
 
+	// why: the session step follows the last piece and asks for its result; every other piece is followed by more work, so it asks for its own
+	get result(): PieceResult | undefined {
+		const { piece } = this;
+		if (piece?.kind !== 'timed' || this.lastPiece) return undefined;
+		if (isAt(this.#scored, piece)) return { kind: 'score' };
+		const index = this.#others.findIndex((scored) => isAt(scored, piece));
+		if (index !== -1) return { kind: 'otherScore', index };
+		if (isAt(this.stations, piece)) return { kind: 'stations' };
+		// why: a session keeps one distance and duration for all its steady work, so they are asked for after the last of it
+		const steady = this.pieces.findLast((p) => p.kind === 'timed' && p.prescription.kind === 'steady');
+		return this.asksForRun && piece === steady ? { kind: 'run' } : undefined;
+	}
+
+	get #resultTyped(): boolean {
+		const { result } = this;
+		switch (result?.kind) {
+			case 'score':
+				return this.score !== '' || this.capped;
+			case 'otherScore':
+				return (this.otherScoreTexts[result.index] ?? '') !== '' || this.othersCapped[result.index] === true;
+			case 'run':
+				return this.distance !== '' || this.duration !== '';
+			case 'stations':
+				return this.stationTexts.flat().some((text) => text !== '');
+			case undefined:
+				return false;
+		}
+	}
+
+	enterResult(): void {
+		if (!this.result) return;
+		this.#leaveTimer();
+		this.entering = true;
+		this.readTimers();
+	}
+
+	backToTimer(): void {
+		this.readTimers();
+		this.entering = false;
+	}
+
 	// why: the timer that can be opened again beside the score is the scored piece's, or else the last one done
 	get timedBehind(): TimedPiece | undefined {
 		const behind = this.pieces.slice(0, this.#passed).filter((piece) => piece.kind === 'timed');
@@ -134,9 +181,42 @@ export class LogFlow {
 		return piece && piece.before <= stepIndex ? piece : undefined;
 	}
 
+	get #draft(): Draft {
+		return {
+			score: this.score,
+			capped: this.capped,
+			others: [...this.otherScoreTexts],
+			othersCapped: [...this.othersCapped],
+			distance: this.distance,
+			duration: this.duration,
+			splits: [...this.splits],
+			stations: this.stationTexts.map((round) => [...round])
+		};
+	}
+
+	// why: the plan can be rewritten between two openings, so a draft fills the fields the session has now
+	#restoreDraft(draft: Draft): void {
+		this.score = draft.score;
+		this.capped = draft.capped && this.canCap;
+		this.otherScoreTexts = this.#others.map((_, i) => draft.others[i] ?? '');
+		this.othersCapped = this.#others.map((_, i) => draft.othersCapped[i] === true && this.canCapOther(i));
+		this.distance = draft.distance;
+		this.duration = draft.duration;
+		this.splits = this.splitLabels.map((_, i) => draft.splits[i] ?? '');
+		this.stationTexts = emptyStationTexts(this.stations).map((round, r) => round.map((_, i) => draft.stations[r]?.[i] ?? ''));
+	}
+
+	// why: storage holds one day's progress, so a day only opened to be read must not replace the day being trained
+	keepDraft(): void {
+		const draft = JSON.stringify(this.#draft);
+		if (this.ready && !this.savedSession && draft !== this.#keptDraft) this.#keepPieces();
+	}
+
 	#keepPieces(): void {
 		const { setupEndsAt } = this;
-		this.#deps.keepPieces?.({ sessionDate: this.sessionDate, passed: this.#passed, fills: this.#fills, ...(setupEndsAt === undefined ? {} : { setupEndsAt }), ...(this.#setsEnded ? { setsEnded: true } : {}) });
+		const draft = this.#draft;
+		this.#keptDraft = JSON.stringify(draft);
+		this.#deps.keepPieces?.({ sessionDate: this.sessionDate, passed: this.#passed, fills: this.#fills, draft, ...(setupEndsAt === undefined ? {} : { setupEndsAt }), ...(this.#setsEnded ? { setsEnded: true } : {}) });
 	}
 
 	// why: a setup counts down from the moment the work before it ends; one that opens the session has nothing to count from
@@ -160,6 +240,7 @@ export class LogFlow {
 	passPiece(): void {
 		if (!this.piece) return;
 		this.#leaveTimer();
+		this.entering = false;
 		this.#passed += 1;
 		this.readTimers();
 		this.#arrive();
@@ -167,8 +248,8 @@ export class LogFlow {
 
 	// why: the saved clocks are the one record of what was timed; the fields follow them, except where the athlete typed something else
 	readTimers(): void {
-		if (!this.onSession || this.piece || this.savedSession) return;
-		for (const piece of this.pieces) if (piece.kind === 'timed') this.#fillScore(piece);
+		if (this.savedSession || !(this.entering || (this.onSession && !this.piece))) return;
+		for (const piece of this.pieces.slice(0, this.entering ? this.#passed + 1 : undefined)) if (piece.kind === 'timed') this.#fillScore(piece);
 		if (!this.asksForRun) return;
 		const measured = this.#steadyText();
 		if (!this.#mayFill('duration', this.duration, measured)) return;
@@ -207,9 +288,8 @@ export class LogFlow {
 	}
 
 	#fillScore(piece: TimedPiece): void {
-		const isPiece = (scored: ScoredPrescription | undefined) => scored?.blockIndex === piece.blockIndex && scored.prescriptionIndex === piece.prescriptionIndex;
-		const first = isPiece(this.#scored);
-		const i = this.#others.findIndex(isPiece);
+		const first = isAt(this.#scored, piece);
+		const i = this.#others.findIndex((scored) => isAt(scored, piece));
 		if (!first && i === -1) return;
 		const field = `${piece.blockIndex}:${piece.prescriptionIndex}`;
 		const shown = first ? (this.capped ? capFill : '') + this.score : (this.othersCapped[i] ? capFill : '') + (this.otherScoreTexts[i] ?? '');
@@ -321,36 +401,25 @@ export class LogFlow {
 		this.note = saved?.note ?? '';
 		this.savedSession = undefined;
 		this.sessionRpe = undefined;
-		this.capped = false;
-		this.score = '';
-		this.otherScoreTexts = this.#others.map(() => '');
-		this.othersCapped = this.#others.map(() => false);
-		this.distance = '';
-		this.duration = '';
-		this.splits = this.splitLabels.map(() => '');
 	}
 
 	#showSession(existing = this.#existing): void {
 		this.#show(this.steps.length);
 		this.savedSession = existing?.deletedAt ? undefined : existing;
-		this.sessionRpe = existing?.rpe;
-		this.capped = existing?.score?.type === 'reps';
-		this.score = existing?.score ? scoreText(existing.score) : '';
-		this.othersCapped = this.#others.map((scored) => existing?.otherScores?.some((o) => o.blockIndex === scored.blockIndex && o.prescriptionIndex === scored.prescriptionIndex && o.type === 'reps') ?? false);
+		this.note = existing?.note ?? '';
+		if (!existing) return this.readTimers();
+		this.sessionRpe = existing.rpe;
+		this.capped = existing.score?.type === 'reps';
+		this.score = existing.score ? scoreText(existing.score) : '';
+		this.othersCapped = this.#others.map((scored) => existing.otherScores?.some((o) => o.blockIndex === scored.blockIndex && o.prescriptionIndex === scored.prescriptionIndex && o.type === 'reps') ?? false);
 		this.otherScoreTexts = this.#others.map((scored) => {
-			const found = existing?.otherScores?.find((o) => o.blockIndex === scored.blockIndex && o.prescriptionIndex === scored.prescriptionIndex);
+			const found = existing.otherScores?.find((o) => o.blockIndex === scored.blockIndex && o.prescriptionIndex === scored.prescriptionIndex);
 			return found ? scoreText(found) : '';
 		});
-		this.distance = existing?.run?.distanceMi === undefined ? '' : String(existing.run.distanceMi);
-		this.duration = existing?.run?.seconds === undefined ? '' : durationText(existing.run.seconds);
-		this.splits = this.splitLabels.map((_, i) => (existing?.splits ? (splitsText(existing.splits)[i] ?? '') : ''));
-		// why: reps typed in a workout's rests stay when sets come after it
-		if (existing) this.stationTexts = stationTexts(this.stations, existing.stationReps);
-		this.note = existing?.note ?? '';
-		if (existing) return;
-		// why: without a saved record the fields start empty, so nothing the timers filled before is still in them
-		this.#fills = {};
-		this.readTimers();
+		this.distance = existing.run?.distanceMi === undefined ? '' : String(existing.run.distanceMi);
+		this.duration = existing.run?.seconds === undefined ? '' : durationText(existing.run.seconds);
+		this.splits = this.splitLabels.map((_, i) => (existing.splits ? (splitsText(existing.splits)[i] ?? '') : ''));
+		this.stationTexts = stationTexts(this.stations, existing.stationReps);
 	}
 
 	async resume(): Promise<void> {
@@ -373,13 +442,18 @@ export class LogFlow {
 		const behind = this.pieces.filter((piece) => piece.before <= lastLogged).length;
 		const ahead = this.pieces.filter((piece) => piece.before <= reached).length;
 		this.#passed = this.#existing ? this.pieces.length : Math.min(ahead, Math.max(behind, progress?.passed ?? 0));
-		this.#fills = { ...progress?.fills };
+		if (progress?.draft) this.#restoreDraft(progress.draft);
+		// why: a fill says what a clock put in a field, so it means nothing when the field itself was not kept (an older build's progress)
+		this.#fills = this.#existing || progress?.draft ? { ...progress?.fills } : {};
 		this.setupEndsAt = this.#passed === progress?.passed ? progress?.setupEndsAt : undefined;
 		const rest = this.#deps.recallRest();
 		const resting = last && rest?.entryId === last.id ? rest.endsAt : undefined;
 		if (last && resting !== undefined && !sessionLog) this.#show(lastIndex, last, resting);
 		else if (reached === this.steps.length || sessionLog) this.#showSession();
 		else this.#show(Math.max(0, firstOpen));
+		// why: a finished clock opens the fields itself, and a running one is what the athlete came back to
+		this.entering = this.#resultTyped && this.piece?.kind === 'timed' && this.#deps.timerRun?.(this.piece) === undefined;
+		this.#keptDraft = JSON.stringify(this.#draft);
 		this.ready = true;
 	}
 
@@ -418,6 +492,7 @@ export class LogFlow {
 		if (this.#busy || this.holdRun) return;
 		this.#leaveTimer();
 		this.#setsEnded = true;
+		this.entering = false;
 		if (this.piece) this.#passed = this.pieces.length;
 		// why: ending the sets early still leaves the timed work, as a cut lift does not cut the metcon; its setup goes with the sets
 		else while (this.pieces[this.#passed]?.kind === 'setup') this.#passed += 1;

@@ -57,12 +57,26 @@ export const pieceKey = (sessionDate: string, piece: TimedPiece) => `${sessionDa
 
 const piecesKey = 'golden-hour.pieces';
 
+const Draft = z.strictObject({
+	score: z.string(),
+	capped: z.boolean(),
+	others: z.array(z.string()),
+	othersCapped: z.array(z.boolean()),
+	distance: z.string(),
+	duration: z.string(),
+	splits: z.array(z.string()),
+	stations: z.array(z.array(z.string()))
+});
+export type Draft = z.infer<typeof Draft>;
+
 const PieceProgress = z.strictObject({
 	sessionDate: z.iso.date(),
 	passed: z.int().nonnegative(),
 	setupEndsAt: z.number().optional(),
 	setsEnded: z.literal(true).optional(),
-	fills: z.record(z.string(), z.string())
+	fills: z.record(z.string(), z.string()),
+	// why: results are entered as the work ends but saved with the session, so until then only this keeps them
+	draft: Draft.optional()
 });
 export type PieceProgress = z.infer<typeof PieceProgress>;
 
