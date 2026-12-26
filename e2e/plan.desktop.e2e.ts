@@ -57,7 +57,7 @@ test('the default view at desktop width is Plan, with today open in the pane', a
 	]);
 	await expect(grid(page).getByRole('rowheader').filter({ hasText: /\w/ })).toHaveText(['Leader', 'Max test', 'Anchor', 'Deload', 'Retest']);
 	await expect(page.getByRole('link', { name: 'Plan' })).toHaveAttribute('aria-current', 'page');
-	await expect(page.getByRole('link', { name: 'Start' })).toHaveCount(0);
+	await expect(pane(page).getByRole('link', { name: 'Start', exact: true })).toHaveAttribute('href', '/log/2026-12-04');
 	const today = cell(page, /^Fri Dec 4, Deadlift \+ Metcon, hard, today$/);
 	await expect(today).toHaveAttribute('aria-pressed', 'true');
 	await expect(today).toHaveCSS('box-shadow', /rgb\(47, 216, 198\)/);
@@ -404,11 +404,12 @@ test('the Plan pane marks each block like Today: n/m while partly logged, a Done
 	await captureEvidence(page, testInfo, 'plan-pane-marks');
 });
 
-test('the pane for today offers Time off and no Start or Skip; a past day not logged keeps Log it into the session flow (rules out a Start on the planning surface)', async ({ page }, testInfo) => {
+test('the pane for today offers Start and Time off and no Skip; a past day not logged keeps Log it into the session flow (rules out a today that only the phone can train)', async ({ page }, testInfo) => {
 	await openOn(page, '2026-12-12');
 	await expect(pane(page).getByRole('heading', { level: 2, name: 'Long run' })).toBeVisible();
 	await expect(pane(page).getByRole('button', { name: 'Time off', exact: true })).toBeVisible();
-	await expect(page.getByRole('link', { name: /^(Start|Continue)$/ })).toHaveCount(0);
+	await expect(pane(page).getByRole('link', { name: 'Start', exact: true })).toHaveAttribute('href', '/log/2026-12-12');
+	await expect(page.locator('.button.primary')).toHaveCount(1);
 	await expect(page.getByRole('button', { name: /^(Skip|Missed)$/ })).toHaveCount(0);
 	await captureEvidence(page, testInfo, 'plan-pane-today');
 	await cell(page, /^Tue Dec 8, /).click();
