@@ -762,6 +762,111 @@ describe('claim 9: the fields follow the saved clocks, and never a value the ath
 	});
 });
 
+describe('claim 13: a result is asked for where its work ends, and kept from there', () => {
+	const rows = coupletDay.blocks.find((b) => b.name === 'Rows and trunk')!;
+	// why: no frozen day puts work after Fight Gone Bad or after a second score, so the Dec 25 rows follow the real sessions here
+	const thenRows = (session: PlanSession): PlanSession => ({ ...session, blocks: [...session.blocks, rows] });
+	const fightGoneBadThenRows = thenRows(on('2027-02-08'));
+	const twoScoresThenRows = thenRows(twoScores);
+
+	async function asked(session: PlanSession): Promise<string[]> {
+		const flow = await device(session).open();
+		const found: string[] = [];
+		for (let i = 0; i < 120 && place(flow) !== 'Session'; i++) {
+			if (flow.piece) {
+				if (flow.result) found.push(`${session.date} ${place(flow)}: ${flow.result.kind}`);
+				flow.passPiece();
+			} else {
+				await finishSet(flow);
+				flow.advance();
+			}
+		}
+		return found;
+	}
+
+	it('of all 13 weeks, only the run of Dec 8, the mile, the couplet and the first 400 of Feb 27 ask on their own step (rules out asking on the last timed work, on the EMOM of Jan 4, or on no run)', async () => {
+		const found = (await Promise.all(allSessions.map(asked))).flat();
+		expect(found.toSorted()).toEqual(['2026-12-08 Easy run: run', '2026-12-23 One-mile time trial: score', '2026-12-25 Bike and burpees: score', '2027-02-27 400 test: score']);
+	});
+
+	it('with rows after them, Fight Gone Bad asks for its station reps and Grace for the second score (rules out only the first score of a day being asked in order)', async () => {
+		expect(await asked(fightGoneBadThenRows)).toEqual(['2027-02-08 Fight Gone Bad: stations']);
+		expect(await asked(twoScoresThenRows)).toEqual(['2027-02-27 400 test: score', '2027-02-27 Grace: otherScore']);
+	});
+
+	const typed: [string, PlanSession, string, (flow: LogFlow) => void, object][] = [
+		['the couplet score', coupletDay, 'Bike and burpees', (flow) => (flow.score = '7:15'), { score: { type: 'time', value: 435 } }],
+		['the couplet reps at the cap', coupletDay, 'Bike and burpees', (flow) => (flow.toggleCap(), (flow.score = '92')), { score: { type: 'reps', value: 92 } }],
+		['the mile with a lap', mileDay, 'One-mile time trial', (flow) => ((flow.score = '7:05'), (flow.splits[0] = '1:45')), { score: { value: 425 }, splits: [105, null, null, null] }],
+		['the Dec 8 run', on('2026-12-08'), 'Easy run', (flow) => ((flow.distance = '2.1'), (flow.duration = '20:00')), { run: { distanceMi: 2.1, seconds: 1200 } }],
+		['a capped Grace before rows', twoScoresThenRows, 'Grace', (flow) => (flow.toggleOtherCap(0), (flow.otherScoreTexts[0] = '21')), { otherScores: [{ type: 'reps', value: 21 }] }],
+		['station reps before rows', fightGoneBadThenRows, 'Fight Gone Bad', (flow) => (flow.stationTexts[1]![2] = '14'), { stationReps: { reps: [[null, null, null, null, null], [null, null, 14, null, null], [null, null, null, null, null]] } }]
+	];
+	it.each(typed)('%s, with a reload at every later step, is saved with the session (rules out a later set, a reload or the session step emptying one kind of result)', async (_what, session, work, type, stored) => {
+		const d = device(session);
+		let flow = await d.open();
+		await walk(flow, work);
+		type(flow);
+		flow.passPiece();
+		for (let i = 0; i < 60 && place(flow) !== 'Session'; i++) {
+			const at = place(flow);
+			flow = await d.open();
+			expect(place(flow)).toBe(at);
+			if (flow.piece) flow.passPiece();
+			else {
+				await finishSet(flow);
+				flow.advance();
+			}
+		}
+		flow = await d.open();
+		expect(place(flow)).toBe('Session');
+		flow.sessionRpe = 7;
+		await flow.done();
+		expect(await d.sessions()).toMatchObject([stored]);
+	});
+
+	it('Dec 25, progress stored by the previous build on the first row, with its finished clock: it resumes on that row, and the session step has 7:20, which Reset takes back (rules out unreadable old progress, or old fills hiding the time)', async () => {
+		const storage = new MemoryStorage();
+		const d = device(coupletDay, { storage });
+		const flow = await d.open();
+		await walk(flow, 'Bike and burpees');
+		d.start(flow, 'Bike and burpees');
+		d.pass(getReady + seconds(440));
+		d.stop(flow, 'Bike and burpees');
+		flow.passPiece();
+		const { passed, sessionDate } = rememberedPieces(storage)!;
+		const block = coupletDay.blocks.findIndex((b) => b.name === 'Bike and burpees');
+		storage.setItem('golden-hour.pieces', JSON.stringify({ sessionDate, passed, fills: { [`${block}:0`]: '7:20' } }));
+		const updated = await d.open();
+		expect(place(updated)).toBe(place(flow));
+		await walk(updated, 'Session');
+		expect(updated.score).toBe('7:20');
+		d.reset(updated, 'Bike and burpees');
+		updated.readTimers();
+		expect(updated.score).toBe('');
+	});
+
+	it('Dec 25 left unsaved with its clock done, then Dec 26 begun: only opening Dec 25 again leaves Dec 26 past its setup (rules out the old clock filling its field and taking the one kept place)', async () => {
+		const storage = new MemoryStorage();
+		const before = device(coupletDay, { storage });
+		const flow = await before.open();
+		await walk(flow, 'Bike and burpees');
+		before.start(flow, 'Bike and burpees');
+		before.pass(getReady + seconds(440));
+		before.stop(flow, 'Bike and burpees');
+		await walk(flow, 'Session');
+
+		const training = device(on('2026-12-26'), { storage });
+		(await training.open()).passPiece();
+		expect(place(await training.open())).toBe('Long easy run');
+		const kept = rememberedPieces(storage);
+
+		expect((await before.open()).score).toBe('7:20');
+		expect(rememberedPieces(storage)).toEqual(kept);
+		expect(place(await training.open())).toBe('Long easy run');
+	});
+});
+
 describe('claim 12: a session saved while an AMRAP runs stores the rounds tapped by then', () => {
 	async function twoRoundsThenAThird() {
 		const d = device(amrapDay);
