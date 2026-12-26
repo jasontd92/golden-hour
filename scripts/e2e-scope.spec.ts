@@ -264,7 +264,7 @@ const withTmp = <T>(fn: (dir: string) => T): T => {
 };
 const cli = path.resolve('scripts/e2e-scope.ts');
 const runCli = (files: string[], shotsDir: string, cwd = process.cwd()) =>
-	spawnSync('node', [cli, '--screenshots', shotsDir], { cwd, input: files.join('\n') + '\n', encoding: 'utf8' });
+	spawnSync('node', [cli, ...(shotsDir ? [shotsDir] : [])], { cwd, input: files.join('\n') + '\n', encoding: 'utf8' });
 const lines = (out: string) => out.split('\n').filter(Boolean).sort();
 
 describe('the CLI CI runs', () => {
@@ -279,6 +279,13 @@ describe('the CLI CI runs', () => {
 			expect(r35.status).toBe(0);
 			expect(r35.stdout.trim()).toBe('');
 		}));
+
+	// why: rules out the old mode, which printed 'run' when given no directory, living on beside scripts/ci-scope.ts, or a missing directory that reads as "no screenshots"
+	it('without a screenshots directory it fails and prints nothing', () => {
+		const run = runCli(['src/routes/+page.svelte'], '');
+		expect(run.status).not.toBe(0);
+		expect(run.stdout).toBe('');
+	});
 
 	// why: rules out the CLI not passing the repo's e2e spec files (falling back to the specs seen in the screenshots), which published all 46 for a log change
 	it("passes the repo's spec files: a log change when log.e2e.ts captured nothing prints nothing", () =>

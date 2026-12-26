@@ -54,9 +54,23 @@ describe('vercel ignoreCommand', () => {
 		expect(vercelBuilds()).toBe(false);
 	});
 
-	it('builds a commit that touches generated markdown such as the data report', () => {
+	it('skips a commit that only touches top-level markdown, as CI does (rules out skipping README.md alone)', () => {
 		freshRepo();
-		commit({ 'data/normalized/REPORT.md': 'b' });
+		commit({ 'AGENTS.md': 'b', 'CLAUDE.md': 'b', 'DESIGN.md': 'b', 'DESIGN-SYSTEM.md': 'b' });
+		expect(vercelBuilds()).toBe(false);
+	});
+
+	// why: in a git pathspec * crosses folders unless the glob magic is on
+	it.each(['data/normalized/REPORT.md', 'evals/coach/LEADERBOARD.md', 'src/README.md', '.claude/agents/oracle.md'])('builds a commit that touches only %s (rules out a *.md that matches in every folder)', (file) => {
+		freshRepo();
+		commit({ [file]: 'b' });
+		expect(vercelBuilds()).toBe(true);
+	});
+
+	it('builds a commit that deletes code beside a change to top-level markdown (rules out reading only what was added)', () => {
+		freshRepo();
+		rmSync(path.join(repo, 'src/app.ts'));
+		commit({ 'AGENTS.md': 'b' });
 		expect(vercelBuilds()).toBe(true);
 	});
 

@@ -45,13 +45,10 @@ export function screenshotsFor(changed: string[], shots: Shot[], importers: (fea
 
 if (import.meta.main) {
 	const changed = readFileSync(0, 'utf8').split('\n').filter(Boolean);
-	const shotsDir = process.argv[process.argv.indexOf('--screenshots') + 1];
-	if (process.argv.includes('--screenshots') && shotsDir) {
-		const shots = globSync(`${shotsDir}/*.json`).map((file) => ({ name: path.basename(file, '.json'), ...(JSON.parse(readFileSync(file, 'utf8')) as Omit<Shot, 'name'>) }));
-		const routeFiles = globSync('src/routes/**/*.{svelte,ts}');
-		const importers = (feature: string) => routeFiles.filter((file) => new RegExp(`#lib/features/${feature}(/|['"])`).test(readFileSync(file, 'utf8')));
-		console.log(screenshotsFor(changed, shots, importers, globSync('e2e/*.e2e.ts')).join('\n'));
-	} else {
-		console.log(process.argv.includes('--all') || changesRendering(changed) ? 'run' : '');
-	}
+	const shotsDir = process.argv[2];
+	if (!shotsDir) throw new Error('usage: node scripts/e2e-scope.ts <screenshots directory> < changed files');
+	const shots = globSync(`${shotsDir}/*.json`).map((file) => ({ name: path.basename(file, '.json'), ...(JSON.parse(readFileSync(file, 'utf8')) as Omit<Shot, 'name'>) }));
+	const routeFiles = globSync('src/routes/**/*.{svelte,ts}');
+	const importers = (feature: string) => routeFiles.filter((file) => new RegExp(`#lib/features/${feature}(/|['"])`).test(readFileSync(file, 'utf8')));
+	console.log(screenshotsFor(changed, shots, importers, globSync('e2e/*.e2e.ts')).join('\n'));
 }
