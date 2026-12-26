@@ -39,6 +39,17 @@ export interface RunRecord {
 	detail?: string;
 }
 
+// why: GitHub reports each shard of a job as a check of its own, "e2e (2)"; they are one check, which passed only if every shard did
+export function joinShards(runs: Run[]): Run[] {
+	const base = ({ name }: Run) => name.replace(/ \(\d+\)$/, '');
+	const shards = Map.groupBy(runs.filter((run) => run.name !== base(run)), (run) => `${run.commit} ${base(run)}`);
+	const joined = [...shards.values()].map((all): Run => {
+		const worst = all.find((run) => run.conclusion === 'failure') ?? all.find((run) => run.conclusion !== 'success') ?? all[0]!;
+		return { ...worst, name: base(worst), minutes: all.reduce((t, run) => t + Math.ceil(run.minutes), 0) };
+	});
+	return [...runs.filter((run) => run.name === base(run)), ...joined];
+}
+
 // why: a check must earn its cost; GitHub bills each job rounded up to a whole minute
 export function programmaticCosts(runs: Run[]): Cost[] {
 	const costs = new Map<string, Cost>();
@@ -145,11 +156,11 @@ function ciHistory(prs: number): { catches: Catch[]; costs: Cost[] } {
 	const costs: Cost[] = [];
 	for (const pr of numbers) {
 		const shas = gh('api', `repos/{owner}/{repo}/pulls/${pr}/commits`, '--paginate', '-q', '.[].sha').split('\n').filter(Boolean);
-		const runs: Run[] = shas.flatMap((commit) =>
+		const runs = joinShards(shas.flatMap((commit) =>
 			(JSON.parse(gh('api', `repos/{owner}/{repo}/commits/${commit}/check-runs?per_page=100`, '-q', '[.check_runs[] | {name, conclusion, started_at, completed_at}]')) as { name: string; conclusion: string; started_at: string; completed_at: string | null }[])
 				.filter((run) => run.completed_at)
 				.map(({ name, conclusion, started_at, completed_at }) => ({ commit, name, conclusion, minutes: (Date.parse(completed_at!) - Date.parse(started_at)) / 60_000 }))
-		);
+		));
 		catches.push(...programmaticCatches(runs));
 		costs.push(...programmaticCosts(runs));
 	}

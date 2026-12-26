@@ -9,7 +9,7 @@ on:
       - '.sprint/**'
       - 'team/**'
       - 'profiles/**'
-      - 'README.md'
+      - '*.md'
       - 'data/README.md'
   # why: the coach tick's own pushes start no workflow, so it calls this one on its commit before that commit can reach main
   workflow_call:
@@ -27,14 +27,46 @@ permissions:
   contents: read
 
 jobs:
+  # why: a job of its own, so the browser tests start with everything else instead of waiting for every check to finish. Off a pull request everything runs
+  scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      app: ${{ steps.scope.outputs.app }}
+      tests: ${{ steps.scope.outputs.tests }}
+      e2e: ${{ steps.scope.outputs.e2e }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          sparse-checkout: scripts
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - id: scope
+        name: what does this change need checked
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ -z "$PR" ]; then printf 'app=run\ntests=run\ne2e=run\n' >> "$GITHUB_OUTPUT"; exit 0; fi
+          all=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/labels" --jq '.[].name' | grep -qx screenshots && echo --all || true)
+          # why: without it a failed gh call reads as "no files changed"
+          set -o pipefail
+          scope=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[] | .filename, (.previous_filename // empty)' | node scripts/ci-scope.ts $all)
+          echo "$scope" | tee -a "$GITHUB_OUTPUT"
+
   checks:
+    needs: scope
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
       pull-requests: read
-    outputs:
-      e2e: ${{ steps.e2e-scope.outputs.run }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -49,60 +81,42 @@ jobs:
         if: ${{ !cancelled() && github.event_name == 'pull_request' && steps.setup.outcome == 'success' }}
         run: node scripts/ledger.ts gate --changed "${{ github.event.pull_request.base.sha }}...${{ github.event.pull_request.head.sha }}"
       - name: typecheck
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && needs.scope.outputs.tests && steps.setup.outcome == 'success' }}
         run: pnpm typecheck
       - name: lint
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && needs.scope.outputs.tests && steps.setup.outcome == 'success' }}
         run: pnpm lint
       - name: policy
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: pnpm policy
       - name: normalized data matches a fresh build
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && needs.scope.outputs.tests && steps.setup.outcome == 'success' }}
         run: pnpm data:build && git diff --exit-code data/normalized
       - name: plan matches a fresh generate
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && needs.scope.outputs.tests && steps.setup.outcome == 'success' }}
         run: pnpm plan:generate && git diff --exit-code plan
       - name: unit
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && needs.scope.outputs.tests && steps.setup.outcome == 'success' }}
         run: pnpm test:unit
-      - id: e2e-scope
-        name: does this PR change what's rendered
-        if: ${{ !cancelled() && github.event_name == 'pull_request' && steps.setup.outcome == 'success' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-        run: |
-          all=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/labels" --jq '.[].name' | grep -qx screenshots && echo --all || true)
-          # why: without it a failed gh call reads as "no files changed", which skips the browser tests and still passes
-          set -o pipefail
-          run=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[].filename' | node scripts/e2e-scope.ts $all)
-          echo "run=$run" >> "$GITHUB_OUTPUT"
-          echo "e2e: ${run:-skipped until merge}"
+      - name: unit, only what reads the docs
+        if: ${{ !cancelled() && !needs.scope.outputs.tests && steps.setup.outcome == 'success' }}
+        run: pnpm test:unit scripts/design-system-rule.spec.ts
 
   # why: the coach tick runs the unit tests on whatever the athlete and the coach wrote that night, so a test that depends on today's head-coach/ throws away a paid week. Here every day has a stay and every week is rewritten, so such a test fails in its own pull request. A tick's own commit is already tested on the real data
   busy-calendar:
-    if: ${{ github.event_name == 'pull_request' }}
+    needs: scope
+    if: ${{ github.event_name == 'pull_request' && needs.scope.outputs.app }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - id: scope
-        name: does this PR change code, tests or their data
-        run: |
-          changed=$(git diff --name-only "${{ github.event.pull_request.base.sha }}...${{ github.event.pull_request.head.sha }}")
-          # why: what counts as docs is listed, not what counts as code, so a new folder is tested until someone says otherwise
-          if grep -qvE '^(\.sprint|team|profiles)/|^data/README\.md$|^[^/]+\.md$|^$' <<< "$changed"; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "only docs changed"; fi
-      - if: ${{ steps.scope.outputs.run }}
-        uses: ./.github/actions/setup
-      - if: ${{ steps.scope.outputs.run }}
-        run: node scripts/busy-head-coach.ts
-      - if: ${{ steps.scope.outputs.run }}
-        run: pnpm test:unit
+      - uses: ./.github/actions/setup
+      - run: node scripts/busy-head-coach.ts
+      - run: pnpm test:unit
 
   sync-proof:
+    needs: scope
+    if: ${{ needs.scope.outputs.app }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -113,6 +127,8 @@ jobs:
       - run: node scripts/sync-mutants.ts
 
   bundle-budget:
+    needs: scope
+    if: ${{ needs.scope.outputs.app }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -124,12 +140,15 @@ jobs:
       - run: node scripts/budgets.ts
 
   e2e:
-    needs: checks
-    if: ${{ !cancelled() && (github.event_name == 'push' || inputs.ref || needs.checks.outputs.e2e != '') }}
+    needs: scope
+    if: ${{ needs.scope.outputs.e2e }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    outputs:
-      artifact-id: ${{ steps.screenshots.outputs.artifact-id }}
+    # why: WebKit's tests are over half the time and come first, so fewer shards would leave one far longer than the unit tests; every shard finishes, so one run shows every failure
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
       options: --ipc=host
@@ -140,14 +159,13 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           setup-node: 'false'
-      - run: pnpm test:e2e
+      - run: pnpm test:e2e --shard=${{ matrix.shard }}/4
         env:
           HOME: /root
-      - id: screenshots
-        if: always()
+      - if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: e2e-screenshots
+          name: e2e-screenshots-${{ matrix.shard }}
           path: |
             test-results/screenshots/*.png
             test-results/screenshots/*.json
@@ -156,13 +174,13 @@ jobs:
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: e2e-traces
+          name: e2e-traces-${{ matrix.shard }}
           path: test-results/
           retention-days: 7
 
   evidence:
     needs: e2e
-    if: always() && github.event_name == 'pull_request' && needs.e2e.outputs.artifact-id != ''
+    if: always() && github.event_name == 'pull_request' && needs.e2e.result != 'skipped' && needs.e2e.result != 'cancelled'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -187,13 +205,14 @@ jobs:
           package-manager-cache: false
       - uses: actions/download-artifact@v8
         with:
-          name: e2e-screenshots
+          pattern: e2e-screenshots-*
+          merge-multiple: true
           path: shots
       - id: pick
         name: Pick screenshots of the pages this PR touched
         run: |
           gh api "repos/$GITHUB_REPOSITORY/compare/$BASE...$SHA" --jq '.files[].filename' \
-            | node scripts/e2e-scope.ts --screenshots shots > picked.txt
+            | node scripts/e2e-scope.ts shots > picked.txt
           echo "count=$(grep -c . picked.txt || true)" >> "$GITHUB_OUTPUT"
           echo "screenshots for touched pages:"; cat picked.txt
       - name: Publish screenshots to ci-evidence
@@ -250,22 +269,25 @@ jobs:
 
   # why: main's ruleset requires this one result; a required job that is skipped or never starts would leave a pull request waiting, or let it through unchecked
   ci-ok:
-    needs: [checks, busy-calendar, sync-proof, bundle-budget, e2e]
+    needs: [scope, checks, busy-calendar, sync-proof, bundle-budget, e2e]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: every check passed, or browser tests had nothing to check
+      - name: every job this change needs passed, and only the others were skipped
         env:
+          SCOPE: ${{ needs.scope.result }}
           CHECKS: ${{ needs.checks.result }}
-          BUSY: ${{ needs.busy-calendar.result }}
-          BUSY_EXPECTED: ${{ github.event_name == 'pull_request' && 'success' || 'skipped' }}
           SYNC_PROOF: ${{ needs.sync-proof.result }}
           BUDGET: ${{ needs.bundle-budget.result }}
+          BUSY: ${{ needs.busy-calendar.result }}
           E2E: ${{ needs.e2e.result }}
-          E2E_OPTIONAL: ${{ github.event_name == 'pull_request' && needs.checks.outputs.e2e == '' }}
+          APP_EXPECTED: ${{ needs.scope.outputs.app && 'success' || 'skipped' }}
+          BUSY_EXPECTED: ${{ github.event_name == 'pull_request' && needs.scope.outputs.app && 'success' || 'skipped' }}
+          E2E_EXPECTED: ${{ needs.scope.outputs.e2e && 'success' || 'skipped' }}
         run: |
-          echo "checks=$CHECKS busy-calendar=$BUSY sync-proof=$SYNC_PROOF bundle-budget=$BUDGET e2e=$E2E (optional: $E2E_OPTIONAL)"
-          [ "$CHECKS $SYNC_PROOF $BUDGET" = "success success success" ]
+          echo "scope=$SCOPE checks=$CHECKS sync-proof=$SYNC_PROOF bundle-budget=$BUDGET ($APP_EXPECTED) busy-calendar=$BUSY ($BUSY_EXPECTED) e2e=$E2E ($E2E_EXPECTED)"
+          [ "$SCOPE $CHECKS" = "success success" ]
+          [ "$SYNC_PROOF $BUDGET" = "$APP_EXPECTED $APP_EXPECTED" ]
           [ "$BUSY" = "$BUSY_EXPECTED" ]
-          [ "$E2E" = success ] || [ "$E2E $E2E_OPTIONAL" = "skipped true" ]
+          [ "$E2E" = "$E2E_EXPECTED" ]
