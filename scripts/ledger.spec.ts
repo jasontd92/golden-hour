@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { holding, openEscapes } from './escapes.ts';
-import { type Catch, type Cost, type Escape, type Run, type RunRecord, mutationScore, programmaticCatches, programmaticCosts, summarize, writeRecord } from './ledger.ts';
+import { type Catch, type Cost, type Escape, type Run, type RunRecord, joinShards, mutationScore, programmaticCatches, programmaticCosts, summarize, writeRecord } from './ledger.ts';
 
 // why: real check runs from jasontd92/golden-hour, in PR commit order, as gh api commits/<sha>/check-runs returned them
 type CapturedRun = { commit: string; name: string; conclusion: string | null; started_at: string; completed_at: string | null };
@@ -24,6 +24,7 @@ const liveDir = new URL('../verification/runs/', import.meta.url);
 const live = recordsIn(liveDir);
 const byName = <T extends { by: string }>(list: T[]) => [...list].sort((a, b) => a.by.localeCompare(b.by));
 const run = (commit: string, name: string, conclusion: string, minutes = 1): Run => ({ commit, name, conclusion, minutes });
+const keys = (catches: { by: string; commit?: string }[]) => catches.map(({ by, commit }) => `${by}@${commit}`).sort();
 
 const scratch = mkdtempSync(path.join(tmpdir(), 'ledger-'));
 afterAll(() => rmSync(scratch, { recursive: true, force: true }));
@@ -37,7 +38,6 @@ const repo = () => {
 const jsonIn = <T>(dir: string) => globSync(`${dir}/*.json`).map((file) => ({ file, data: JSON.parse(readFileSync(file, 'utf8')) as T }));
 
 describe('programmaticCatches', () => {
-	const keys = (catches: { by: string; commit?: string }[]) => catches.map(({ by, commit }) => `${by}@${commit}`).sort();
 
 	it('gives real PR #37 one catch for its one streak: checks failed 8b1b6ff..e32ecae and passed at 172d15f, so checks@8b1b6ff; rules out one catch per failing commit (4), or crediting the last failing or the passing commit', () => {
 		const catches = programmaticCatches(runsOf('37'));
@@ -101,6 +101,48 @@ describe('programmaticCatches', () => {
 	it('takes commit order from run order, not from sorting shas; rules out ordering by sha', () => {
 		expect(keys(programmaticCatches([run('zzz', 'unit', 'failure'), run('aaa', 'unit', 'success')]))).toEqual(['unit@zzz']);
 		expect(programmaticCatches([run('aaa', 'unit', 'success'), run('zzz', 'unit', 'failure')])).toEqual([]);
+	});
+});
+
+describe('joinShards', () => {
+	const e2e = (commit: string, conclusions: string[], minutes = 1) => conclusions.map((conclusion, i) => run(commit, `e2e (${i + 1})`, conclusion, minutes));
+	const history = (...commits: Run[][]) => joinShards(commits.flatMap((runs) => [run(runs[0]!.commit, 'checks', 'success'), ...runs]));
+	const pass = ['success', 'success', 'success', 'success'];
+
+	it.each([0, 1, 2, 3])('a failing shard (%i of 0..3) beside passing ones is a failed e2e, caught once under that name when every shard passes; rules out any passing shard counting as a pass, or a check per shard', (failing) => {
+		const joined = history(e2e('c1', pass.with(failing, 'failure')), e2e('c2', pass));
+		expect(keys(programmaticCatches(joined))).toEqual(['e2e@c1']);
+		expect(joined.map(({ commit, name, conclusion }) => `${commit} ${name} ${conclusion}`).sort()).toEqual(['c1 checks success', 'c1 e2e failure', 'c2 checks success', 'c2 e2e success']);
+	});
+
+	it('shards failing in turn, on commit after commit, are one failing run until all pass; rules out a streak ended by the shard that was fixed', () => {
+		expect(keys(programmaticCatches(history(e2e('c1', pass.with(0, 'failure')), e2e('c2', pass.with(3, 'failure')), e2e('c3', pass))))).toEqual(['e2e@c1']);
+	});
+
+	it('a cancelled shard beside passing ones is no pass, and beside a failed one is still a failure; rules out taking the first shard\'s result', () => {
+		expect(programmaticCatches(history(e2e('c1', pass.with(1, 'failure')), e2e('c2', pass.with(2, 'cancelled'))))).toEqual([]);
+		expect(keys(programmaticCatches(history(e2e('c1', ['cancelled', 'failure', 'success', 'success']), e2e('c2', pass))))).toEqual(['e2e@c1']);
+	});
+
+	it('bills each shard rounded up, as one run of e2e; rules out rounding the sum (4 × 1.2 min is 8, not 5), or counting four runs', () => {
+		expect(programmaticCosts(joinShards(e2e('c1', pass, 1.2)))).toEqual([{ by: 'e2e', runs: 1, minutes: 8 }]);
+	});
+
+	it.each(Object.keys(captured))('leaves real PR #%s, from before the shards, as it was; rules out joining or reordering jobs that are not shards', (pr) => {
+		expect(joinShards(runsOf(pr))).toEqual(runsOf(pr));
+	});
+
+	it('joins only shards of the same job on the same commit; rules out joining by commit or by name alone', () => {
+		const joined = joinShards([...e2e('c1', ['failure', 'success']), run('c1', 'unit (1)', 'success'), run('c1', 'unit (2)', 'success'), ...e2e('c2', ['success', 'success'])]);
+		expect(joined.map(({ commit, name, conclusion }) => `${commit} ${name} ${conclusion}`).sort()).toEqual(['c1 e2e failure', 'c1 unit success', 'c2 e2e success']);
+	});
+
+	// why: real commit ecd15f7 (#35) has each check twice, once from a run that a newer one cancelled
+	it.each([
+		['a shard that failed and passed on a re-run is a flake, not a catch', [...e2e('c1', pass.with(1, 'failure')), run('c1', 'e2e (2)', 'success')], e2e('c2', pass), []],
+		['a cancelled run beside a complete passing one on the same commit still ends the streak', e2e('c1', pass.with(1, 'failure')), [...e2e('c2', ['cancelled', 'cancelled', 'cancelled', 'cancelled']), ...e2e('c2', pass)], ['e2e@c1']]
+	])('%s; rules out counting each attempt as a shard of its own', (_, first, second, expected) => {
+		expect(keys(programmaticCatches(history(first, second)))).toEqual(expected);
 	});
 });
 
@@ -563,6 +605,20 @@ else if (/commits\\/([0-9a-f]+)\\/check-runs/.test(api)) {
 			expect(row('evidence')).toMatchObject({ catches: '1', runs: '3' });
 			expect(row('e2e')).toMatchObject({ catches: '0', runs: '3', escapes: '1' });
 			expect(readFileSync(ghLog, 'utf8')).toContain('"pr","list"');
+		});
+
+		it('reports the same history with e2e in four shards as one e2e row with the same runs; rules out a report that never joins them', () => {
+			const whole = readFileSync(ghData, 'utf8');
+			const data = JSON.parse(whole) as { runs: CapturedRun[] };
+			writeFileSync(ghData, JSON.stringify({ ...data, runs: data.runs.flatMap((r) => (r.name === 'e2e' ? [1, 2, 3, 4].map((shard) => ({ ...r, name: `e2e (${shard})` })) : [r])) }));
+			try {
+				const result = ledger(root);
+				expect(result.status, result.stderr).toBe(0);
+				const rows = table(result.stdout).filter((row) => row.check!.startsWith('e2e'));
+				expect(rows).toEqual([expect.objectContaining({ check: 'e2e', catches: '0', runs: '3' })]);
+			} finally {
+				writeFileSync(ghData, whole);
+			}
 		});
 
 		it('reports for an explicit "report" mode, still honouring --prs after it; rules out treating "report" as unknown, or dropping the flags after it', () => {
