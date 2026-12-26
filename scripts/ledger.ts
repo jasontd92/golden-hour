@@ -44,7 +44,9 @@ export function joinShards(runs: Run[]): Run[] {
 	const base = ({ name }: Run) => name.replace(/ \(\d+\)$/, '');
 	const shards = Map.groupBy(runs.filter((run) => run.name !== base(run)), (run) => `${run.commit} ${base(run)}`);
 	const joined = [...shards.values()].map((all): Run => {
-		const worst = all.find((run) => run.conclusion === 'failure') ?? all.find((run) => run.conclusion !== 'success') ?? all[0]!;
+		// why: a shard run again on the same commit is one shard, and passed if any run of it did, as for any other check
+		const results = [...Map.groupBy(all, (run) => run.name).values()].map((tries) => tries.find((run) => run.conclusion === 'success') ?? tries.find((run) => run.conclusion === 'failure') ?? tries[0]!);
+		const worst = results.find((run) => run.conclusion === 'failure') ?? results.find((run) => run.conclusion !== 'success') ?? results[0]!;
 		return { ...worst, name: base(worst), minutes: all.reduce((t, run) => t + Math.ceil(run.minutes), 0) };
 	});
 	return [...runs.filter((run) => run.name === base(run)), ...joined];

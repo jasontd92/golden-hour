@@ -4,7 +4,7 @@ import { changesRendering } from './e2e-scope.ts';
 
 // why: the app is built from none of these, so main and Vercel skip them too (ci.yml, vercel.json)
 export const docs = ['.sprint/**', 'team/**', 'profiles/**', '*.md', 'data/README.md'];
-// why: many unit tests read team/ and profiles/; only scripts/design-system-rule.spec.ts reads the rest, so a change to these alone runs just that one
+// why: many unit tests read team/ and profiles/; the few that read these are named in ci.yml's docs-only step, and ci-scope.spec.ts finds any that is missing
 export const prose = ['.sprint/**', '*.md', 'data/README.md'];
 
 const outside = (changed: string[], globs: string[]) => changed.some((file) => !globs.some((glob) => path.posix.matchesGlob(file, glob)));

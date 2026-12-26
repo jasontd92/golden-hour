@@ -54,7 +54,9 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
         run: |
           if [ -z "$PR" ]; then printf 'app=run\ntests=run\ne2e=run\n' >> "$GITHUB_OUTPUT"; exit 0; fi
-          all=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/labels" --jq '.[].name' | grep -qx screenshots && echo --all || true)
+          # why: read on its own line, so a failed lookup fails the job instead of reading as "no label"
+          labels=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/labels" --jq '.[].name')
+          all=$(grep -qx screenshots <<< "$labels" && echo --all || true)
           # why: without it a failed gh call reads as "no files changed"
           set -o pipefail
           scope=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[] | .filename, (.previous_filename // empty)' | node scripts/ci-scope.ts $all)
@@ -100,7 +102,7 @@ jobs:
         run: pnpm test:unit
       - name: unit, only what reads the docs
         if: ${{ !cancelled() && !needs.scope.outputs.tests && steps.setup.outcome == 'success' }}
-        run: pnpm test:unit scripts/design-system-rule.spec.ts
+        run: pnpm test:unit scripts/design-system-rule.spec.ts scripts/hooks/guard-commands.spec.ts
 
   # why: the coach tick runs the unit tests on whatever the athlete and the coach wrote that night, so a test that depends on today's head-coach/ throws away a paid week. Here every day has a stay and every week is rewritten, so such a test fails in its own pull request. A tick's own commit is already tested on the real data
   busy-calendar:

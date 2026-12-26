@@ -1,0 +1,10 @@
+{
+	"at": "2026-12-26T00:24:52.574Z",
+	"by": "oracle",
+	"result": "pass",
+	"tokens": 3868573,
+	"usd": 3.46,
+	"minutes": 11.14,
+	"caught": 3,
+	"detail": ".github/workflows/ci.yml: the docs-only step leaves out scripts/hooks/guard-commands.spec.ts, which reads the real AGENTS.md; scripts/ledger.ts: joinShards counts a re-run of a shard as another shard, so a flake that passed on re-run is recorded as a catch; scripts/ledger.ts: joinShards lets a cancelled earlier run outweigh a complete passing run on the same commit, so a real catch is lost"
+}
