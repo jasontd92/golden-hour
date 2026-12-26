@@ -109,9 +109,9 @@ const all = { app: true, tests: true, e2e: true };
 describe('scopeOf: what a change needs', () => {
 	const prFiles = JSON.parse(read('scripts/fixtures/e2e-scope/pr-files.json')) as Record<string, string[]>;
 
-	it('real PRs: #33 and #35 need everything, #27 and #28 everything but the browser tests (rules out tying the app jobs to what is rendered)', () => {
-		for (const id of ['33', '35']) expect(scopeOf(prFiles[id]!), id).toEqual(all);
-		for (const id of ['27', '28']) expect(scopeOf(prFiles[id]!), id).toEqual({ ...all, e2e: false });
+	it('real PRs: #28, #33 and #35 need everything, #27 everything but the browser tests (rules out tying the app jobs to what is rendered)', () => {
+		for (const id of ['28', '33', '35']) expect(scopeOf(prFiles[id]!), id).toEqual(all);
+		expect(scopeOf(prFiles['27']!)).toEqual({ ...all, e2e: false });
 	});
 
 	it('an empty list needs everything (rules out reading "no files" as "nothing changed")', () => {

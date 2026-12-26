@@ -39,6 +39,7 @@ const log = ofSpec('e2e/log.e2e.ts');
 const week = ofSpec('e2e/week.e2e.ts');
 const planDesktop = ofSpec('e2e/plan.desktop.e2e.ts');
 const progressSpec = ofSpec('e2e/progress.e2e.ts');
+const buildFiles = ['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'vite.config.ts'];
 
 it('the real fixture is what the brief describes', () => {
 	expect(specs).toEqual(expect.arrayContaining(['e2e/log.e2e.ts', 'e2e/today.e2e.ts', 'e2e/week.e2e.ts', 'e2e/plan.desktop.e2e.ts', 'e2e/progress.e2e.ts']));
@@ -62,11 +63,26 @@ describe('changesRendering (the full suite still runs)', () => {
 	});
 
 	// why: rules out tying "run e2e" to "some screenshot was picked" (#35 picks none but changes e2e/evidence.ts)
-	it('real PRs: #33 and #35 run the suite, #27 and #28 do not', () => {
+	it('real PRs: #33 and #35 run the suite, #27 does not', () => {
 		expect(changesRendering(prFiles('33'))).toBe(true);
 		expect(changesRendering(prFiles('35'))).toBe(true);
 		expect(changesRendering(prFiles('27'))).toBe(false);
-		expect(changesRendering(prFiles('28'))).toBe(false);
+	});
+
+	it('real PR #28 runs the suite for its package files alone (rules out counting its mutation-test config or server code)', () => {
+		expect(changesRendering(prFiles('28'))).toBe(true);
+		expect(changesRendering(prFiles('28').filter((file) => !buildFiles.includes(file)))).toBe(false);
+	});
+
+	it.each(buildFiles)('%s alone runs the suite and picks no screenshots (rules out missing one of the four, or treating it as a change to every page)', (file) => {
+		expect(existsSync(file), 'a real file').toBe(true);
+		expect(changesRendering([file])).toBe(true);
+		expect(pick([file])).toEqual([]);
+	});
+
+	it.each(['eslint.config.js', 'stryker.config.json', 'tsconfig.json', 'drizzle.config.ts', 'vercel.json'])('%s alone does not run the suite (rules out matching any root config)', (file) => {
+		expect(existsSync(file), 'a real file').toBe(true);
+		expect(changesRendering([file])).toBe(false);
 	});
 });
 
