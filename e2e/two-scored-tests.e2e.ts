@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { disclosure, expect, test } from './test.ts';
 import { openOn } from './clock.ts';
 import { captureEvidence } from './evidence.ts';
@@ -49,11 +49,11 @@ async function sessionFields(page: Page, date: string, path = `/log/${date}`): P
 }
 
 // why: the block's disclosure holds its lines; it may open by default on Today, so it is opened only if closed
-async function blockText(page: Page, name: string): Promise<string> {
+async function openBlock(page: Page, name: string): Promise<Locator> {
 	const summary = disclosure(page.locator('main'), new RegExp(`^${name}`)).filter({ visible: true }).first();
 	const details = summary.locator('xpath=..');
 	if (!(await details.evaluate((el) => (el as HTMLDetailsElement).open))) await summary.click();
-	return (await details.textContent()) ?? '';
+	return details;
 }
 
 test(`${graceDay} (400 test + Grace) asks for "400 test · Time" and "Grace · Time", saves both, reads "RPE 9 · 400 test 1:12 · Grace 5:12", and keeps both through reload and sync (rules out one Time field that saves only the 400)`, async ({ page }, testInfo) => {
@@ -95,12 +95,13 @@ test(`${graceDay} (400 test + Grace) asks for "400 test · Time" and "Grace · T
 
 	for (const path of ['/', `/day/${graceDay}`]) {
 		await page.goto(path);
-		const fourHundredBlock = await blockText(page, '400 test');
-		const graceBlock = await blockText(page, 'Grace');
-		expect(fourHundredBlock, `${path} 400 test block`).toContain('✓ 1:12');
-		expect(fourHundredBlock, `${path} 400 test block`).not.toContain('✓ 5:12');
-		expect(graceBlock, `${path} Grace block`).toContain('✓ 5:12');
-		expect(graceBlock, `${path} Grace block`).not.toContain('✓ 1:12');
+		const fourHundredBlock = await openBlock(page, '400 test');
+		const graceBlock = await openBlock(page, 'Grace');
+		// why: the scores come from the log, which is read after hydration, so both are awaited before either block is checked for the other's
+		await expect(fourHundredBlock, `${path} 400 test block`).toContainText('✓ 1:12');
+		await expect(graceBlock, `${path} Grace block`).toContainText('✓ 5:12');
+		await expect(fourHundredBlock, `${path} 400 test block`).not.toContainText('✓ 5:12');
+		await expect(graceBlock, `${path} Grace block`).not.toContainText('✓ 1:12');
 		await captureEvidence(page, testInfo, `two-scores-lines-${path === '/' ? 'today' : 'day'}`);
 	}
 });

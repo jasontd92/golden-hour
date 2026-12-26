@@ -182,6 +182,8 @@ async function throughTheSets(page: Page): Promise<string> {
 	const next = page.getByRole('button', { name: 'Next', exact: true });
 	const done = page.getByRole('button', { name: 'Done', exact: true });
 	let lastNext = '';
+	// why: html[data-hydrated] comes before the log has read its records, and until then no step is drawn, so "no Done button" would read as "no sets"
+	await expect(page.locator('footer button').first()).toBeVisible();
 	for (let set = 0; set < 60 && (await done.isVisible()); set++) {
 		await done.click();
 		await expect(next).toBeVisible();
