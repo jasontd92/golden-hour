@@ -15,6 +15,7 @@ const both: Outline = {
 	weeks: [{ week: 7, intent: 'Run outside and rest from lifting.' }, { week: 8, intent: 'Start the anchor.' }],
 	tests: [{ id: 'row-5k', from: 8, lostIn: 7, to: 10 }, { id: 'run-400m', from: 8, lostIn: 7, to: null }]
 };
+const sentBack: Outline['tests'] = [{ id: 'row-5k', from: 8, lostIn: 10, to: 8 }, { id: 'run-400m', from: 8, lostIn: 10, to: 7 }];
 const outlined = line('2027-01-03', { outline: both });
 const text = (html: string) => html.replaceAll(/<!--[\s\S]*?-->/g, '').replaceAll(/<[^>]+>/g, ' ').replaceAll(/\s+/g, ' ').trim();
 const rows = (log: DecisionRecord[], today = '2027-01-05') => {
@@ -35,6 +36,10 @@ describe('an outline in the Coach feed', () => {
 
 	it('one that moved no test ends at its date (rules out a dangling middle dot)', () => {
 		expect(rows([line('2027-01-03', { outline: { ...both, tests: [] } })])[0]!.text).toMatch(/Sun Jan 3$/);
+	});
+
+	it('a test sent back to its own week reads "back to week 8", beside a move to an earlier week that reads as before (rules out "to week 8" for a test that came home, or "back" on every move to an earlier week)', () => {
+		expect(rows([line('2027-01-03', { outline: { ...both, tests: sentBack } })])[0]!.text).toMatch(/· 5k row back to week 8 · 400 m run to week 7$/);
 	});
 
 	it('reads "Replaced" once a later outline applies, not when a later one fails (rules out a failed try that takes over)', () => {
@@ -77,6 +82,10 @@ describe("an outline's page", () => {
 		const tests = text(section(html, 'Tests'));
 		expect(tests).toMatch(/5k row Week 8 → 10/);
 		expect(tests).toMatch(/400 m run Dropped from week 8/);
+	});
+
+	it('a test sent back to its own week reads "Back to week 8", beside a move with both its weeks (rules out "Week 8 → 8")', () => {
+		expect(text(section(page([line('2027-01-03', { outline: { ...both, tests: sentBack } })]), 'Tests'))).toBe('Tests 5k row Back to week 8 400 m run Week 8 → 7');
 	});
 
 	it('says when it was replaced or ended (rules out a page that presents an old decision as the plan)', () => {

@@ -3,7 +3,7 @@ import { expect, test } from './test.ts';
 import { openOn } from './clock.ts';
 import { captureEvidence } from './evidence.ts';
 
-// why: a build of its own over e2e/fixtures/coach-outline (e2e/frozen-plan.ts). The coach has written weeks 2, 5 and 6. Three outlines: 12-21 (week 8 off; row to week 9, 400 dropped), since replaced; 12-22 (week 11 away; Fran to week 12), ended on 12-23; 01-03 (week 7 away, week 10 off; intents for 6, 7, 8 and 10; the week 10 test to week 11), which stands. A rewrite of week 5 failed on 12-30, and week 6 was written on 01-01 with no day for Diane
+// why: a build of its own over e2e/fixtures/coach-outline (e2e/frozen-plan.ts). The coach has written weeks 2, 5 and 6. Three outlines: 12-21 (week 8 off; row to week 9, 400 dropped), since replaced; 12-22 (week 11 away; Fran to week 12), ended on 12-23; 01-03 (week 7 away, week 10 off; intents for 6, 7, 8 and 10; the week 10 test to week 11), which stands. A rewrite of week 5 failed on 12-30, and week 6 was written on 01-01 with no day for Diane or for two tests both called Grace
 const today = '2027-01-05';
 const standing = '/coach/2027-01-03-w07-outline';
 const replaced = '/coach/2026-12-21-w08-outline';
@@ -60,12 +60,12 @@ test.describe('on the phone', () => {
 		await expect(row).toHaveCount(0);
 	});
 
-	test('the feed tells each outline by its state, newest first, with no row for the ended line, and the write of week 6 says a test was left out (rules out three outlines that all look current)', async ({ page }, testInfo) => {
+	test('the feed tells each outline by its state, newest first, with no row for the ended line, and the write of week 6 says three tests were left out (rules out three outlines that all look current)', async ({ page }, testInfo) => {
 		await openOn(page, today, '/coach');
 		const rows = page.getByRole('region', { name: /^Week \d+$/ }).getByRole('link');
 		await expect(rows).toHaveText([
 			/Outlined weeks 6, 7, 8 and 10.*Most Improved WOD #3 to week 11/s,
-			/Wrote week 6.*1 test left out/s,
+			/Wrote week 6.*3 tests left out/s,
 			/Wrote week 5/,
 			/Outlined weeks 11–12.*Ended Wed Dec 23/s,
 			/Outlined weeks 8–9.*Replaced/s
@@ -101,9 +101,16 @@ test.describe('on the phone', () => {
 		await expect(page.getByRole('heading', { level: 1, name: 'Week 10 of 13' })).toBeVisible();
 	});
 
-	test('the tests a week left out are named on its page', async ({ page }) => {
-		await openOn(page, today, '/coach/2027-01-01-w06-week');
-		await expect(page.getByRole('region', { name: 'Tests left out' })).toContainText('Diane');
+	test('the page of a week that left out Diane and two tests both called Grace names all three, opened from the feed and by its address (rules out rows keyed by test id, which the server renders and the browser throws on)', async ({ page }) => {
+		const errors: string[] = [];
+		page.on('pageerror', (error) => errors.push(error.message));
+		const leftOut = page.getByRole('region', { name: 'Tests left out' });
+		await openOn(page, today, '/coach');
+		await page.getByRole('link', { name: /Wrote week 6/ }).click();
+		await expect(leftOut).toHaveText(/^\s*Tests left out\s*Diane\s*Grace\s*Grace\s*$/);
+		await page.reload();
+		await expect(leftOut).toHaveText(/^\s*Tests left out\s*Diane\s*Grace\s*Grace\s*$/);
+		expect(errors).toEqual([]);
 	});
 
 	test('week 8 on Plan shows, below its days, the standing intent, then the row and the 400 that an older outline moved; nothing above it moves (rules out the replaced intent, a forgotten move, or an outline that pushes the days down)', async ({ page }, testInfo) => {

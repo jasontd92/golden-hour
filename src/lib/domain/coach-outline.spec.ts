@@ -113,6 +113,33 @@ describe('the sessions of a written week win over a move', () => {
 	});
 });
 
+describe('a test sent back to its own week has not moved', () => {
+	const move = (today: string, lostIn: number, to: number) => outline(today, { causes: [away(lostIn)], tests: [{ ...row, lostIn, to }] });
+	const back = [move('2027-01-02', 8, 9), move('2027-01-03', 9, 10), ended('2027-01-04', [away(8)]), move('2027-01-05', 10, 8)];
+
+	it('row 8>9, 9>10, the trip of week 8 cancelled, then 10>8: no week shows a move, before week 8 is written or after (rules out "To week 8" on week 8, or 8>10 coming back because the trip of week 9 still stands)', () => {
+		expect(says(back)).toEqual([]);
+		expect(says(back, { 7: [] })).toEqual([]);
+		expect(says(back, { 7: [], 8: ['row-5k'] })).toEqual([]);
+	});
+
+	it('the trip that sent it back is cancelled too: the move to week 10 stands again (rules out a return that wipes older moves for good)', () => {
+		const goes = ['row-5k 8>10'];
+		expect(says([...back, ended('2027-01-06', [away(10)])])).toEqual([[8, undefined, goes], [10, undefined, goes]]);
+	});
+
+	it('week 8 is lost again and the row goes to week 11: weeks 8 and 11 say so (rules out a test that can never move again once home)', () => {
+		const goes = ['row-5k 8>11'];
+		expect(says([...back, move('2027-01-07', 8, 11)])).toEqual([[8, undefined, goes], [11, undefined, goes]]);
+	});
+
+	it('only that test is silent: another moved by the same outline still shows (rules out dropping the whole outline that sent one home)', () => {
+		const last = outline('2027-01-05', { causes: [away(10)], tests: [{ ...row, lostIn: 10, to: 8 }, { id: 'most-improved-wod-3-cardio', from: 10, lostIn: 10, to: 11 }] });
+		const goes = ['most-improved-wod-3-cardio 10>11'];
+		expect(says([...back.slice(0, 3), last])).toEqual([[10, undefined, goes], [11, undefined, goes]]);
+	});
+});
+
 describe('a test on a day off is not held', () => {
 	const whole = [0, 1, 2, 3, 4, 5];
 	const off = (week: number, days = whole) => ({ week, cause: days.map((i) => `${dayOf(week, i)}@off_sick`).join('+') });
