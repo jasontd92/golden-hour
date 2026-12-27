@@ -1,7 +1,7 @@
 import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterAll, describe, expect, it, vi } from 'vitest';
-import { withAway, type AwayRecord } from '#lib/domain/away.ts';
+import { AwayRecord, withAway } from '#lib/domain/away.ts';
 import { decide } from '#lib/domain/coach-decide.ts';
 import type { DecisionRecord } from '#lib/domain/coach-updates.ts';
 import { PlanWeek, type PlanSession, type Prescription } from '#lib/domain/plan.ts';
@@ -19,6 +19,7 @@ vi.mock('../head-coach/gateway.ts', async () => (await import('../fixtures/coach
 
 const tripId = 'write-w06-before-trip';
 const { stay, decision } = JSON.parse(readFileSync('scripts/fixtures/coach-tick/trip-week-07.json', 'utf8')) as { stay: AwayRecord; decision: DecisionRecord };
+const logged = readFileSync('head-coach/decisions.jsonl', 'utf8').trim().split('\n').map((line) => JSON.parse(line) as DecisionRecord);
 
 const repo = process.cwd();
 const frozen = frozenRepo();
@@ -59,6 +60,18 @@ const result = (checks: CheckResult[], id: string): CheckResult => {
 };
 const prepares = (week: PlanSession[]) => result(grade(trip, week), 'prepares-for-trip');
 const once = (week: PlanSession[], scenario = trip) => result(grade(scenario, week), 'main-lifts-once');
+
+describe('claim 0: trip-week-07.json is the outline the coach logged and the stay it was made for', () => {
+	it('its decision is the entry in the coach log, word for word (rules out an intent invented or reworded to suit the check)', () => {
+		expect(logged.find((d) => d.action === 'outline' && d.at === decision.at)).toEqual(decision);
+	});
+
+	it('its stay is a record the app accepts, and covers exactly the days the outline names as its cause (rules out a stay a day short, a day long or elsewhere)', () => {
+		expect(AwayRecord.parse(stay)).toEqual(stay);
+		const days = Object.entries(withAway({}, [stay])).map(([date, place]) => `${date}@${String(place)}`);
+		expect(decision.outline!.causes).toEqual([{ week: 7, cause: days.join('+') }]);
+	});
+});
 
 describe('claim 1: write-w06-before-trip is the request production would send', () => {
 	it('its message is the one the tick sends on Friday 2027-01-01 with that stay and that log, the athlete record aside (rules out a hand-built outline, coming weeks or tests that drift from the tick)', async () => {
