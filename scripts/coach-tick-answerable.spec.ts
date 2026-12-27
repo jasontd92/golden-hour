@@ -215,7 +215,7 @@ const runs: Run[] = [];
 const changesNow = () => (existsSync('head-coach/changes') ? Object.fromEntries(readdirSync('head-coach/changes').map((name) => [name.replace('.json', ''), JSON.parse(readFileSync(`head-coach/changes/${name}`, 'utf8')) as WeekChange])) : {});
 const appRefuses = (log: DecisionRecord[]): string[] => {
 	const updates = coachUpdates(log.map((r) => JSON.parse(JSON.stringify(r)) as DecisionRecord), changesNow());
-	return [...servePlan([...block.values()], [...writtenWeeks().values()]).problems, ...(updates.length === log.filter((r) => r.action !== 'outline').length ? [] : [`${updates.length} updates for ${log.length} lines`])];
+	return [...servePlan([...block.values()], [...writtenWeeks().values()]).problems, ...(updates.length === log.filter((r) => r.action !== 'outline-ended').length ? [] : [`${updates.length} updates for ${log.length} lines`])];
 };
 
 // why: two whole weeks away, both known from the start or the second told in the middle of the first; every Friday, and the night each trip is told, is a real night to the end of the block

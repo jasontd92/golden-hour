@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { addDays } from './calendar.ts';
 import { signals, type Signal } from './coach-decide.ts';
-import { coachUpdates, dayChanges, doseDelta, doseOf, nextWeeklyWrite, updateTitle, type CoachUpdate, type DecisionRecord, type Dose, type WeekChange } from './coach-updates.ts';
+import { coachUpdates, dayChanges, doseDelta, doseOf, nextWeeklyWrite, stillMatters, updateTitle, type CoachUpdate, type DecisionRecord, type Dose, type WeekChange } from './coach-updates.ts';
 import { LocationCalendar } from './locations.ts';
 import { PlanWeek, type PlanSession } from './plan.ts';
 
@@ -190,9 +190,38 @@ describe('coachUpdates', () => {
 		const shown = (...records: DecisionRecord[]) => coachUpdates(records, {}).filter((u) => u.outcome === 'failed').map((u) => [u.today, u.retry]);
 		const success = (over: Partial<DecisionRecord>) => record({ fingerprint: 'rewrite-days|w2|off:2026-12-12=travel', today: '2026-12-09', at: '2026-12-09T07:17:00.000Z', ...over });
 
-		it('a later night\'s success for its week or a later one clears it, whatever it was for (rules out clearing only on the same question, as before)', () => {
+		const outline = (over: Partial<DecisionRecord>) => success({ action: 'outline', from: undefined, fingerprint: `outline|shape:${over.week}=2027-01-11@outdoor`, outline: { causes: [], weeks: [{ week: 9, intent: 'x' }], tests: [] }, ...over });
+		const weekly = (week: number, today = '2026-12-09') => success({ action: 'rewrite-week', from: undefined, week, today, fingerprint: `rewrite-week|w${week}|next:${week}` });
+
+		it('a later night\'s success for its own week clears it, whatever it was for (rules out clearing only on the same question)', () => {
 			expect(shown(failed(), success({ week: 2 }))).toEqual([]);
-			expect(shown(failed(), success({ week: 3 }))).toEqual([]);
+		});
+
+		// why: until outlines came to the screens a later week cleared it too, so on a Friday the next week's write hid a change to this week that was never made
+		it('a later week written after it does not clear it: it matters while its own week lasts, and no longer (rules out the next week\'s write hiding a change this week still needs, or one that stands for good)', () => {
+			expect(shown(failed(), weekly(3))).toEqual([['2026-12-08', 'tomorrow']]);
+			const update = coachUpdates([failed(), weekly(3)], {}).find((u) => u.outcome === 'failed')!;
+			expect(['2026-12-09', '2026-12-13', '2026-12-14'].map((today) => stillMatters(update, blockStart, today))).toEqual([true, true, false]);
+		});
+
+		it('one that only an earlier week, a later failure or an outline came after stays for good (rules out letting any later line count as moving on)', () => {
+			for (const next of [[], [success({ week: 1 })], [success({ week: 3, outcome: 'failed' })], [outline({ week: 9 })]]) {
+				const update = coachUpdates([failed(), ...next], {}).find((u) => u.today === '2026-12-08')!;
+				expect(stillMatters(update, blockStart, '2027-02-01')).toBe(true);
+			}
+		});
+
+		it('an outline never clears a failed week, its own or another (rules out counting a decision that changed no session)', () => {
+			for (const week of [2, 3]) expect(shown(failed(), outline({ week }))).toEqual([['2026-12-08', 'tomorrow']]);
+		});
+
+		it('a failed outline is answered by a later outline, whatever it is about, or by its week being written; not by another week, nor by an outline that fails too (rules out a failed outline standing beside the one that worked, or beside its written week)', () => {
+			const lost = outline({ week: 7, today: '2026-12-26', outcome: 'failed', outline: undefined });
+			const left = (next: DecisionRecord) => shown(lost, next).map(([today]) => today);
+			for (const week of [7, 9]) expect(left(outline({ week, today: '2026-12-27' }))).toEqual([]);
+			expect(left(weekly(7, '2027-01-08'))).toEqual([]);
+			for (const week of [6, 8]) expect(left(weekly(week, '2027-01-08'))).toEqual(['2026-12-26']);
+			expect(left(outline({ week: 9, today: '2026-12-27', outcome: 'failed', outline: undefined }))).toEqual(['2026-12-27', '2026-12-26']);
 		});
 
 		it('a later success for an earlier week does not: the failed week still stands as it was (rules out any success clearing every failure)', () => {

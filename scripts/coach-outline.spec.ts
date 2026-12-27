@@ -190,7 +190,7 @@ describe('claim 3: an outline whose cause ahead changed has no effect', () => {
 		}
 	});
 
-	it('a trip cancelled ahead, on a night whose commit CI refuses: the ended line, logged on main as failed, still ends the outline once the week has begun, is not logged again, and is no coach update, whether applied or failed, nor does it clear a failed week from the feed (rules out reading only applied lines, or a feed that shows or counts it)', () => {
+	it('a trip cancelled ahead, on a night whose commit CI refuses: the ended line, logged on main as failed, still ends the outline once the week has begun, is not logged again, and is no coach update of its own, whether applied or failed: the outline it ended says so, and a failed week stays in the feed (rules out reading only applied lines, or a feed that shows or counts it)', () => {
 		const outlined = applied(at(today, [trip()], upTo(6)), to(9));
 		const line = endedOutline(at('2027-01-05', [], upTo(6), [outlined]))!;
 		const refused = refusedDecisions([outlined], [outlined, line], 'CI refused the week');
@@ -202,7 +202,7 @@ describe('claim 3: an outline whose cause ahead changed has no effect', () => {
 		expect([demanded(begun(log), 9).includes('row-5k'), endedOutline(at('2027-01-06', [], upTo(6), log))]).toEqual([false, undefined]);
 		const failedWeek: DecisionRecord = { ...outlined, today, action: 'rewrite-week', week: 7, fingerprint: 'rewrite-week|w7|next:7', outcome: 'failed', outline: undefined };
 		for (const end of [line, ...refused]) {
-			expect(coachUpdates([outlined, end], {})).toEqual([]);
+			expect(coachUpdates([outlined, end], {}).map((u) => [u.action, u.outcome, u.outline?.over])).toEqual([['outline', 'applied', { kind: 'ended', on: '2027-01-05' }]]);
 			expect(coachUpdates([failedWeek, end], {}).map((u) => [u.action, u.week, u.outcome, u.retry])).toEqual([['rewrite-week', 7, 'failed', 'tomorrow']]);
 		}
 	});

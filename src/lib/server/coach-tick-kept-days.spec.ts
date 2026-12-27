@@ -114,7 +114,7 @@ describe('closure: what the tick keeps when it revises a week is servable', () =
 		const text = log.map((r) => `${JSON.stringify(r)}\n`).join('');
 		expect(log.filter((r) => 'outline' in r).length, 'weeks outlined').toBe(12);
 		expect(parseDecisions(text)).toEqual(log);
-		expect(loadCoachUpdates({ log: text }, {}).map((u) => [u.action, u.week])).toEqual(weekNumbers.toReversed().map((n) => ['rewrite-days', n]));
+		expect(loadCoachUpdates({ log: text }, {}).map((u) => [u.action, u.week])).toEqual(weekNumbers.toReversed().flatMap((n) => [['rewrite-days', n], ...(n > 1 ? [['outline', n]] : [])]));
 	});
 
 	it('away through this week and the next, on every night of weeks 1 to 12: next week is revised that night from its first session, and the app loads the answers of both weeks together (rules out a next-week question that waits for Monday, or two rewrites of one night that do not load side by side)', () => {

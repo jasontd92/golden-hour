@@ -6,7 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { changeNote, signals, type Signal } from '#lib/domain/coach-decide.ts';
 import { coachUpdates, type DecisionRecord, type WeekChange } from '#lib/domain/coach-updates.ts';
 import { PlanWeek } from '#lib/domain/plan.ts';
-import { priorWeeks } from '../../../../scripts/head-coach.ts';
+import { blockStart, priorWeeks } from '../../../../scripts/head-coach.ts';
+import { aheadSections } from '../../../../scripts/head-coach/outline.ts';
 import { recordWindow, type RecordBlock, type RecordDay, type RecordSet } from '../../../../scripts/head-coach/record.ts';
 import CoachFeed from './CoachFeed.svelte';
 import CoachUpdate from './CoachUpdate.svelte';
@@ -85,8 +86,8 @@ describe('What the coach reads', () => {
 		});
 	}
 
-	it("'Acts on' has one row per mark the signals decide() raises are drawn with, and one for the weekly write, no more and no fewer (rules out listing something the tick never acts on, such as loads or scores, or dropping a trigger)", () => {
-		expect(listAfter(details(bodies['full feed'], 'What the coach reads'), 'Acts on')).toHaveLength(marksDrawn.size);
+	it("'Acts on' has one row per mark the signals decide() raises are drawn with, one for the weekly write and one for the outline, no more and no fewer (rules out listing something the tick never acts on, such as loads or scores, or dropping a trigger)", () => {
+		expect(listAfter(details(bodies['full feed'], 'What the coach reads'), 'Acts on')).toHaveLength(marksDrawn.size + 1);
 	});
 
 	it("'Acts on' draws each signal with the same mark the feed draws it with (signalLines), and the away mark broken as pending (rules out a disclosure whose marks differ from the update rows', DESIGN-SYSTEM §2 vocabulary)", () => {
@@ -111,13 +112,29 @@ describe('What the coach reads', () => {
 		for (const { text: words } of rows) expect(words.toLowerCase()).not.toContain('not logged');
 	});
 
-	it("'Acts on' has one unmarked row, for the weekly write: from Friday, next week if it is not written, as decide() raises it Friday but not Thursday (rules out a weekly write said to happen on another day)", () => {
+	it("'Acts on' says it acts on weeks ahead that a trip or days off leave without a main lift or a test (rules out an outline that arrives with nothing on this screen to explain it)", () => {
+		const outline = listAfter(details(bodies['full feed'], 'What the coach reads'), 'Acts on').filter((r) => r.marks.length === 0 && !/Friday/.test(r.text));
+		expect(outline).toHaveLength(1);
+		for (const words of [/weeks ahead/i, /trip/, /days off/, /main lift/, /test/]) expect(outline[0]!.text).toMatch(words);
+	});
+
+	it("'Reads when it writes' says it reads as many weeks after the one it writes as the tick sends, and its outline of them (rules out a count that drifts from outline.ts)", () => {
+		const after = listAfter(details(bodies['full feed'], 'What the coach reads'), 'Reads when it writes').filter((r) => /weeks after/.test(r.text));
+		const sent = aheadSections({ today: '2026-12-29', blockStart, block: () => [], written: new Map(), calendar: {}, records: [], decisions: [] }, 5).match(/^Week \d+ \(/gm) ?? [];
+		expect(sent.length).toBeGreaterThan(0);
+		expect(after).toHaveLength(1);
+		expect(after[0]!.text.toLowerCase()).toContain(`${numberWords[sent.length]} weeks after the one it writes`);
+		expect(after[0]!.text).toContain('outline');
+	});
+
+	it("'Acts on' has two unmarked rows, the outline and the weekly write; the write is from Friday, next week if it is not written, as decide() raises it Friday but not Thursday (rules out a weekly write said to happen on another day)", () => {
 		const unmarked = listAfter(details(bodies['full feed'], 'What the coach reads'), 'Acts on').filter((r) => r.marks.length === 0);
 		expect(markOf('nextWeekUnwritten')).toBeUndefined();
-		expect(unmarked).toHaveLength(1);
-		expect(unmarked[0]!.text).toMatch(/Friday/);
-		expect(unmarked[0]!.text.toLowerCase()).toContain('next week');
-		expect(unmarked[0]!.text.toLowerCase()).toMatch(/not written|unwritten/);
+		expect(unmarked).toHaveLength(2);
+		const weekly = unmarked.filter((r) => /Friday/.test(r.text));
+		expect(weekly).toHaveLength(1);
+		expect(weekly[0]!.text.toLowerCase()).toContain('next week');
+		expect(weekly[0]!.text.toLowerCase()).toMatch(/not written|unwritten/);
 		const raised = (today: string) => signals({ today, blockStart: '2026-11-30', plan: [], coachWeeks: [], records: [], calendar: {}, handled: [] }).map((s) => s.kind);
 		expect(raised('2026-12-17')).not.toContain('nextWeekUnwritten');
 		expect(raised('2026-12-18')).toContain('nextWeekUnwritten');
