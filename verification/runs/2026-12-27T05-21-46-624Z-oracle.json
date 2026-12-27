@@ -1,0 +1,10 @@
+{
+	"at": "2026-12-27T05:21:46.624Z",
+	"by": "oracle",
+	"result": "pass",
+	"tokens": 4455336,
+	"usd": 3.57,
+	"minutes": 17.08,
+	"caught": 7,
+	"detail": "scripts/head-coach/tests.ts: accepts `strict-pullups-max` on 5 x 6 pull-ups, with no max set; scripts/head-coach/tests.ts: accepts `max-ring-dips` on 3 x 6 dips, with no max set; scripts/head-coach/tests.ts: accepts `max-hspu` on 3 x 5 handstand push-ups, with no max set; scripts/head-coach/tests.ts: accepts `crossfit-total` on squat, press and deadlift sets of five at 65-85%, with no singles; scripts/head-coach/tests.ts: accepts `diane` on deadlift sets of five plus 3 x 5 handstand push-ups, not for time; scripts/head-coach/tests.ts: accepts `fran` on 3 x 8 light thrusters plus 3 x 5 pull-ups, not for time; scripts/head-coach/tests.ts: accepts `grace` on 5 x 3 clean and jerks, not for time"
+}

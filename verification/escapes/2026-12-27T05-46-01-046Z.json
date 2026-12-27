@@ -1,0 +1,11 @@
+{
+	"at": "2026-12-27T05:46:01.046Z",
+	"what": "the tick demanded the rec center's rowing tests (weeks 8 and 10) while telling the coach every unset day was at home, which has no rower, so no honest week was accepted",
+	"found_by": "agent",
+	"should_have_caught": "oracle",
+	"on": "coach-tick",
+	"closed": {
+		"at": "2026-12-27T05:46:01.339Z",
+		"fixed_by": "db3ab3e, proven by scripts/coach-tick-answerable.spec.ts and scripts/coach-tick-test-places.spec.ts"
+	}
+}

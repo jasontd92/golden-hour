@@ -1,0 +1,11 @@
+{
+	"at": "2026-12-27T05:45:59.559Z",
+	"what": "the coach's week was accepted with a planned test's id on a session without that test's work, such as an easy run labelled row-5k",
+	"found_by": "agent",
+	"should_have_caught": "oracle",
+	"on": "coach-tick",
+	"closed": {
+		"at": "2026-12-27T05:45:59.775Z",
+		"fixed_by": "db3ab3e, proven by scripts/head-coach-test-labels.spec.ts"
+	}
+}
