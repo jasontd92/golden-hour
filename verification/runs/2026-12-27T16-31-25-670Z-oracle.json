@@ -1,0 +1,10 @@
+{
+	"at": "2026-12-27T16:31:25.670Z",
+	"by": "oracle",
+	"result": "pass",
+	"tokens": 4177132,
+	"usd": 3.91,
+	"minutes": 24.76,
+	"caught": 8,
+	"detail": "scripts/head-coach/outline.ts: a trip removed or changed to home on the Sunday before its week stands again on Monday, and its moved tests stay in their new week; scripts/head-coach/outline.ts: days off cancelled after their week was written bring the outline back once that week begins, because a day with no session counts as lived; scripts/head-coach/outline.ts: days marked off in a week that has begun revive the outline of a trip cancelled before it; scripts/head-coach/outline.ts: a trip, days off or home days cut short once the week has begun end the outline, so its intents no longer reach the next write; scripts/head-coach/outline.ts: a moved test is never asked about again when the outline call fails on the Sunday night before its new week and that week is rewritten without it; scripts/head-coach/outline.ts: an intent is refused for a list or range of weeks followed by a word, for \"weeks 8 through 10\", and for \"zones 1 and 2\"; scripts/head-coach/outline.ts: an intent is refused for naming run-400m, assault-bike-2mi or most-improved-wod-3-cardio by the id the question gives, or \"Most Improved WOD #3\" by the plan's name; scripts/head-coach/outline.ts: an intent may state a load after a week or cycle number, as in \"from week 7 to 225\""
+}

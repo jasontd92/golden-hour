@@ -1,0 +1,12 @@
+{
+	"at": "2026-12-27T16:46:32.942Z",
+	"what": "a session could name a test id the app does not know, such as deadlift-tm-check, and be accepted",
+	"found_by": "a real-model run",
+	"should_have_caught": "oracle",
+	"introduced_in": 126,
+	"on": "coach-tick",
+	"closed": {
+		"at": "2026-12-27T16:46:33.116Z",
+		"fixed_by": "8ef742d, proven by scripts/head-coach-test-labels.spec.ts"
+	}
+}
