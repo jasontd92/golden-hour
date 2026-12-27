@@ -36,6 +36,7 @@ interface Week {
 	unheldTests?: PlannedTest[];
 	keepLifts?: string[];
 	record?: RecordDay[];
+	ahead?: string;
 }
 
 export type CoachRequest =
@@ -91,14 +92,19 @@ export function liftsAhead(current: readonly PlanSession[], from: string, missed
 export const keepLiftsSection = (lifts: readonly string[]) =>
 	section('keep_lifts', `Every one of these main lifts stays in the days you return, as percentSets: ${lifts.join(', ')}. When days are short, two lifts share a day.`);
 
+export const docSections = (docs: CoachDocs, prior: readonly PlanSession[][]): string[] => [
+	section('athlete', docs.athlete),
+	section('current_state', docs.current),
+	...Object.entries(docs.profiles).map(([name, text]) => section('profile', text, ` name="${name}"`)),
+	...(docs.extra ? [section('additional_guidance', docs.extra)] : []),
+	...prior.map((week) => section('written_week', json(week), ` number="${week[0]?.week ?? '?'}"`))
+];
+
 export function buildMessage(request: CoachRequest, docs: CoachDocs): string {
 	const parts = [
-		section('athlete', docs.athlete),
-		section('current_state', docs.current),
-		...Object.entries(docs.profiles).map(([name, text]) => section('profile', text, ` name="${name}"`)),
-		...(docs.extra ? [section('additional_guidance', docs.extra)] : []),
-		...request.prior.map((week) => section('written_week', json(week), ` number="${week[0]?.week ?? '?'}"`)),
+		...docSections(docs, request.prior),
 		...(request.record?.length ? [recordSection(request.record)] : []),
+		...(request.ahead ? [request.ahead] : []),
 		whereSection(request.days),
 		...(request.tests?.length ? [testsSection(request.tests)] : []),
 		...(request.unheldTests?.length ? [unheldTestsSection(request.unheldTests)] : []),

@@ -5,11 +5,27 @@ import type { PlanSession } from './plan.ts';
 
 // why: the athlete sees each coach decision as an update: what it saw from their record, and exactly what it changed, computed from the week before and after, never from model prose
 
+// why: the coach's decision about unwritten weeks. causes ties it to the trips and days off it answers, so it stops applying when they change
+export interface OutlineCause {
+	week: number;
+	cause: string;
+}
+
+export interface Outline {
+	causes: OutlineCause[];
+	weeks: { week: number; intent: string }[];
+	// why: lostIn is the week whose trip caused the move, so the move lapses with that trip alone; to is null for a test dropped
+	tests: { id: string; from: number; lostIn: number; to: number | null }[];
+}
+
 export interface DecisionRecord {
 	at: string;
 	today: string;
 	fingerprint: string;
-	action: Decision['action'];
+	action: Decision['action'] | 'outline' | 'outline-ended';
+	outline?: Outline;
+	// why: the trips and days off changed before their week, so what an earlier outline decided about them is over
+	ended?: OutlineCause[];
 	week: number;
 	from?: string;
 	signals: Decision['signals'];
@@ -129,7 +145,11 @@ export function updateTitle(update: CoachUpdate, blockStart: string): string {
 }
 
 // why: a failure is told by what replaced it: a later try at the same things, or a later night's change to that week or one after it. Only an open failure stays in the feed, saying whether the tick will try again
-export function coachUpdates(records: readonly DecisionRecord[], changes: Readonly<Record<string, WeekChange>>): CoachUpdate[] {
+type WeekDecision = DecisionRecord & { action: Decision['action'] };
+
+export function coachUpdates(log: readonly DecisionRecord[], changes: Readonly<Record<string, WeekChange>>): CoachUpdate[] {
+	// why: an outline changes no session, and one that succeeds must not clear a failed week from the feed
+	const records = log.filter((r): r is WeekDecision => r.action !== 'outline' && r.action !== 'outline-ended');
 	const ids = new Map<string, number>();
 	const updates = records.flatMap((r, i): CoachUpdate[] => {
 		const base = changeId(r.today, r.action, r.week);

@@ -84,7 +84,9 @@ export const testLabelProblems = (sessions: readonly PlanSession[]): string[] =>
 	sessions.flatMap((s) =>
 		(s.tests ?? []).flatMap((id) => {
 			const work = testWork[id];
-			return work && !holds(work, s) ? [`${s.date} ${s.title}: "tests" names "${id}", but the session does not prescribe it (${needs(work)}); prescribe the test there or move the id to the session that does`] : [];
+			// why: the app knows a benchmark only by these ids; a check the coach names itself would be scored as nothing
+			if (!work) return [`${s.date} ${s.title}: "tests" names "${id}", which is not a benchmark the app knows; leave it out and say what the session is in its title`];
+			return !holds(work, s) ? [`${s.date} ${s.title}: "tests" names "${id}", but the session does not prescribe it (${needs(work)}); prescribe the test there or move the id to the session that does`] : [];
 		})
 	);
 

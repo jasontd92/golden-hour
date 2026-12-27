@@ -1,0 +1,10 @@
+{
+	"at": "2026-12-27T06:19:50.962Z",
+	"by": "oracle",
+	"result": "pass",
+	"tokens": 4675930,
+	"usd": 4.23,
+	"minutes": 18.26,
+	"caught": 5,
+	"detail": "scripts/head-coach/outline.ts: when the same benchmark is lost in two weeks (Grace in weeks 9 and 13), `outlineProblems` refuses every possible answer, so the question fails twice and stops; scripts/head-coach/outline.ts: once a moved test's original week has begun, a later outline for another trip drops the move, and the test is demanded nowhere; scripts/head-coach/outline.ts: once a moved test's original week has begun, cancelling another trip in the same outline expires the move, and the test is lost though its new week is unwritten and can hold it; scripts/head-coach/outline.ts: `weekLoss` ignores tests moved into a week, so when that week can no longer hold one, nothing is asked and the test is lost though later weeks could hold it; scripts/head-coach/outline.ts: the intent filter accepts loads in pounds, \"85 percent\", distances in metres (\"400 m\", \"800 meters\") and \"90-minute\""
+}

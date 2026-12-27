@@ -34,6 +34,19 @@ describe('loadCoachUpdates', () => {
 		expect(rewrite!.dose?.after.minutes).toBe(328);
 	});
 
+	it('an outline logged at any point, applied or failed, leaves the feed exactly as it was: no row, no failure cleared, no id renumbered (rules out a row with no title, or an outline that counts as the answer to a failed week)', () => {
+		const lines = logs['/head-coach/decisions.jsonl'].split('\n').filter(Boolean);
+		const base = { at: '2027-01-02T07:17:00.000Z', signals: [], model: 'fixture', costUsd: 0.01, seconds: 3, attempts: 1 };
+		const weekly = { ...base, today: '2027-01-01', action: 'rewrite-week', week: 6, fingerprint: 'rewrite-week|w6|next:6', outcome: 'failed', error: 'refused' };
+		const open = [...lines, JSON.stringify(weekly), JSON.stringify({ ...weekly, today: '2027-01-08', week: 7, fingerprint: 'rewrite-week|w7|next:7', outcome: 'failed' })];
+		const outline = { causes: [{ week: 7, cause: '2027-01-11@outdoor' }], weeks: [{ week: 7, intent: 'Run outside.' }], tests: [{ id: 'row-5k', from: 8, to: 9 }] };
+		const entry = { ...base, today: '2027-01-09', action: 'outline', week: 13, fingerprint: 'outline|shape:7=2027-01-11@outdoor' };
+		const feed = loadCoachUpdates({ log: open.join('\n') }, changes);
+		expect(feed.filter((u) => u.outcome === 'failed').map((u) => [u.week, u.retry])).toEqual([[7, 'tomorrow'], [6, 'tomorrow']]);
+		for (const added of [{ ...entry, outcome: 'applied', outline }, { ...entry, outcome: 'failed', error: 'refused' }])
+			for (let i = 0; i <= open.length; i++) expect(loadCoachUpdates({ log: open.toSpliced(i, 0, JSON.stringify(added)).join('\n') }, changes), `${added.outcome} before line ${i}`).toEqual(feed);
+	});
+
 	it('a change file that is not a valid week fails loudly rather than rendering a wrong diff', () => {
 		expect(() => loadCoachUpdates(logs, { '/head-coach/changes/2026-12-08-w02-days.json': { before: [{ date: 'nope' }], after: [] } })).toThrow();
 	});

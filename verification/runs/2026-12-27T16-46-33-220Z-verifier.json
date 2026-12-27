@@ -1,0 +1,8 @@
+{
+	"at": "2026-12-27T16:46:33.220Z",
+	"by": "verifier",
+	"result": "pass",
+	"caught": 11,
+	"tokens": 335010,
+	"detail": "block outline, five checks: moves lost or repeated across trips, cancelled trips returning, a trip cut short ending the outline, number rule wrong both ways"
+}
