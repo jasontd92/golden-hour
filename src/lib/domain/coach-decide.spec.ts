@@ -92,8 +92,8 @@ describe('claim 2: a planned session the calendar does not allow, from today on,
 		const out = decide(input({ today: '2026-12-16', calendar }));
 		expect(signal(out[0], 'awayUnplanned')?.dates).toEqual(['2026-12-16', '2026-12-17']);
 	});
-	it('a mismatch next week does not fire this week (rules out scanning the whole plan)', () => {
-		expect(decide(input({ today: '2026-12-16', calendar: { '2026-12-22': 'globo' } }))).toEqual([]);
+	it('a mismatch next week is no reason to rewrite this one (rules out scanning the whole plan for one week)', () => {
+		expect(decide(input({ today: '2026-12-16', calendar: { '2026-12-22': 'globo' } })).filter((d) => d.week === 3)).toEqual([]);
 	});
 	it('a session the coach moved to Sunday is still this week (rules out a week that ends on Saturday)', () => {
 		const plan = realPlan.map((s) => (s.date === '2026-12-19' ? { ...s, date: '2026-12-20' } : s));
@@ -105,6 +105,56 @@ describe('claim 2: a planned session the calendar does not allow, from today on,
 	});
 	it('a day whose choices include the planned location does not fire (rules out comparing only the first choice)', () => {
 		expect(decide(input({ today: '2026-12-16', calendar: { '2026-12-17': ['globo', 'home'] } }))).toEqual([]);
+	});
+});
+
+describe('a trip in a next week already written is asked about that night, as a rewrite of that week', () => {
+	const week3 = [0, 1, 2, 3, 4, 5, 6].map((i) => addDays('2026-12-14', i));
+	const trip: LocationCalendar = { '2026-12-22': 'globo', '2026-12-23': 'rec' };
+	const raised = (over: Partial<DecideInput> & { today: string }) =>
+		decide(input(over)).flatMap((d) => {
+			const s = signal(d, 'awayUnplanned');
+			return s ? [{ week: d.week, dates: s.dates, places: s.places }] : [];
+		});
+
+	it('on every night of week 3, one rewrite of week 4 from its Monday names the two days away, their places, and no day that fits (rules out waiting for Monday, asking only from Friday, or naming the whole week)', () => {
+		for (const today of week3) {
+			const out = decide(input({ today, calendar: trip }));
+			expect(out, today).toEqual([expect.objectContaining({ action: 'rewrite-days', week: 4, from: '2026-12-21', signals: [{ kind: 'awayUnplanned', dates: ['2026-12-22', '2026-12-23'], places: ['globo', 'rec'] }] })]);
+			expect(out[0]!.note, today).toContain('2026-12-22, 2026-12-23');
+		}
+	});
+	it('a trip the week was written for, then cancelled or moved, names each day that no longer fits with where the athlete will be (rules out reading the calendar alone, where a cancelled day has no entry)', () => {
+		const plan = realPlan.map((s) => (s.date in trip ? { ...s, location: 'globo' as const } : s));
+		expect(raised({ today: '2026-12-19', plan, calendar: { '2026-12-22': 'globo', '2026-12-23': 'globo' } })).toEqual([]);
+		expect(raised({ today: '2026-12-19', plan, calendar: {} })).toEqual([{ week: 4, dates: ['2026-12-22', '2026-12-23'], places: ['home', 'home'] }]);
+		expect(raised({ today: '2026-12-19', plan, calendar: { '2026-12-22': 'globo', '2026-12-23': 'hotel' } })).toEqual([{ week: 4, dates: ['2026-12-23'], places: ['hotel'] }]);
+	});
+	it('with week 4 unwritten, no night raises the trip, and from Friday the weekly write is the only decision (rules out a rewrite of a week nobody has written)', () => {
+		for (const today of week3) {
+			const out = decide(input({ today, calendar: trip, coachWeeks: [3] }));
+			expect(out.map((d) => [d.action, d.week, kinds(d)]), today).toEqual(today >= '2026-12-18' ? [['rewrite-week', 4, ['nextWeekUnwritten']]] : []);
+		}
+	});
+	it('in the week after next nothing is raised on any night, written or not (rules out checking every written week)', () => {
+		for (const coachWeeks of [[2, 3, 4], [2, 3]])
+			for (const today of week3.map((date) => addDays(date, -7))) expect(decide(input({ today, records: [], calendar: trip, coachWeeks })), `${today}, written ${coachWeeks.join()}`).toEqual([]);
+	});
+	it('once answered it is not asked again on any later night up to and after that Monday, even if the plan still does not fit; one day moved elsewhere is (rules out a key that holds the week it was asked in, or trusting the answer to have changed the plan)', () => {
+		const handled = decide(input({ today: '2026-12-17', calendar: trip })).map((d) => d.fingerprint);
+		expect(handled).toHaveLength(1);
+		for (const today of [...week3.slice(3), '2026-12-21', '2026-12-22', '2026-12-23']) {
+			expect(decide(input({ today, calendar: trip, handled })), today).toEqual([]);
+			expect(raised({ today, calendar: { ...trip, '2026-12-23': 'hotel' }, handled }).map((s) => s.places?.at(-1)), today).toEqual(['hotel']);
+		}
+	});
+	it('a trip across the weekend and a day off in each week are one question per week, each naming only its own days (rules out one question per change, or days of both weeks in one)', () => {
+		const calendar: LocationCalendar = { '2026-12-19': 'globo', '2026-12-21': 'globo' };
+		const records = [...doneBefore('2026-12-17'), off('2026-12-18', '2026-12-18'), off('2026-12-24', '2026-12-24')];
+		expect(decide(input({ today: '2026-12-17', calendar, records })).map((d) => [d.action, d.week, signal(d, 'awayUnplanned')?.dates, signal(d, 'timeOffAhead')?.days.map((x) => x.date)])).toEqual([
+			['rewrite-days', 3, ['2026-12-19'], ['2026-12-18']],
+			['rewrite-days', 4, ['2026-12-21'], ['2026-12-24']]
+		]);
 	});
 });
 

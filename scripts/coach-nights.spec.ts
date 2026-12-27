@@ -231,6 +231,53 @@ describe('claim 8: the Coach screen after those nights', () => {
 	});
 });
 
+describe('a trip next week, night after night', () => {
+	const away = (from: string, to: string, place: 'globo' | 'rec' = 'globo'): LocationCalendar => Object.fromEntries([0, 1, 2, 3, 4, 5].map((i) => addDays('2026-12-21', i)).filter((date) => date >= from && date <= to).map((date) => [date, place]));
+	const named = (ds: readonly Decision[]) => ds.flatMap((d) => signal(d, 'awayUnplanned')?.dates ?? []);
+
+	it.each([0, 1, 2, 3, 4, 5, 6].map((i) => addDays('2026-12-14', i)))('told on %s, every stay inside week 4: written, it costs one rewrite that night naming each day once; unwritten, only the Friday write (rules out a wait for Monday, a second run on Monday, or a run beside the weekly write)', (told) => {
+		const wrong: string[] = [];
+		for (const written of [true, false])
+			for (let from = '2026-12-21'; from <= '2026-12-26'; from = addDays(from, 1))
+				for (let to = from; to <= '2026-12-26'; to = addDays(to, 1)) {
+					const a = new Athlete(written ? [3, 4] : [3]).trainedUntil('2026-12-14');
+					const before = a.nights('2026-12-14', addDays(told, -1));
+					a.calendar = away(from, to);
+					const asked = a.nights(told, '2026-12-26');
+					const rewrites = asked.filter((x) => x.decisions.some((d) => d.action === 'rewrite-days'));
+					// why: from Saturday on, the Friday write has made it a written week
+					const due = written || told > '2026-12-18';
+					const writes = [...before, ...asked].flatMap((x) => x.decisions).filter((d) => d.action === 'rewrite-week').map((d) => d.week);
+					const ok =
+						JSON.stringify(summary(rewrites)) === JSON.stringify(due ? [[told, 'rewrite-days 4']] : []) &&
+						named(asked.flatMap((x) => x.decisions)).join() === (due ? Object.keys(a.calendar).join() : '') &&
+						writes.join() === (written ? '5' : '4,5');
+					if (!ok) wrong.push(`${written ? 'written' : 'unwritten'}, ${from} to ${to}: ${JSON.stringify(summary([...before, ...asked]))}`);
+				}
+		expect(wrong.slice(0, 5)).toEqual([]);
+	});
+
+	it('answered on Thursday, moved on Saturday, cancelled on Sunday: each is asked that night by place, and Monday asks nothing (rules out a trip settled by its dates)', () => {
+		const a = new Athlete([3, 4]).trainedUntil('2026-12-17');
+		const places = (today: string) => a.night(today).map((d) => [d.week, signal(d, 'awayUnplanned')?.places?.join()]);
+		a.calendar = away('2026-12-22', '2026-12-23');
+		expect(places('2026-12-17')).toEqual([[4, 'globo,globo']]);
+		a.calendar = away('2026-12-22', '2026-12-23', 'rec');
+		expect(places('2026-12-19')).toEqual([[4, 'rec,rec']]);
+		a.calendar = {};
+		expect(places('2026-12-20')).toEqual([[4, 'home,home']]);
+		expect(a.nights('2026-12-20', '2026-12-24')).toEqual([]);
+	});
+
+	it('failing on Sunday and Monday it stops, and the same trip at another place gets two tries of its own (rules out a count that starts again when next week becomes this week)', () => {
+		const a = new Athlete([3, 4]).trainedUntil('2026-12-20');
+		a.calendar = away('2026-12-24', '2026-12-24');
+		expect(a.nights('2026-12-20', '2026-12-22', 'failed').map((x) => x.today)).toEqual(['2026-12-20', '2026-12-21']);
+		a.calendar = away('2026-12-24', '2026-12-24', 'rec');
+		expect(a.nights('2026-12-22', '2026-12-24', 'failed').map((x) => x.today)).toEqual(['2026-12-22', '2026-12-23']);
+	});
+});
+
 // why: this judge knows only what the question names and where the athlete will be, and trains on every day it was not told is off, so a day off left out of the question gets a session and is asked about again
 class Told extends Athlete {
 	protected override answer(d: Decision) {

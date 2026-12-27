@@ -60,12 +60,13 @@ describe('real record, 2026-12-15 pull', () => {
 		expect(out[0]!.signals).toEqual([{ kind: 'awayUnplanned', dates: ['2026-12-08', '2026-12-09', '2026-12-10'], places: ['globo+outdoor', 'globo+outdoor', 'globo+outdoor'] }]);
 	});
 
-	it('on 2026-12-05, the Friday deadlift the athlete marked off the evening before goes to the judge, for the Saturday left; the Thursday off with no main lift does not (rules out the old rule, which raised neither, or one that raises every day off)', () => {
-		const plan = planSessions([week('plan-week-01.json'), week('plan-week-02.json')]);
+	it('on 2026-12-05, the Friday deadlift the athlete marked off the evening before goes to the judge, for the Saturday left, and the Thursday off with no main lift does not; the real stay in week 2 is asked about too, only when that week was written without it (rules out raising neither day off or both, or a stay that waits for Monday)', () => {
 		const asOf = records.filter((r) => recordDate(r) <= '2026-12-04');
-		expect(decide(live('2026-12-05', { plan, records: asOf, handled: ['rewrite-week|w2|next:2'] }))).toEqual([
-			expect.objectContaining({ action: 'rewrite-days', week: 1, from: '2026-12-05', signals: [{ kind: 'missedMainLift', days: [{ date: '2026-12-04', lifts: ['deadlift'], reason: 'unavailable' }] }] })
-		]);
+		const on = (week2: string) => decide(live('2026-12-05', { plan: planSessions([week('plan-week-01.json'), week(week2)]), records: asOf, handled: ['rewrite-week|w2|next:2'] }));
+		const missed = expect.objectContaining({ action: 'rewrite-days', week: 1, from: '2026-12-05', signals: [{ kind: 'missedMainLift', days: [{ date: '2026-12-04', lifts: ['deadlift'], reason: 'unavailable' }] }] }) as unknown;
+		const stay = ['2026-12-08', '2026-12-09', '2026-12-10'];
+		expect(on('coach-week-02.json'), 'week 2 written for the stay').toEqual([missed]);
+		expect(on('plan-week-02.json'), 'week 2 written all at home').toEqual([missed, expect.objectContaining({ action: 'rewrite-days', week: 2, from: '2026-12-07', signals: [{ kind: 'awayUnplanned', dates: stay, places: stay.map(() => 'globo+outdoor') }] })]);
 	});
 
 	it('on 2026-12-15, with no answer logged, the press missed on 12-10 is still raised, and only it (rules out the quiet days above passing because last week is never looked at)', () => {
