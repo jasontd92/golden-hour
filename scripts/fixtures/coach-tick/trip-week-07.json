@@ -1,0 +1,49 @@
+{
+	"stay": {
+		"kind": "away",
+		"from": "2027-01-11",
+		"to": "2027-01-14",
+		"place": "outdoor",
+		"id": "01a2a000-0000-7000-8000-000000000711",
+		"loggedAt": "2026-12-25T03:54:44.200Z",
+		"deviceId": "fixture",
+		"revision": 1
+	},
+	"decision": {
+		"at": "2026-12-27T16:06:39.744Z",
+		"today": "2026-12-27",
+		"fingerprint": "outline|shape:7=2027-01-11@outdoor+2027-01-12@outdoor+2027-01-13@outdoor+2027-01-14@outdoor",
+		"action": "outline",
+		"week": 7,
+		"signals": [],
+		"model": "openai/gpt-6.1-terra",
+		"recordDays": 23,
+		"outcome": "applied",
+		"costUsd": 0.033107125,
+		"seconds": 31.19,
+		"attempts": 1,
+		"outline": {
+			"causes": [
+				{
+					"week": 7,
+					"cause": "2027-01-11@outdoor+2027-01-12@outdoor+2027-01-13@outdoor+2027-01-14@outdoor"
+				}
+			],
+			"weeks": [
+				{
+					"week": 6,
+					"intent": "Check squat and press training maxes before travel. Give Diane its own session; skip the planned deadlift work rather than crowd the test."
+				},
+				{
+					"week": 7,
+					"intent": "Use travel as a lifting deload and keep the runs purposeful. Check the deadlift training max at home, without adding a metcon."
+				},
+				{
+					"week": 8,
+					"intent": "Start the anchor using the checked training maxes; hold or lower any max that did not pass. Keep the scheduled tests in place."
+				}
+			],
+			"tests": []
+		}
+	}
+}

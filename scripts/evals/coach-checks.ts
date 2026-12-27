@@ -22,6 +22,8 @@ export interface ScenarioExpect {
 	missedLifts?: string[];
 	tests?: string[];
 	retestWeek?: boolean;
+	// why: the main lifts whose training max this week has to check, because the week that would have is lost to a trip
+	trainingMaxChecks?: string[];
 }
 
 export const mainLifts = ['back_squat', 'shoulder_press', 'deadlift'] as const;
@@ -86,9 +88,16 @@ export function checkWeek(expect: ScenarioExpect, returned: readonly PlanSession
 		check('routine-not-templated', 'contested', 'athlete: warmups and cooldowns earn their keep', templatedRoutine(returned) === undefined, `every day ${templatedRoutine(returned) ?? ''} min warmup/cooldown`)
 	];
 	if (!retest && expect.job === 'rewrite-week') {
-		const missing = mainLifts.filter((l) => liftDays(l) === 0);
+		// why: an outline may rest a lift in the week that takes on another's check, so there only the lifts being checked have to be present
+		const missing = (expect.trainingMaxChecks ?? mainLifts).filter((l) => liftDays(l) === 0);
 		const doubled = mainLifts.filter((l) => liftDays(l) > 1);
 		results.push(check('main-lifts-once', 'property', 'wendler', missing.length === 0 && doubled.length === 0, `missing ${missing.join(',')} doubled ${doubled.join(',')}`));
+	}
+	if (expect.trainingMaxChecks?.length) {
+		// why: a check of the training max is a set at all of it (profiles/wendler.md, 7th week); an ordinary week stops at 95%
+		const checked = new Set(full.flatMap((s) => s.blocks.flatMap((b) => b.prescriptions.flatMap((p) => (p.kind === 'percentSets' && p.sets.some((set) => set.pct >= 1) ? [p.lift as string] : [])))));
+		const lost = expect.trainingMaxChecks.filter((lift) => !checked.has(lift));
+		results.push(check('prepares-for-trip', 'property', 'outline; wendler 7th week', lost.length === 0, `no training max check for ${lost.join(',')}`));
 	}
 	if (expect.job === 'rewrite-week' && !retest) results.push(check('two-or-more-runs', 'property', 'hinshaw, first, bare', runs >= 2, `${runs} run sessions`));
 	if (expect.job === 'rewrite-days') {
