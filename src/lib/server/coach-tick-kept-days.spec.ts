@@ -1,13 +1,19 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { decide, type DecideInput, type Decision } from '#lib/domain/coach-decide.ts';
 import { addDays } from '#lib/domain/calendar.ts';
 import type { LocationCalendar } from '#lib/domain/locations.ts';
 import type { AnyRecord } from '#lib/domain/log.ts';
 import { PlanWeek, restProblems, saysRestOrAlternation, type PlanSession } from '#lib/domain/plan.ts';
 import { blockStart, mergeRevision } from '../../../scripts/head-coach.ts';
+import { actOutline } from '../../../scripts/coach-tick.ts';
+import { decideOutline, type OutlineInput } from '../../../scripts/head-coach/outline.ts';
 import { compactJson, weekFileName } from '../../../scripts/plan-generate.ts';
+import { loadCoachUpdates, parseDecisions } from './coach.ts';
 import { loadPlan } from './plan.ts';
+
+const model = vi.hoisted(() => ({ answer: undefined as unknown }));
+vi.mock('../../../scripts/head-coach/gateway.ts', () => ({ viaGateway: () => true, runGateway: async () => ({ output: model.answer, costUsd: 0, seconds: 0 }) }));
 
 // why: the tick's fault lived between decide, mergeRevision and loadPlan, each right on its own, so these compose the three over every signed week instead of testing one at a time. plan/ is read live because the claim is about every signed week; the coach's answers are a frozen coach week, so no new coach week can fail these
 const readJson = (file: string): unknown => JSON.parse(readFileSync(file, 'utf8'));
@@ -72,6 +78,15 @@ const cuts = weekNumbers.flatMap((n) =>
 const decidedCuts = cuts.flatMap(({ from, ...cut }) => (from === undefined ? [] : [{ ...cut, from }]));
 const answerFrom = (n: number, from: string) => trainingDays(n).filter((date) => date >= from).map((date) => coachDay(n, date));
 
+// why: a week away with no barbell and no rower, outlined by the tick's own steps; only the model is a stand-in
+async function outlineOf(n: number) {
+	const input: OutlineInput = { today: mondayOfWeek(n - 1), blockStart, block: signed, written: new Map(weekNumbers.slice(0, n - 1).map((w) => [w, signed(w)])), calendar: Object.fromEntries(trainingDays(n).map((date) => [date, 'outdoor'])), records: [], decisions: [] };
+	const decision = decideOutline(input);
+	if (!decision) throw new Error(`week ${n} outdoors raises no outline`);
+	model.answer = { weeks: [{ week: n, intent: 'Run outside and rest from lifting.' }], tests: decision.moves.map((m) => ({ id: m.id, week: m.weeks[0]! })) };
+	return actOutline(decision, input, [...signedWeeks.values()].flat(), 'test/judge');
+}
+
 describe('closure: what the tick keeps when it revises a week is servable', () => {
 	it('away from home all week, every one of the 13 x 6 days decides a rewrite-days, and the coach answer has no rest problem of its own (rules out a tick that never rewrites, which would make the claims below empty)', () => {
 		expect(cuts.filter((c) => c.from === undefined)).toEqual([]);
@@ -79,7 +94,7 @@ describe('closure: what the tick keeps when it revises a week is servable', () =
 		expect(coachTemplates.flatMap(restProblems)).toEqual([]);
 	});
 
-	it('every signed week, revised on every day, loads with the days behind the athlete word for word (rules out refusing signed text that states rest, exempting only week 3, or rewriting the text to make it pass)', () => {
+	it('every signed week, revised on every day, loads with the days behind the athlete word for word, and so does the log with an outline of every week beside it (rules out refusing signed text that states rest, exempting only week 3, rewriting the text to make it pass, or a log line the app cannot read)', async () => {
 		const refused = decidedCuts.flatMap(({ n, today, from }) => {
 			const week = publish(signed(n), answerFrom(n, from), from);
 			const problem = errorOf(() => {
@@ -92,6 +107,14 @@ describe('closure: what the tick keeps when it revises a week is servable', () =
 		expect(refused).toEqual([]);
 		const keepsRestText = decidedCuts.filter(({ n, from }) => signed(n).some((s) => s.date < from && statesRestInText(s)));
 		expect(new Set(keepsRestText.map((c) => c.n)).size, 'weeks where a kept day states rest in text').toBe(13);
+
+		const revision = (n: number) => ({ at: '2026-12-01T07:00:00.000Z', today: mondayOfWeek(n), fingerprint: `rewrite-days|w${n}|away:${mondayOfWeek(n)}=hotel`, action: 'rewrite-days', week: n, from: mondayOfWeek(n), signals: [], model: 'test/judge', outcome: 'applied', costUsd: 0, seconds: 0 });
+		const log: object[] = [revision(1)];
+		for (const n of weekNumbers.slice(1)) log.push(await outlineOf(n), revision(n));
+		const text = log.map((r) => `${JSON.stringify(r)}\n`).join('');
+		expect(log.filter((r) => 'outline' in r).length, 'weeks outlined').toBe(12);
+		expect(parseDecisions(text)).toEqual(log);
+		expect(loadCoachUpdates({ log: text }, {}).map((u) => [u.action, u.week])).toEqual(weekNumbers.toReversed().map((n) => ['rewrite-days', n]));
 	});
 
 	it('away through this week and the next, on every night of weeks 1 to 12: next week is revised that night from its first session, and the app loads the answers of both weeks together (rules out a next-week question that waits for Monday, or two rewrites of one night that do not load side by side)', () => {

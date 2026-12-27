@@ -67,6 +67,18 @@ describe('a test id is accepted on the work the block plan gives that test, and 
 		expect(problems[0]).toContain(id);
 	});
 
+	it.each(['deadlift-tm-check', 'row-2k', 'Grace'])('"%s", which is not one of the 15 benchmarks, is refused by date and name, alone or beside a real one, and the same session is accepted without it (rules out checking only the ids the app knows, which let the real model\'s "deadlift-tm-check" through)', async (invented) => {
+		const date = '2027-02-23';
+		const dips: Prescription = { kind: 'maxReps', movement: 'dip' };
+		for (const real of [[], ['max-ring-dips']]) {
+			const { run, problems } = await ask(13, date, 'home', session(date, 13, 'home', [dips], [...real, invented]), session(date, 13, 'home', [dips], real.length > 0 ? real : undefined));
+			expect(run.attempts).toBe(2);
+			expect(problems).toHaveLength(1);
+			expect(problems[0]).toContain(date);
+			expect(problems[0]).toContain(`"${invented}"`);
+		}
+	});
+
 	it('two labels, one with its work: only the other is named (rules out judging a session by any one of its tests)', async () => {
 		const date = '2027-02-23';
 		const dips: Prescription = { kind: 'maxReps', movement: 'dip' };
