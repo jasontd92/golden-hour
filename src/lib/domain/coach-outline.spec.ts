@@ -101,8 +101,44 @@ describe('the sessions of a written week win over a move', () => {
 		expect(says([first(), on(7)], { 7: [] }).filter(([week]) => week === 8 || week === 9)).toEqual([[8, undefined, ['row-5k 8>9', 'run-400m 8>null']], [9, undefined, ['row-5k 8>9']]]);
 	});
 
-	it('week 7 was written with the row, then the trip that sent it there was cancelled: week 8 and week 9 do not say it goes to week 9 (rules out bringing back an older move for a test a written week holds)', () => {
-		expect(says([first(), on(7), ended('2027-01-09', [away(9)])], { 7: ['row-5k'] }).filter(([, , tests]) => JSON.stringify(tests).includes('row-5k'))).toEqual([]);
+	it('week 7 was written with the row, then the trip that sent it there was cancelled: the row is in week 7, so week 8 says it goes there, and week 9 is silent (rules out hiding every move whose cause ended, or bringing back the older move)', () => {
+		expect(says([first(), on(7), ended('2027-01-09', [away(9)])], { 7: ['row-5k'] })).toEqual([[8, undefined, ['row-5k 8>7', 'run-400m 8>null']]]);
+	});
+
+	it('the trip was cancelled and week 7 was written without the row, or not yet: no week says the row goes to week 7 (rules out showing an ended move whatever its new week holds)', () => {
+		const early = outline('2027-01-02', { causes: [away(8)], tests: [{ ...row, to: 7 }] });
+		const log = [early, ended('2027-01-09', [away(8)])];
+		expect(says(log)).toEqual([]);
+		expect(says(log, { 7: [] })).toEqual([]);
+	});
+});
+
+describe('a test on a day off is not held', () => {
+	const whole = [0, 1, 2, 3, 4, 5];
+	const off = (week: number, days = whole) => ({ week, cause: days.map((i) => `${dayOf(week, i)}@off_sick`).join('+') });
+	const grace = (days = whole) => outline('2027-01-23', { causes: [off(9, days)], tests: [{ id: 'grace', from: 9, lostIn: 9, to: 12 }] });
+	const written = { 7: [], 8: [], 9: ['grace'] };
+
+	it('week 9 was written with Grace, then marked sick: week 12 says Grace comes from week 9, also after a later outline about another week (rules out a written week holding a test nobody will do, or days off read from the newest outline alone)', () => {
+		const comes = [[12, undefined, ['grace 9>12']]];
+		expect(says([grace()], written)).toEqual(comes);
+		expect(says([grace(), outline('2027-01-24', { causes: [away(11)] })], written)).toEqual(comes);
+	});
+
+	it('only the days after Grace are off, or the days off were cancelled: week 9 holds it and week 12 is silent (rules out one day off emptying its week, or days off that outlive their cause)', () => {
+		expect(says([grace([1, 2, 3, 4, 5])], written)).toEqual([]);
+		expect(says([grace(), ended('2027-01-24', [off(9)])], written)).toEqual([]);
+	});
+
+	it('the row went to week 9, which was written with it, then marked sick, and it moved on to week 11: week 11 says it comes (rules out reading days off only for the week the block plan had the test in)', () => {
+		const on = outline('2027-01-23', { causes: [off(9)], tests: [{ ...row, lostIn: 9, to: 11 }] });
+		expect(says([first(), on], { 7: [], 8: [], 9: ['row-5k'] })).toEqual([[11, undefined, ['row-5k 8>11']]]);
+	});
+
+	it('the row was sent back to week 7, written with it, and week 7 was then marked sick with no week to take the row: week 8 no longer says it goes to week 7 (rules out a new week holding a test on a day off)', () => {
+		const early = outline('2027-01-02', { causes: [away(8)], tests: [{ ...row, to: 7 }] });
+		expect(says([early], { 7: ['row-5k'] })).toEqual([[8, undefined, ['row-5k 8>7']]]);
+		expect(says([early, outline('2027-01-09', { causes: [off(7)] })], { 7: ['row-5k'] })).toEqual([]);
 	});
 });
 
