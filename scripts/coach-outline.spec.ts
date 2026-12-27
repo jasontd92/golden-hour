@@ -7,7 +7,7 @@ import { equipment, equipmentProblems } from '#lib/domain/locations.ts';
 import type { AnyRecord } from '#lib/domain/log.ts';
 import { PlanWeek, type Location, type PlanSession } from '#lib/domain/plan.ts';
 import { plannedTestWork, testBlock } from './fixtures/planned-tests.ts';
-import { aheadSections, decideOutline, outlineFrom, outlineProblems, testsOf, weekWithMoves, type OutlineAnswer, type OutlineDecision, type OutlineInput } from './head-coach/outline.ts';
+import { aheadSections, decideOutline, outlineFrom, outlineProblems, outlineTask, testsOf, weekWithMoves, type OutlineAnswer, type OutlineDecision, type OutlineInput } from './head-coach/outline.ts';
 import { withTestPlaces } from './head-coach/tests.ts';
 
 const gateway = vi.hoisted(() => ({ answers: [] as unknown[], messages: [] as string[] }));
@@ -184,13 +184,15 @@ describe('claim 3: an outline whose cause ahead changed has no effect', () => {
 		}
 	});
 
-	it('days off, or a trip cut short, in a week already begun change nothing (rules out an outline that expires the day its trip starts)', () => {
-		const d = decideOutline(at(today, [trip()], upTo(6)))!;
+	it('days off, or a trip cut short or removed, in a week already begun change nothing (rules out an outline that expires the day its trip starts)', () => {
+		const eight = trip();
+		const wednesday = `${dayOf(8, 2)}T18:00:00.000Z`;
+		const d = decideOutline(at(today, [eight], upTo(6)))!;
 		const answer = answerTo(d, to(9));
 		const log = [logged(d, today, { ...answer, weeks: [...answer.weeks, { week: 9, intent: 'Intent for week 9.' }] })];
 		const without = block(8).map(({ tests: _tests, ...s }) => ({ ...s, location: 'outdoor' as const }));
 		const written = new Map([...upTo(7), [8, without] as const]);
-		for (const records of [[trip(), off(dayOf(8, 2))], [stay(dayOf(8, 0), dayOf(8, 2), 'outdoor')], []]) {
+		for (const records of [[eight, { ...off(dayOf(8, 4)), loggedAt: wednesday }], [{ ...eight, to: dayOf(8, 1), revision: 2 }], [{ ...eight, revision: 2, deletedAt: wednesday }]]) {
 			const input = at(dayOf(8, 3), records, written, log);
 			expect(aheadSections(input, 9)).toContain('Intent for week 9.');
 			expect(demanded(input, 9)).toContain('row-5k');
@@ -257,6 +259,57 @@ describe('claim 4: a moved test has one owner, and is not lost', () => {
 		const d = decideOutline(at('2027-01-05', [eight, wholeWeek(9, 'home')], upTo(6), log));
 		expect(d?.moves.filter((m) => m.id === 'row-5k').map((m) => m.weeks.includes(9) || m.weeks.length === 0)).toEqual([false]);
 	});
+
+	it('the row dropped: no week is asked for it, nothing is asked again and the outline stands; the trip cancelled ahead, week 8 is asked for it again (rules out null read as "still in week 8", or a drop that outlives its trip)', () => {
+		const eight = trip();
+		const d = decideOutline(at(today, [eight], upTo(6)))!;
+		const log = [logged(d, today, { ...answerTo(d), tests: [{ id: 'row-5k', week: null }] })];
+		const during = at('2027-01-05', [eight], upTo(6), log);
+		expect(weekNumbers.slice(6).filter((n) => demanded(during, n).includes('row-5k'))).toEqual([]);
+		expect(decideOutline(during)).toBeUndefined();
+		expect(aheadSections(during, 7)).toContain('Intent for week 8.');
+		const after = at('2027-01-05', [{ ...eight, revision: 2, deletedAt: '2027-01-04T18:00:00.000Z' }], upTo(6), log);
+		expect(weekNumbers.slice(6).filter((n) => demanded(after, n).includes('row-5k'))).toEqual([8]);
+	});
+});
+
+describe('claim 4: days set to home can strand a test that needs the rec center', () => {
+	it.each([8, 10])('every day of week %i set to home: asked about, with those days as the cause; the outline then stands, and ends when they are cleared, or one is changed, ahead of time (rules out a loss with no cause, whose outline nothing can end)', (n) => {
+		const today = dayOf(n - 2, 2);
+		const later = dayOf(n - 2, 3);
+		const homeDays = wholeWeek(n, 'home');
+		const [id] = testWork.filter((t) => t.week === n && t.location === 'rec').map((t) => t.id);
+		const input = at(today, [homeDays], upTo(n - 2));
+		const d = decideOutline(input)!;
+		expect(d.losses.map((l) => [l.week, l.tests, l.days])).toEqual([[n, [id], [0, 1, 2, 3, 4, 5].map((i) => ({ date: dayOf(n, i), where: 'home' }))]]);
+		const log = [applied(input, (weeks) => weeks.find((w) => w > n)!)];
+		const line = `Intent for week ${n}.`;
+		const standing = at(later, [homeDays], upTo(n - 2), log);
+		expect([aheadSections(standing, n - 1).includes(line), demanded(standing, n).includes(id!), decideOutline(standing)]).toEqual([true, false, undefined]);
+		const cleared = at(later, [{ ...homeDays, revision: 2, deletedAt: `${today}T18:00:00.000Z` }], upTo(n - 2), log);
+		expect([aheadSections(cleared, n - 1).includes(line), demanded(cleared, n).includes(id!), decideOutline(cleared)]).toEqual([false, true, undefined]);
+		const changed = at(later, [homeDays, stay(dayOf(n, 2), dayOf(n, 2), 'hotel')], upTo(n - 2), log);
+		expect([aheadSections(changed, n - 1).includes(line), decideOutline(changed)?.losses.map((l) => l.tests)]).toEqual([false, [[id]]]);
+	});
+
+	it('any free day set to home beside a trip that starts any week: the outline of the trip still stands, and nothing new is asked where no test needs the rec center (rules out an outline that ends, or is paid for again, because the athlete said a home day aloud)', () => {
+		const wrong: string[] = [];
+		let checked = 0;
+		for (const n of weekNumbers.slice(1))
+			for (const last of [2, 3, 4])
+				for (let free = last + 1; free < 6; free++) {
+					const trip = stay(dayOf(n, 0), dayOf(n, last), 'outdoor');
+					const before = at(dayOf(n - 1, 0), [trip], upTo(n - 1));
+					if (!decideOutline(before)) continue;
+					checked++;
+					const log = [applied(before)];
+					const input = at(dayOf(n - 1, 1), [trip, stay(dayOf(n, free), dayOf(n, free), 'home')], upTo(n - 1), log);
+					if (!aheadSections(input, n).includes(`Intent for week ${n}.`)) wrong.push(`week ${n}, away to day ${last}, home on day ${free}: gone`);
+					if (!block(n).some((s) => s.location === 'rec') && decideOutline(input)) wrong.push(`week ${n}, away to day ${last}, home on day ${free}: asked again`);
+				}
+		expect(checked).toBeGreaterThan(20);
+		expect(wrong).toEqual([]);
+	});
 });
 
 describe('claim 5: what the coach may answer', () => {
@@ -282,15 +335,40 @@ describe('claim 5: what the coach may answer', () => {
 		expect(answers.map((answer) => outlineProblems(twice, answer)).filter((p) => p.length > 0).slice(0, 1)).toEqual([]);
 		const moved = outlineFrom(twice, answers[0]!).tests.filter((t) => t.id === 'grace');
 		expect([new Set(moved.map((t) => t.from)).size, new Set(moved.map((t) => t.to)).size]).toEqual([2, 2]);
+		const oneDropped = [[null, 10], [10, null], [null, null]].map((picks) => ({ ...answerTo(twice), tests: [...others, ...picks.map((week) => ({ id: 'grace', week }))] }));
+		expect(oneDropped.map((answer) => outlineProblems(twice, answer))).toEqual([[], [], []]);
+		expect(oneDropped.map((answer) => outlineFrom(twice, answer).tests.filter((t) => t.id === 'grace').map((t) => t.to).toSorted())).toEqual([[10, null], [10, null], [null, null]]);
+	});
+
+	it('the question lists each test with the week it is from, the weeks open to it, and null (rules out an answer the coach is never told it may give)', () => {
+		expect(outlineTask(input(), decision)).toContain('\nrow-5k (from week 8): week 7 or 9 or 10 or 11 or 12 or 13\n');
+		expect(outlineTask(input(), decision).split('<tests_to_move>\n')[1]!.split('\n')[0]).toContain('null');
 	});
 
 	it.each<[string, OutlineAnswer]>([
 		['every week out of shape, once', good],
 		['another unwritten week too', { ...good, weeks: [...good.weeks, { week: 9, intent: 'Pick the lifts up again and hold the running steady.' }] }],
 		['an intent of exactly 160 characters', intent('a'.repeat(160))],
-		['week numbers and cycle numbers in an intent', intent('Take over the training max check from week 7 before cycle 3 starts.')]
+		['the test dropped', { ...good, tests: [{ id: 'row-5k', week: null }] }]
 	])('accepted: %s (rules out a check an honest answer fails)', (_what, answer) => {
 		expect(outlineProblems(decision, answer)).toEqual([]);
+	});
+
+	it.each([
+		'Take over the training max check from week 7 before cycle 3 starts.',
+		'Takes the row 5k from week 8.',
+		'Row 5k and 400 move here.',
+		'Takes the 400 m test and the 10k.',
+		'Takes the 2-mile bike and the 1-mile time trial.',
+		'Takes Most Improved WOD #3 from week 10.',
+		'Zone 2 running only.',
+		'Keep the runs in zones 1 and 2.',
+		'Weeks 8 to 10 stay easy.',
+		'Weeks 8, 9 and 10 rebuild the squat.',
+		'Hold the running steady in weeks 8 through 10.',
+		...testWork.map((t) => t.id).filter((id, i, all) => all.indexOf(id) === i).map((id) => `Takes ${id} from week ${testWork.find((t) => t.id === id)!.week}.`)
+	])('accepted in an intent: "%s" (rules out refusing a week, cycle or zone number, or a test by the name the plan or the question gives it, until the outline fails)', (text) => {
+		expect(outlineProblems(decision, intent(text))).toEqual([]);
 	});
 
 	it.each<[string, OutlineAnswer]>([
@@ -301,6 +379,7 @@ describe('claim 5: what the coach may answer', () => {
 		['161 characters', intent('a'.repeat(161))],
 		['the test left out', { ...good, tests: [] }],
 		['the test given two weeks', { ...good, tests: [{ id: 'row-5k', week: 9 }, { id: 'row-5k', week: 10 }] }],
+		['the test given a week and dropped too', { ...good, tests: [{ id: 'row-5k', week: 9 }, { id: 'row-5k', week: null }] }],
 		['the test left in its own week', { ...good, tests: [{ id: 'row-5k', week: 8 }] }],
 		['the test in a week already written', { ...good, tests: [{ id: 'row-5k', week: 6 }] }],
 		['a test nobody asked to move', { ...good, tests: [...good.tests, { id: 'grace', week: 10 }] }]
@@ -324,8 +403,16 @@ describe('claim 5: what the coach may answer', () => {
 		['a distance', 'Repeat 800 meters on the path.'],
 		['minutes', 'Run easy for 40 minutes.'],
 		['minutes', 'Run easy for 40 min.'],
-		['minutes', 'Do a 90-minute run.']
-	])('refused in an intent, %s: "%s" (rules out a filter that knows only some units, so the outline becomes a second copy of the sessions)', (_what, text) => {
+		['minutes', 'Do a 90-minute run.'],
+		['minutes', 'Add 10 easy minutes to each run.'],
+		['minutes after a zone', 'Run easy in zone 2 for 45.'],
+		['a distance', 'Run 3 easy miles.'],
+		['a distance after a week', 'Easy running after week 7 and 3 easy miles on Sunday.'],
+		['a load', 'Squat up to 225.'],
+		['a load after a week', 'Build the squat from week 7 to 225.'],
+		['a load after a cycle', 'Take the squat in cycle 3 to 315.'],
+		['a time for a test', 'Row 5k in 20.']
+	])('refused in an intent, %s: "%s" (rules out a filter that knows only some units, or takes any number after a week for a week, so the outline becomes a second copy of the sessions)', (_what, text) => {
 		expect(outlineProblems(decision, intent(text))).not.toEqual([]);
 	});
 

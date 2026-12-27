@@ -1,99 +1,24 @@
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { withAway, type AwayRecord } from '#lib/domain/away.ts';
 import { addDays } from '#lib/domain/calendar.ts';
 import { decide, type Decision } from '#lib/domain/coach-decide.ts';
 import { coachUpdates, type DecisionRecord, type WeekChange } from '#lib/domain/coach-updates.ts';
-import { equipmentProblems, type LocationCalendar } from '#lib/domain/locations.ts';
+import type { LocationCalendar } from '#lib/domain/locations.ts';
 import type { AnyRecord } from '#lib/domain/log.ts';
 import { PlanWeek, type Location, type PlanSession } from '#lib/domain/plan.ts';
 import { servePlan } from '#lib/domain/serve-plan.ts';
-import { plannedTestWork, testBlock } from './fixtures/planned-tests.ts';
-import { decideOutline, weekWithMoves, type OutlineDecision, type OutlineInput } from './head-coach/outline.ts';
+import { act, decideCalendar, handledFingerprints, readLivePlan } from './coach-tick.ts';
+import { askOutline, block, blockStart, blockWeek, daysAs, makeScratch, mondayOf, night as wholeNight, saved, stamp, startBlock, stay, weekFile as file, weekNumbers, writtenWeeks, type Answered, type Kind } from './fixtures/coach-nights.ts';
+import { barbell, canHold, judge, testWork, type Sent, type Take } from './fixtures/coach-stand-in.ts';
 
-// why: the proof that whatever the tick asks for has a valid answer. decide, act, the message, coach()'s validators and the merge are the real ones; only the model is a stand-in. It knows nothing but the message it is sent and what each test is, so a demand the message makes impossible, or a day off it leaves out, shows here as a refused or wrong answer. It is honest: a test's id goes only on that test's real work, and only where the place has what the work needs. A test it can place nowhere it leaves out, whatever the message demands
-interface Sent {
-	message: string;
-	options: Map<string, Location[]>;
-	lifts: string[];
-	tests: string[];
-	note: string;
-	dates: string[];
-}
-// why: which of the weeks offered a lost test goes to: the first, the last, or the next one after the week it was in
-type Take = 'first' | 'last' | 'next';
-const judge = vi.hoisted(() => ({ sent: [] as unknown[], outlines: [] as string[], take: 'first' as 'first' | 'last' | 'next' }));
-vi.mock('./head-coach/gateway.ts', () => ({ viaGateway: () => true, runGateway: async (message: string) => (message.includes('<weeks_out_of_shape>') ? outlineAnswer(message) : answer(message)) }));
-
-// why: like the weekly answer, it knows only the message: an intent for each week named out of shape that it may shape, and each test in one of the weeks offered, never the same test twice in one week
-function outlineAnswer(message: string) {
-	judge.outlines.push(message);
-	const part = (tag: string) => message.split(`<${tag}>\n`)[1]?.split(`\n</${tag}>`)[0] ?? '';
-	const open = /You can shape weeks ([\d, ]+)\./.exec(message)![1]!.split(', ').map(Number);
-	const lost = [...part('weeks_out_of_shape').matchAll(/^Week (\d+): (.*)$/gm)].map((m) => ({ week: Number(m[1]), text: m[2]! }));
-	const tests: { id: string; week: number }[] = [];
-	for (const [, id, list] of part('tests_to_move').matchAll(/^([\w-]+): week ([\d or]+)$/gm)) {
-		const offered = list!.split(' or ').map(Number);
-		const free = offered.filter((week) => !tests.some((t) => t.id === id && t.week === week));
-		const from = lost.find((l) => l.text.includes(id!))?.week ?? 0;
-		const week = judge.take === 'first' ? free[0] : judge.take === 'last' ? free.at(-1) : (free.find((w) => w > from) ?? free.at(-1));
-		tests.push({ id: id!, week: week ?? offered[0]! });
-	}
-	const shaped = lost.map((l) => l.week).filter((week) => open.includes(week));
-	return { output: { weeks: (shaped.length > 0 ? shaped : open.slice(0, 1)).map((week) => ({ week, intent: `Outline for week ${week}.` })), tests }, costUsd: 0, seconds: 0 };
-}
-
-const testWork = plannedTestWork('e2e/fixtures/plan');
-const barbell: readonly Location[] = ['home', 'rec', 'globo'];
-// why: asked of the validator that judges the answer, not of the code that decides what to demand
-const canHold = (id: string, location: Location) => equipmentProblems({ id: 'evo5-w01-mon', date: '2026-11-30', week: 1, title: id, why: id, signedBy: [], location, blocks: [testBlock(testWork, id)] }).length === 0;
-
-function answer(message: string) {
-	const part = (tag: string) => message.split(`<${tag}>\n`)[1]?.split(`\n</${tag}>`)[0] ?? '';
-	const week = Number(/write week (\d+)/i.exec(message)![1]);
-	const from = /Return only the sessions from (\S+) onward/.exec(message)?.[1] ?? '';
-	const options = new Map([...part('where').matchAll(/^(\d{4}-\d\d-\d\d) \(\w+\): (.+)$/gm)].map((m) => [m[1]!, m[2]!.split(' or ') as Location[]]));
-	const note = part('change');
-	const off = new Set(/Time off: .*/.exec(note)?.[0].match(/\d{4}-\d\d-\d\d/g) ?? []);
-	for (const line of part('athlete_record').split('\n').filter((l) => l.startsWith('{'))) {
-		const day = JSON.parse(line) as { date: string; state: string };
-		if (day.state === 'off') off.add(day.date);
-	}
-	const lifts = /as percentSets: ([^.]+)\./.exec(part('keep_lifts'))?.[1]!.split(', ') ?? [];
-	const tests = [...part('tests').matchAll(/^(\d{4}-\d\d-\d\d) .*: tests (\[[^\]]*\])/gm)].flatMap((m) => (JSON.parse(m[2]!) as string[]).map((id) => ({ id, date: m[1]! })));
-	const open = [...options].filter(([date]) => date >= from && !off.has(date)).map(([date, places]) => ({ date, places, ids: [] as string[] }));
-	for (const { id, date } of tests) {
-		const fits = open.filter((day) => day.places.some((place) => [...day.ids, id].every((each) => canHold(each, place))));
-		(fits.find((day) => day.date === date) ?? fits[0])?.ids.push(id);
-	}
-	const easy = { name: 'Easy run', kind: 'conditioning', minutes: 20, hard: false, prescriptions: [{ kind: 'steady', movement: 'run', minutes: 20 }] };
-	const heavy = (lift: string) => ({ name: 'Main lift', kind: 'strength', minutes: 15, hard: true, restSeconds: 180, prescriptions: [{ kind: 'percentSets', lift, trainingMax: 100, sets: [{ pct: 0.65, reps: 5, amrap: false }] }] });
-	const sessions = open.map(({ date, places, ids }) => {
-		const fit = places.filter((place) => ids.every((id) => canHold(id, place)));
-		const location = fit.find((place) => barbell.includes(place)) ?? fit[0]!;
-		return { date, week, title: 'Answer', why: 'Keeps the week going.', rpe: 6, location, ...(ids.length > 0 ? { tests: ids } : {}), blocks: [easy, ...(barbell.includes(location) ? lifts.map(heavy) : []), ...ids.map((id) => testBlock(testWork, id))] };
-	});
-	judge.sent.push({ message, options, lifts, tests: tests.map((t) => t.id), note, dates: sessions.map((s) => s.date) } satisfies Sent);
-	return { output: { sessions }, costUsd: 0, seconds: 0 };
-}
-const { act, actOutline, decideCalendar, handledFingerprints, readLivePlan } = await import('./coach-tick.ts');
+// why: the proof that whatever the tick asks for has a valid answer. decide, act, the message, coach()'s validators and the merge are the real ones; only the model is a stand-in, which knows nothing but its message
+vi.mock('./head-coach/gateway.ts', async () => (await import('./fixtures/coach-stand-in.ts')).gateway);
 
 // why: the frozen block plan; every trip and day off is invented
-const repo = process.cwd();
-const blockStart = '2026-11-30';
-const weekNumbers = Array.from({ length: 13 }, (_, i) => i + 1);
-const file = (n: number) => `week-${String(n).padStart(2, '0')}.json`;
-const block = new Map(weekNumbers.map((n) => [n, PlanWeek.parse(JSON.parse(readFileSync(`e2e/fixtures/plan/${file(n)}`, 'utf8')))]));
-const blockWeek = (n: number) => block.get(n) ?? [];
-const mondayOf = (n: number) => addDays(blockStart, (n - 1) * 7);
 const liftsOn = (s: PlanSession) => s.blocks.flatMap((b) => b.prescriptions.flatMap((p) => (p.kind === 'percentSets' ? [p.lift as string] : [])));
 
-let serial = 0;
-const stamp = () => ({ id: `01a2a000-0000-7000-8000-${String(++serial).padStart(12, '0')}`, loggedAt: '2026-12-01T00:00:00.000Z', deviceId: 'fixture', revision: 1 });
-const saved = (date: string) => ({ kind: 'session', sessionDate: date, ...stamp() }) as AnyRecord;
-const stay = (from: string, to: string, place: Location, loggedAt = '2026-12-01T00:00:00.000Z'): AwayRecord => ({ kind: 'away', from, to, place, ...stamp(), loggedAt });
 const off = (date: string) => ({ kind: 'timeOff', from: date, to: date, reason: 'unavailable', ...stamp() }) as AnyRecord;
 
 // why: what a day still ahead can be. home: nothing set; set: home, said by the athlete, which only the app's record holds because the calendar leaves it out; either: a choice, as the athlete's real calendar file has and no record can; dropped: off, and an earlier rewrite already took its session away; empty: a rest day at home; back: planned for a trip that was then cancelled
@@ -172,7 +97,7 @@ async function ask(c: Case): Promise<Asked | undefined> {
 		c,
 		decision,
 		record,
-		sent: judge.sent[0] as Sent,
+		sent: judge.sent[0]!,
 		tries: judge.sent.length,
 		open,
 		places,
@@ -226,30 +151,8 @@ const everyMix = function* (): Generator<Case> {
 		for (const i of [3, 4, 5]) for (const days of anyDays(mix, 6 - i)) yield { n, today: addDays(mondayOf(n), i), days, past: 'off', written: true };
 };
 
-// why: the outline proofs run the command's own night, in its order: the outline, then the weeks, each reading the files and the log the last one left
-const writtenWeeks = () => new Map(readdirSync('head-coach/weeks').map((name) => PlanWeek.parse(JSON.parse(readFileSync(`head-coach/weeks/${name}`, 'utf8')))).map((w) => [w[0]!.week, w] as const));
-const startBlock = (written: number) => {
-	for (const dir of ['plan', 'head-coach']) rmSync(dir, { recursive: true, force: true });
-	for (const dir of ['plan', 'head-coach/weeks']) mkdirSync(dir, { recursive: true });
-	for (const w of weekNumbers) writeFileSync(`plan/${file(w)}`, JSON.stringify(block.get(w)));
-	for (const w of weekNumbers.slice(0, written)) writeFileSync(`head-coach/weeks/${file(w)}`, JSON.stringify(block.get(w)));
-};
-const inputOn = (today: string, records: AnyRecord[], log: DecisionRecord[]): OutlineInput => {
-	const calendar = withAway({}, records.filter((r): r is AwayRecord => 'kind' in r && r.kind === 'away'));
-	writeFileSync('head-coach/locations.json', JSON.stringify(calendar));
-	return { today, blockStart, block: blockWeek, written: writtenWeeks(), calendar, records, decisions: log };
-};
-
-type Kind = Location | 'off';
-const daysAs = (from: string, to: string, kind: Kind): AnyRecord => (kind === 'off' ? ({ kind: 'timeOff', from, to, reason: 'unavailable', ...stamp() } as AnyRecord) : stay(from, to, kind));
 const weekAs = (n: number, kind: Kind) => daysAs(mondayOf(n), addDays(mondayOf(n), 5), kind);
 
-interface Answered {
-	what: string;
-	decision: OutlineDecision;
-	record: DecisionRecord;
-	tries: number;
-}
 interface Followed {
 	what: string;
 	id: string;
@@ -259,18 +162,8 @@ interface Followed {
 	held: string[];
 	inOldWeek: string[];
 }
-const outlines: Answered[] = [];
+const outlines: (Answered & { what: string })[] = [];
 const followed: Followed[] = [];
-async function askOutline(what: string, today: string, records: AnyRecord[], log: DecisionRecord[] = []): Promise<Answered | undefined> {
-	const input = inputOn(today, records, log);
-	const decision = decideOutline(input);
-	if (!decision) return undefined;
-	judge.outlines = [];
-	const record = await actOutline(decision, input, readLivePlan().plan, 'test/judge');
-	const answered = { what, decision, record, tries: judge.outlines.length };
-	outlines.push(answered);
-	return answered;
-}
 const writeOf = (week: number): Decision => ({ action: 'rewrite-week', week, signals: [{ kind: 'nextWeekUnwritten', week }], fingerprint: `rewrite-week|w${week}|next:${week}` });
 
 // why: every stretch of days in every week, at each kind of place or off, asked about the Wednesday before; then, for each different loss, the lost test moved to every week offered and that week written
@@ -284,7 +177,8 @@ async function everyOutline() {
 				const today = addDays(mondayOf(n - 1), 2);
 				const what = `week ${n} ${kind} ${span}`;
 				judge.take = 'first';
-				const first = await askOutline(what, today, records);
+				const first = await askOutline(today, records);
+				if (first) outlines.push({ what, ...first });
 				const key = `${n} ${kind} ${JSON.stringify(first?.decision.moves)}`;
 				if (!first?.record.outline || first.decision.moves.length === 0 || seen.has(key)) continue;
 				seen.add(key);
@@ -296,7 +190,7 @@ async function everyOutline() {
 							const record = await act(writeOf(week), today, 'test/judge', undefined, { plan: [], records, decisions: [{ ...first.record, outline }] });
 							const held = (record.outcome === 'applied' ? (writtenWeeks().get(week) ?? []) : []).flatMap((s) => s.tests ?? []);
 							rmSync(`head-coach/weeks/${file(week)}`, { force: true });
-							return { record, held, demanded: (judge.sent[0] as Sent | undefined)?.tests ?? [] };
+							return { record, held, demanded: judge.sent[0]?.tests ?? [] };
 						};
 						const there = await write(to);
 						// why: a week off from Monday to Saturday is never written, so it has no message to look in
@@ -336,18 +230,9 @@ async function runBlock(a: number, b: number, told: 'at once' | 'in the first', 
 	for (const today of nights) {
 		const records = [first, ...(today >= toldOn ? [second] : []), ...readLivePlan().plan.filter((s) => s.date < today).map((s) => saved(s.date))];
 		judge.take = take;
-		const outline = await askOutline(run.what, today, records, run.log);
-		if (outline) {
-			run.log.push(outline.record);
-			run.tries.push(outline.tries);
-		}
-		const input = inputOn(today, records, run.log);
-		const { plan, coachWeeks } = readLivePlan();
-		for (const d of decide({ today, blockStart, plan, coachWeeks, records, calendar: decideCalendar(input.calendar, plan, (w) => weekWithMoves(input, w), records), handled: handledFingerprints(run.log) })) {
-			judge.sent = [];
-			run.log.push(await act(d, today, 'test/judge', undefined, { plan, records, decisions: run.log }));
-			run.tries.push(judge.sent.length);
-		}
+		const { outline, tries } = await wholeNight(today, records, run.log);
+		if (outline) outlines.push({ what: run.what, ...outline });
+		run.tries.push(...tries);
 		run.unloadable.push(...appRefuses(run.log).map((problem) => `${run.what}, ${today}: ${problem}`));
 	}
 	const outdoors = (id: string) => canHold(id, 'outdoor');
@@ -368,12 +253,10 @@ async function wholeBlocks() {
 
 const asked: Asked[] = [];
 const unasked: Case[] = [];
+const repo = process.cwd();
 let scratch: string;
 beforeAll(async () => {
-	scratch = mkdtempSync(path.join(tmpdir(), 'coach-tick-answerable-'));
-	for (const dir of ['prompts', 'schemas', 'team/head-coach', 'profiles']) mkdirSync(path.join(scratch, dir), { recursive: true });
-	for (const name of ['team/athlete', 'team/head-coach/current', 'prompts/head-coach', ...['wendler', 'nick-bare', 'glassman-crossfit', 'seiler', 'first-running-frequency', 'hinshaw'].map((c) => `profiles/${c}`)]) writeFileSync(path.join(scratch, `${name}.md`), 'fixture');
-	writeFileSync(path.join(scratch, 'schemas/plan-week.json'), readFileSync('schemas/plan-week.json'));
+	scratch = makeScratch();
 	process.chdir(scratch);
 	for (const cases of [everyWeek(), everyPlace(), nextWeekTrips(), everyMix()])
 		for (const c of cases) {
