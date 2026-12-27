@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -8,6 +8,7 @@ import type { DecisionRecord } from '#lib/domain/coach-updates.ts';
 import type { LocationCalendar } from '#lib/domain/locations.ts';
 import type { AnyRecord } from '#lib/domain/log.ts';
 import { PlanWeek, type PlanSession } from '#lib/domain/plan.ts';
+import { servePlan } from '#lib/domain/serve-plan.ts';
 
 // why: the proof that whatever the tick asks for has a valid answer. decide, act, the message, coach()'s validators and the merge are the real ones; only the model is a stand-in. It knows nothing but the message it is sent, so a demand the message makes impossible, or a day off it leaves out, shows here as a refused or wrong answer
 interface Sent {
@@ -45,7 +46,7 @@ vi.mock('./head-coach/gateway.ts', () => ({
 		return { output: { sessions }, costUsd: 0, seconds: 0 };
 	}
 }));
-const { act } = await import('./coach-tick.ts');
+const { act, handledFingerprints, readLivePlan } = await import('./coach-tick.ts');
 
 // why: the frozen block plan; every trip and day off is invented
 const repo = process.cwd();
@@ -129,12 +130,17 @@ const everyWeek = function* (): Generator<Case> {
 		for (const days of mixes(6, [undefined, [0, 5]])) yield { n, today: addDays(mondayOf(n), -3), days, past: 'saved', written: false };
 	}
 };
+// why: the shapes a next week can have (full, retest, last), asked about the Sunday before with every mix of days at home, away and planned for a trip since cancelled
+const nextWeekTrips = function* (): Generator<Case> {
+	for (const n of [3, 12, 13]) for (const days of anyDays(['home', 'hotel', 'back'], 6)) yield { n, today: addDays(mondayOf(n), -1), days, past: 'saved', written: true };
+};
 // why: week 3 has a main lift on Friday, so from Thursday on every mix of days decides whether it can be kept
 const everyMix = function* (): Generator<Case> {
 	for (const i of [3, 4, 5]) for (const days of anyDays(['home', 'hotel', 'globo', 'off', 'dropped', 'empty', 'back'], 6 - i)) yield { n: 3, today: addDays(mondayOf(3), i), days, past: 'off', written: true };
 };
 
 const asked: Asked[] = [];
+const unasked: Case[] = [];
 let scratch: string;
 beforeAll(async () => {
 	scratch = mkdtempSync(path.join(tmpdir(), 'coach-tick-answerable-'));
@@ -142,10 +148,11 @@ beforeAll(async () => {
 	for (const name of ['team/athlete', 'team/head-coach/current', 'prompts/head-coach', ...['wendler', 'nick-bare', 'glassman-crossfit', 'seiler', 'first-running-frequency', 'hinshaw'].map((c) => `profiles/${c}`)]) writeFileSync(path.join(scratch, `${name}.md`), 'fixture');
 	writeFileSync(path.join(scratch, 'schemas/plan-week.json'), readFileSync('schemas/plan-week.json'));
 	process.chdir(scratch);
-	for (const cases of [everyWeek(), everyMix()])
+	for (const cases of [everyWeek(), nextWeekTrips(), everyMix()])
 		for (const c of cases) {
 			const a = await ask(c);
 			if (a) asked.push(a);
+			else unasked.push(c);
 		}
 }, 180_000);
 afterAll(() => {
@@ -176,5 +183,54 @@ describe('satisfiability: whatever the tick asks for has an answer', () => {
 		const atHome = (a: Asked, date: string) => a.sent.options.get(date)?.join() === 'home';
 		expect(asked.filter((a) => told(a, 'At home').length > 0 && told(a, 'Away').length > 0).length).toBeGreaterThan(10);
 		expect(failing((a) => told(a, 'Away').some((date) => atHome(a, date)) || told(a, 'At home').some((date) => !atHome(a, date)))).toEqual([]);
+	});
+
+	it('from the week before, a written week is asked about whenever a planned day does not fit, naming exactly the days that do not (rules out proofs that pass because a trip next week is never asked about)', () => {
+		const before = (c: Case) => c.written && c.today < mondayOf(c.n);
+		// why: not every session of the block plan is at home (week 8 has one at the gym), so a day at home can be the misfit
+		const misfits = (c: Case) => {
+			const day = new Map(c.days.map((d, i) => [addDays(mondayOf(c.n), i), d]));
+			return block.get(c.n)!.filter((s) => (day.get(s.date) === 'back' ? 'hotel' : s.location) !== (day.get(s.date) === 'hotel' ? 'hotel' : 'home')).map((s) => s.date);
+		};
+		const named = (a: Asked) => a.decision.signals.flatMap((s) => (s.kind === 'awayUnplanned' ? s.dates : []));
+		const trips = asked.filter((a) => before(a.c) && misfits(a.c).length > 0);
+		expect(new Set(trips.map((a) => a.c.n)).size).toBe(12);
+		expect(trips.filter((a) => !a.c.days.includes('off')).length, 'asked for the trip alone').toBeGreaterThan(1000);
+		expect(failing((a) => before(a.c) && (a.decision.action !== 'rewrite-days' || named(a).join() !== misfits(a.c).join()))).toEqual([]);
+		expect(unasked.filter((c) => before(c) && misfits(c).length > 0 && c.days.some((day) => !isOff(day))).map(label).slice(0, 5)).toEqual([]);
+	});
+});
+
+describe('both proofs over whole nights: decide, act, the files and the log are the real ones', () => {
+	const weeksIn = (dir: string) => readdirSync(dir).map((name) => PlanWeek.parse(JSON.parse(readFileSync(path.join(dir, name), 'utf8'))));
+
+	it.each(weekNumbers.slice(1))('a trip from tonight through week %i, set on each night of the week before and cancelled the next: each night one question per week is answered the first time, the app can load what is left, and nothing more is asked up to that Thursday (rules out two answers that clash, a second question on Monday, or an answer that leaves the week not fitting)', async (n) => {
+		for (let i = 0; i < 7; i++) {
+			const first = addDays(mondayOf(n - 1), i);
+			for (const dir of ['plan', 'head-coach']) rmSync(dir, { recursive: true, force: true });
+			for (const dir of ['plan', 'head-coach/weeks']) mkdirSync(dir, { recursive: true });
+			for (const w of weekNumbers) writeFileSync(`plan/${file(w)}`, JSON.stringify(block.get(w)));
+			for (const w of [n - 1, n]) writeFileSync(`head-coach/weeks/${file(w)}`, JSON.stringify(block.get(w)));
+			const records = [...block.values()].flat().filter((s) => s.date < first).map((s) => saved(s.date));
+			const log: DecisionRecord[] = [];
+			const night = async (today: string, calendar: LocationCalendar) => {
+				writeFileSync('head-coach/locations.json', JSON.stringify(calendar));
+				const { plan, coachWeeks } = readLivePlan();
+				const decisions = decide({ today, blockStart, plan, coachWeeks, records, calendar, handled: handledFingerprints(log) });
+				const due = [n - 1, n].filter((w) => plan.some((s) => s.week === w && s.date >= today && (calendar[s.date] ?? 'home') !== s.location));
+				expect(decisions.map((d) => [d.action, d.week]), `set ${first}, night of ${today}`).toEqual(due.map((w) => ['rewrite-days', w]));
+				for (const d of decisions) {
+					const record = await act(d, today, 'test/judge', undefined, { plan, records });
+					expect([record.outcome, record.attempts, record.error], `set ${first}, night of ${today}, week ${d.week}`).toEqual(['applied', 1, undefined]);
+					log.push(record);
+				}
+				expect(servePlan(weeksIn('plan'), weeksIn('head-coach/weeks')).problems, `set ${first}, after ${today}`).toEqual([]);
+				return due;
+			};
+			const trip: LocationCalendar = Object.fromEntries(Array.from({ length: 13 }, (_, d) => addDays(first, d)).filter((date) => date <= addDays(mondayOf(n), 5)).map((date) => [date, 'hotel']));
+			expect(await night(first, trip), `set ${first}`).toContain(n);
+			expect(await night(addDays(first, 1), {}), `cancelled the night after ${first}`).toContain(n);
+			for (let today = addDays(first, 2); today <= addDays(mondayOf(n), 3); today = addDays(today, 1)) expect(await night(today, {}), `set ${first}, night of ${today}`).toEqual([]);
+		}
 	});
 });

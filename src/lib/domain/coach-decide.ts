@@ -132,10 +132,10 @@ function missedLifts(input: DecideInput, monday: string, settled: ReadonlyMap<st
 const placeOn = (calendar: LocationCalendar, date: string) => [calendar[date] ?? 'home'].flat().join('+');
 
 // why: everything the plan of one week does not yet fit, from the first day it can still change; the days already put to the coach stay in view, so a rewrite for something new still keeps them free
-function daysSignals(input: DecideInput, ahead: readonly PlanSession[], current: boolean, missed: MissedDay[]): Signal[] {
+function daysSignals(input: DecideInput, ahead: readonly PlanSession[], missed: MissedDay[]): Signal[] {
 	const state = stateOf(input).of;
 	const found: Signal[] = [];
-	const away = current ? ahead.filter((s) => calendarProblems([s], input.calendar).length > 0).map((s) => s.date) : [];
+	const away = ahead.filter((s) => calendarProblems([s], input.calendar).length > 0).map((s) => s.date);
 	if (away.length > 0) found.push({ kind: 'awayUnplanned', dates: away, places: away.map((date) => placeOn(input.calendar, date)) });
 	const off = ahead.flatMap((s) => {
 		const st = state(s);
@@ -222,7 +222,7 @@ export function decide(input: DecideInput): Decision[] {
 		const ahead = openAhead(input, start);
 		const from = ahead[0]?.date;
 		if (!from) continue;
-		const found = daysSignals(input, ahead, w === week, missed);
+		const found = daysSignals(input, ahead, missed);
 		missed = [];
 		if (found.some(news)) decisions.push({ action: 'rewrite-days', week: w, from, signals: found, note: daysNote(w, start, found, coachWeeks.includes(w)), fingerprint: fingerprint('rewrite-days', w, found) });
 	}
