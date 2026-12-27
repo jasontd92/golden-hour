@@ -20,7 +20,8 @@
 		stateOf,
 		whereOf,
 		session,
-		actions
+		actions,
+		afterWeek
 	}: {
 		plan: PlanSession[];
 		picked?: string | undefined;
@@ -28,6 +29,7 @@
 		stateOf: (date: string, session: PlanSession | undefined) => DayState;
 		whereOf?: (date: string, session: PlanSession | undefined) => Whereabouts | undefined;
 		actions: Snippet<[date: string, session: PlanSession | undefined]>;
+		afterWeek?: Snippet<[week: number]>;
 		session: Snippet<[session: PlanSession, dayLabel: string, status: string | undefined]>;
 	} = $props();
 
@@ -224,6 +226,7 @@
 			<div class="pane">
 				{#if selection.kind === 'week'}
 					<WeekSummary {plan} week={selection.week} {today} {stateOf} />
+					{@render afterWeek?.(selection.week)}
 				{:else if selectedDay}
 					{@const label = `${weekdayName(selectedDay.date)}, ${monthDay(selectedDay.date)}${selectedDay.holiday ? ` · ${selectedDay.holiday}` : ''}`}
 					{#if selectedDay.session && viewport.hydrated}

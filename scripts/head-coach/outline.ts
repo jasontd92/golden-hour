@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { addDays } from '#lib/domain/calendar.ts';
 import { calendarDates } from '#lib/domain/away.ts';
 import { planWeeks, spentItems, weekOf } from '#lib/domain/coach-decide.ts';
+import { appliedOutlines, endOf, type LoggedOutline } from '#lib/domain/coach-outline.ts';
 import type { DecisionRecord, Outline, OutlineCause } from '#lib/domain/coach-updates.ts';
 import { mainLifts, phaseName } from '#lib/domain/evolution.ts';
 import { equipment, optionsFor, type LocationCalendar } from '#lib/domain/locations.ts';
@@ -84,12 +85,7 @@ const shapeItem = (loss: WeekLoss) => `${loss.week}=${causeText(loss.days)}`;
 const weeksFrom = (first: number) => Array.from({ length: Math.max(0, planWeeks - first + 1) }, (_, i) => first + i);
 const lossesAhead = (input: OutlineInput): WeekLoss[] => weeksFrom(firstAhead(input)).flatMap((week) => weekLoss(input, week) ?? []);
 
-interface Standing {
-	outline: Outline;
-	// why: how the log read after this outline, because a trip can end, come back and be outlined again
-	since: readonly DecisionRecord[];
-}
-const applied = (input: OutlineInput): Standing[] => input.decisions.flatMap((d, i) => (d.action === 'outline' && d.outcome === 'applied' && d.outline ? [{ outline: d.outline, since: input.decisions.slice(i + 1) }] : []));
+const applied = (input: OutlineInput): LoggedOutline[] => appliedOutlines(input.decisions);
 
 // why: the night that opens a week still speaks for the day before it, so what the athlete changed on Sunday is a change made ahead of the trip
 const begun = (input: OutlineInput, week: number) => weekMonday(input.blockStart, week) < input.today;
@@ -105,17 +101,15 @@ const unchanged = (input: OutlineInput, week: number, cause: string) => {
 	return then.every((day) => now.includes(day)) && days.every((d, i) => d.where === 'home' || then.includes(now[i]!));
 };
 
-const hasEnded = (since: readonly DecisionRecord[], { week, cause }: OutlineCause) => since.some((d) => d.ended?.some((e) => e.week === week && e.cause === cause));
-
 // why: a trip changed before its week and one cut short during it leave the same calendar behind, and only the first undoes what was decided. So the change is logged on the night it is seen, and a week under way reads the log
 export const endedCauses = (input: OutlineInput): OutlineCause[] => {
-	const ended = applied(input).flatMap(({ outline, since }) => outline.causes.filter((c) => !begun(input, c.week) && !unchanged(input, c.week, c.cause) && !hasEnded(since, c)));
+	const ended = applied(input).flatMap(({ outline, since }) => outline.causes.filter((c) => !begun(input, c.week) && !unchanged(input, c.week, c.cause) && !endOf(since, c)));
 	return ended.filter((c, i) => ended.findIndex((e) => e.week === c.week && e.cause === c.cause) === i);
 };
 
-const causeStands = (input: OutlineInput, { outline, since }: Standing, week: number) => {
+const causeStands = (input: OutlineInput, { outline, since }: LoggedOutline, week: number) => {
 	const cause = outline.causes.find((c) => c.week === week);
-	return cause !== undefined && !hasEnded(since, cause) && (begun(input, week) || unchanged(input, week, cause.cause));
+	return cause !== undefined && !endOf(since, cause) && (begun(input, week) || unchanged(input, week, cause.cause));
 };
 
 // why: an outline is tied to what caused it; once a trip ahead is moved or cancelled its intents no longer speak, with no one having to delete them
@@ -128,7 +122,7 @@ export function standingOutline(input: OutlineInput): Outline | undefined {
 const holdsTest = (input: OutlineInput, week: number, id: string) => input.written.get(week)?.some((s) => s.tests?.includes(id) && !offOn(input, s.date)) === true;
 
 // why: the trip that moved a test speaks for it, unless its week is under way and was written with the test after all
-const hasLeft = (input: OutlineInput, standing: Standing, week: number, id: string) => causeStands(input, standing, week) && !(begun(input, week) && holdsTest(input, week, id));
+const hasLeft = (input: OutlineInput, standing: LoggedOutline, week: number, id: string) => causeStands(input, standing, week) && !(begun(input, week) && holdsTest(input, week, id));
 
 // why: where each of the block plan's tests is now, the one answer everything else reads. A written week that holds it settles it; otherwise the latest move whose test has left the week it was lost in, whatever a later outline is about; otherwise the block plan. at is null for a test the coach dropped
 export interface PlacedTest {

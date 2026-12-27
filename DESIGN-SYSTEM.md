@@ -24,7 +24,7 @@ New UI composes what is here, and a new state, token or component variant is a c
 | Destination | Phone | Desktop | Holds |
 |---|---|---|---|
 | **Today** | tab | the plan pane's default selection | today's session or the next one; the record's open items, as a strip of the last 7 days' marks (hidden when nothing is open); the coach's newest update as one row, until it is opened (phone) |
-| **Plan** | tab (week view; `‹ Week N-1 · This week · Week N+1 ›` under the header, URL `/week?w=N`) | tab (13-week grid and pane) | days, weeks, phases, time off, locations |
+| **Plan** | tab (week view; `‹ Week N-1 · This week · Week N+1 ›` under the header, URL `/week?w=N`) | tab (13-week grid and pane) | days, weeks, phases, time off, locations; under a week not yet written, the coach's outline of it |
 | **Progress** | tab | tab | benchmarks, lifts, history, charts |
 | **Day** | pushed from Plan or search | pane selection | one session, its log, its day actions |
 | **Session** (logging) | full-screen mode | the same mode in a centred phone column | the guided log flow |
@@ -74,9 +74,12 @@ The same action keeps the same verb in every context. The time-off entry is "Tim
 - Data quality: a conflict between sources is a small hollow ring with a tooltip and a text alternative ("Sources disagree").
 
 ### Coach update
-An update is one decision of the daily coach tick, computed from the week before and after it, never from model prose.
+An update is one decision of the daily coach tick. What it changed is computed from the week before and after it, never from model prose; only an outline shows the coach's own words, because its intents are the decision.
 - Applied: nothing (default). Its title says what it did: "Wrote week N" (the weekly write, from Friday, skipped while that whole week is off) or "Rewrote <days>" (the days that changed).
-- Failed, still open: "Couldn't write week N" or "Couldn't rewrite <days>", with "Tries again tomorrow" in muted text on the day it failed and "Not applied" after it (the next tick retries only if the reason still stands); after the second failure for the same reason, "Stopped after two tries" in `--attention`. A failure leaves the feed once a later update replaces it: one that answered the same things, or a later night's change to that week or one after it.
+- Outlined: "Outlined weeks 6–8" ("weeks 6, 7 and 10" when they do not follow on), the coach's decision about how the weeks ahead take a trip or days off. Its caption names each test it moved or dropped. Its page shows the days that caused it, each with its week, the intent for each week, and each test's old and new week, or "Back to week 8" for one that returns to its own. Once a later outline takes over it says "Replaced"; once its trip or days off change ahead of their week, "Ended" and the day the coach saw it.
+- Outline on Plan: a week the outline speaks of and the coach has not written shows "Coach's outline" under its days (phone) or its numbers (desktop): the intent, which opens the update, then each test as "To week 10", "From week 8" or "Dropped". A written week shows none, because its sessions say it. It sits below what is always there, so nothing moves (principle 8).
+- Tests left out: a write that had no day for a test adds "1 test left out" to its caption and names the tests on its page.
+- Failed, still open: "Couldn't write week N", "Couldn't rewrite <days>" or "Couldn't outline week N", with "Tries again tomorrow" in muted text on the day it failed and "Not applied" after it (the next tick retries only if the reason still stands); after the second failure for the same reason, "Stopped after two tries" in `--attention`. A failure leaves the feed once a later update replaces it: one that answered the same things, or a later night's change to the same week. A later week written after it does not answer it: it stays while its own week lasts, and leaves once that is over. A failed outline is answered by the next outline, or by its week being written.
 - What the record raised is drawn with the day marks above: `off` with its reason glyph (time off set ahead, or a main-lift day marked off after it was missed), `away` drawn broken (a stay the plan did not fit, or a day back at home it still had away, labelled "Home again"). A day with nothing logged raises nothing: it may have been trained, and it stays open on Today until the athlete logs it or marks it off. Updates from before 2026-12-20 may show `open` for such a day. The weekly write itself raises nothing and shows no mark; when it also takes on days off set in the week it writes, or a lift missed with no day left in its own week, it shows their marks.
 - A changed day says what it replaced in one caption: "Was <title>", "Moved from <weekday>", "New" or "Edited". A dropped day shows "Rest", muted. Unchanged days are not listed.
 - The week's numbers (sessions, hard sessions, minutes, steady running, running in workouts) show the new value, and the old one before an arrow when it moved; a list row carries only the changes ("−1 hard · −25 min").
@@ -132,7 +135,7 @@ Each colour role below has one meaning (DESIGN.md §4).
 Shared components live in `src/lib/ui/`; CSS is not copied between features.
 
 - **Screen header:** kicker (where in time), title, meta line (minutes, the state's Mark and word, last score). It is the same on every screen, and nested panes use title-2. In Session mode the kicker is `<weekday> · <session>` and the title is the step.
-- **Row:** leading label, optional marks, trailing value. At least 52 px tall, with a border between rows and a pressed state. Rows that navigate show a chevron on phone. On desktop, a row that leaves the page (rather than selecting into the pane) also shows a chevron. A fact list (`<dl>`, label then value) uses Row's sizes and dividers without a pressed state.
+- **Row:** leading label, optional marks, trailing value. At least 52 px tall, with a border between rows and a pressed state. Rows that navigate show a chevron on phone. On desktop, a row that leaves the page (rather than selecting into the pane) also shows a chevron (`leaves`, inside the desktop view). A fact list (`<dl>`, label then value) uses Row's sizes and dividers without a pressed state.
 - **Disclosure:** native `<details>`/`<summary>` with a rotating chevron at the right edge of the summary. Used for blocks, Why, More and Rules sections, never for a primary action.
 - **Button:** `primary` (accent fill, 56 px tall, one per screen), `secondary` (glass fill), `quiet` (muted text, still a 44 × 44 target). An emphasised action that is not the primary is `secondary`; there is no accent-text variant. A disabled primary is a glass fill with muted text, never a dimmed accent, and says why on a reserved line above it when the reason is not obvious. A disabled quiet button has no fill to swap, so it is dimmed, and says why the same way.
 - **Segmented choice:** one component for chart ranges, the time-off span, gear and the effort scale. The selected segment has an accent fill; a planned value is an accent dot.
@@ -163,7 +166,7 @@ Shared components live in `src/lib/ui/`; CSS is not copied between features.
 
 ## 7. Words
 - Buttons: Start, Log it, Save, Undo. Status words come from §2 and nowhere else.
-- Coach updates are named by what the coach did, in the past tense: Wrote, Rewrote, Couldn't rewrite (§2).
+- Coach updates are named by what the coach did, in the past tense: Wrote, Rewrote, Outlined, Couldn't rewrite (§2).
 - Relative time for the recent past ("9 months ago"); the exact date is one tap or hover away. A value with no known date shows "Undated" where its recency would be.
 - Units: lb, reps, s, min, mi. A clock time (m:ss) shows min. A list of mixed units shows the unit on each row.
 - Coach caveats and contingencies go under More or in Rules.

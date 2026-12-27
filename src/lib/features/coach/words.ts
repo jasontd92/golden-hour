@@ -1,3 +1,5 @@
+import { testName } from '#lib/domain/battery.ts';
+import type { OutlineMove, ShownOutline } from '#lib/domain/coach-outline.ts';
 import { monthDay, weekdayShort } from '#lib/domain/calendar.ts';
 export { signalLines, type SignalLine } from './signal-lines.ts';
 import { doseDelta, type CoachUpdate, type DayChange } from '#lib/domain/coach-updates.ts';
@@ -10,9 +12,18 @@ export function failureStatus(update: CoachUpdate, today: string): string {
 	return today <= update.today ? 'Tries again tomorrow' : 'Not applied';
 }
 
+export const moveText = ({ from, to }: Pick<OutlineMove, 'from' | 'to'>) => (to === null ? 'dropped' : `${to === from ? 'back ' : ''}to week ${to}`);
+
+export function outlineStatus({ over }: ShownOutline): string | undefined {
+	if (!over) return undefined;
+	return over.kind === 'ended' ? `Ended ${shortDate(over.on)}` : 'Replaced';
+}
+
 export function caption(update: CoachUpdate, today: string): string {
 	if (update.outcome === 'failed') return failureStatus(update, today);
-	return update.dose ? doseDelta(update.dose.before, update.dose.after).join(' · ') : '';
+	if (update.outline) return outlineStatus(update.outline) ?? update.outline.tests.map((t) => `${testName(t.id)} ${moveText(t)}`).join(' · ');
+	const left = update.testsLeftOut?.length ?? 0;
+	return [...(update.dose ? doseDelta(update.dose.before, update.dose.after) : []), ...(left > 0 ? [`${left} ${left === 1 ? 'test' : 'tests'} left out`] : [])].join(' · ');
 }
 
 export function changeCaption(change: DayChange): string {

@@ -4,18 +4,20 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PlanWeek, type PlanSession } from '../src/lib/domain/plan.ts';
-import { frozenLoaders, redirectLoader, refuseLive } from './frozen-plan.ts';
+import { frozenDirs, frozenLoaders, outlineDirs, redirectLoader, refuseLive } from './frozen-plan.ts';
 import { servedPlan } from './served-plan.ts';
 
 // why: the specs assert and pick from e2e/fixtures; if a redirect silently stopped matching, their build would serve live data and they would test whatever the coach wrote last
 describe('claim: the frozen e2e build reads nothing live', () => {
 	it.each(Object.entries(frozenLoaders))('%s: every plan/ and head-coach/ source it reads is redirected to a file that exists (rules out a source left live, or pointed at nothing)', (loader, sources) => {
 		const code = readFileSync(loader, 'utf8');
-		const out = redirectLoader(loader, code);
-		expect(out).not.toMatch(/(?:import\.meta\.glob[^(]*\(\s*|from )'[./]*\/(?:plan|head-coach)\//);
-		const redirected = [...out.matchAll(/'\/(e2e\/fixtures\/[^']+)'/g)].map((m) => m[1]!);
-		expect(redirected).toHaveLength(sources.length);
-		for (const source of redirected) expect(globSync(source), source).not.toEqual([]);
+		for (const dirs of [frozenDirs, outlineDirs]) {
+			const out = redirectLoader(loader, code, dirs);
+			expect(out).not.toMatch(/(?:import\.meta\.glob[^(]*\(\s*|from )'[./]*\/(?:plan|head-coach)\//);
+			const redirected = [...out.matchAll(/'\/(e2e\/fixtures\/[^']+)'/g)].map((m) => m[1]!);
+			expect(redirected).toHaveLength(sources.length);
+			for (const source of redirected) expect(globSync(source), source).not.toEqual([]);
+		}
 	});
 
 	it.each(Object.entries(frozenLoaders).flatMap(([loader, sources]) => sources.map((source) => [loader, source] as const)))('%s no longer reading %s fails the build (rules out silently serving live data after a rename)', (loader, source) => {

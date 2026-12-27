@@ -1,6 +1,6 @@
 import { mondayOf } from '#lib/domain/calendar.ts';
 import { updateTitle } from '#lib/domain/coach-updates.ts';
-import { loadCoachUpdates } from '#lib/server/coach.ts';
+import { loadCoachUpdates, loadOutline } from '#lib/server/coach.ts';
 import { featureFlag } from '#lib/server/flags.ts';
 import { planLastScores } from '#lib/server/last-scores.ts';
 import { loadPlan } from '#lib/server/plan.ts';
@@ -14,6 +14,6 @@ const latestCoachUpdate = (firstDate: string) => {
 
 export const load: PageServerLoad = () => {
 	const plan = loadPlan();
-	return { plan, startEnabled: featureFlag('today', 'start'), lastScores: planLastScores(), coachUpdate: latestCoachUpdate(plan[0]?.date ?? '') };
+	return { plan, outline: loadOutline(plan), startEnabled: featureFlag('today', 'start'), lastScores: planLastScores(), coachUpdate: latestCoachUpdate(plan[0]?.date ?? '') };
 };
 export const prerender = true;

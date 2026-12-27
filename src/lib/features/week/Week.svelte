@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { dateRange, weekdayShort } from '#lib/domain/calendar.ts';
 	import { phaseName } from '#lib/domain/evolution.ts';
@@ -16,7 +17,8 @@
 		today,
 		week,
 		stateOf,
-		whereOf
+		whereOf,
+		after
 	}: {
 		plan: PlanSession[];
 		highlighted: string;
@@ -24,6 +26,7 @@
 		week?: number | undefined;
 		stateOf?: (date: string, session: PlanSession | undefined) => DayState;
 		whereOf?: (date: string, session: PlanSession | undefined) => Whereabouts | undefined;
+		after?: Snippet<[week: number]>;
 	} = $props();
 
 	const markKinds: Partial<Record<DayState['kind'], MarkKind>> = { done: 'done', inProgress: 'partial', notLogged: 'open', off: 'off' };
@@ -72,6 +75,7 @@
 		{/if}
 	</nav>
 	<main>
+		<div class="days">
 		{#each view.days as day (day.date)}
 			{@const isCurrent = day.date === highlighted}
 			{@const state = stateOf?.(day.date, day.session)}
@@ -95,6 +99,8 @@
 				</Row>
 			{/if}
 		{/each}
+		</div>
+		{@render after?.(view.week)}
 	</main>
 {/if}
 
@@ -142,7 +148,7 @@
 		flex-direction: column;
 	}
 
-	main > :global(.row:last-child) {
+	.days > :global(.row:last-child) {
 		border-bottom: 1px solid var(--border-glass);
 	}
 

@@ -1,0 +1,10 @@
+{
+	"at": "2026-12-27T17:26:15.018Z",
+	"by": "oracle",
+	"result": "pass",
+	"tokens": 5153398,
+	"usd": 4.92,
+	"minutes": 25.19,
+	"caught": 3,
+	"detail": "src/lib/domain/coach-outline.ts: a test moved on from a week that was then written with it after all is still shown as going to the later week; src/lib/domain/coach-outline.ts: when the newest destination was written without the test, the older move the tick falls back to is not shown; src/lib/domain/coach-outline.ts: a test held by a written week is shown as going elsewhere once the trip that sent it there is cancelled, because an older move comes back"
+}

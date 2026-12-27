@@ -1,5 +1,6 @@
 import { addDays, weekdayShort } from './calendar.ts';
 import { itemsOf, planWeeks, raises, spentItems, weekOf, type Decision, type Signal } from './coach-decide.ts';
+import { appliedOutlines, shownOutline, type ShownOutline } from './coach-outline.ts';
 import { weekDose, type WeekDose } from './dose.ts';
 import type { PlanSession } from './plan.ts';
 
@@ -64,26 +65,33 @@ export interface Dose {
 	runMiles: number;
 }
 
+export type ShownAction = Decision['action'] | 'outline';
+
 export type Retry = 'tomorrow' | 'stopped';
 
 export interface CoachUpdate {
 	id: string;
 	at: string;
 	today: string;
-	action: Decision['action'];
+	action: ShownAction;
 	week: number;
 	from?: string;
 	outcome: 'applied' | 'failed';
 	retry?: Retry;
+	// why: a failure with a later week written after it is still open while its own week lasts, and history once it is over
+	followed?: true;
 	signals: Signal[];
 	days: DayChange[];
 	dose?: { before: Dose; after: Dose };
+	outline?: ShownOutline;
+	testsLeftOut?: string[];
 	model: string;
 	costUsd: number;
 	attempts?: number;
 }
 
-export const changeId = (today: string, action: Decision['action'], week: number) => `${today}-w${String(week).padStart(2, '0')}-${action === 'rewrite-week' ? 'week' : 'days'}`;
+const idWords: Record<ShownAction, string> = { 'rewrite-week': 'week', 'rewrite-days': 'days', outline: 'outline' };
+export const changeId = (today: string, action: ShownAction, week: number) => `${today}-w${String(week).padStart(2, '0')}-${idWords[action]}`;
 
 // why: the id and the coach's sign-off are bookkeeping; any other difference is a change the athlete would train differently for
 const content = (s: PlanSession) => {
@@ -135,7 +143,16 @@ const saturdayOf = (blockStart: string, week: number) => addDays(blockStart, (we
 
 const span = (first: string, last: string) => (first === last ? weekdayShort(first) : `${weekdayShort(first)}–${weekdayShort(last)}`);
 
+// why: "weeks 6–8" when they follow on, otherwise each by name
+export function weeksText(weeks: readonly number[]): string {
+	const [first, last] = [weeks[0], weeks.at(-1)];
+	if (first === undefined || last === undefined) return 'the weeks ahead';
+	if (weeks.length === 1) return `week ${first}`;
+	return last - first === weeks.length - 1 ? `weeks ${first}–${last}` : `weeks ${weeks.slice(0, -1).join(', ')} and ${last}`;
+}
+
 export function updateTitle(update: CoachUpdate, blockStart: string): string {
+	if (update.action === 'outline') return update.outline ? `Outlined ${weeksText(update.outline.weeks.map((w) => w.week))}` : `Couldn't outline week ${update.week}`;
 	if (update.action === 'rewrite-week') return update.outcome === 'applied' ? `Wrote week ${update.week}` : `Couldn't write week ${update.week}`;
 	const from = update.from ?? update.today;
 	if (update.outcome === 'failed') return `Couldn't rewrite ${span(from, saturdayOf(blockStart, update.week))}`;
@@ -144,20 +161,26 @@ export function updateTitle(update: CoachUpdate, blockStart: string): string {
 	return `Rewrote ${span(changed[0] ?? from, changed.at(-1) ?? from)}`;
 }
 
-// why: a failure is told by what replaced it: a later try at the same things, or a later night's change to that week or one after it. Only an open failure stays in the feed, saying whether the tick will try again
-type WeekDecision = DecisionRecord & { action: Decision['action'] };
+type ShownRecord = DecisionRecord & { action: ShownAction };
+
+// why: a failure is told by what replaced it: a later try at the same things, or a later night's change to the same week. A later week written after it says nothing of it, and an outline changes no session, so only another outline or its week's own write answers one
+const replaces = (next: ShownRecord, failed: ShownRecord): boolean => {
+	if (raises(next.fingerprint, failed.fingerprint)) return true;
+	if (next.outcome !== 'applied' || next.today <= failed.today) return false;
+	return next.action === 'outline' ? failed.action === 'outline' : next.week === failed.week;
+};
 
 export function coachUpdates(log: readonly DecisionRecord[], changes: Readonly<Record<string, WeekChange>>): CoachUpdate[] {
-	// why: an outline changes no session, and one that succeeds must not clear a failed week from the feed
-	const records = log.filter((r): r is WeekDecision => r.action !== 'outline' && r.action !== 'outline-ended');
+	const records = log.filter((r): r is ShownRecord => r.action !== 'outline-ended');
+	const outlines = new Map(appliedOutlines(log).map((o) => [o.outline, shownOutline(o)]));
 	const ids = new Map<string, number>();
 	const updates = records.flatMap((r, i): CoachUpdate[] => {
 		const base = changeId(r.today, r.action, r.week);
 		const seen = ids.get(base) ?? 0;
 		ids.set(base, seen + 1);
 		const id = seen === 0 ? base : `${base}-${seen + 1}`;
-		const later = records.slice(i + 1).some((next) => raises(next.fingerprint, r.fingerprint) || (next.outcome === 'applied' && next.today > r.today && next.week >= r.week));
-		if (r.outcome === 'failed' && later) return [];
+		if (r.outcome === 'failed' && records.slice(i + 1).some((next) => replaces(next, r))) return [];
+		const outline = r.outcome === 'applied' && r.outline ? outlines.get(r.outline) : undefined;
 		const spent = spentItems(records.slice(0, i + 1));
 		const change = r.change ? changes[r.change] : undefined;
 		return [
@@ -170,8 +193,11 @@ export function coachUpdates(log: readonly DecisionRecord[], changes: Readonly<R
 				...(r.from ? { from: r.from } : {}),
 				outcome: r.outcome,
 				...(r.outcome === 'failed' ? { retry: itemsOf(r.fingerprint).every((item) => spent.has(item)) ? ('stopped' as const) : ('tomorrow' as const) } : {}),
+				...(r.outcome === 'failed' && records.slice(i + 1).some((next) => next.action !== 'outline' && next.outcome === 'applied' && next.today > r.today && next.week > r.week) ? { followed: true as const } : {}),
 				// why: the weekly write is the default and needs no reason; only what the athlete's record raised is shown
-				signals: r.signals.filter((s) => s.kind !== 'nextWeekUnwritten'),
+				signals: outline ? outline.causes.flatMap((c) => c.signals) : r.signals.filter((s) => s.kind !== 'nextWeekUnwritten'),
+				...(outline ? { outline } : {}),
+				...(r.outcome === 'applied' && r.testsLeftOut ? { testsLeftOut: r.testsLeftOut } : {}),
 				days: change ? dayChanges(change.before, change.after, r.from) : [],
 				...(change ? { dose: { before: doseOf(change.before), after: doseOf(change.after) } } : {}),
 				model: r.model,
@@ -199,3 +225,5 @@ export function nextWeeklyWrite(today: string, blockStart: string, coachWeeks: r
 }
 
 export const blockWeekOf = weekOf;
+
+export const stillMatters = (update: CoachUpdate, blockStart: string, today: string) => !update.followed || update.week >= weekOf(blockStart, today);

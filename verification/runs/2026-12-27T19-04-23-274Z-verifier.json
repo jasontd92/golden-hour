@@ -1,0 +1,8 @@
+{
+	"at": "2026-12-27T19:04:23.274Z",
+	"by": "verifier",
+	"result": "pass",
+	"caught": 2,
+	"tokens": 167023,
+	"detail": "outline screens: a test sent back to its own week showed as a move; a repeated left-out test broke the page"
+}

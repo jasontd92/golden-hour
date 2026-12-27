@@ -87,7 +87,13 @@ for (const week of [...coach, ...plan]) {
 		const errors = watchErrors(page);
 		const today = week[0]!.date;
 		await openOn(page, today, `/week?w=${number}`);
-		const rows = page.locator('main a');
+		// why: a week the coach has outlined but not written also links to that update, below its days
+		const rows = page.locator('main a:not([href^="/coach/"])');
+		const links = await page.locator('main a').evaluateAll((all) => all.map((link) => link.getAttribute('href') ?? ''));
+		const outlines = links.filter((href) => href.startsWith('/coach/'));
+		expect(links.slice(links.length - outlines.length), 'the outline comes after every day').toEqual(outlines);
+		if (coach.includes(week)) expect(outlines, 'a written week shows no outline').toEqual([]);
+		for (const href of new Set(outlines)) expect((await page.request.get(href)).status(), href).toBe(200);
 		await expect(rows.locator('.title')).toHaveText(week.map((s) => s.title));
 		await expect(rows.locator('.day')).toHaveText(week.map((s) => weekdayShort(s.date)));
 		expect(await rows.evaluateAll((links) => links.map((link) => link.getAttribute('href')))).toEqual(week.map((s) => (s.date === today ? '/' : `/day/${s.date}`)));
