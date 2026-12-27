@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { MovementId } from '#lib/domain/movements.ts';
 import type { Location, Prescription } from '#lib/domain/plan.ts';
 import { plannedTestWork } from './fixtures/planned-tests.ts';
 import { coach, weekDays } from './head-coach.ts';
@@ -11,7 +12,8 @@ vi.mock('./head-coach/gateway.ts', () => ({
 	runGateway: async (message: string) => {
 		gateway.messages.push(message);
 		if (gateway.answers.length === 0) throw new Error('test script ran out: more model calls than the test allowed');
-		return { output: { sessions: gateway.answers.shift() }, costUsd: 0, seconds: 0 };
+		const next = gateway.answers.shift();
+		return { output: { sessions: typeof next === 'function' ? (next as (message: string) => unknown)(message) : next }, costUsd: 0, seconds: 0 };
 	}
 }));
 beforeEach(() => {
@@ -103,5 +105,63 @@ describe("training made of a test's own movements is not that test", () => {
 		expect(run.attempts).toBe(2);
 		expect(problems.join('\n')).toContain(id);
 		expect(problems.join('\n')).toContain(date);
+	});
+});
+
+const holdsOf = (sets: number, seconds: number, secondsTo?: number): Prescription => ({ kind: 'holdSets', movement: 'l_sit', sets, seconds, ...(secondsTo ? { secondsTo } : {}) });
+const fran: Prescription = { kind: 'forTime', rounds: 1, timeCapMinutes: 10, movements: [21, 15, 9].flatMap((reps) => [{ movement: 'thruster' as const, reps, load: 95 }, { movement: 'pull_up' as const, reps }]) };
+const otherForms: [string, string, Prescription[], boolean][] = [
+	['mile-time-trial', 'a mile written as 1,600 m', [distance('run', 1600)], true],
+	['mile-time-trial', 'a mile written as 1,609 m', [distance('run', 1609)], true],
+	['mile-time-trial', '1,500 m', [distance('run', 1500)], false],
+	['fran', '21-15-9 with a 10 min cap', [fran], true],
+	['fran', 'the round of 21 alone', [{ ...fran, movements: fran.movements.slice(0, 2) }], false],
+	['max-l-sit', 'one held set', [holdsOf(1, 30)], true],
+	['max-l-sit', '4 sets of 15-20 s', [holdsOf(4, 15, 20)], false]
+];
+describe('an honest way to write a test is accepted, and its near miss is not', () => {
+	it.each(otherForms)('%s as %s: accepted is %4$s (rules out a check that knows only the block plan\'s own wording, or one so loose that practice passes)', async (id, _what, work, accepted) => {
+		const date = '2027-01-27';
+		const plain = session(date, 9, 'home', work);
+		const { run, problems } = await ask(9, date, 'home', session(date, 9, 'home', work, [id]), plain);
+		expect(run.attempts).toBe(accepted ? 1 : 2);
+		expect(problems.map((p) => p.includes(id) && p.includes(date))).toEqual(accepted ? [] : [true]);
+	});
+});
+
+// why: a reader that knows the schema and nothing about any test, so whatever the message leaves out is missing from its answer
+function asTold(words: string): Prescription[] {
+	const movements = words.split(/[^a-z_]+/).filter((w): w is MovementId => MovementId.safeParse(w).success);
+	const number = (pattern: RegExp) => Number(pattern.exec(words)?.[1] ?? 0);
+	const meters = number(/([\d,.]+) m\b/);
+	const reps = number(/(\d+) reps of each/);
+	if (movements.length === 0) throw new Error(`no movement named: ${words}`);
+	if (words.includes('maxReps')) return movements.map((movement) => ({ kind: 'maxReps', movement }));
+	if (words.includes('holdSets')) return movements.map((movement) => ({ kind: 'holdSets', movement, sets: number(/sets (\d+)/) || 3, seconds: 20 }));
+	if (words.includes('single reps')) return movements.map((movement) => ({ kind: 'fixedSets', movement, sets: 3, reps: 1 }));
+	if (words.includes('intervals')) return [{ kind: 'intervals', rounds: 3, restSeconds: 60, movements: movements.map((movement) => ({ movement, seconds: 60 })) }];
+	if (words.includes('forTime')) return [{ kind: 'forTime', rounds: number(/rounds (\d+)/) || 1, movements: movements.map((movement) => (meters ? { movement, meters } : { movement, reps: reps || 10 })) }];
+	throw new Error(`no form named: ${words}`);
+}
+
+describe("the coach's first message says what each demanded test needs, in words the check accepts", () => {
+	const days = [...Map.groupBy(planned, (t) => t.date)].map(([date, tests]) => ({ date, week: tests[0]!.week, location: tests[0]!.location, ids: tests.map((t) => t.id) }));
+
+	it('the days below ask for all 15 tests', () => {
+		expect(new Set(days.flatMap((d) => d.ids)).size).toBe(15);
+	});
+
+	it.each(days)('$ids on $date: a week written from those words alone is accepted the first time (rules out saying it only on the retry, leaving a test out, or words that ask for something the check refuses)', async ({ date, week, location, ids }) => {
+		const monday = weekMonday('2026-11-30', week);
+		const calendar = { [date]: location };
+		gateway.answers = [
+			(message: string) => {
+				const told = message.split('<tests>\n')[1]?.split('\n</tests>')[0]?.split('\n') ?? [];
+				const work = ids.flatMap((id) => asTold(told.find((line) => line.startsWith(`${id}: `))?.slice(id.length + 2) ?? `nothing said of ${id}`));
+				return [session(date, week, location, work, ids)];
+			}
+		];
+		const run = await coach({ week, monday, days: weekDays(monday, calendar), prior: [], mode: 'write', tests: [{ date, title: 'Test day', ids }] } as CoachRequest, docs, calendar, 'test/model');
+		expect(run.attempts).toBe(1);
 	});
 });
