@@ -315,6 +315,21 @@ describe('claim 7: the retest week, asked about a lift missed the week before, m
 	}, 120_000);
 });
 
+describe("the command itself leaves a rec-center test where its week needs it", () => {
+	it('on Monday of week 8, with the row planned at the rec center and nothing set for that day, a dry run decides nothing (rules out a rule the tick has but the command does not use)', async () => {
+		const sb = sandbox();
+		try {
+			const row = PlanWeek.parse(JSON.parse(sb.read('plan/week-08.json')!)).find((s) => s.tests?.includes('row-5k'));
+			expect(row).toMatchObject({ date: '2027-01-22', location: 'rec' });
+			const out = await runTick(sb, ['--dry-run', '--today=2027-01-18']);
+			expect(out.code, said(out)).toBe(0);
+			expect(lastJson(out.stdout).decisions).toEqual([]);
+		} finally {
+			rmSync(sb.dir, { recursive: true, force: true });
+		}
+	}, 120_000);
+});
+
 const workflow = workflowIn('coach-tick.yml');
 const tickStep = Object.values(workflow.jobs).flatMap((job) => job.steps ?? []).find((s) => s.run?.includes('scripts/coach-tick.ts'));
 
