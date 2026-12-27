@@ -94,6 +94,21 @@ describe('closure: what the tick keeps when it revises a week is servable', () =
 		expect(new Set(keepsRestText.map((c) => c.n)).size, 'weeks where a kept day states rest in text').toBe(13);
 	});
 
+	it('away through this week and the next, on every night of weeks 1 to 12: next week is revised that night from its first session, and the app loads the answers of both weeks together (rules out a next-week question that waits for Monday, or two rewrites of one night that do not load side by side)', () => {
+		const wrong = weekNumbers.slice(1).flatMap((n) =>
+			Array.from({ length: 7 }, (_, i) => addDays(mondayOfWeek(n - 1), i)).flatMap((today) => {
+				const rewrites = decide(tickInput(n - 1, today, { plan: [...signed(n - 1), ...signed(n)], calendar: { ...away(n - 1), ...away(n) } })).filter((d): d is Rewrite => d.action === 'rewrite-days');
+				const problem = errorOf(() => {
+					expect(rewrites.find((d) => d.week === n)?.from).toBe(signed(n)[0]!.date);
+					const served = loadPlan(signedFiles, Object.fromEntries(rewrites.map((d) => [`/head-coach/weeks/${weekFileName(d.week)}`, publish(signed(d.week), answerFrom(d.week, d.from), d.from)])));
+					for (const d of rewrites) expect(served.filter((s) => s.week === d.week && s.date >= d.from)).toEqual(answerFrom(d.week, d.from));
+				});
+				return problem === undefined ? [] : [`week ${n} on ${today}: ${problem.slice(0, 200)}`];
+			})
+		);
+		expect(wrong).toEqual([]);
+	});
+
 	it('a week revised twice, on every pair of days, loads: it holds signed days, then first-revision days, then second-revision days (rules out an exemption that works only when the week before the revision was the signed one)', () => {
 		const refused = weekNumbers.flatMap((n) => {
 			const days = trainingDays(n);
