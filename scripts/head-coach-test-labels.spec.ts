@@ -1,9 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Workout } from '#lib/domain/history.ts';
+import type { LogRecord } from '#lib/domain/log.ts';
+import { loggedHistory } from '#lib/domain/logged-results.ts';
 import { MovementId } from '#lib/domain/movements.ts';
-import type { Location, Prescription } from '#lib/domain/plan.ts';
+import { PlanWeek, type Location, type Prescription } from '#lib/domain/plan.ts';
 import { plannedTestWork } from './fixtures/planned-tests.ts';
-import { coach, weekDays } from './head-coach.ts';
-import { weekMonday, type CoachRequest } from './head-coach/context.ts';
+import { coach, evolution, weekDays } from './head-coach.ts';
+import { stamp, weekMonday, type CoachRequest } from './head-coach/context.ts';
 
 // why: no model calls; the gateway answers from a queue, so coach() runs its real validate-and-retry loop offline
 const gateway = vi.hoisted(() => ({ answers: [] as unknown[], messages: [] as string[] }));
@@ -129,6 +132,42 @@ describe('an honest way to write a test is accepted, and its near miss is not', 
 	});
 });
 
+const totalMaxes = { back_squat: 245, shoulder_press: 135, deadlift: 315 };
+type TotalLift = keyof typeof totalMaxes;
+const fixedSingles = (movement: TotalLift): Prescription => ({ kind: 'fixedSets', movement, sets: 3, reps: 1, load: totalMaxes[movement] });
+const percentSingles = (lift: TotalLift): Prescription => ({ kind: 'percentSets', lift, trainingMax: totalMaxes[lift], sets: [0.9, 0.95, 1].map((pct) => ({ pct, reps: 1, amrap: false })) });
+const catalog = [{ id: 'crossfit-total', name: 'CrossFit Total', score: { type: 'load_lb' } }] as unknown as Workout[];
+
+describe('the total is accepted only in the form the app can total', () => {
+	it.each<[string, [TotalLift, (lift: TotalLift) => Prescription][], number | undefined]>([
+		['fixedSets singles of all three lifts', [['back_squat', fixedSingles], ['shoulder_press', fixedSingles], ['deadlift', fixedSingles]], 695],
+		['percentSets singles of all three lifts', [['back_squat', percentSingles], ['shoulder_press', percentSingles], ['deadlift', percentSingles]], undefined],
+		['the deadlift alone in percentSets', [['back_squat', fixedSingles], ['shoulder_press', fixedSingles], ['deadlift', percentSingles]], undefined],
+		['the press left out', [['back_squat', fixedSingles], ['deadlift', fixedSingles]], undefined]
+	])('%s: accepted exactly when the same singles, logged, give a crossfit-total result (rules out accepting singles of any kind, which the athlete lifts and Progress never shows)', async (_what, lifts, total) => {
+		const date = '2027-01-27';
+		const work = lifts.map(([lift, write]) => write(lift));
+		const labelled = session(date, 9, 'home', work, ['crossfit-total']);
+		const singles = lifts.map(([movement], prescriptionIndex): LogRecord => ({
+			id: `01938a5e-0000-7000-8000-${String(prescriptionIndex + 1).padStart(12, '0')}`,
+			sessionDate: date,
+			blockIndex: 0,
+			prescriptionIndex,
+			setIndex: 0,
+			movement,
+			load: totalMaxes[movement],
+			reps: 1,
+			loggedAt: `${date}T09:00:00.000-07:00`,
+			deviceId: 'phone',
+			revision: 1
+		}));
+		expect(loggedHistory(PlanWeek.parse(stamp(evolution, [labelled])), singles, catalog).results.map((r) => r.value)).toEqual(total === undefined ? [] : [total]);
+		const { run, problems } = await ask(9, date, 'home', labelled, session(date, 9, 'home', work));
+		expect(run.attempts).toBe(total === undefined ? 2 : 1);
+		expect(problems.map((p) => p.includes('crossfit-total') && p.includes(date))).toEqual(total === undefined ? [true] : []);
+	});
+});
+
 // why: a reader that knows the schema and nothing about any test, so whatever the message leaves out is missing from its answer
 function asTold(words: string): Prescription[] {
 	const movements = words.split(/[^a-z_]+/).filter((w): w is MovementId => MovementId.safeParse(w).success);
@@ -138,9 +177,9 @@ function asTold(words: string): Prescription[] {
 	if (movements.length === 0) throw new Error(`no movement named: ${words}`);
 	if (words.includes('maxReps')) return movements.map((movement) => ({ kind: 'maxReps', movement }));
 	if (words.includes('holdSets')) return movements.map((movement) => ({ kind: 'holdSets', movement, sets: number(/sets (\d+)/) || 3, seconds: 20 }));
-	if (words.includes('single reps')) return movements.map((movement) => ({ kind: 'fixedSets', movement, sets: 3, reps: 1 }));
+	if (words.includes('fixedSets')) return movements.map((movement) => ({ kind: 'fixedSets', movement, sets: 3, reps: number(/fixedSets of (\d+) rep/) || 5 }));
 	if (words.includes('intervals')) return [{ kind: 'intervals', rounds: 3, restSeconds: 60, movements: movements.map((movement) => ({ movement, seconds: 60 })) }];
-	if (words.includes('forTime')) return [{ kind: 'forTime', rounds: number(/rounds (\d+)/) || 1, movements: movements.map((movement) => (meters ? { movement, meters } : { movement, reps: reps || 10 })) }];
+	if (words.includes('forTime')) return [{ kind: 'forTime', rounds: number(/rounds (\d+)/) || (meters ? 3 : 1), movements: movements.map((movement) => (meters ? { movement, meters } : { movement, reps: reps || 10 })) }];
 	throw new Error(`no form named: ${words}`);
 }
 
