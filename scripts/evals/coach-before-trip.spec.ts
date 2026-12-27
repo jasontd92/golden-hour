@@ -6,6 +6,7 @@ import { decide } from '#lib/domain/coach-decide.ts';
 import type { DecisionRecord } from '#lib/domain/coach-updates.ts';
 import { PlanWeek, type PlanSession, type Prescription } from '#lib/domain/plan.ts';
 import { act, readLivePlan } from '../coach-tick.ts';
+import { hashOf } from '../coach/signatures.ts';
 import { judge } from '../fixtures/coach-stand-in.ts';
 import { frozenRepo } from '../fixtures/frozen-repo.ts';
 import { blockStart, readDocs } from '../head-coach.ts';
@@ -19,7 +20,6 @@ vi.mock('../head-coach/gateway.ts', async () => (await import('../fixtures/coach
 
 const tripId = 'write-w06-before-trip';
 const { stay, decision } = JSON.parse(readFileSync('scripts/fixtures/coach-tick/trip-week-07.json', 'utf8')) as { stay: AwayRecord; decision: DecisionRecord };
-const logged = readFileSync('head-coach/decisions.jsonl', 'utf8').trim().split('\n').map((line) => JSON.parse(line) as DecisionRecord);
 
 const repo = process.cwd();
 const frozen = frozenRepo();
@@ -62,8 +62,9 @@ const prepares = (week: PlanSession[]) => result(grade(trip, week), 'prepares-fo
 const once = (week: PlanSession[], scenario = trip) => result(grade(scenario, week), 'main-lifts-once');
 
 describe('claim 0: trip-week-07.json is the outline the coach logged and the stay it was made for', () => {
-	it('its decision is the entry in the coach log, word for word (rules out an intent invented or reworded to suit the check)', () => {
-		expect(logged.find((d) => d.action === 'outline' && d.at === decision.at)).toEqual(decision);
+	// why: the hash of the entry in head-coach/decisions.jsonl at 97151e2; the log itself is live data, which CI's busy-calendar job replaces
+	it('its decision is still the entry the coach logged, word for word (rules out an intent reworded to suit the check)', () => {
+		expect(hashOf(JSON.stringify(decision))).toBe('0b7f521226c1f0d9');
 	});
 
 	it('its stay is a record the app accepts, and covers exactly the days the outline names as its cause (rules out a stay a day short, a day long or elsewhere)', () => {
