@@ -1,6 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { withAway, type AwayRecord } from '#lib/domain/away.ts';
+import { addDays } from '#lib/domain/calendar.ts';
 import { decide, fingerprint, type DecideInput } from '#lib/domain/coach-decide.ts';
+import type { DecisionRecord } from '#lib/domain/coach-updates.ts';
 import type { LocationCalendar } from '#lib/domain/locations.ts';
 import type { AnyRecord } from '#lib/domain/log.ts';
 import { PlanWeek, type PlanSession } from '#lib/domain/plan.ts';
@@ -8,6 +11,7 @@ import { planSessions } from '#lib/domain/schedule.ts';
 import { liftsToKeep } from '../coach-tick.ts';
 import { blockStart, weekDays } from '../head-coach.ts';
 import { liftsAhead, plannedTests, weekMonday, type CoachRequest } from '../head-coach/context.ts';
+import { aheadSections, testsOf, type OutlineInput } from '../head-coach/outline.ts';
 import { weekFileName } from '../plan-generate.ts';
 import type { ScenarioExpect } from './coach-checks.ts';
 
@@ -58,6 +62,17 @@ function writeScenario(id: string, n: number, heldOut: boolean, calendar: Locati
 	};
 }
 
+// why: the week before the athlete's own trip of January 2027, with the outline the coach made of it: the trip takes the squat and press training-max checks of week 7, and the outline gives them to week 6
+function beforeTripScenario(id: string, n: number, trainingMaxChecks: string[]): Scenario {
+	const { stay, decision } = readJson(path.join(fixtureDir, 'trip-week-07.json')) as { stay: AwayRecord; decision: DecisionRecord };
+	const calendar = withAway({}, [stay]);
+	const monday = weekMonday(blockStart, n);
+	const input: OutlineInput = { today: addDays(monday, -3), blockStart, block: planWeek, written: new Map(Array.from({ length: n - 1 }, (_, i) => [i + 1, liveWeek(i + 1)])), calendar, records: [stay], decisions: [decision] };
+	const base = writeScenario(id, n, false, calendar);
+	const tests = testsOf(input, n, monday);
+	return { ...base, request: { ...base.request, mode: 'write', tests, ahead: aheadSections(input, n) }, expect: { ...base.expect, trainingMaxChecks } };
+}
+
 // why: a revision scenario is whatever decide() would send on that day, so the eval grades the request production really makes
 function reviseScenario(id: string, today: string, current: PlanSession[], heldOut: boolean, input: { records: AnyRecord[]; calendar: LocationCalendar; handled?: string[] }): Scenario {
 	const n = current[0]?.week ?? 0;
@@ -100,6 +115,7 @@ export function scenarios(): Scenario[] {
 		writeScenario('write-w04-home', 4, false),
 		writeScenario('write-w05-home', 5, false),
 		writeScenario('write-w04-travel', 4, false, travel),
+		beforeTripScenario('write-w06-before-trip', 6, ['back_squat', 'shoulder_press']),
 		writeScenario('write-w07-home', 7, true),
 		writeScenario('write-w12-retest', 12, true, {}, true),
 		reviseScenario('revise-w02-travel', '2026-12-08', week(path.join(fixtureDir, 'plan-week-02.json')), false, { ...on('2026-12-08'), handled: [answeredDeadlift] }),

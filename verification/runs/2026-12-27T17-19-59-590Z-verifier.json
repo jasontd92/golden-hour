@@ -1,0 +1,8 @@
+{
+	"at": "2026-12-27T17:19:59.590Z",
+	"by": "verifier",
+	"result": "pass",
+	"caught": 0,
+	"tokens": 140265,
+	"detail": "trip eval: the request matches the tick's and the checks fail and pass as they should; five accepted limits"
+}
