@@ -3,18 +3,20 @@ import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
+import { z } from 'zod';
 import { decide, fingerprint, itemsOf, planWeeks, spentItems, weekOf, type Decision } from '#lib/domain/coach-decide.ts';
 import { changeId, type DecisionRecord, type WeekChange } from '#lib/domain/coach-updates.ts';
 import { calendarDates } from '#lib/domain/away.ts';
 import { isAwayRecord, type AnyRecord } from '#lib/domain/log.ts';
 import { PlanWeek, type PlanSession } from '#lib/domain/plan.ts';
 import { planSessions } from '#lib/domain/schedule.ts';
-import { blockStart, calendarFile, coach, coachPlanDir, priorWeeks, promptFile, publishedWeek, readCalendar, readDocs, readWeek, weekDays } from './head-coach.ts';
-import { liftsAhead, plannedTests, weekMonday, type CoachRequest, type Day } from './head-coach/context.ts';
+import { blockStart, calendarFile, coach, coachPlanDir, priorWeeks, promptFile, publishedWeek, readCalendar, readDocs, readWeek, runModel, weekDays } from './head-coach.ts';
+import { docSections, liftsAhead, weekMonday, type CoachRequest, type Day } from './head-coach/context.ts';
 import { weekDose } from './head-coach/dose.ts';
 import type { ServiceTier } from './head-coach/gateway.ts';
+import { aheadSections, decideOutline, endedCauses, OutlineAnswer, outlineFrom, outlineProblems, outlineTask, testsOf, weekWithMoves, type OutlineDecision, type OutlineInput } from './head-coach/outline.ts';
 import { splitTests, withTestPlaces } from './head-coach/tests.ts';
-import { athleteRecord, recordWindow, type RecordDay } from './head-coach/record.ts';
+import { athleteRecord, recordSection, recordWindow, type RecordDay } from './head-coach/record.ts';
 import { appUrl, loadEnv, pullRecords, syncCalendar } from './locations-pull.ts';
 import { compactJson, planDir, weekFileName } from './plan-generate.ts';
 
@@ -22,7 +24,7 @@ export const decisionLog = 'head-coach/decisions.jsonl';
 export const changesDir = 'head-coach/changes';
 
 // why: chosen by `node scripts/evals/coach-report.ts --label round2` (revisions) and `--label round2b` (weeks, after time trials lost their cap), 2026-12-16: the cheapest models with no invariant failure and properties within noise of the best; Opus scored as well at ten times the cost, past the athlete's $5 a month; re-run the matrix before changing these
-export const defaultModels = { 'rewrite-days': 'openai/gpt-6.1-terra', 'rewrite-week': 'openai/gpt-6.1-terra' } as const;
+export const defaultModels = { 'rewrite-days': 'openai/gpt-6.1-terra', 'rewrite-week': 'openai/gpt-6.1-terra', outline: 'openai/gpt-6.1-terra' } as const;
 
 export type { DecisionRecord } from '#lib/domain/coach-updates.ts';
 
@@ -41,6 +43,7 @@ export function failureReason(output: string, limit = 1500): string {
 export interface TickContext {
 	plan: readonly PlanSession[];
 	records: readonly AnyRecord[];
+	decisions?: readonly DecisionRecord[];
 	serviceTier?: ServiceTier;
 	// why: a smoke run proves the whole path on real infrastructure and then puts the week back, so nothing it wrote can be published
 	restore?: boolean;
@@ -118,6 +121,19 @@ export function canLift(from: string, days: readonly Day[], record: readonly Rec
 	return days.some((d) => d.date >= from && !off.has(d.date) && d.options.some((place) => equipment[place].barbell));
 }
 
+function outlineInput(today: string, calendar: LocationCalendar, context: TickContext): OutlineInput {
+	const block = new Map(Array.from({ length: planWeeks }, (_, i) => [i + 1, planWeek(i + 1)] as const));
+	return {
+		today,
+		blockStart,
+		block: (week) => block.get(week) ?? [],
+		written: new Map(weekFiles(coachPlanDir).map((name) => readWeek(path.join(coachPlanDir, name))).flatMap((w) => (w[0] ? [[w[0].week, w] as const] : []))),
+		calendar,
+		records: context.records,
+		decisions: context.decisions ?? []
+	};
+}
+
 const datesSet = (records: readonly AnyRecord[]) => calendarDates(records.filter(isAwayRecord));
 
 // why: a session the coach put where its week's tests need it fits the calendar, or every tick would ask to bring it home; a day still planned at home stays home here
@@ -132,8 +148,8 @@ export function decideCalendar(calendar: LocationCalendar, plan: readonly PlanSe
 // why: a caller with no record to hand (a test of the publish path) gets an empty one, as on a day before the athlete logged anything
 export async function act(decision: Decision, today: string, model: string, verify: string | undefined, context: TickContext = { plan: [], records: [] }): Promise<DecisionRecord> {
 	const monday = weekMonday(blockStart, decision.week);
-	const block = planWeek(decision.week);
-	const calendar = withTestPlaces(readCalendar(), block, monday, datesSet(context.records));
+	const ahead = outlineInput(today, readCalendar(), context);
+	const calendar = withTestPlaces(readCalendar(), weekWithMoves(ahead, decision.week), monday, datesSet(context.records));
 	// why: the coach sees what the athlete logged over the weeks it is shown, and any time off already set in the week it writes
 	const record = athleteRecord({ plan: context.plan, records: context.records, today, ...recordWindow(monday, decision.week, blockStart) });
 	const base = { week: decision.week, monday, days: weekDays(monday, calendar), prior: priorWeeks(coachPlanDir, decision.week), record };
@@ -141,11 +157,11 @@ export async function act(decision: Decision, today: string, model: string, veri
 	// why: the block plan is the record of which tests a week holds, so a revision restores any the coach lost before, and demands only those still ahead of the change
 	const from = decision.action === 'rewrite-days' ? decision.from : monday;
 	const off = new Set(record.filter((d) => d.state === 'off').map((d) => d.date));
-	const { held: tests, unheld: unheldTests } = splitTests(plannedTests(block, from), base.days.filter((d) => d.date >= from && !off.has(d.date)));
+	const { held: tests, unheld: unheldTests } = splitTests(testsOf(ahead, decision.week, from), base.days.filter((d) => d.date >= from && !off.has(d.date)));
 	const request: CoachRequest =
 		decision.action === 'rewrite-days'
 			? { ...base, mode: 'revise', current, from: decision.from, tests, unheldTests, keepLifts: canLift(decision.from, base.days, record) ? liftsAhead(current, decision.from, liftsToKeep(decision, monday)) : [], note: decision.note }
-			: { ...base, mode: 'write', tests, unheldTests, ...(decision.note ? { note: decision.note } : {}) };
+			: { ...base, mode: 'write', ahead: aheadSections(ahead, decision.week), tests, unheldTests, ...(decision.note ? { note: decision.note } : {}) };
 	const logged = { at: new Date().toISOString(), today, fingerprint: decision.fingerprint, action: decision.action, week: decision.week, ...(decision.action === 'rewrite-days' ? { from: decision.from } : {}), signals: decision.signals, model, recordDays: record.length, ...(unheldTests.length > 0 ? { testsLeftOut: unheldTests.flatMap((t) => t.ids) } : {}) };
 	try {
 		const run = await coach(request, readDocs('.'), calendar, model, promptFile, context.serviceTier ? { serviceTier: context.serviceTier } : {});
@@ -182,6 +198,44 @@ export async function act(decision: Decision, today: string, model: string, veri
 	}
 }
 
+// why: the answer is a line a week, not sessions, so it changes nothing the app serves; what it steers is still checked when each week is written
+export async function actOutline(decision: OutlineDecision, input: OutlineInput, plan: readonly PlanSession[], model: string, serviceTier?: ServiceTier): Promise<DecisionRecord> {
+	const now = weekOf(blockStart, input.today);
+	const record = athleteRecord({ plan, records: input.records, today: input.today, ...recordWindow(weekMonday(blockStart, now), now, blockStart) });
+	const logged = { at: new Date().toISOString(), today: input.today, fingerprint: decision.fingerprint, action: decision.action, week: decision.week, signals: [], model, recordDays: record.length };
+	const docs = readDocs('.');
+	let message = [...docSections(docs, priorWeeks(coachPlanDir, now + 1)), recordSection(record), outlineTask(input, decision)].join('\n\n');
+	const spent = { costUsd: 0, seconds: 0, attempts: 0 };
+	let error = '';
+	while (spent.attempts < 2) {
+		spent.attempts++;
+		try {
+			const result = await runModel(message, { file: promptFile }, z.toJSONSchema(OutlineAnswer), model, serviceTier ? { serviceTier } : {});
+			spent.costUsd += result.costUsd;
+			spent.seconds += result.seconds;
+			const parsed = OutlineAnswer.safeParse(result.output);
+			const problems = parsed.success ? outlineProblems(decision, parsed.data) : [parsed.error.message];
+			if (parsed.success && problems.length === 0) return { ...logged, ...(result.serviceTier ? { serviceTier: result.serviceTier } : {}), outcome: 'applied', ...spent, outline: outlineFrom(decision, parsed.data) };
+			error = problems.join('; ');
+			message += `\n\nYour last answer failed validation:\n${problems.join('\n')}\nReturn the corrected outline.`;
+		} catch (thrown) {
+			const fault = thrown as { costUsd?: number; modelFault?: boolean; message?: string };
+			spent.costUsd += fault.costUsd ?? 0;
+			error = fault.message ?? String(thrown);
+			if (!fault.modelFault) break;
+			message += `\n\nYour last answer failed: ${error}\nReturn the outline as one JSON object.`;
+		}
+	}
+	return { ...logged, outcome: 'failed', ...spent, error: error.slice(0, 500) };
+}
+
+// why: a fact about the night, not a decision, so it costs nothing and holds even when the week written beside it is refused
+export function endedOutline(input: OutlineInput): DecisionRecord | undefined {
+	const ended = endedCauses(input);
+	if (!ended[0]) return undefined;
+	return { at: new Date().toISOString(), today: input.today, fingerprint: `outline-ended|${ended.map((e) => `${e.week}=${e.cause}`).join(',')}`, action: 'outline-ended', week: ended[0].week, signals: [], model: 'none', costUsd: 0, seconds: 0, outcome: 'applied', ended };
+}
+
 if (import.meta.main) {
 	const { values } = parseArgs({ options: { 'dry-run': { type: 'boolean', default: false }, smoke: { type: 'boolean', default: false }, nightly: { type: 'boolean', default: false }, today: { type: 'string' }, verify: { type: 'string' } } });
 	loadEnv();
@@ -196,21 +250,33 @@ if (import.meta.main) {
 	if (!pulled.written) throw new Error(`locations not pulled: ${pulled.reason}`);
 	const records: AnyRecord[] = await pullRecords(process.env.GOLDEN_HOUR_URL ?? appUrl, token);
 	const { plan, coachWeeks } = readLivePlan();
-	const decisions = decide({ today, blockStart, plan, coachWeeks, records, calendar: decideCalendar(readCalendar(), plan, planWeek, records), handled: handledFingerprints(readDecisions()) });
+	const past = readDecisions();
+	const ended = endedOutline(outlineInput(today, readCalendar(), { plan, records, decisions: past }));
+	const log = ended ? [...past, ended] : past;
+	const ahead = outlineInput(today, readCalendar(), { plan, records, decisions: log });
+	const outline = decideOutline(ahead);
+	const decisions = decide({ today, blockStart, plan, coachWeeks, records, calendar: decideCalendar(readCalendar(), plan, (week) => weekWithMoves(ahead, week), records), handled: handledFingerprints(log) });
 	const smoke = values.smoke && !values['dry-run'];
 	const todo = smoke && decisions.length === 0 ? [smokeDecision(today)] : decisions;
-	if (values['dry-run'] || todo.length === 0) {
-		console.log(JSON.stringify({ today, decisions }, null, 2));
+	if (values['dry-run'] || (todo.length === 0 && !outline && !ended)) {
+		console.log(JSON.stringify({ today, ...(ended ? { ended: ended.ended } : {}), ...(outline ? { outline } : {}), decisions }, null, 2));
 		process.exit(0);
 	}
 	const results: DecisionRecord[] = [];
+	if (ended && !smoke) appendFileSync(decisionLog, `${JSON.stringify(ended)}\n`);
+	// why: decided first, so a week written the same night already follows it
+	if (outline) {
+		const result = await actOutline(outline, ahead, plan, process.env.COACH_MODEL_OUTLINE ?? defaultModels.outline, tickServiceTier());
+		if (!smoke) appendFileSync(decisionLog, `${JSON.stringify(result)}\n`);
+		results.push(result);
+	}
 	for (const decision of todo) {
 		const model = process.env[`COACH_MODEL_${decision.action.replace('-', '_').toUpperCase()}`] ?? defaultModels[decision.action];
-		const result = await act(decision, today, model, values.verify, { plan, records, serviceTier: tickServiceTier(), restore: smoke });
+		const result = await act(decision, today, model, values.verify, { plan, records, decisions: [...log, ...results], serviceTier: tickServiceTier(), restore: smoke });
 		// why: a smoke run's answer is never applied, so it must not mark its decision handled
 		if (!smoke) appendFileSync(decisionLog, `${JSON.stringify(result)}\n`);
 		results.push(result);
 	}
-	console.log(JSON.stringify({ today, smoke, results: results.map(({ fingerprint, outcome, model, serviceTier, recordDays, attempts, costUsd, seconds, error }) => ({ fingerprint, outcome, model, serviceTier, recordDays, attempts, costUsd, seconds, error })) }, null, 2));
+	console.log(JSON.stringify({ today, smoke, results: results.map(({ fingerprint, outcome, model, serviceTier, recordDays, attempts, costUsd, seconds, error, outline: decided }) => ({ fingerprint, outcome, model, serviceTier, recordDays, attempts, costUsd, seconds, error, outline: decided })) }, null, 2));
 	process.exitCode = results.some((r) => r.outcome === 'failed') ? 1 : 0;
 }

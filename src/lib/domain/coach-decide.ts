@@ -71,7 +71,7 @@ const openAhead = (input: DecideInput, monday: string) => {
 // why: a day off and the lift missed on it are one fact about one day, so they share a key; telling it ahead and then living it is not news twice
 const keyOf = (part: string): { id: string; value: string }[] => {
 	const [kind, items] = part.split(':');
-	if (!items || !['off', 'missed', 'away', 'next'].includes(kind ?? '')) return [];
+	if (!items || !['off', 'missed', 'away', 'next', 'shape'].includes(kind ?? '')) return [];
 	return items.split(',').map((item) => {
 		const [name = '', value = ''] = item.split('=');
 		return { id: `${kind === 'off' || kind === 'missed' ? 'out' : kind}:${name}`, value };
