@@ -8,6 +8,7 @@ import { servePlan } from '#lib/domain/serve-plan.ts';
 import { addDays, buildMessage, coachNames, liftsOf, timeTrials, outputSchema, plannedTests, stamp, weekMonday, type CoachDocs, type CoachRequest, type PlannedTest } from './head-coach/context.ts';
 import { implausibleLoads, weekDose } from './head-coach/dose.ts';
 import { runGateway, viaGateway, type GatewayOptions } from './head-coach/gateway.ts';
+import { splitTests, testLabelProblems, withTestPlaces } from './head-coach/tests.ts';
 import { compactJson, planDir, weekFileName } from './plan-generate.ts';
 
 export const blockStart = '2026-11-30';
@@ -159,7 +160,7 @@ export async function coach(request: CoachRequest, docs: CoachDocs, calendar: Lo
 		const parsed = PlanWeek.safeParse(stamp(evolution, raw));
 		// why: a test or lift moved onto a day already behind the athlete is lost and must not count as kept, and a fault on such a day is thrown away with it
 		const ahead = parsed.success ? answered(request, parsed.data) : [];
-		const problems = parsed.success ? [...new Set([...validationProblems(ahead, calendar), ...testProblems(request.tests ?? [], ahead), ...liftProblems(request.keepLifts ?? [], ahead), ...publishProblems(request, parsed.data)])] : [parsed.error.message];
+		const problems = parsed.success ? [...new Set([...validationProblems(ahead, calendar), ...testProblems(request.tests ?? [], ahead), ...testLabelProblems(ahead), ...liftProblems(request.keepLifts ?? [], ahead), ...publishProblems(request, parsed.data)])] : [parsed.error.message];
 		if (parsed.success && problems.length === 0) return { sessions: parsed.data, costUsd, seconds, attempts: attempt, ...(result.serviceTier ? { serviceTier: result.serviceTier } : {}) };
 		message += `\n\nYour last answer failed validation:\n${problems.join('\n')}\nReturn the corrected week.`;
 	}
@@ -199,16 +200,18 @@ if (import.meta.main) {
 	loadEnv();
 	const pulled = await syncCalendar(calendarFile);
 	if (!pulled.written) console.error(`head-coach: locations not pulled: ${pulled.reason}`);
-	const calendar = readCalendar();
+	const planFile = path.join('plan', weekFileName(week));
+	const calendar = withTestPlaces(readCalendar(), existsSync(planFile) ? readWeek(planFile) : [], monday, pulled.covered ?? []);
 	const base = { week, monday, days: weekDays(monday, calendar), prior: priorWeeks(values.out, week) };
 	const file = path.join(values.out, weekFileName(week));
 	const current = [file, path.join('plan', weekFileName(week))].find((f) => existsSync(f));
-	const planFile = path.join('plan', weekFileName(week));
 	const currentSessions = current ? readWeek(current) : [];
+	const planned = mode === 'revise' ? currentSessions : existsSync(planFile) ? readWeek(planFile) : [];
+	const { held: tests, unheld: unheldTests } = splitTests(plannedTests(planned), base.days);
 	const request: CoachRequest =
 		mode === 'write'
-			? { ...base, mode, tests: existsSync(planFile) ? plannedTests(readWeek(planFile)) : [], ...(values.note ? { note: values.note } : {}) }
-			: { ...base, mode, current: currentSessions, tests: plannedTests(currentSessions), note: values.note ?? '' };
+			? { ...base, mode, tests, unheldTests, ...(values.note ? { note: values.note } : {}) }
+			: { ...base, mode, current: currentSessions, tests, unheldTests, note: values.note ?? '' };
 	const docs = readDocs('.', { ...(values.brief ? { brief: values.brief } : {}), ...(values.extra ? { extra: values.extra } : {}) });
 	const run = await coach(request, docs, calendar, values.model, values.system);
 	const sessions = publishedWeek(request, run.sessions);

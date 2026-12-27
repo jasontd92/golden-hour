@@ -97,6 +97,8 @@ const barbellOnly: ReadonlySet<MovementId> = new Set([
 	'sdhp'
 ]);
 
+export const canDo = (movement: MovementId, place: Location): boolean => equipment[place].movements.has(movement) && (equipment[place].barbell || !barbellOnly.has(movement));
+
 const loadedWork = (p: Prescription): { movement: MovementId; load?: number }[] => {
 	switch (p.kind) {
 		case 'percentSets':
