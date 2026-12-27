@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { weekdayShort } from '#lib/domain/calendar.ts';
+	import { testName } from '#lib/domain/battery.ts';
 	import { blockWeekOf, updateTitle, type CoachUpdate, type Dose } from '#lib/domain/coach-updates.ts';
 	import { isHardSession, planWeeks, type PlanSession } from '#lib/domain/plan.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -8,12 +9,13 @@
 	import Mark from '#lib/ui/Mark.svelte';
 	import Row from '#lib/ui/Row.svelte';
 	import ScreenHeader from '#lib/ui/ScreenHeader.svelte';
-	import { caption, changeCaption, shortDate, signalLines } from './words.ts';
+	import { caption, changeCaption, outlineStatus, shortDate, signalLines } from './words.ts';
 
 	let { update, blockStart, today }: { update: CoachUpdate; blockStart: string; today: string } = $props();
 
-	const lines = $derived(signalLines(update.signals));
-	const status = $derived(caption(update, today));
+	// why: an outline can answer trips in several weeks, so each of its days needs its week beside it
+	const lines = $derived(update.outline ? update.outline.causes.flatMap((c) => signalLines(c.signals).map((line) => ({ ...line, detail: `${line.label} · Week ${c.week}` }))) : signalLines(update.signals));
+	const status = $derived(update.outline ? outlineStatus(update.outline) : caption(update, today));
 	const minutes = (session: PlanSession) => session.blocks.reduce((t, b) => t + b.minutes, 0);
 	const doseRows: { key: keyof Dose; name: string; unit: string }[] = [
 		{ key: 'sessions', name: 'Sessions', unit: '' },
@@ -22,7 +24,7 @@
 		{ key: 'steadyRunMinutes', name: 'Steady running', unit: 'min' },
 		{ key: 'runMiles', name: 'Running in workouts', unit: 'mi' }
 	];
-	const weekHref = $derived(`${resolve('/week')}?w=${update.week}`);
+	const weekHref = (week: number) => `${resolve('/week')}?w=${week}`;
 </script>
 
 <ScreenHeader kicker="{shortDate(update.today)} · Week {blockWeekOf(blockStart, update.today)} of {planWeeks}" title={updateTitle(update, blockStart)}>
@@ -42,6 +44,44 @@
 						<span class="title">{line.days}</span>
 						{#snippet value()}<span class="detail">{line.detail ?? line.label}</span>{/snippet}
 					</Row>
+				{/each}
+			</div>
+		</section>
+	{/if}
+
+	{#if update.outline}
+		<section aria-labelledby="weeks-ahead">
+			<h2 id="weeks-ahead">Weeks ahead</h2>
+			<div class="rows">
+				{#each update.outline.weeks as { week, intent } (week)}
+					<Row tall href={weekHref(week)}>
+						<span class="week">Week <span class="num">{week}</span></span>
+						<span class="text intent">{intent}</span>
+					</Row>
+				{/each}
+			</div>
+		</section>
+		{#if update.outline.tests.length > 0}
+			<section aria-labelledby="tests-moved">
+				<h2 id="tests-moved">Tests</h2>
+				<div class="rows">
+					{#each update.outline.tests as test (`${test.id}:${test.from}`)}
+						<Row muted={test.to === null}>
+							<span class="title">{testName(test.id)}</span>
+							{#snippet value()}<span class="detail">{#if test.to === null}Dropped from week {test.from}{:else if test.to === test.from}Back to week {test.to}{:else}Week {test.from} → {test.to}{/if}</span>{/snippet}
+						</Row>
+					{/each}
+				</div>
+			</section>
+		{/if}
+	{/if}
+
+	{#if update.testsLeftOut}
+		<section aria-labelledby="tests-left-out">
+			<h2 id="tests-left-out">Tests left out</h2>
+			<div class="rows">
+				{#each update.testsLeftOut as id, i (i)}
+					<Row><span class="title">{testName(id)}</span></Row>
 				{/each}
 			</div>
 		</section>
@@ -101,9 +141,11 @@
 		</section>
 	{/if}
 
-	<div class="actions">
-		<Button variant="secondary" href={weekHref}>Open week {update.week}</Button>
-	</div>
+	{#if !update.outline}
+		<div class="actions">
+			<Button variant="secondary" href={weekHref(update.week)}>Open week {update.week}</Button>
+		</div>
+	{/if}
 
 	<Disclosure>
 		{#snippet summary()}More{/snippet}
@@ -169,6 +211,17 @@
 		flex-direction: column;
 		gap: var(--space-1);
 		padding: var(--space-2) 0;
+	}
+
+	.week {
+		flex: none;
+		width: 64px;
+		font-size: var(--type-secondary);
+		color: var(--text-muted);
+	}
+
+	.intent {
+		font-size: var(--type-secondary);
 	}
 
 	.caption {

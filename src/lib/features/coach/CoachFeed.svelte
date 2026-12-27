@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { blockWeekOf, nextWeeklyWrite, updateTitle, type CoachUpdate } from '#lib/domain/coach-updates.ts';
+	import { blockWeekOf, nextWeeklyWrite, stillMatters, updateTitle, type CoachUpdate } from '#lib/domain/coach-updates.ts';
 	import { phaseName } from '#lib/domain/evolution.ts';
 	import { planWeeks } from '#lib/domain/plan.ts';
 	import Disclosure from '#lib/ui/Disclosure.svelte';
@@ -16,7 +16,7 @@
 	const inBlock = $derived(week >= 1 && week <= planWeeks);
 	const next = $derived(nextWeeklyWrite(today, blockStart, coachWeeks));
 	const groups = $derived(
-		updates.reduce<{ week: number; updates: CoachUpdate[] }[]>((all, update) => {
+		updates.filter((update) => stillMatters(update, blockStart, today)).reduce<{ week: number; updates: CoachUpdate[] }[]>((all, update) => {
 			const n = blockWeekOf(blockStart, update.today);
 			const last = all.at(-1);
 			if (last?.week === n) last.updates.push(update);
@@ -67,12 +67,14 @@
 		<ul class="reads">
 			<li><span class="slot"><Mark kind="off" label="Time off" /></span>Time off you set ahead, and main-lift days you marked off after missing them</li>
 			<li><span class="slot"><Mark kind="away" pending label="Away, plan not yet updated" /></span>Days away the plan does not fit yet</li>
+			<li><span class="slot"></span>Weeks ahead that a trip or days off leave without a main lift or a test: it outlines them once, and writes each later week to follow</li>
 			<li><span class="slot"></span>Fridays: next week, if it is not written and you are not off for all of it</li>
 		</ul>
 		<h3>Reads when it writes</h3>
 		<ul class="reads">
 			<li><span class="slot"></span>What you logged in the last three weeks: sets, loads, reps, effort, scores, runs and notes</li>
 			<li><span class="slot"></span>The block plan and the last three weeks it wrote</li>
+			<li><span class="slot"></span>The four weeks after the one it writes, and its outline of them</li>
 		</ul>
 	</Disclosure>
 </main>

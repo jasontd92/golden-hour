@@ -19,6 +19,7 @@
 
 	// why: the coach row shows only once this device's seen state is read, after hydration, so it stays out of Today's first-load script
 	const coachNotice = import('#lib/features/coach/CoachNotice.svelte');
+	const weekOutline = import('#lib/features/coach/WeekOutline.svelte');
 </script>
 
 <svelte:head>
@@ -46,6 +47,10 @@
 			<SessionView {session} {dayLabel} state={loggedSessions.state(session.date, session, clock.today)} nested log={loggedSessions.on(session.date)} last={loggedSessions.lastScores(session, data.lastScores)} today={clock.today} markDone={(i) => dayRecords.markDone(session, i)} undoMark={(ids) => dayRecords.unmark(ids)}>
 				{#snippet under()}<DayActions date={session.date} {session} today={clock.today} start={data.startEnabled && session.date === clock.today} />{/snippet}
 			</SessionView>
+		{/snippet}
+		{#snippet afterWeek(week)}
+			{@const outline = data.outline.find((w) => w.week === week)}
+			{#if outline}{#await weekOutline then { default: WeekOutline }}<WeekOutline {outline} />{/await}{/if}
 		{/snippet}
 		{#snippet actions(date, session)}
 			{#if !session}<DayActions {date} today={clock.today} />{/if}

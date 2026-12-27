@@ -1,5 +1,6 @@
+import { outlinedWeeks, type OutlinedWeek } from '#lib/domain/coach-outline.ts';
 import { coachUpdates, type CoachUpdate, type DecisionRecord, type WeekChange } from '#lib/domain/coach-updates.ts';
-import { PlanWeek } from '#lib/domain/plan.ts';
+import { PlanWeek, type PlanSession } from '#lib/domain/plan.ts';
 
 const logFiles = import.meta.glob<string>('/head-coach/decisions.jsonl', { eager: true, query: '?raw', import: 'default' });
 const changeFiles = import.meta.glob<unknown>('/head-coach/changes/*.json', { eager: true, import: 'default' });
@@ -30,3 +31,5 @@ export function coachWeeks(files: Record<string, unknown> = coachFiles): number[
 		return week === undefined ? [] : [week];
 	});
 }
+
+export const loadOutline = (plan: readonly PlanSession[]): OutlinedWeek[] => outlinedWeeks(loadCoachUpdates(), plan, coachWeeks());
