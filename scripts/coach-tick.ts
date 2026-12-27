@@ -1,17 +1,19 @@
-import { equipment } from '#lib/domain/locations.ts';
+import { equipment, type LocationCalendar } from '#lib/domain/locations.ts';
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { decide, fingerprint, itemsOf, planWeeks, spentItems, weekOf, type Decision } from '#lib/domain/coach-decide.ts';
 import { changeId, type DecisionRecord, type WeekChange } from '#lib/domain/coach-updates.ts';
-import type { AnyRecord } from '#lib/domain/log.ts';
+import { calendarDates } from '#lib/domain/away.ts';
+import { isAwayRecord, type AnyRecord } from '#lib/domain/log.ts';
 import { PlanWeek, type PlanSession } from '#lib/domain/plan.ts';
 import { planSessions } from '#lib/domain/schedule.ts';
 import { blockStart, calendarFile, coach, coachPlanDir, priorWeeks, promptFile, publishedWeek, readCalendar, readDocs, readWeek, weekDays } from './head-coach.ts';
 import { liftsAhead, plannedTests, weekMonday, type CoachRequest, type Day } from './head-coach/context.ts';
 import { weekDose } from './head-coach/dose.ts';
 import type { ServiceTier } from './head-coach/gateway.ts';
+import { splitTests, withTestPlaces } from './head-coach/tests.ts';
 import { athleteRecord, recordWindow, type RecordDay } from './head-coach/record.ts';
 import { appUrl, loadEnv, pullRecords, syncCalendar } from './locations-pull.ts';
 import { compactJson, planDir, weekFileName } from './plan-generate.ts';
@@ -116,20 +118,35 @@ export function canLift(from: string, days: readonly Day[], record: readonly Rec
 	return days.some((d) => d.date >= from && !off.has(d.date) && d.options.some((place) => equipment[place].barbell));
 }
 
+const datesSet = (records: readonly AnyRecord[]) => calendarDates(records.filter(isAwayRecord));
+
+// why: a session the coach put where its week's tests need it fits the calendar, or every tick would ask to bring it home; a day still planned at home stays home here
+export function decideCalendar(calendar: LocationCalendar, plan: readonly PlanSession[], blockWeek: (week: number) => PlanSession[], records: readonly AnyRecord[] = []): LocationCalendar {
+	const placed = plan.flatMap((s) => {
+		const options = withTestPlaces(calendar, blockWeek(s.week), weekMonday(blockStart, s.week), datesSet(records))[s.date];
+		return s.location !== 'home' && Array.isArray(options) && options.includes(s.location) ? [[s.date, options] as const] : [];
+	});
+	return { ...calendar, ...Object.fromEntries(placed) };
+}
+
 // why: a caller with no record to hand (a test of the publish path) gets an empty one, as on a day before the athlete logged anything
 export async function act(decision: Decision, today: string, model: string, verify: string | undefined, context: TickContext = { plan: [], records: [] }): Promise<DecisionRecord> {
-	const calendar = readCalendar();
 	const monday = weekMonday(blockStart, decision.week);
+	const block = planWeek(decision.week);
+	const calendar = withTestPlaces(readCalendar(), block, monday, datesSet(context.records));
 	// why: the coach sees what the athlete logged over the weeks it is shown, and any time off already set in the week it writes
 	const record = athleteRecord({ plan: context.plan, records: context.records, today, ...recordWindow(monday, decision.week, blockStart) });
 	const base = { week: decision.week, monday, days: weekDays(monday, calendar), prior: priorWeeks(coachPlanDir, decision.week), record };
 	const current = currentWeek(decision.week);
 	// why: the block plan is the record of which tests a week holds, so a revision restores any the coach lost before, and demands only those still ahead of the change
+	const from = decision.action === 'rewrite-days' ? decision.from : monday;
+	const off = new Set(record.filter((d) => d.state === 'off').map((d) => d.date));
+	const { held: tests, unheld: unheldTests } = splitTests(plannedTests(block, from), base.days.filter((d) => d.date >= from && !off.has(d.date)));
 	const request: CoachRequest =
 		decision.action === 'rewrite-days'
-			? { ...base, mode: 'revise', current, from: decision.from, tests: plannedTests(planWeek(decision.week), decision.from), keepLifts: canLift(decision.from, base.days, record) ? liftsAhead(current, decision.from, liftsToKeep(decision, monday)) : [], note: decision.note }
-			: { ...base, mode: 'write', tests: plannedTests(planWeek(decision.week)), ...(decision.note ? { note: decision.note } : {}) };
-	const logged = { at: new Date().toISOString(), today, fingerprint: decision.fingerprint, action: decision.action, week: decision.week, ...(decision.action === 'rewrite-days' ? { from: decision.from } : {}), signals: decision.signals, model, recordDays: record.length };
+			? { ...base, mode: 'revise', current, from: decision.from, tests, unheldTests, keepLifts: canLift(decision.from, base.days, record) ? liftsAhead(current, decision.from, liftsToKeep(decision, monday)) : [], note: decision.note }
+			: { ...base, mode: 'write', tests, unheldTests, ...(decision.note ? { note: decision.note } : {}) };
+	const logged = { at: new Date().toISOString(), today, fingerprint: decision.fingerprint, action: decision.action, week: decision.week, ...(decision.action === 'rewrite-days' ? { from: decision.from } : {}), signals: decision.signals, model, recordDays: record.length, ...(unheldTests.length > 0 ? { testsLeftOut: unheldTests.flatMap((t) => t.ids) } : {}) };
 	try {
 		const run = await coach(request, readDocs('.'), calendar, model, promptFile, context.serviceTier ? { serviceTier: context.serviceTier } : {});
 		const tier = run.serviceTier ? { serviceTier: run.serviceTier } : {};
@@ -179,7 +196,7 @@ if (import.meta.main) {
 	if (!pulled.written) throw new Error(`locations not pulled: ${pulled.reason}`);
 	const records: AnyRecord[] = await pullRecords(process.env.GOLDEN_HOUR_URL ?? appUrl, token);
 	const { plan, coachWeeks } = readLivePlan();
-	const decisions = decide({ today, blockStart, plan, coachWeeks, records, calendar: readCalendar(), handled: handledFingerprints(readDecisions()) });
+	const decisions = decide({ today, blockStart, plan, coachWeeks, records, calendar: decideCalendar(readCalendar(), plan, planWeek, records), handled: handledFingerprints(readDecisions()) });
 	const smoke = values.smoke && !values['dry-run'];
 	const todo = smoke && decisions.length === 0 ? [smokeDecision(today)] : decisions;
 	if (values['dry-run'] || todo.length === 0) {

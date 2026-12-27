@@ -1,0 +1,11 @@
+{
+	"at": "2026-12-27T05:46:02.541Z",
+	"what": "a stay removed or shortened in the app stayed in the coach's calendar once a pull had written it",
+	"found_by": "oracle",
+	"should_have_caught": "oracle",
+	"on": "coach-tick",
+	"closed": {
+		"at": "2026-12-27T05:46:02.920Z",
+		"fixed_by": "db3ab3e, proven by scripts/locations-pull.spec.ts and scripts/coach-tick-test-places.spec.ts"
+	}
+}

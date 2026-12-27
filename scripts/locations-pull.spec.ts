@@ -88,10 +88,24 @@ describe('claim 7: the pull writes the app’s stays into the coach’s calendar
 		const file = tempCalendar();
 		await syncCalendar(file, env, serving([]).fetcher);
 		expect(readFileSync(file, 'utf8')).toBe(committed);
-		const unsorted = tempCalendar('{"2026-12-20":"rec","2026-12-08":["globo","outdoor"]}');
+		const unsorted = tempCalendar('{"2026-12-20":["home","rec"],"2026-12-08":["globo","outdoor"]}');
 		await syncCalendar(unsorted, env, serving([stay('2026-12-14', '2026-12-14', 'hotel', '2026-12-14T08:00:00.000-07:00')]).fetcher);
-		expect(readFileSync(unsorted, 'utf8')).toBe('{\n\t"2026-12-08": ["globo", "outdoor"],\n\t"2026-12-14": "hotel",\n\t"2026-12-20": "rec"\n}\n');
+		expect(readFileSync(unsorted, 'utf8')).toBe('{\n\t"2026-12-08": ["globo", "outdoor"],\n\t"2026-12-14": "hotel",\n\t"2026-12-20": ["home", "rec"]\n}\n');
 		expect(formatCalendar({})).toBe('{}\n');
+	});
+
+	const trip = stay('2026-12-16', '2026-12-19', 'hotel', '2026-12-14T08:00:00.000-07:00');
+	it.each<[string, AwayRecord, Record<string, string>]>([
+		['removed', { ...trip, revision: 2, deletedAt: '2026-12-15T09:00:00.000-07:00' }, {}],
+		['shortened to end two days sooner', { ...trip, revision: 2, to: '2026-12-17' }, { '2026-12-16': 'hotel', '2026-12-17': 'hotel' }]
+	])('a stay an earlier pull wrote, then %s in the app: the next pull drops the days it no longer covers, and every choice of places written by hand stays (rules out keeping what no stay covers, reading only tombstones, or clearing the file down to the stays)', async (_what, changed, left) => {
+		const file = tempCalendar();
+		const choices = JSON.parse(committed) as Record<string, unknown>;
+		expect(Object.values(choices).filter(Array.isArray)).toHaveLength(3);
+		await syncCalendar(file, env, serving([trip]).fetcher);
+		expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual({ ...choices, '2026-12-16': 'hotel', '2026-12-17': 'hotel', '2026-12-18': 'hotel', '2026-12-19': 'hotel' });
+		await syncCalendar(file, env, serving([changed]).fetcher);
+		expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual({ ...choices, ...left });
 	});
 
 	it('with no SYNC_TOKEN it writes nothing and says why (rules out silently writing an empty calendar)', async () => {

@@ -22,6 +22,8 @@ export interface DecisionRecord {
 	dose?: WeekDose;
 	serviceTier?: string;
 	recordDays?: number;
+	// why: planned tests the week could not hold where the athlete will be; nothing else records that a benchmark was lost
+	testsLeftOut?: string[];
 	// why: names the file under head-coach/changes that keeps the week before and after, since the live week is overwritten by the next decision
 	change?: string;
 }

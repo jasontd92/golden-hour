@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LocationCalendar } from '#lib/domain/locations.ts';
 import { PlanWeek, type PlanSession } from '#lib/domain/plan.ts';
 import { coach, readDocs, testProblems, validationProblems, weekDays } from './head-coach.ts';
+import { plannedTestWork, testBlock } from './fixtures/planned-tests.ts';
 import { withTimedHolds } from './fixtures/timed-holds.ts';
 import { buildMessage, plannedTests, weekMonday, type CoachRequest } from './head-coach/context.ts';
 
@@ -164,8 +165,11 @@ describe('testProblems names every planned id missing from the returned week', (
 // why: the model's answers here are the coach's real week 2 (it passes every other check on that day's calendar); the generated plan weeks predate the rest and RPE rules, so they cannot stand in for a model answer
 const calendar = LocationCalendar.parse(JSON.parse(readFileSync(new URL('fixtures/coach-tick/locations.json', import.meta.url), 'utf8')));
 const week2Tests = plannedTests(week2);
-// why: the real rewrite with its lost tests put back, max-hspu on 12-08 and both skill tests moved to 12-11 (12-10 is now a globo day)
-const week2Kept = withTests(withTests(coachWeek2, '2026-12-08', ['max-hspu']), '2026-12-11', ['max-ring-dips', 'max-l-sit']);
+// why: the real rewrite with its lost tests put back, their work included, all on 12-11: 12-08 to 12-10 are away from home, at a gym or on paths where handstand push-ups cannot be done
+const lost = ['max-hspu', 'max-ring-dips', 'max-l-sit'];
+const testWork = plannedTestWork('e2e/fixtures/plan');
+const keeping = (ids: string[]) => withTests(coachWeek2, '2026-12-11', ids).map((s) => (s.date === '2026-12-11' ? { ...s, blocks: [...s.blocks, ...ids.map((id) => testBlock(testWork, id))] } : s));
+const week2Kept = keeping(lost);
 const coachRequest = (over: Partial<CoachRequest> = {}): CoachRequest => {
 	const monday = weekMonday('2026-11-30', 2);
 	return { week: 2, monday, days: weekDays(monday, calendar), prior: [], mode: 'write', ...over } as CoachRequest;
@@ -177,7 +181,7 @@ describe('coach() treats a missing test as a validation problem: one retry, then
 		gateway.messages = [];
 	});
 
-	it('preconditions: both answers pass every other check, and differ only in their tests', () => {
+	it('preconditions: both answers pass every other check, and differ only in their tests and the work of those tests', () => {
 		expect(validationProblems(coachWeek2, calendar)).toEqual([]);
 		expect(validationProblems(week2Kept, calendar)).toEqual([]);
 		expect(testProblems(week2Tests, week2Kept)).toEqual([]);
@@ -194,13 +198,13 @@ describe('coach() treats a missing test as a validation problem: one retry, then
 	});
 
 	it('first answer guesses hspu-max for max-hspu: it is retried (rules out accepting a guessed id)', async () => {
-		gateway.answers = [withTests(week2Kept, '2026-12-08', ['hspu-max']), week2Kept];
+		gateway.answers = [withTests(week2Kept, '2026-12-11', ['hspu-max', 'max-ring-dips', 'max-l-sit']), week2Kept];
 		const run = await coach(coachRequest({ tests: week2Tests }), docs, calendar, 'test/model');
 		expect(run.attempts).toBe(2);
 	});
 
-	it('both answers keep only the first id of the two-test session: rejects after exactly two calls (rules out checking only the first id, publishing, or retrying forever)', async () => {
-		const firstOnly = withTests(week2Kept, '2026-12-11', ['max-ring-dips']);
+	it('both answers keep only the first id of the session that holds three tests: rejects after exactly two calls (rules out checking only the first id, publishing, or retrying forever)', async () => {
+		const firstOnly = withTests(week2Kept, '2026-12-11', ['max-hspu']);
 		gateway.answers = [firstOnly, firstOnly, week2Kept];
 		await expect(coach(coachRequest({ tests: week2Tests }), docs, calendar, 'test/model')).rejects.toThrow();
 		expect(gateway.messages).toHaveLength(2);
@@ -215,7 +219,7 @@ describe('coach() treats a missing test as a validation problem: one retry, then
 	it('a revision from 12-09 asks only for the 12-10 tests: the days from 12-09 with them kept on 12-11 are accepted first time (rules out demanding fran and max-hspu, already behind the athlete)', async () => {
 		const tests = plannedTests(week2, '2026-12-09');
 		expect(tests.flatMap((t) => t.ids)).toEqual(['max-ring-dips', 'max-l-sit']);
-		gateway.answers = [week2Kept.filter((s) => s.date >= '2026-12-09')];
+		gateway.answers = [keeping(['max-ring-dips', 'max-l-sit']).filter((s) => s.date >= '2026-12-09')];
 		const run = await coach(coachRequest({ mode: 'revise', current: coachWeek2, note: 'n', tests }), docs, calendar, 'test/model');
 		expect(run.attempts).toBe(1);
 	});

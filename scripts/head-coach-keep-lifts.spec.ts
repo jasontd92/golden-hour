@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mainLifts } from '#lib/domain/evolution.ts';
 import { LocationCalendar } from '#lib/domain/locations.ts';
 import { PlanWeek, type PlanSession } from '#lib/domain/plan.ts';
+import { plannedTestWork, testBlock } from './fixtures/planned-tests.ts';
 
 // why: no model calls; the gateway answers from a queue, so coach() runs its real validate-and-retry loop offline
 const gateway = vi.hoisted(() => ({ answers: [] as unknown[], messages: [] as string[] }));
@@ -190,7 +191,9 @@ describe('coach() retries once when a kept lift or test is missing from the days
 	it('a planned test moved onto a day before from: retried, naming the test (rules out counting a test the tick will discard)', async () => {
 		const tests = plannedTests(planWeek2, from);
 		expect(tests.flatMap((t) => t.ids)).toEqual(['max-ring-dips', 'max-l-sit']);
-		const withTests = (sessions: PlanSession[], date: string) => sessions.map((s) => (s.date === date ? { ...s, tests: ['max-ring-dips', 'max-l-sit'] } : s));
+		const ids = ['max-ring-dips', 'max-l-sit'];
+		// why: both answers do the tests where dip bars are, so only the day is at fault: the globo gym on 12-09 (the calendar allows it), home on 12-11
+		const withTests = (sessions: PlanSession[], date: string) => sessions.map((s): PlanSession => (s.date === date ? { ...s, location: s.location === 'outdoor' ? 'globo' : s.location, tests: ids, blocks: [...s.blocks, ...ids.map((id) => testBlock(plannedTestWork('e2e/fixtures/plan'), id))] } : s));
 		// why: the press-moved answer has a 12-09 day to misplace the tests on; no lifts are demanded here, so only the tests decide
 		const early = withTests(terraPressMoved, '2026-12-09');
 		const kept = withTests(terraPressMoved, '2026-12-11');

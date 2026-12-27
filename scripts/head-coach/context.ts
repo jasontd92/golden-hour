@@ -2,6 +2,7 @@ import { equipment } from '#lib/domain/locations.ts';
 import { mainLifts } from '#lib/domain/evolution.ts';
 import type { Location, PlanSession } from '#lib/domain/plan.ts';
 import { recordSection, type RecordDay } from './record.ts';
+import { testNeeds } from './tests.ts';
 
 // why: a time trial is scored by its time and asks for splits, so it never carries a cap ("Hit the cap" on a timed run)
 export const timeTrials = ['mile-time-trial', 'run-400m', 'run-10k', 'row-5k', 'assault-bike-2mi'] as const;
@@ -32,6 +33,7 @@ interface Week {
 	days: Day[];
 	prior: PlanSession[][];
 	tests?: PlannedTest[];
+	unheldTests?: PlannedTest[];
 	keepLifts?: string[];
 	record?: RecordDay[];
 }
@@ -68,10 +70,15 @@ export const plannedTests = (sessions: readonly PlanSession[], from = ''): Plann
 
 export function testsSection(tests: readonly PlannedTest[]): string {
 	const lines = tests.map((t) => `${t.date} (${weekday(t.date)}) ${t.title}: tests ${json(t.ids)}`);
+	// why: said before the first answer, not only when it is refused, because the coach has two tries
+	const work = tests.flatMap((t) => t.ids).flatMap((id) => (testNeeds(id) ? [`${id}: ${testNeeds(id)}`] : []));
 	const trials = tests.flatMap((t) => t.ids).filter((id) => (timeTrials as readonly string[]).includes(id));
 	const trialLine = trials.length ? `\n${trials.join(', ')}: a time trial, scored by its time; its forTime prescription has no timeCapMinutes.` : '';
-	return section('tests', `The plan tests on these days. Keep every test: write its session with "tests" set to exactly these ids, on its day, or on another open day of this week if that day is now off.\n${lines.join('\n')}${trialLine}`);
+	return section('tests', `The plan tests on these days. Keep every test: write its session with "tests" set to exactly these ids, on its day, or on another open day of this week if that day is now off.\n${lines.join('\n')}\nPrescribe each test's own work in fields, in the session that carries its id:\n${work.join('\n')}${trialLine}`);
 }
+
+export const unheldTestsSection = (tests: readonly PlannedTest[]) =>
+	section('tests_left_out', `No open day this week is at a place that has what these tests need. Leave them out, and put their ids on no session: ${tests.flatMap((t) => t.ids).join(', ')}.`);
 
 export const liftsOf = (session: PlanSession): string[] => session.blocks.flatMap((b) => b.prescriptions.flatMap((p) => (p.kind === 'percentSets' ? [p.lift as string] : [])));
 
@@ -94,6 +101,7 @@ export function buildMessage(request: CoachRequest, docs: CoachDocs): string {
 		...(request.record?.length ? [recordSection(request.record)] : []),
 		whereSection(request.days),
 		...(request.tests?.length ? [testsSection(request.tests)] : []),
+		...(request.unheldTests?.length ? [unheldTestsSection(request.unheldTests)] : []),
 		...(request.keepLifts?.length ? [keepLiftsSection(request.keepLifts)] : [])
 	];
 	const saturday = addDays(request.monday, 5);

@@ -38,10 +38,10 @@ export function calendarDates(records: readonly AwayRecord[]): string[] {
 	return [...dates].toSorted();
 }
 
-// why: the app's record wins on every date it covers; a date set back to home leaves the calendar, whose default is home
+// why: the app's record wins on every date it covers; a date set back to home leaves the calendar, whose default is home. A single place no stay covers came from one since removed or shortened, so it goes; a choice of places can only have been written by hand, and stays
 export function withAway(calendar: LocationCalendar, records: readonly AwayRecord[]): LocationCalendar {
 	const covered = calendarDates(records);
-	const kept = Object.entries(calendar).filter(([date]) => !covered.includes(date));
+	const kept = Object.entries(calendar).filter(([date, choice]) => Array.isArray(choice) && !covered.includes(date));
 	const set = covered.flatMap((date) => {
 		const place = awayOn(records, date)?.place;
 		return place && place !== 'home' ? [[date, place] as const] : [];

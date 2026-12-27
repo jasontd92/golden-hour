@@ -1,0 +1,10 @@
+{
+	"at": "2026-12-27T05:36:38.780Z",
+	"by": "oracle",
+	"result": "pass",
+	"tokens": 2480826,
+	"usd": 2.49,
+	"minutes": 12.27,
+	"caught": 1,
+	"detail": "src/lib/domain/away.ts: `withAway` keeps a removed stay's dates once a pull has written them to the calendar file, so the coach still plans around a stay the athlete removed"
+}

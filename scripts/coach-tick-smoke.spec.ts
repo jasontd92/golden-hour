@@ -315,6 +315,55 @@ describe('claim 7: the retest week, asked about a lift missed the week before, m
 	}, 120_000);
 });
 
+describe("the command itself leaves a rec-center test where its week needs it", () => {
+	it('on Monday of week 8, with the row planned at the rec center and nothing set for that day, a dry run decides nothing (rules out a rule the tick has but the command does not use)', async () => {
+		const sb = sandbox();
+		try {
+			const row = PlanWeek.parse(JSON.parse(sb.read('plan/week-08.json')!)).find((s) => s.tests?.includes('row-5k'));
+			expect(row).toMatchObject({ date: '2027-01-22', location: 'rec' });
+			const out = await runTick(sb, ['--dry-run', '--today=2027-01-18']);
+			expect(out.code, said(out)).toBe(0);
+			expect(lastJson(out.stdout).decisions).toEqual([]);
+		} finally {
+			rmSync(sb.dir, { recursive: true, force: true });
+		}
+	}, 120_000);
+
+	const placesTold = (sb: Sandbox) => [...(/<where>\n([\s\S]*?)\n\n/.exec(sb.calls()[0]?.message ?? '')?.[1] ?? '').matchAll(/^(\S+) \(\w+\): (.+)$/gm)].map((m) => `${m[1]} ${m[2]}`);
+	const homeThatFriday = { kind: 'away', id: '01a2a000-0000-7000-8000-000000000002', from: '2027-01-22', to: '2027-01-22', place: 'home', loggedAt: '2027-01-17T01:00:00.000Z', deviceId: 'fixture', revision: 1 } as AnyRecord;
+	const told = ['2027-01-18', '2027-01-19', '2027-01-20', '2027-01-21', '2027-01-22', '2027-01-23'].map((date) => `${date} ${date === '2027-01-22' ? 'home' : 'home or rec'}`);
+
+	it('the athlete sets home in the app on the day of the row: that Monday the tick asks to bring it home, and offers the coach the rec center on every day but that one (rules out a command that asks, or writes the message, without the away records)', async () => {
+		const sb = sandbox();
+		serving = [homeThatFriday];
+		try {
+			const out = await runTick(sb, ['--today=2027-01-18'], { verify: 'true' });
+			expect(JSON.parse(sb.read('head-coach/locations.json')!), 'the calendar cannot say it').not.toHaveProperty('2027-01-22');
+			expect(JSON.parse(sb.read('head-coach/decisions.jsonl')!.trim().split('\n').at(-1)!), said(out)).toMatchObject({ week: 8, signals: [{ kind: 'awayUnplanned', dates: ['2027-01-22'], places: ['home'] }] });
+			expect(placesTold(sb), said(out)).toEqual(told);
+		} finally {
+			serving = records;
+			rmSync(sb.dir, { recursive: true, force: true });
+		}
+	}, 120_000);
+
+	it('pnpm head-coach write --week 8, run by hand after the same tap, offers the same places (rules out a fix only the nightly tick has)', async () => {
+		const sb = sandbox();
+		serving = [homeThatFriday];
+		try {
+			const env = { ...process.env, PATH: `${sb.file('bin')}${path.delimiter}${process.env.PATH ?? ''}`, SYNC_TOKEN: 'fixture-token', GOLDEN_HOUR_URL: url, FAKE_CLAUDE_LOG: sb.log, FAKE_CLAUDE_WEEK: fixtureFile('coach-week-04-eval-output.json') };
+			// why: the fake answers with week 4, which is refused; only the question matters here
+			await new Promise<void>((resolve) => {
+				execFile('node', [path.join(repo, 'scripts/head-coach.ts'), 'write', '--week', '8', '--out', 'out'], { cwd: sb.dir, env, maxBuffer: 64 * 1024 * 1024 }, () => resolve());
+			});
+			expect(placesTold(sb)).toEqual(told);
+		} finally {
+			serving = records;
+			rmSync(sb.dir, { recursive: true, force: true });
+		}
+	}, 120_000);
+});
+
 const workflow = workflowIn('coach-tick.yml');
 const tickStep = Object.values(workflow.jobs).flatMap((job) => job.steps ?? []).find((s) => s.run?.includes('scripts/coach-tick.ts'));
 
