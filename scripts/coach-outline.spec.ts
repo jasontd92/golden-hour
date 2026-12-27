@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { withAway, type AwayRecord } from '#lib/domain/away.ts';
 import { addDays } from '#lib/domain/calendar.ts';
-import type { DecisionRecord } from '#lib/domain/coach-updates.ts';
+import { coachUpdates, type DecisionRecord } from '#lib/domain/coach-updates.ts';
 import { equipment, equipmentProblems } from '#lib/domain/locations.ts';
 import type { AnyRecord } from '#lib/domain/log.ts';
 import { PlanWeek, type Location, type PlanSession } from '#lib/domain/plan.ts';
@@ -25,7 +25,8 @@ beforeEach(() => {
 	gateway.answers = [];
 	gateway.messages = [];
 });
-const { actOutline, decideCalendar } = await import('./coach-tick.ts');
+const { actOutline, decideCalendar, endedOutline } = await import('./coach-tick.ts');
+const { refusedDecisions } = await import('./coach-publish.ts');
 
 // why: the frozen block plan. The stay of 2027-01-11 to 01-14 is the athlete's real one; every other trip and day off is invented
 const blockStart = '2026-11-30';
@@ -109,8 +110,13 @@ describe('claim 1: a coming week is asked about when it cannot hold its main lif
 		expect(asked).toEqual([]);
 	});
 
-	it('the current week, a week behind, and a trip with every week already written are not asked about; nor is anything outside the block (rules out an outline that can shape nothing)', () => {
-		expect(decideOutline(at('2027-01-11', [wholeWeek(7, 'outdoor')], upTo(7)))).toBeUndefined();
+	it('a trip in the week that opens tonight, its Monday, is asked about while an unwritten week can still be shaped, and from Tuesday on it is not (rules out losing a trip told on Sunday, or asking about a week under way)', () => {
+		const asked = [0, 1, 2, 3, 4, 5, 6].map((i) => decideOutline(at(dayOf(7, i), [wholeWeek(7, 'outdoor')], upTo(7))));
+		expect(asked.map((d) => d && [d.losses.map((l) => l.week), d.open])).toEqual([[[7], [8, 9, 10, 11, 12, 13]], ...Array(6).fill(undefined)]);
+		expect(decideOutline(at(dayOf(7, 0), [wholeWeek(7, 'outdoor')], upTo(13)))).toBeUndefined();
+	});
+
+	it('a week behind, and a trip with every week already written, are not asked about; nor is anything outside the block (rules out an outline that can shape nothing)', () => {
 		expect(decideOutline(at('2027-01-19', [wholeWeek(7, 'outdoor')], upTo(8)))).toBeUndefined();
 		expect(decideOutline(at('2027-02-15', [wholeWeek(13, 'outdoor')], upTo(13)))).toBeUndefined();
 		expect(decideOutline(at('2027-02-24', [wholeWeek(13, 'outdoor')], upTo(12)))).toBeUndefined();
@@ -181,6 +187,23 @@ describe('claim 3: an outline whose cause ahead changed has no effect', () => {
 			const after = at('2027-01-05', now, upTo(6), log);
 			for (const week of [7, 8, 9]) expect(aheadSections(after, week)).not.toContain('Intent for week');
 			expect([demanded(after, 8).includes('row-5k'), demanded(after, 9).includes('row-5k')]).toEqual([true, false]);
+		}
+	});
+
+	it('a trip cancelled ahead, on a night whose commit CI refuses: the ended line, logged on main as failed, still ends the outline once the week has begun, is not logged again, and is no coach update, whether applied or failed, nor does it clear a failed week from the feed (rules out reading only applied lines, or a feed that shows or counts it)', () => {
+		const outlined = applied(at(today, [trip()], upTo(6)), to(9));
+		const line = endedOutline(at('2027-01-05', [], upTo(6), [outlined]))!;
+		const refused = refusedDecisions([outlined], [outlined, line], 'CI refused the week');
+		expect(refused.map((r) => [r.action, r.outcome])).toEqual([['outline-ended', 'failed']]);
+		const begun = (log: DecisionRecord[]) => at(dayOf(8, 2), [], upTo(7), log);
+		expect(aheadSections(begun([outlined]), 8), 'without the line the outline stands').toContain('Intent for week 8.');
+		const log = [outlined, ...refused];
+		expect(aheadSections(begun(log), 8)).not.toContain('Intent for week');
+		expect([demanded(begun(log), 9).includes('row-5k'), endedOutline(at('2027-01-06', [], upTo(6), log))]).toEqual([false, undefined]);
+		const failedWeek: DecisionRecord = { ...outlined, today, action: 'rewrite-week', week: 7, fingerprint: 'rewrite-week|w7|next:7', outcome: 'failed', outline: undefined };
+		for (const end of [line, ...refused]) {
+			expect(coachUpdates([outlined, end], {})).toEqual([]);
+			expect(coachUpdates([failedWeek, end], {}).map((u) => [u.action, u.week, u.outcome, u.retry])).toEqual([['rewrite-week', 7, 'failed', 'tomorrow']]);
 		}
 	});
 

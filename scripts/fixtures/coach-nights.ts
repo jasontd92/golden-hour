@@ -8,11 +8,11 @@ import type { DecisionRecord } from '#lib/domain/coach-updates.ts';
 import { isTimeOffRecord, type AnyRecord } from '#lib/domain/log.ts';
 import { PlanWeek, type Location, type PlanSession } from '#lib/domain/plan.ts';
 import { timeOffOn } from '#lib/domain/time-off.ts';
-import { act, actOutline, decideCalendar, handledFingerprints, readLivePlan } from '../coach-tick.ts';
+import { act, actOutline, decideCalendar, endedOutline, handledFingerprints, readLivePlan } from '../coach-tick.ts';
 import { decideOutline, weekWithMoves, type OutlineDecision, type OutlineInput } from '../head-coach/outline.ts';
 import { judge } from './coach-stand-in.ts';
 
-// why: whole nights of the tick over the frozen block plan, in the command's own order: the outline, then the weeks, each reading the files and the log the last one left. A spec that uses these replaces the gateway with coach-stand-in.ts
+// why: whole nights of the tick over the frozen block plan, in the command's own order: what ended is logged, the weeks to write are decided, the outline is answered, then each week is written from the files and the log the last answer left. A spec that uses these replaces the gateway with coach-stand-in.ts
 const repo = process.cwd();
 export const blockStart = '2026-11-30';
 export const weekNumbers = Array.from({ length: 13 }, (_, i) => i + 1);
@@ -82,12 +82,15 @@ export async function askOutline(today: string, records: readonly AnyRecord[], l
 }
 
 export async function night(today: string, records: readonly AnyRecord[], log: DecisionRecord[]): Promise<{ outline?: Answered; tries: number[] }> {
+	const ended = endedOutline(inputOn(today, records, log));
+	if (ended) log.push(ended);
+	const input = inputOn(today, records, log);
+	const { plan, coachWeeks } = readLivePlan();
+	const decisions = decide({ today, blockStart, plan, coachWeeks, records, calendar: decideCalendar(input.calendar, plan, (w) => weekWithMoves(input, w), records), handled: handledFingerprints(log) });
 	const outline = await askOutline(today, records, log);
 	if (outline) log.push(outline.record);
 	const tries = outline ? [outline.tries] : [];
-	const input = inputOn(today, records, log);
-	const { plan, coachWeeks } = readLivePlan();
-	for (const d of decide({ today, blockStart, plan, coachWeeks, records, calendar: decideCalendar(input.calendar, plan, (w) => weekWithMoves(input, w), records), handled: handledFingerprints(log) })) {
+	for (const d of decisions) {
 		judge.sent = [];
 		log.push(await act(d, today, 'test/judge', undefined, { plan, records, decisions: log }));
 		tries.push(judge.sent.length);

@@ -117,6 +117,50 @@ describe('claim 2: a trip cancelled before its week begins never comes back', ()
 	}, 60_000);
 });
 
+describe('claim 2: a trip that ends and is set again exactly as before is a new question', () => {
+	it('cancelled on the Tuesday of the week before and set again on the Wednesday, in every week: its end is logged once, it is asked about again, and the new outline alone stands, still so when the trip is cut short in its week (rules out a trip settled for good by its first outline, an end that also ends the second, or the first one\'s moves coming back)', async () => {
+		const wrong: string[] = [];
+		let [outlined, moved] = [0, 0];
+		for (const n of weekNumbers.slice(1, 11)) {
+			const trip = () => daysAs(dayOf(n, 0), dayOf(n, 5), 'outdoor');
+			const first = trip();
+			const start = await setUp(n, first, dayOf(n - 1, 1));
+			if (!start) continue;
+			outlined++;
+			// why: a different week for each test the second time, so the two outlines cannot be taken for one another
+			judge.take = 'last';
+			const again = trip();
+			const gone = removed(first, dayOf(n - 1, 1));
+			const cut = revised(again, { to: dayOf(n, 1) });
+			const nights: [string, AnyRecord[]][] = [[dayOf(n - 1, 2), [gone]], [dayOf(n - 1, 3), [gone, again]], [dayOf(n - 1, 4), [gone, again]], [dayOf(n, 0), [gone, again]], [dayOf(n, 1), [gone, again]], [dayOf(n, 3), [gone, cut]]];
+			for (const [today, trips] of nights) {
+				const records = withTraining(today, trips);
+				await night(today, records, start.log);
+				const outlines = outlinesIn(start.log);
+				const second = outlines[1];
+				if (today === dayOf(n - 1, 2)) {
+					if (second) wrong.push(`week ${n}: asked about a cancelled trip`);
+					continue;
+				}
+				if (!second || outlines.length !== 2) {
+					wrong.push(`week ${n}, the night of ${today}: ${outlines.length} outlines`);
+					continue;
+				}
+				if (today === dayOf(n - 1, 3)) moved += second.tests.length;
+				const now = reach(today, records, start.log, second);
+				if (!now.intents.includes(n + 1) || now.tests.length !== second.tests.length) wrong.push(`week ${n}, the night of ${today}: the new outline reaches only ${JSON.stringify(now)}`);
+				const old = reach(today, records, start.log, { ...start.outline, tests: start.outline.tests.filter((t) => !second.tests.some((s) => s.id === t.id && s.to === t.to)) });
+				if (JSON.stringify(old) !== nothing) wrong.push(`week ${n}, the night of ${today}: the first outline still reaches ${JSON.stringify(old)}`);
+			}
+			const ends = start.log.filter((r) => r.action === 'outline-ended').map((r) => r.today);
+			if (ends.join() !== dayOf(n - 1, 2)) wrong.push(`week ${n}: ended on ${ends.join() || 'no night'}`);
+		}
+		expect(outlined).toBeGreaterThan(7);
+		expect(moved).toBeGreaterThan(5);
+		expect(wrong.slice(0, 5)).toEqual([]);
+	}, 60_000);
+});
+
 describe('claim 2: once the week has begun, a trip cut short or a day off added changes nothing', () => {
 	type Change = (trip: AnyRecord, n: number, day: number) => AnyRecord[];
 	const cutShort: Change = (trip, n, day) => [day === 0 ? removed(trip, dayOf(n, 0)) : revised(trip, { to: dayOf(n, day - 1) })];

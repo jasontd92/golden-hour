@@ -27,12 +27,18 @@ const earlier = [
 	['2026-12-16', 3, 'seeded|earlier']
 ].map(([today, week, fingerprint]) => `${JSON.stringify({ at: `${today}T07:17:00.000Z`, today, fingerprint, action: 'rewrite-days', week, from: today, signals: [], model: 'seed', outcome: 'applied', costUsd: 0, seconds: 0 })}\n`).join('');
 
+// why: the outline of that stay as an earlier night logged it, and the stay as the app keeps it once removed
+const cause = [11, 12, 13, 14].map((day) => `2027-01-${day}@outdoor`).join('+');
+const outlined = `${earlier}${JSON.stringify({ at: '2026-12-17T07:17:00.000Z', today: '2026-12-17', fingerprint: `outline|shape:7=${cause}`, action: 'outline', week: 7, signals: [], model: 'seed', outcome: 'applied', costUsd: 0, seconds: 0, outline: { causes: [{ week: 7, cause }], weeks: [{ week: 7, intent }], tests: [] } })}\n`;
+const cancelled = records.map((r) => (r === stay ? { ...r, revision: 2, deletedAt: '2026-12-17T18:00:00.000Z' } : r));
+
 let server: Server;
 let url = '';
+let served: object[] = records;
 beforeAll(async () => {
 	server = createServer((request, response) => {
 		response.writeHead(request.url === '/api/sync/records' ? 200 : 404, { 'content-type': 'application/json' });
-		response.end(JSON.stringify({ records }));
+		response.end(JSON.stringify({ records: served }));
 	});
 	await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
 	const address = server.address();
@@ -42,12 +48,20 @@ afterAll(() => {
 	server.close();
 });
 
-async function tick(...args: string[]) {
+interface Before {
+	log?: string;
+	week4?: boolean;
+	pulled?: object[];
+}
+async function tickFrom({ log: before = earlier, week4 = false, pulled = records }: Before, ...args: string[]) {
+	served = pulled;
 	const dir = mkdtempSync(path.join(tmpdir(), 'coach-outline-command-'));
 	try {
 		for (const sub of ['plan', 'prompts', 'schemas', 'team', 'profiles']) cpSync(path.join(repo, sub), path.join(dir, sub), { recursive: true });
 		cpSync(frozenHeadCoach, path.join(dir, 'head-coach'), { recursive: true });
-		writeFileSync(path.join(dir, 'head-coach/decisions.jsonl'), earlier);
+		writeFileSync(path.join(dir, 'head-coach/decisions.jsonl'), before);
+		// why: with week 4 already written, nothing is due that Friday
+		if (week4) cpSync(path.join(repo, 'e2e/fixtures/plan/week-04.json'), path.join(dir, 'head-coach/weeks/week-04.json'));
 		mkdirSync(path.join(dir, 'bin'));
 		writeFileSync(path.join(dir, 'bin/claude'), fakeClaude);
 		chmodSync(path.join(dir, 'bin/claude'), 0o755);
@@ -58,11 +72,40 @@ async function tick(...args: string[]) {
 		const read = (file: string) => (existsSync(path.join(dir, file)) ? readFileSync(path.join(dir, file), 'utf8') : '');
 		const lines = (text: string) => text.split('\n').filter(Boolean).map((line) => JSON.parse(line) as unknown);
 		const log = read('head-coach/decisions.jsonl');
-		return { ...out, log, added: lines(log.slice(earlier.length)) as DecisionRecord[], calls: lines(read('calls.jsonl')) as string[], week4: read('head-coach/weeks/week-04.json') };
+		return { ...out, log, added: lines(log.slice(before.length)) as DecisionRecord[], calls: lines(read('calls.jsonl')) as string[], week4: read('head-coach/weeks/week-04.json') };
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
 	}
 }
+
+const tick = (...args: string[]) => tickFrom({}, ...args);
+
+describe('claim 2: the command logs the end of an outline whose trip was cancelled ahead', () => {
+	const quiet = { log: outlined, week4: true, pulled: cancelled };
+
+	it('on a night with nothing else to do: one line, no model call and no cost; the next run over that log adds nothing (rules out a quiet night that exits before it writes, or a line every night)', async () => {
+		const run = await tickFrom(quiet);
+		expect(run.code, run.text).toBe(0);
+		expect(run.calls).toEqual([]);
+		expect(run.added).toEqual([expect.objectContaining({ action: 'outline-ended', outcome: 'applied', today: '2026-12-18', costUsd: 0, ended: [{ week: 7, cause }] })]);
+		const next = await tickFrom({ ...quiet, log: run.log });
+		expect([next.code, next.calls, next.added], next.text).toEqual([0, [], []]);
+	});
+
+	it('on the night week 4 is due: the line is logged before the week, whose write is not told of the outline (rules out a week written to serve a cancelled trip)', async () => {
+		const run = await tickFrom({ ...quiet, week4: false });
+		expect(run.code, run.text).toBe(0);
+		expect(run.added.map((r) => [r.action, r.outcome])).toEqual([['outline-ended', 'applied'], ['rewrite-week', 'applied']]);
+		expect(run.calls).toHaveLength(1);
+		expect(run.calls[0]).not.toContain(intent);
+	});
+
+	it.each(['--dry-run', '--smoke'])('a %s run logs nothing (rules out a trial run that ends an outline)', async (flag) => {
+		const run = await tickFrom(quiet, flag);
+		expect(run.code, run.text).toBe(0);
+		expect(run.log).toBe(outlined);
+	});
+});
 
 describe('claim 6: the command outlines the block before it writes the week, and only a real run leaves a trace', () => {
 	it('with week 7 out of shape and week 4 due: the outline is asked first, the write of week 4 already carries its line, and both are logged in that order (rules out an outline decided after the write, or one the same night does not read)', async () => {
