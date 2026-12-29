@@ -247,7 +247,7 @@ const restates = (text: string) => statesRest.test(text) || statesRestInWords.te
 
 export const saysRestOrAlternation = (block: Block) => blockTexts(block).some(restates);
 
-// why: the whole-day RPE is asked against the plan's number, so a coach week states it as a field, never as text
+// why: the app decides when the planned RPE is shown (never while the athlete rates the day), so a coach week states it as a field, never as text
 export function sessionRpeProblems(session: PlanSession): string[] {
 	const texts = session.blocks.flatMap(blockTexts);
 	return [
