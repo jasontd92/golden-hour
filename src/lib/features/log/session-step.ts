@@ -42,6 +42,14 @@ export const runLines = ({ blocks }: Pick<PlanSession, 'blocks'>): string[] =>
 		.filter((block) => block.kind === 'conditioning')
 		.flatMap((block) => block.prescriptions.flatMap((p) => (p.kind === 'freeText' && !isContingency(p.text) ? [p.text] : [])));
 
+// why: seeing the plan's number while rating the day pulls the rating towards it, but the paces and intervals beside it are still needed
+export function withoutRpe(text: string): string {
+	const sentences = text.replace(/(?:,(?: easy runs at)?| at) RPE \d+(?:\.\d)?(?:-\d+)?(?: or (?:less|more))?(?=[,;]|\.(?!\d))/gi, '').split(/(?<=\.)\s+/);
+	const rates = (sentence: string) => /\bRPE\b/i.test(sentence);
+	// why: what follows an opening RPE sentence leans on it ("RPE 4, whole session. Above 4: you were too fast.")
+	return rates(sentences[0]!) ? '' : sentences.filter((sentence) => !rates(sentence)).join(' ');
+}
+
 const sixtyOrMore = (text: string) => text.split(':').slice(1).some((field) => Number(field) >= 60);
 const repsOverflow = (text: string) => Number(text.split('+')[1] ?? 0) >= 1000;
 

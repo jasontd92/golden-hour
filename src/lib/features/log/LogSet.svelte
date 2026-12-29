@@ -21,7 +21,7 @@
 	import { LogFlow, sessionStepLabel } from './flow.svelte.ts';
 	import { localLog } from './local.ts';
 	import { formatRest, rememberedRest, rememberRest } from './rest.ts';
-	import { clockDigits, durationDigits, durationText, paceText, readStationReps, rpeScale, runLines, scoredName, scoreField, scoreText, splitsText, steadyName } from './session-step.ts';
+	import { clockDigits, durationDigits, durationText, paceText, readStationReps, rpeScale, runLines, scoredName, scoreField, scoreText, splitsText, steadyName, withoutRpe } from './session-step.ts';
 	import { canSkip, holdTarget, offHold, offTarget, repRange, stepTitle, type Hold } from './steps.ts';
 
 	let { session, last = [], today }: { session: PlanSession; last?: LastScore[]; today: string } = $props();
@@ -56,7 +56,7 @@
 	resumeOnOpen(flow);
 	followTimers(flow);
 	keepDrafts(flow);
-	const runText = $derived(runLines(session));
+	const runText = $derived(runLines(session).map(withoutRpe).filter(Boolean));
 	const timed = $derived(flow.timedBehind);
 	const pieceText = $derived.by(() => {
 		const block = flow.piece && session.blocks[flow.piece.blockIndex];
@@ -194,7 +194,7 @@
 				{@const savedPace = saved.run ? paceText(saved.run) : undefined}
 				<div class="swap saved" data-testid="saved">
 					<div class="saved-reps">Session saved</div>
-					<div class="estimate">RPE <span class="num">{saved.rpe}</span>{#if saved.score}&nbsp;·&nbsp;{#if named}{scoredName(session, saved.score)}&nbsp;{/if}<span class="num">{scoreText(saved.score)}</span>{/if}{#each saved.otherScores ?? [] as other (`${other.blockIndex}:${other.prescriptionIndex}`)}&nbsp;·&nbsp;{scoredName(session, other)}&nbsp;<span class="num">{scoreText(other)}</span>{/each}</div>
+					<div class="estimate">RPE <span class="num">{saved.rpe}</span>{#if session.rpe !== undefined}&nbsp;·&nbsp;planned <span class="num">{session.rpe}</span>{/if}{#if saved.score}&nbsp;·&nbsp;{#if named}{scoredName(session, saved.score)}&nbsp;{/if}<span class="num">{scoreText(saved.score)}</span>{/if}{#each saved.otherScores ?? [] as other (`${other.blockIndex}:${other.prescriptionIndex}`)}&nbsp;·&nbsp;{scoredName(session, other)}&nbsp;<span class="num">{scoreText(other)}</span>{/each}</div>
 					{#if saved.splits}
 						<div class="estimate split-summary" data-testid="split-summary">
 							<span>{flow.splitLabels.length === 1 ? flow.splitLabels[0] : 'Splits'}</span>&nbsp;{#each splitsText(saved.splits) as time, i (i)}{#if i > 0}&nbsp;·&nbsp;{/if}<span class="num">{time || '–'}</span>{/each}
@@ -230,7 +230,7 @@
 					{#if !flow.scoreInvalid}
 						<div class="whole-day">
 							<span class="count-label">Whole day</span>
-							<Segmented choices={rpeScale} bind:value={flow.sessionRpe} label="Whole-day RPE" planned={session.rpe} columns={5} size="large" />
+							<Segmented choices={rpeScale} bind:value={flow.sessionRpe} label="Whole-day RPE" columns={5} size="large" />
 						</div>
 					{/if}
 				</div>

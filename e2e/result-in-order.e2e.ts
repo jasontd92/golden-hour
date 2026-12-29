@@ -80,7 +80,7 @@ async function coupletIn720(page: Page): Promise<void> {
 }
 
 async function save(page: Page): Promise<void> {
-	await wholeDay(page).getByRole('button', { name: /^7(, planned)?$/ }).click();
+	await wholeDay(page).getByRole('button', { name: /^7$/ }).click();
 	await button(page, 'Save').click();
 	await expect(page.getByTestId('saved')).toContainText('Session saved');
 }

@@ -465,6 +465,16 @@ for (const [width, height, open] of [[1440, 900, true], [1440, 900, false], [102
 	});
 }
 
+const target = servedSession('a session with a planned rpe that is not 6', (s) => s.rpe !== undefined && s.rpe !== 6);
+test(`the pane header reads "Planned RPE ${target.rpe}" before the day is saved and "RPE 6 · planned ${target.rpe}" after (${target.date}) (rules out the target on the phone only, or shown twice once rated)`, async ({ page }) => {
+	await openOn(page, target.date);
+	const meta = pane(page).locator('header').filter({ has: page.getByRole('heading', { level: 2 }) }).locator('p').nth(1);
+	await expect(meta).toHaveText(new RegExp(`^\\d+ min · Planned RPE ${target.rpe}$`));
+	await seedLog(page, [{ id: '01938a5e-0000-7000-8000-000000000951', kind: 'session', sessionDate: target.date, rpe: 6, loggedAt: at(target.date), deviceId: 'e2e' }]);
+	await page.reload();
+	await expect(meta).toHaveText(new RegExp(`^\\d+ min · Done · RPE 6 · planned ${target.rpe}$`));
+});
+
 test('the week summary counts done sessions by the §4 states, not any record (rules out counting an in-progress day as done)', async ({ page }) => {
 	await openOn(page, '2026-12-10');
 	await seedLog(page, record);

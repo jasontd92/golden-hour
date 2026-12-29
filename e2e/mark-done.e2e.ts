@@ -31,7 +31,7 @@ const startLink = (page: Page) => page.getByRole('link', { name: /^(Start|Contin
 const doneButton = (page: Page) => page.getByRole('button', { name: 'Done', exact: true });
 // why: re-prescribed for session phases: the Session step saves with Save, and its RPE group is "Whole-day RPE"
 const saveButton = (page: Page) => page.getByRole('button', { name: 'Save', exact: true });
-const wholeDayRpe = (page: Page, value: number) => page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: new RegExp(`^${value}(, planned)?$`) });
+const wholeDayRpe = (page: Page, value: number) => page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: new RegExp(`^${value}$`) });
 const nextButton = (page: Page) => page.getByRole('button', { name: 'Next', exact: true });
 const stepTitle = (page: Page) => page.locator('header .title');
 

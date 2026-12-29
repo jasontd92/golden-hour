@@ -90,7 +90,7 @@ for (const [width, height] of [[1024, 768], [1440, 900]] as const) {
 				await expect(trainLinks(page)).toHaveCount(0);
 				await seedLog(page, [aSet(future.date)]);
 				await open(page, future.date);
-				await expect(page.locator('header p').filter({ hasText: /min · In progress$/ })).toBeVisible();
+				await expect(page.locator('header p').filter({ hasText: `min · Planned RPE ${future.rpe} · In progress` })).toBeVisible();
 				await expect(trainLinks(page)).toHaveCount(0);
 			});
 
@@ -141,7 +141,7 @@ for (const [width, height] of [[1024, 768], [1440, 900]] as const) {
 
 			await page.getByRole('button', { name: 'Enter score', exact: true }).click();
 			await page.getByRole('textbox', { name: 'Rounds + reps' }).fill('5+12');
-			await page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: /^8(, planned)?$/ }).click();
+			await page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: /^8$/ }).click();
 			await page.getByRole('button', { name: 'Save', exact: true }).click();
 			await expect(page.getByTestId('saved')).toContainText('Session saved');
 			await expect(page.getByTestId('saved')).toContainText('5+12');

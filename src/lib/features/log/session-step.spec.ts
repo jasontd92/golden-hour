@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import weekSeven from '../../../../plan/week-07.json' with { type: 'json' };
 import weekThirteen from '../../../../plan/week-13.json' with { type: 'json' };
 import { PlanWeek } from '#lib/domain/plan.ts';
-import { clockDigits, readScore, runLines, scoreText } from './session-step.ts';
+import { clockDigits, readScore, runLines, scoreText, withoutRpe } from './session-step.ts';
 
 const planned = [weekSeven, weekThirteen].flatMap((week) => PlanWeek.parse(week));
 const session = (id: string) => planned.find((s) => s.id === id)!;
@@ -26,6 +26,20 @@ describe('runLines, the face text of the run after Start', () => {
 
 	it.each(['evo5-w07-mon', 'evo5-w07-fri', 'evo5-w13-mon'])('%s, a day without a run, has none (rules out lifting or metcon lines)', (id) => {
 		expect(runLines(session(id))).toEqual([]);
+	});
+});
+
+describe('withoutRpe, on real plan lines', () => {
+	it.each([
+		['RPE 4, whole session, label EASY. Above 4: you were too fast.', ''],
+		['RPE 8, whole session; pace governs the reps.', ''],
+		['4 x 4 min at RPE 7, 2 min walk between (22 min).', '4 x 4 min, 2 min walk between (22 min).'],
+		['Main: 2 mi continuous at 8:32/mi to 8:53/mi, RPE 6-7; 8:32/mi is the fast limit.', 'Main: 2 mi continuous at 8:32/mi to 8:53/mi; 8:32/mi is the fast limit.'],
+		['5 x 5 min, 2 min walk between (33 min). RPE 8: the hardest pace you could hold for all five.', '5 x 5 min, 2 min walk between (33 min).'],
+		['Total 3.25 mi. Plan RPE 7, whole session.', 'Total 3.25 mi.'],
+		['Reps follow the pace. More than 1 s fast: slow down.', 'Reps follow the pace. More than 1 s fast: slow down.']
+	])('"%s" reads "%s" (rules out a target left in a tail such as "Above 4", half of a range, or a pace lost with the cue)', (line, left) => {
+		expect(withoutRpe(line)).toBe(left);
 	});
 });
 

@@ -34,7 +34,7 @@ const distance = (page: Page) => page.getByRole('textbox', { name: 'Distance' })
 const duration = (page: Page) => page.getByRole('textbox', { name: 'Duration' });
 const pace = (page: Page) => page.getByTestId('pace');
 const saveButton = (page: Page) => page.getByRole('button', { name: 'Save', exact: true });
-const effort = (page: Page, value: number) => page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: new RegExp(`^${value}(, planned)?$`) });
+const effort = (page: Page, value: number) => page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: new RegExp(`^${value}$`) });
 
 test('the long run takes distance and time, shows the pace, and keeps all three through save, reload and sync (rules out typed pace, a lost field, or a row without the run)', async ({ page }, testInfo) => {
 	await openOn(page, longRun, '/sync');

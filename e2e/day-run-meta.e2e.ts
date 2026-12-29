@@ -7,7 +7,7 @@ import { sessionMinutes } from '../src/lib/domain/plan.ts';
 const longRun = '2027-01-16';
 const minutes = sessionMinutes(servedSession(`a session on ${longRun}`, (s) => s.date === longRun));
 
-const effort = (page: Page, value: number) => page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: new RegExp(`^${value}(, planned)?$`) });
+const effort = (page: Page, value: number) => page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: new RegExp(`^${value}$`) });
 // why: the meta line is the first line under the Day view's title; any run of whitespace (a non-breaking space, the state mark's markup) reads as one space
 const metaLine = async (page: Page) =>
 	((await page.getByRole('heading', { level: 1 }).locator('xpath=following-sibling::*[1]').getByRole('paragraph').first().textContent()) ?? '').replaceAll(/\s+/g, ' ').trim();
