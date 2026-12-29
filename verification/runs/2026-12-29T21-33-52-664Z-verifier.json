@@ -1,0 +1,8 @@
+{
+	"at": "2026-12-29T21:33:52.664Z",
+	"by": "verifier",
+	"result": "pass",
+	"caught": 1,
+	"tokens": 119529,
+	"detail": "hiding whole run lines on the rating step also hid interval structure, paces and a run's condition"
+}

@@ -1,0 +1,6 @@
+{
+	"at": "2026-12-29T21:23:03.512Z",
+	"by": "guard",
+	"result": "blocked",
+	"detail": "e2e/day-run-meta.e2e.ts, e2e/day-state.e2e.ts, e2e/last-score.e2e.ts, e2e/late-note.e2e.ts, e2e/log.e2e.ts, e2e/mark-done.e2e.ts, e2e/metcon-log.e2e.ts, e2e/plan.desktop.e2e.ts, e2e/result-in-order.e2e.ts, e2e/run-fields.e2e.ts, e2e/session-guide.e2e.ts, e2e/session-phases.e2e.ts, e2e/session-ux.e2e.ts, e2e/splits.e2e.ts, e2e/train-today.desktop.e2e.ts, e2e/two-scored-tests.e2e.ts, src/lib/features/log/session-step.spec.ts, e2e/blind-rpe.e2e.ts: committed tests, their fixtures and test config come from the oracle (pnpm oracle \"<brief>\"). Keep your own checks as *.local.spec.ts, which git ignores."
+}
