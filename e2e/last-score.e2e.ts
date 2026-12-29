@@ -75,7 +75,7 @@ test(`a time logged on ${repeatFirst} becomes the last score for the same single
 	await openOn(page, repeatLater, `/log/${repeatFirst}`);
 	await toSessionFields(page);
 	await page.getByRole('textbox', { name: 'Time' }).fill('5:10');
-	await page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: /^8(, planned)?$/ }).click();
+	await page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: /^8$/ }).click();
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
 	await expect(page.getByTestId('saved')).toContainText('Session saved');
 

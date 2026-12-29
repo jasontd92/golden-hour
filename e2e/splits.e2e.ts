@@ -39,7 +39,7 @@ const localRecords = (page: Page) =>
 const splits = (page: Page) => page.getByRole('group', { name: 'Splits' });
 const split = (page: Page, name: string) => splits(page).getByRole('textbox', { name, exact: true });
 const saveButton = (page: Page) => page.getByRole('button', { name: 'Save', exact: true });
-const effort = (page: Page, value: number) => page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: new RegExp(`^${value}(, planned)?$`) });
+const effort = (page: Page, value: number) => page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: new RegExp(`^${value}$`) });
 
 // why: a timed test opens on its timer; "Enter score" goes to the fields; a day with a warm-up step needs Finish first
 async function sessionFields(page: Page, date: string): Promise<void> {

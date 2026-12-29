@@ -66,7 +66,7 @@ test('a past day not logged shows its state in the header and Log it without scr
 	await page.setViewportSize({ width: 390, height: 844 });
 	await openOn(page, '2026-12-12', '/day/2026-12-08');
 	const header = page.locator('header').first();
-	await expect(header.getByText(/min · Not logged$/)).toBeVisible();
+	await expect(header.getByText(/min · Planned RPE 3 · Not logged$/)).toBeVisible();
 	await expect(header.locator('[data-mark="open"]')).toHaveCount(1);
 	const logIt = page.getByRole('link', { name: 'Log it', exact: true });
 	await expect(logIt).toBeInViewport();

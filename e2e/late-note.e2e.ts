@@ -38,7 +38,7 @@ async function saveSession(page: Page): Promise<void> {
 	await openOn(page, dec3, `/log/${dec2}`);
 	await expect(page.locator('header .title')).toHaveText('Session');
 	// why: re-prescribed for session phases: the Session step asks "Whole-day RPE" and saves with Save
-	await page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: /^6(, planned)?$/ }).click();
+	await page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: /^6$/ }).click();
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
 	await expect(page.getByTestId('saved')).toContainText('Session saved');
 }
@@ -97,7 +97,7 @@ test.describe('claim: a note can be added to a session after it is saved', () =>
 		await page.getByRole('button', { name: 'Next', exact: true }).click();
 		await page.locator('header').getByRole('button', { name: 'Finish', exact: true }).click();
 		await expect(page.locator('header .title')).toHaveText('Session');
-		await page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: /^7(, planned)?$/ }).click();
+		await page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: /^7$/ }).click();
 		await page.getByRole('button', { name: 'Save', exact: true }).click();
 		await expect(page.getByTestId('saved')).toContainText('Session saved');
 		const [saved] = await sessionsOn(page, dec1);

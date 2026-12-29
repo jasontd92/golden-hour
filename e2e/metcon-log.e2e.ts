@@ -75,7 +75,7 @@ const grid = (page: Page) => page.getByRole('group', { name: 'Reps per station' 
 const cell = (page: Page, station: string, round: number) => grid(page).getByRole('textbox', { name: `${station}, round ${round}, reps`, exact: true });
 const restCell = (page: Page, station: string, round: number) => timerBox(page).getByRole('textbox', { name: `${station}, round ${round}, reps`, exact: true });
 const saveButton = (page: Page) => page.getByRole('button', { name: 'Save', exact: true });
-const effort = (page: Page, value: number) => page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: new RegExp(`^${value}(, planned)?$`) });
+const effort = (page: Page, value: number) => page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: new RegExp(`^${value}$`) });
 const saved = (page: Page) => page.getByTestId('saved');
 const seconds = (n: number) => n * 1000;
 const lead = 10;

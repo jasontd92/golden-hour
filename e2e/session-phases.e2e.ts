@@ -94,7 +94,7 @@ test.describe(`a timed session opens on the timer alone (Fran, ${fran.date})`, (
 		await expect(timerBox(page).getByRole('button', { name: /^(Done|Next)$/ })).toHaveCount(0);
 	});
 
-	test(`Stop at 4:43: the timer folds to a "Timer" button, Time reads 4:43 with "${franLast}" beside it, and Whole day shows 1-10 with ${fran.rpe} marked planned and none chosen; Save waits for an RPE (rules out no fill, the timer left open, a preselected planned RPE, or Save before an RPE)`, async ({ page }, testInfo) => {
+	test(`Stop at 4:43: the timer folds to a "Timer" button, Time reads 4:43 with "${franLast}" beside it, and Whole day shows 1-10 with none chosen; Save waits for an RPE (rules out no fill, the timer left open, a preselected planned RPE, or Save before an RPE)`, async ({ page }, testInfo) => {
 		await timerStep(page, fran.date);
 		await startTimer(page);
 		await page.clock.runFor(seconds(10 + 4 * 60 + 43) - 500);
@@ -110,10 +110,6 @@ test.describe(`a timed session opens on the timer alone (Fran, ${fran.date})`, (
 		const buttons = wholeDay(page).getByRole('button');
 		await expect(buttons).toHaveCount(10);
 		await expect(buttons).toHaveText(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
-		const planned = wholeDay(page).getByRole('button', { name: `${fran.rpe}, planned`, exact: true });
-		await expect(planned).toHaveText(String(fran.rpe));
-		await expect(planned).toHaveClass(/\bplanned\b/);
-		await expect(wholeDay(page).locator('button.planned')).toHaveCount(1);
 		await expect(wholeDay(page).getByRole('button', { pressed: true })).toHaveCount(0);
 		await expect(page.getByText('Whole day', { exact: true })).toBeVisible();
 		await expect(save(page)).toBeDisabled();
@@ -163,7 +159,7 @@ test.describe(`a timed session opens on the timer alone (Fran, ${fran.date})`, (
 		await expect(page.getByText('Use whole reps', { exact: true })).toBeVisible();
 		await expect(wholeDay(page)).toHaveCount(0);
 		await repsBox(page).fill('92');
-		await wholeDay(page).getByRole('button', { name: `${fran.rpe}, planned`, exact: true }).click();
+		await wholeDay(page).getByRole('button', { name: String(fran.rpe), exact: true }).click();
 		await save(page).click();
 		await expect(page.getByTestId('saved')).toContainText('Session saved');
 		expect(await sessionRecords(page)).toMatchObject([{ rpe: fran.rpe, score: { type: 'reps', value: 92 } }]);
@@ -209,7 +205,7 @@ test.describe(`a timed session with no score (5 x 800 m, ${repeats.date})`, () =
 		await expect(timerBox(page)).toHaveCount(0);
 		await expect(page.getByRole('button', { name: 'Timer', exact: true })).toBeVisible();
 		await expect(anyScore(page)).toHaveCount(0);
-		await expect(wholeDay(page).getByRole('button', { name: `${repeats.rpe}, planned`, exact: true })).toBeVisible();
+		await expect(wholeDay(page).getByRole('button', { name: String(repeats.rpe), exact: true })).toBeVisible();
 		await expect(save(page)).toBeDisabled();
 	});
 
@@ -236,7 +232,7 @@ test(`a session without timed work goes from its sets straight to Whole day and 
 	await openOn(page, untimed.date, `/log/${untimed.date}`);
 	await toTimer(page, untimed.date);
 	await expect(stepTitle(page)).toHaveText('Session');
-	await expect(wholeDay(page).getByRole('button', { name: `${untimed.rpe}, planned`, exact: true })).toBeVisible();
+	await expect(wholeDay(page).getByRole('button', { name: String(untimed.rpe), exact: true })).toBeVisible();
 	await expect(save(page)).toBeDisabled();
 	// why: DESIGN.md §7, a disabled primary is a glass fill with muted text, never a dimmed accent
 	await expect(save(page)).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.05)');

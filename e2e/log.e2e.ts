@@ -158,10 +158,10 @@ test('three sets logged offline survive a reload and reach the API once online',
 const planWeekDays = Array.from({ length: 6 }, (_, i) => new Date(Date.parse(`${logDate}T00:00:00Z`) + i * 86_400_000).toISOString().slice(0, 10));
 const stepTitle = (page: Page) => page.locator('header .title');
 const nextUp = (page: Page) => page.locator('#next-up .num');
-// why: re-prescribed for session phases: the session step's RPE group is "Whole-day RPE" (a planned value is labelled "<n>, planned"), its button is Save, and a timed session opens on the timer
+// why: re-prescribed for session phases: the session step's RPE group is "Whole-day RPE", its button is Save, and a timed session opens on the timer
 const wholeDay = (page: Page) => page.getByRole('group', { name: 'Whole-day RPE' });
 const efforts = (page: Page) => wholeDay(page).getByRole('button');
-const effort = (page: Page, value: number) => wholeDay(page).getByRole('button', { name: new RegExp(`^${value}(, planned)?$`) });
+const effort = (page: Page, value: number) => wholeDay(page).getByRole('button', { name: new RegExp(`^${value}$`) });
 const chosenEffort = (page: Page) => wholeDay(page).getByRole('button', { pressed: true });
 const scoreBox = (page: Page) => page.getByRole('textbox', { name: /^(Time|Rounds \+ reps)$/ });
 const saveButton = (page: Page) => page.getByRole('button', { name: 'Save', exact: true });
@@ -486,8 +486,8 @@ test.describe('the run text after Start', () => {
 	for (const [date, first, last] of [
 		// why: was Dec 9 (week 2, replaced by the head coach); Dec 2 is the same shape (one conditioning block of free text) in week 1, which is behind the athlete
 		['2026-12-02', 'First yes decides.', 'Write pace per rep, minutes and label in the note.'],
-		// why: re-prescribed for session phases: runLines drops contingencies, so the pain line no longer ends the Jan 12 run text; the talk-test line does
-		['2027-01-12', '1.5 mi easy, no faster than 10:04/mi', 'RPE 4 or less, full sentences the whole way.']
+		// why: re-prescribed for session phases: runLines drops contingencies, and the rating step leaves out the RPE 4 talk-test line, so the checkpoint line, less its RPE, ends the Jan 12 run text
+		['2027-01-12', '1.5 mi easy, no faster than 10:04/mi', 'every Week 5-6 run was pain-free. Otherwise skip it, not moved.']
 	] as const) {
 		test(`${date}: is above the effort buttons and gone once saved (rules out it below the buttons, on run-only days, or beside the saved session)`, async ({ page }, testInfo) => {
 			await openOn(page, date, `/log/${date}`);

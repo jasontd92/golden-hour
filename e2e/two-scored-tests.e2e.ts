@@ -40,7 +40,7 @@ const sessionRecords = (page: Page) =>
 const box = (page: Page, name: string) => page.getByRole('textbox', { name, exact: true });
 const hitTheCap = (page: Page) => page.getByRole('button', { name: 'Hit the cap', exact: true });
 const save = (page: Page) => page.getByRole('button', { name: 'Save', exact: true });
-const effort = (page: Page, value: number) => page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: new RegExp(`^${value}(, planned)?$`) });
+const effort = (page: Page, value: number) => page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: new RegExp(`^${value}$`) });
 
 // why: a timed test opens on its timer; "Enter score" goes to the fields; a day with sets before it needs Finish first
 async function sessionFields(page: Page, date: string, path = `/log/${date}`): Promise<void> {
@@ -56,7 +56,7 @@ async function openBlock(page: Page, name: string): Promise<Locator> {
 	return details;
 }
 
-test(`${graceDay} (400 test + Grace) asks for "400 test · Time" and "Grace · Time", saves both, reads "RPE 9 · 400 test 1:12 · Grace 5:12", and keeps both through reload and sync (rules out one Time field that saves only the 400)`, async ({ page }, testInfo) => {
+test(`${graceDay} (400 test + Grace) asks for "400 test · Time" and "Grace · Time", saves both, reads "RPE 9 · planned 9 · 400 test 1:12 · Grace 5:12", and keeps both through reload and sync (rules out one Time field that saves only the 400)`, async ({ page }, testInfo) => {
 	await openOn(page, graceDay, '/sync');
 	await page.getByRole('textbox', { name: 'Sync token' }).fill(e2eSyncToken);
 	await page.getByRole('button', { name: 'Save' }).click();
@@ -78,7 +78,7 @@ test(`${graceDay} (400 test + Grace) asks for "400 test · Time" and "Grace · T
 
 	const saved = page.getByTestId('saved');
 	await expect(saved).toContainText('Session saved');
-	await expect(saved).toContainText('RPE 9 · 400 test 1:12 · Grace 5:12');
+	await expect(saved).toContainText('RPE 9 · planned 9 · 400 test 1:12 · Grace 5:12');
 	await captureEvidence(page, testInfo, 'two-scores-saved');
 
 	const [stored, ...others] = await sessionRecords(page);
@@ -86,7 +86,7 @@ test(`${graceDay} (400 test + Grace) asks for "400 test · Time" and "Grace · T
 	expect(stored?.record).toMatchObject({ rpe: 9, score: { blockIndex: 0, type: 'time', value: 72 }, otherScores: [{ blockIndex: 1, prescriptionIndex: 0, type: 'time', value: 312 }] });
 
 	await page.reload();
-	await expect(page.getByTestId('saved')).toContainText('RPE 9 · 400 test 1:12 · Grace 5:12');
+	await expect(page.getByTestId('saved')).toContainText('RPE 9 · planned 9 · 400 test 1:12 · Grace 5:12');
 
 	await expect.poll(async () => (await sessionRecords(page)).map((r) => r.pending)).toEqual([0]);
 	const [row] = await serverRows('session_logs', [stored!.id]);
@@ -138,7 +138,7 @@ test(`Fran (${fran}), one scored test with a 10 min cap, keeps the unprefixed "T
 	await box(page, 'Time').fill('5:10');
 	await effort(page, 8).click();
 	await save(page).click();
-	await expect(page.getByTestId('saved')).toContainText('RPE 8 · 5:10');
+	await expect(page.getByTestId('saved')).toContainText('RPE 8 · planned 9 · 5:10');
 	const [stored] = await sessionRecords(page);
 	expect(stored?.record.score).toMatchObject({ type: 'time', value: 310 });
 	expect(stored?.record).not.toHaveProperty('otherScores');

@@ -23,7 +23,7 @@ const clock = (page: Page) => page.getByRole('timer');
 const nextUp = (page: Page) => page.locator('#next-up .num');
 const distance = (page: Page) => box(page, 'Distance in miles');
 const duration = (page: Page) => box(page, 'Duration');
-const effort = (page: Page, value: number) => page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: new RegExp(`^${value}(, planned)?$`) });
+const effort = (page: Page, value: number) => page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: new RegExp(`^${value}$`) });
 
 interface StoredSession {
 	kind?: string;

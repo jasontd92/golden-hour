@@ -40,7 +40,7 @@ async function saveSessionEarly(page: Page, date: string): Promise<void> {
 	// why: re-prescribed for session phases: Finish early is in the header (not behind Add a note) whatever the sync state, so no token is saved first; the Session step saves with Save and asks "Whole-day RPE"
 	await page.getByRole('button', { name: 'Finish', exact: true }).click();
 	await expect(stepTitle(page)).toHaveText('Session');
-	await page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: /^6(, planned)?$/ }).click();
+	await page.getByRole('group', { name: 'Whole-day RPE' }).getByRole('button', { name: /^6$/ }).click();
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
 	await expect(page.getByTestId('saved')).toContainText('Session saved');
 }
