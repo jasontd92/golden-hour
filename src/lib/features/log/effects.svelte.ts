@@ -10,7 +10,7 @@ import { deviceId, saveSyncToken, syncToken } from './device.ts';
 import type { SyncLoop } from './effects.ts';
 import type { LogFlow } from './flow.svelte.ts';
 import { localLog } from './local.ts';
-import { phaseCue, timerAt, type Phase, type TimerRun, type TimerState } from '#lib/domain/interval-timer.ts';
+import { leadSeconds, phaseCue, timerAt, type Phase, type TimerRun, type TimerState } from '#lib/domain/interval-timer.ts';
 import { lastBefore, type LastScore, type PlanLastScores } from '#lib/domain/last-score.ts';
 import { formatScore } from '#lib/domain/score.ts';
 import { beep, cue, unlockAudio } from '#lib/ui/beep.ts';
@@ -232,29 +232,57 @@ function soundOnTap(): () => void {
 	return () => document.removeEventListener('click', unlockAudio);
 }
 
-export function restCountdown(endsAt: () => number | undefined, onEnd: () => void): { readonly left: number | undefined; readonly over: number | undefined } {
+// why: a phone that locks itself stops the page's clock, and the cues with it
+function keepAwake(): { check: () => void; release: () => void } {
+	let lock: WakeLockSentinel | undefined;
+	let released = false;
+	const check = async () => {
+		if (released || document.visibilityState !== 'visible' || !('wakeLock' in navigator)) return;
+		const asked = await navigator.wakeLock.request('screen').catch(() => undefined);
+		if (released) void asked?.release();
+		else lock = asked;
+	};
+	void check();
+	return {
+		check: () => void check(),
+		release: () => {
+			released = true;
+			void lock?.release();
+		}
+	};
+}
+
+export function restCountdown(endsAt: () => number | undefined, onEnd: () => void, onReady: () => void = () => undefined): { readonly left: number | undefined; readonly over: number | undefined } {
 	let now = $state(Date.now());
 	$effect(() => {
 		const end = endsAt();
 		if (end === undefined) return;
 		let announced = Math.ceil((end - Date.now()) / 1000);
+		const awake = announced > 0 ? keepAwake() : undefined;
 		const tick = () => {
 			now = Date.now();
 			const left = Math.ceil((end - now) / 1000);
-			if (left < announced && left >= 0 && announced - left === 1 && left <= 3) {
-				if (left === 0) onEnd();
-				else beep();
-			}
+			const heard = announced - left === 1;
 			announced = Math.min(announced, left);
+			if (left <= 0) awake?.release();
+			if (!heard || left < 0) return;
+			if (left === 0) onEnd();
+			else if (left <= 3) beep();
+			else if (left === leadSeconds) onReady();
 		};
-		tick();
+		untrack(tick);
 		const timer = setInterval(tick, 250);
-		document.addEventListener('visibilitychange', tick);
+		const onVisible = () => {
+			tick();
+			awake?.check();
+		};
+		document.addEventListener('visibilitychange', onVisible);
 		const silence = soundOnTap();
 		return () => {
 			silence();
+			awake?.release();
 			clearInterval(timer);
-			document.removeEventListener('visibilitychange', tick);
+			document.removeEventListener('visibilitychange', onVisible);
 		};
 	});
 	return {
@@ -284,11 +312,7 @@ export function timerTicker(
 		const current = getRun();
 		const phases = getPhases();
 		if (!current) return;
-		let lock: WakeLockSentinel | undefined;
-		const keepAwake = async () => {
-			if (document.visibilityState === 'visible' && 'wakeLock' in navigator) lock = await navigator.wakeLock.request('screen').catch(() => undefined);
-		};
-		void keepAwake();
+		const awake = keepAwake();
 		if (heard?.run !== current.startedAt) heard = { run: current.startedAt, at: timerAt(phases, current, Date.now()), when: Date.now() };
 		const tick = () => {
 			now = Date.now();
@@ -312,14 +336,14 @@ export function timerTicker(
 		const silence = soundOnTap();
 		const onVisible = () => {
 			tick();
-			void keepAwake();
+			awake.check();
 		};
 		document.addEventListener('visibilitychange', onVisible);
 		return () => {
 			silence();
 			clearInterval(timer);
 			document.removeEventListener('visibilitychange', onVisible);
-			void lock?.release();
+			awake.release();
 		};
 	});
 	return {

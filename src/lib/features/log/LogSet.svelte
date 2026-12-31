@@ -7,7 +7,7 @@
 	import Button from '#lib/ui/Button.svelte';
 	import Mark from '#lib/ui/Mark.svelte';
 	import Segmented from '#lib/ui/Segmented.svelte';
-	import { clock, countsRounds, roundSplits, timerAt, timerPhases } from '#lib/domain/interval-timer.ts';
+	import { clock, countsRounds, leadSeconds, roundSplits, timerAt, timerPhases } from '#lib/domain/interval-timer.ts';
 	import { stationTotal, type RoundTimes } from '#lib/domain/log.ts';
 	import { ago, type LastScore } from '#lib/domain/last-score.ts';
 	import IntervalTimer from './IntervalTimer.svelte';
@@ -76,11 +76,20 @@
 		timerOpen = false;
 		flow.readTimers();
 	}
-	const rest = restCountdown(() => flow.restEndsAt, () => (flow.setNext ? cue('work') : beep(true)));
-	const holdClock = timerTicker(() => flow.holdRun, () => flow.holdPhases, (seconds) => endHold(() => flow.holdEnded(seconds)), () => flow.step?.rateEffort === true || !flow.step?.restSeconds || flow.step.noRest === true);
+	const rest = restCountdown(() => flow.restEndsAt, () => {
+		const waits = flow.waitsForStart;
+		const follows = flow.followHold(true);
+		if (follows) {
+			settle.start();
+			holdClock.sync();
+		}
+		// why: "Work" is a promise that work has begun, so it is not said while a clock still waits for Start
+		if (follows || (flow.setNext && !waits)) cue('work');
+		else beep(true);
+	}, () => flow.holdFollows && beep(true));
+	const readying = $derived(flow.holdFollows && rest.left !== undefined && rest.over === undefined && rest.left <= leadSeconds);
+	const holdClock = timerTicker(() => flow.holdRun, () => flow.holdPhases, (seconds) => endHold(() => flow.holdEnded(seconds)), () => !flow.step?.restSeconds || flow.step.noRest === true);
 	const holdAt = $derived(flow.holdRun ? timerAt(flow.holdPhases, flow.holdRun, holdClock.now) : undefined);
-	// why: the clock is the next step until the hold has been timed; then saving it is
-	const holdFirst = $derived(flow.canTime && !flow.timed);
 
 	function cueRest(): void {
 		if (flow.restEndsAt !== undefined && flow.restEndsAt > Date.now()) cue('rest');
@@ -97,6 +106,13 @@
 		unlockAudio();
 		noteOpen = false;
 		flow.startHold();
+		holdClock.sync();
+	}
+
+	function skipRest(): void {
+		unlockAudio();
+		settle.start();
+		flow.followHold();
 		holdClock.sync();
 	}
 
@@ -281,17 +297,17 @@
 				{#if step.backOff}<div class="group">Back-off</div>{/if}
 				{#if step.enterLoad && !saved}
 					<div class="sub">{step.caption}</div>
-				{:else if load !== undefined}
+				{:else if load !== undefined && !(step.hold && saved)}
 					<div class="load-change">
 						{#if changingLoad && !saved}<button type="button" class="step small" aria-label="Lighter" onclick={() => flow.lighter()}>−</button>{/if}
 						<button type="button" class="load num load-button" class:logged={holdAt !== undefined || (saved !== undefined && flow.restEndsAt !== undefined)} aria-label="{load} lb, change weight" disabled={saved !== undefined || step.enterLoad === true} onclick={() => (changingAt = changingLoad ? undefined : flow.index)}>{load}</button>
 						{#if changingLoad && !saved}<button type="button" class="step small" aria-label="Heavier" onclick={() => flow.heavier()}>+</button>{/if}
 					</div>
-					<div class="sub">{#if load !== step.load && step.load !== undefined}<s class="num">{step.load}</s>&nbsp;{/if}lb{#if step.hold}{#if saved}&nbsp;·&nbsp;<span class="num">{saved.seconds ?? '–'}</span>&nbsp;s{@render missed(step.hold, saved.seconds)}{/if}{:else if reps !== undefined && (saved || step.amrap)}&nbsp;·&nbsp;<span class="num">{reps}</span>{#if step.amrap}<span class="plus">+</span>{/if}&nbsp;{reps === 1 ? 'rep' : 'reps'}{#if offTarget(step, reps)}&nbsp;<s class="num">{step.repsTo === undefined ? step.reps : `${step.reps}-${step.repsTo}`}</s>{/if}{/if}</div>
+					<div class="sub">{#if load !== step.load && step.load !== undefined}<s class="num">{step.load}</s>&nbsp;{/if}lb{#if !step.hold && reps !== undefined && (saved || step.amrap)}&nbsp;·&nbsp;<span class="num">{reps}</span>{#if step.amrap}<span class="plus">+</span>{/if}&nbsp;{reps === 1 ? 'rep' : 'reps'}{#if offTarget(step, reps)}&nbsp;<s class="num">{step.repsTo === undefined ? step.reps : `${step.reps}-${step.repsTo}`}</s>{/if}{/if}</div>
 				{:else if step.hold}
 					{#if saved}
-						<div class="load num" class:logged={flow.restEndsAt !== undefined}>{saved.seconds ?? '–'}</div>
-						<div class="sub">s{@render missed(step.hold, saved.seconds)}</div>
+						{@render held(saved.seconds, flow.restEndsAt !== undefined)}
+						<div class="sub">s{@render missed(step.hold, saved.seconds)}{#if load !== undefined}&nbsp;·&nbsp;<span class="num">{load}</span>&nbsp;lb{/if}</div>
 					{/if}
 				{:else if saved || reps === undefined}
 					<div class="load num" class:logged={saved !== undefined && flow.restEndsAt !== undefined}>{reps ?? 'Max'}</div>
@@ -299,8 +315,8 @@
 				{:else if step.repsTo !== undefined}
 					<div class="sub">{repRange(step)}</div>
 				{/if}
-				{#if step.hold && !saved && (step.hold.secondsTo !== undefined || step.caption || flow.seconds !== step.hold.seconds)}
-					<div class="sub">{#if step.hold.secondsTo !== undefined || flow.seconds !== step.hold.seconds}Target <span class="num">{holdTarget(step.hold)}</span>{#if step.caption}&nbsp;·&nbsp;{/if}{/if}{step.caption ?? ''}</div>
+				{#if step.hold && !saved && (step.caption || (!flow.canTime && (step.hold.secondsTo !== undefined || flow.seconds !== step.hold.seconds)))}
+					<div class="sub">{#if !flow.canTime && (step.hold.secondsTo !== undefined || flow.seconds !== step.hold.seconds)}Target <span class="num">{holdTarget(step.hold)}</span>{#if step.caption}&nbsp;·&nbsp;{/if}{/if}{step.caption ?? ''}</div>
 				{/if}
 			</div>
 			{#if step.setCount > 1}
@@ -323,9 +339,15 @@
 							<div class="rest-bar" role="progressbar" aria-label="Rest" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round((restFraction ?? 0) * 100)}>
 								<span style:transform="scaleX({restFraction ?? 0})"></span>
 							</div>
-							<div class="rest-label">rest</div>
+							<div class="rest-label">{readying ? 'Get ready' : 'rest'}</div>
 						{/if}
 					</div>
+					{#if step.hold && step.rateEffort}
+						<div class="effort">
+							<span class="count-label">Effort</span>
+							<Segmented choices={rpeScale} value={saved.rpe} label="Set RPE" columns={5} onselect={(rpe) => flow.amendHold({ rpe })} />
+						</div>
+					{/if}
 					{#if flow.next}<div class="next" id="next-up"><span class="count-label">Next</span> <span class="num">{flow.next}</span></div>{/if}
 				</div>
 			{:else if step.enterLoad}
@@ -344,6 +366,12 @@
 						<span class="num running" role="timer">{holdAt.index === -1 ? holdAt.left : holdAt.total}</span>
 						<span class="count-label">{#if holdAt.index === -1}Get ready{:else}of {holdTarget(step.hold)}{/if}</span>
 						<Button variant="quiet" onclick={() => flow.resetHold()}>Reset</Button>
+					</div>
+				{:else if flow.canTime}
+					<!-- why: a hold is done to its target and corrected after, so nothing asks for its seconds before it -->
+					<div class="swap count" class:hero={load === undefined}>
+						<span class="num">{holdTarget(step.hold).replace(' s', '')}</span>
+						<span class="count-label">s</span>
 					</div>
 				{:else}
 					<div class="swap stepper">
@@ -365,7 +393,7 @@
 					<button type="button" class="step" aria-label="One more rep" onclick={() => flow.more()}>+</button>
 				</div>
 			{/if}
-			{#if step.rateEffort && !saved && !holdAt}
+			{#if step.rateEffort && !step.hold && !saved}
 				<div class="effort">
 					<span class="count-label">Effort</span>
 					<Segmented choices={rpeScale} bind:value={flow.rpe} label="Set RPE" columns={5} />
@@ -380,9 +408,9 @@
 		<footer>
 			{#if holdAt}
 				<p class="why" aria-hidden="true"></p>
-				<Button variant="primary" disabled={holdAt.index === -1} onclick={() => endHold(() => flow.stopHold())}>Stop</Button>
+				<Button variant="primary" disabled={holdAt.index === -1 || settle.active} onclick={() => endHold(() => flow.stopHold())}>Stop</Button>
 				<div class="pair"></div>
-			{:else if holdFirst}
+			{:else if flow.canTime}
 				<p class="why" aria-hidden="true"></p>
 				<Button variant="primary" onclick={startHold}>Start</Button>
 				<!-- why: one row, so Stop takes Start's place under the thumb when the clock runs -->
@@ -393,20 +421,31 @@
 				</div>
 			{:else if !flow.saved}
 				<p class="why" id="done-why">{setWhy ?? ''}</p>
-				<Button variant="primary" disabled={setWhy !== undefined || settle.active} aria-describedby={setWhy ? 'done-why' : undefined} onclick={done}>Done</Button>
-				<div class="pair" class:stacked={!flow.canTime}>
-					{#if flow.canTime}<Button variant="quiet" onclick={startHold}>Start again</Button>{/if}
+				<Button variant="primary" disabled={setWhy !== undefined} aria-describedby={setWhy ? 'done-why' : undefined} onclick={done}>Done</Button>
+				<div class="pair stacked">
 					{#if canSkip(step)}<Button variant="quiet" onclick={() => flow.skip()}>Skip</Button>{/if}
 					<Button variant="quiet" aria-expanded={noteOpen} aria-controls="note" onclick={() => (noteOpen = !noteOpen)}>{noteOpen ? 'Hide note' : 'Add a note'}</Button>
 				</div>
 			{:else}
-				<Button variant="primary" disabled={settle.active} aria-describedby="next-up" onclick={() => flow.advance()}>Next</Button>
+				{#if flow.holdFollows}
+					<Button variant="primary" disabled={settle.active} aria-describedby="next-up" onclick={skipRest}>{rest.over === undefined ? 'Skip rest' : 'Start'}</Button>
+				{:else}
+					<Button variant="primary" disabled={settle.active} aria-describedby="next-up" onclick={() => flow.advance()}>Next</Button>
+				{/if}
 				<Button variant="quiet" onclick={() => flow.undo()}>Undo</Button>
 			{/if}
 		</footer>
 	{/if}
 </div>
 
+
+{#snippet held(seconds: number | undefined, logged: boolean)}
+<div class="load-change">
+	<button type="button" class="step small" aria-label="Held one second less" disabled={seconds === undefined} onclick={() => flow.holdLonger(-1)}>−</button>
+	<div class="load num" class:logged>{seconds ?? '–'}</div>
+	<button type="button" class="step small" aria-label="Held one second more" disabled={seconds === undefined} onclick={() => flow.holdLonger(1)}>+</button>
+</div>
+{/snippet}
 
 {#snippet missed(hold: Hold, seconds: number | undefined)}
 {#if seconds !== undefined && offHold(hold, seconds)}&nbsp;<s class="num">{holdTarget(hold)}</s>{/if}

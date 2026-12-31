@@ -1,0 +1,8 @@
+{
+	"at": "2026-12-31T17:10:23.908Z",
+	"what": "a hold asked for its seconds before it was held, said Work while its clock waited for Start, and ran a second get-ready count after the rest",
+	"found_by": "athlete",
+	"should_have_caught": "verifier",
+	"introduced_in": 113,
+	"on": "none"
+}

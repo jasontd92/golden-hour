@@ -13,7 +13,7 @@ interface LogDb extends DBSchema {
 	records: { key: string; value: StoredRecord; indexes: { pending: number } };
 }
 
-export type Amendment = Partial<Pick<LogEntry, 'rpe' | 'note'>>;
+export type Amendment = Partial<Pick<LogEntry, 'rpe' | 'note' | 'seconds'>>;
 
 export type TimeOffChange = Partial<Pick<TimeOff, 'to' | 'gear' | 'note' | 'reason'>>;
 
