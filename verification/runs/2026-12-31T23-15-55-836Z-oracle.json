@@ -1,0 +1,11 @@
+{
+	"at": "2026-12-31T23:15:55.836Z",
+	"by": "oracle",
+	"result": "pass",
+	"tokens": 4941191,
+	"usd": 4.43,
+	"minutes": 18.06,
+	"pr": 138,
+	"caught": 6,
+	"detail": "src/lib/features/log/effects.svelte.ts: a set note still being typed is lost when the page reloads; src/lib/features/log/LogSet.svelte: Hide note with the keyboard up leaves the app thinking the athlete is still typing in WebKit, so the next hold never starts by itself and its long tone is missing; src/lib/features/log/LogSet.svelte: Hide note with the keyboard up does not save the note in WebKit, and the button still reads Add a note; src/lib/features/log/correct.ts: a set with a prescribed weight can only have its reps corrected, so a wrong weight stays on record; src/lib/ui/timers.svelte.ts: a finished timer left on screen never lets go of the wake lock; src/lib/ui/timers.svelte.ts: a for-time clock that is never stopped holds the wake lock without limit"
+}

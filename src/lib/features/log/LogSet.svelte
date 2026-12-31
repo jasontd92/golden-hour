@@ -58,7 +58,7 @@
 	followTimers(flow);
 	keepDrafts(flow);
 	keepNote(flow);
-	stayAwake(() => !flow.savedSession, () => [flow.index, flow.piece, flow.saved, flow.restEndsAt, flow.entering]);
+	stayAwake(() => !flow.savedSession);
 	const runText = $derived(runLines(session).map(withoutRpe).filter(Boolean));
 	const timed = $derived(flow.timedBehind);
 	const pieceText = $derived.by(() => {
@@ -84,6 +84,14 @@
 	function closeNote(): void {
 		noteOpen = false;
 		writing = false;
+	}
+	// why: on iPhone a tap on a button can leave the keyboard up and the field focused, so putting the note away saves it itself
+	function toggleNote(): void {
+		if (!noteOpen) noteOpen = true;
+		else {
+			void flow.saveNote();
+			closeNote();
+		}
 	}
 	function next(): void {
 		closeNote();
@@ -296,7 +304,7 @@
 			{:else}
 				<p class="why" aria-hidden="true"></p>
 				<Button variant="primary" href={resolve('/')}>Done</Button>
-				<Button variant="quiet" aria-expanded={noteOpen} aria-controls="note" onclick={() => (noteOpen = !noteOpen)}
+				<Button variant="quiet" aria-expanded={noteOpen} aria-controls="note" onclick={toggleNote}
 					>{noteOpen ? 'Hide note' : flow.savedSession.note ? 'Edit note' : 'Add a note'}</Button
 				>
 				<Button variant="quiet" onclick={() => flow.undo()}>Undo</Button>
@@ -417,7 +425,7 @@
 		</main>
 		{#if noteOpen}
 			<div class="swap note" id="note" data-testid="note">
-				<textarea bind:value={flow.note} maxlength="500" rows="3" placeholder="Note" aria-label="Note" onfocus={() => (writing = true)} onblur={() => (writing = false)} onchange={() => flow.saveNote()}></textarea>
+				<textarea bind:value={flow.note} maxlength="500" rows="3" placeholder="Note" aria-label="Note" onfocus={() => (writing = true)} onblur={() => (writing = false)} oninput={() => flow.typeNote()} onchange={() => flow.saveNote()}></textarea>
 			</div>
 		{/if}
 		<footer>
@@ -432,14 +440,14 @@
 				<div class="pair">
 					<Button variant="quiet" onclick={done}>Done</Button>
 					{#if canSkip(step)}<Button variant="quiet" onclick={() => flow.skip()}>Skip</Button>{/if}
-					<Button variant="quiet" aria-expanded={noteOpen} aria-controls="note" onclick={() => (noteOpen = !noteOpen)}>{noteOpen ? 'Hide note' : 'Add a note'}</Button>
+					<Button variant="quiet" aria-expanded={noteOpen} aria-controls="note" onclick={toggleNote}>{noteOpen ? 'Hide note' : 'Add a note'}</Button>
 				</div>
 			{:else if !flow.saved}
 				<p class="why" id="done-why">{setWhy ?? ''}</p>
 				<Button variant="primary" disabled={setWhy !== undefined} aria-describedby={setWhy ? 'done-why' : undefined} onclick={done}>Done</Button>
 				<div class="pair stacked">
 					{#if canSkip(step)}<Button variant="quiet" onclick={() => flow.skip()}>Skip</Button>{/if}
-					<Button variant="quiet" aria-expanded={noteOpen} aria-controls="note" onclick={() => (noteOpen = !noteOpen)}>{noteOpen ? 'Hide note' : 'Add a note'}</Button>
+					<Button variant="quiet" aria-expanded={noteOpen} aria-controls="note" onclick={toggleNote}>{noteOpen ? 'Hide note' : 'Add a note'}</Button>
 				</div>
 			{:else}
 				{#if flow.holdFollows}
@@ -449,7 +457,7 @@
 				{/if}
 				<div class="pair">
 					<Button variant="quiet" onclick={() => flow.undo()}>Undo</Button>
-					<Button variant="quiet" aria-expanded={noteOpen} aria-controls="note" onclick={() => (noteOpen = !noteOpen)}>{noteOpen ? 'Hide note' : flow.saved.note ? 'Edit note' : 'Add a note'}</Button>
+					<Button variant="quiet" aria-expanded={noteOpen} aria-controls="note" onclick={toggleNote}>{noteOpen ? 'Hide note' : flow.saved.note ? 'Edit note' : 'Add a note'}</Button>
 				</div>
 			{/if}
 		</footer>

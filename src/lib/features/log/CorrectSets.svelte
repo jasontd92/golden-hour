@@ -11,12 +11,17 @@
 </script>
 
 <div class="sets" data-testid="correct-sets">
-	{#each sets as { id, title, field, value } (id)}
-		<div class="set" role="group" aria-label={title}>
+	{#each sets as { id, title, fields } (id)}
+		<div class="set" class:both={fields.length > 1} role="group" aria-label={title}>
 			<span class="title">{title}</span>
-			<button type="button" class="step" aria-label="Less" onclick={() => dayRecords.correct(id, field, -1)}>−</button>
-			<span class="value" aria-live="polite"><span class="num">{value}</span> <span class="unit">{field === 'reps' && value === 1 ? 'rep' : units[field]}</span></span>
-			<button type="button" class="step" aria-label="More" onclick={() => dayRecords.correct(id, field, 1)}>+</button>
+			{#each fields as { field, value } (field)}
+				{@const [less, more] = field === 'load' ? ['Lighter', 'Heavier'] : ['Less', 'More']}
+				<span class="stepper">
+					<button type="button" class="step" aria-label={less} onclick={() => dayRecords.correct(id, field, -1)}>−</button>
+					<span class="value" aria-live="polite"><span class="num">{value}</span> <span class="unit">{field === 'reps' && value === 1 ? 'rep' : units[field]}</span></span>
+					<button type="button" class="step" aria-label={more} onclick={() => dayRecords.correct(id, field, 1)}>+</button>
+				</span>
+			{/each}
 		</div>
 	{/each}
 </div>
@@ -30,8 +35,19 @@
 
 	.set {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--space-2);
+		justify-content: space-between;
+		gap: var(--space-1) var(--space-2);
+	}
+
+	.both .title {
+		flex-basis: 100%;
+	}
+
+	.stepper {
+		display: flex;
+		align-items: center;
 	}
 
 	.title {
@@ -42,7 +58,7 @@
 	}
 
 	.value {
-		min-width: 72px;
+		min-width: 64px;
 		text-align: center;
 		font-size: var(--type-body);
 	}

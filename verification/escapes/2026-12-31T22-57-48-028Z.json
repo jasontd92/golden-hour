@@ -4,5 +4,9 @@
 	"found_by": "agent",
 	"should_have_caught": "oracle",
 	"introduced_in": 51,
-	"on": "none"
+	"on": "none",
+	"closed": {
+		"at": "2026-12-31T23:23:01.212Z",
+		"fixed_by": "#138, proven by e2e/screen-awake.e2e.ts"
+	}
 }

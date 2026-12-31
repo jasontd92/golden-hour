@@ -14,6 +14,7 @@ export interface LinePosition {
 	setIndexes: number[];
 	enterLoad?: true;
 	hold?: true;
+	load?: number;
 }
 
 export interface Line {
@@ -33,15 +34,18 @@ const sameSet = (a: PercentSet, b: PercentSet) => a.pct === b.pct && a.reps === 
 
 const indexes = (count: number) => Array.from({ length: count }, (_, i) => i);
 
+const planned = (load: number | undefined) => (load === undefined ? {} : { load });
+
 function percentSetLines(trainingMax: number, sets: PercentSet[], prescriptionIndex: number): Line[] {
 	const [first] = sets;
 	if (first && sets.length > 1 && !first.amrap && sets.every((set) => sameSet(set, first))) {
-		const text = `${sets.length} × ${first.reps} at ${wendlerSet(trainingMax, first.pct)} lb`;
-		return [{ ...plain(text), at: { prescriptionIndex, setIndexes: indexes(sets.length) } }];
+		const load = wendlerSet(trainingMax, first.pct);
+		return [{ ...plain(`${sets.length} × ${first.reps} at ${load} lb`), at: { prescriptionIndex, setIndexes: indexes(sets.length), load } }];
 	}
 	return sets.map((set, setIndex) => {
-		const text = `${wendlerSet(trainingMax, set.pct)} lb × ${set.reps}`;
-		const at = { prescriptionIndex, setIndexes: [setIndex] };
+		const load = wendlerSet(trainingMax, set.pct);
+		const text = `${load} lb × ${set.reps}`;
+		const at = { prescriptionIndex, setIndexes: [setIndex], load };
 		return set.amrap ? { text: `${text}+`, tone: 'strong', at } : { ...plain(text), at };
 	});
 }
@@ -57,14 +61,14 @@ function prescriptionLines(p: Prescription, blockName: string, prescriptionIndex
 			const caption = p.caption === undefined ? '' : ` · ${p.caption}`;
 			const text = p.enterLoad ? `${name} · log the weight` : `${name} ${p.sets} × ${reps}${load}${caption}`;
 			const enterLoad = p.enterLoad ? { enterLoad: p.enterLoad } : {};
-			return [{ ...plain(text), at: { prescriptionIndex, setIndexes: indexes(p.sets), ...enterLoad } }];
+			return [{ ...plain(text), at: { prescriptionIndex, setIndexes: indexes(p.sets), ...enterLoad, ...planned(p.load) } }];
 		}
 		case 'holdSets': {
 			const load = p.load === undefined ? '' : ` at ${p.load} lb`;
 			const caption = p.caption === undefined ? '' : ` · ${p.caption}`;
 			const seconds = p.secondsTo === undefined ? p.seconds : `${p.seconds}-${p.secondsTo}`;
 			const text = `${p.name ?? capitalize(label(p.movement, 1))} ${p.sets} × ${seconds} s${load}${caption}`;
-			return [{ ...plain(text), at: { prescriptionIndex, setIndexes: indexes(p.sets), hold: true } }];
+			return [{ ...plain(text), at: { prescriptionIndex, setIndexes: indexes(p.sets), hold: true, ...planned(p.load) } }];
 		}
 		case 'maxReps':
 			return [{ ...plain(`Max ${label(p.movement, 2)}`), at: { prescriptionIndex, setIndexes: [0] } }];
@@ -115,9 +119,16 @@ export function blockLines(block: Block, { inline = false }: { inline?: boolean 
 	return block.notes ? [...lines, quiet(block.notes)] : lines;
 }
 
+// why: the line beside it states the planned weight, so a set lifted at another says so
+function changedLoad(sets: DayLog['sets'], plan: number | undefined): string {
+	const loads = sets.map((set) => set.load ?? plan);
+	if (loads.every((load) => load === plan)) return '';
+	return ` at ${new Set(loads).size === 1 ? loads[0] : loads.map((load) => load ?? '–').join('/')} lb`;
+}
+
 export function loggedText(line: Line, blockIndex: number, log: DayLog): string | undefined {
 	if (!line.at) return undefined;
-	const { prescriptionIndex, setIndexes, enterLoad, hold } = line.at;
+	const { prescriptionIndex, setIndexes, enterLoad, hold, load } = line.at;
 	if (setIndexes.length === 0) {
 		const scores = [...(log.session?.score ? [log.session.score] : []), ...(log.session?.otherScores ?? [])];
 		const score = scores.find((s) => s.blockIndex === blockIndex && s.prescriptionIndex === prescriptionIndex);
@@ -139,7 +150,8 @@ export function loggedText(line: Line, blockIndex: number, log: DayLog): string 
 		return set ? [set] : [];
 	});
 	if (logged.length === 0) return undefined;
-	if (!hold) return `✓ ${logged.map((set) => set.reps).join('/')}`;
+	const changed = changedLoad(logged, load);
+	if (!hold) return `✓ ${logged.map((set) => set.reps).join('/')}${changed}`;
 	// why: a hold logged before the app timed them has no seconds, and its "1 rep" is not one second
-	return logged.some((set) => set.seconds !== undefined) ? `✓ ${logged.map((set) => set.seconds ?? '–').join('/')} s` : '✓';
+	return logged.some((set) => set.seconds !== undefined) ? `✓ ${logged.map((set) => set.seconds ?? '–').join('/')} s${changed}` : `✓${changed}`;
 }

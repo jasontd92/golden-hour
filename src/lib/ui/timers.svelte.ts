@@ -31,16 +31,15 @@ function keepAwake(): { check: () => void; release: () => void } {
 	};
 }
 
-const forgottenAfter = 20 * 60_000;
+const forgottenAfter = 120 * 60_000;
 
-// why: a set has no clock of its own, so the whole mode holds the screen, not only its timers; a phone left open and untouched, with nothing moving on, may lock again
-export function stayAwake(during: () => boolean, moved: () => unknown): void {
-	let stir: () => void = () => undefined;
+// why: a set has no clock of its own, so the whole mode holds the screen, not its timers; the limit outlasts any workout left untapped, and spares the battery of a phone put away with the mode still open
+export function stayAwake(during: () => boolean): void {
 	$effect(() => {
 		if (!during()) return;
 		let awake: ReturnType<typeof keepAwake> | undefined;
 		let forgotten: ReturnType<typeof setTimeout> | undefined;
-		stir = () => {
+		const stir = () => {
 			if (awake) awake.check();
 			else awake = keepAwake();
 			clearTimeout(forgotten);
@@ -62,12 +61,7 @@ export function stayAwake(during: () => boolean, moved: () => unknown): void {
 			document.removeEventListener('input', stir);
 			clearTimeout(forgotten);
 			awake?.release();
-			stir = () => undefined;
 		};
-	});
-	$effect(() => {
-		moved();
-		untrack(() => stir());
 	});
 }
 
@@ -77,13 +71,11 @@ export function restCountdown(endsAt: () => number | undefined, onEnd: () => voi
 		const end = endsAt();
 		if (end === undefined) return;
 		let announced = Math.ceil((end - Date.now()) / 1000);
-		const awake = announced > 0 ? keepAwake() : undefined;
 		const tick = () => {
 			now = Date.now();
 			const left = Math.ceil((end - now) / 1000);
 			const heard = announced - left === 1;
 			announced = Math.min(announced, left);
-			if (left <= 0) awake?.release();
 			if (!heard || left < 0) return;
 			if (left === 0) onEnd();
 			else if (left <= 3) beep();
@@ -91,17 +83,12 @@ export function restCountdown(endsAt: () => number | undefined, onEnd: () => voi
 		};
 		untrack(tick);
 		const timer = setInterval(tick, 250);
-		const onVisible = () => {
-			tick();
-			awake?.check();
-		};
-		document.addEventListener('visibilitychange', onVisible);
+		document.addEventListener('visibilitychange', tick);
 		const silence = soundOnTap();
 		return () => {
 			silence();
-			awake?.release();
 			clearInterval(timer);
-			document.removeEventListener('visibilitychange', onVisible);
+			document.removeEventListener('visibilitychange', tick);
 		};
 	});
 	return {
@@ -131,7 +118,6 @@ export function timerTicker(
 		const current = getRun();
 		const phases = getPhases();
 		if (!current) return;
-		const awake = keepAwake();
 		if (heard?.run !== current.startedAt) heard = { run: current.startedAt, at: timerAt(phases, current, Date.now()), when: Date.now() };
 		const tick = () => {
 			now = Date.now();
@@ -153,16 +139,11 @@ export function timerTicker(
 		};
 		const timer = setInterval(tick, 200);
 		const silence = soundOnTap();
-		const onVisible = () => {
-			tick();
-			awake.check();
-		};
-		document.addEventListener('visibilitychange', onVisible);
+		document.addEventListener('visibilitychange', tick);
 		return () => {
 			silence();
 			clearInterval(timer);
-			document.removeEventListener('visibilitychange', onVisible);
-			awake.release();
+			document.removeEventListener('visibilitychange', tick);
 		};
 	});
 	return {

@@ -195,6 +195,7 @@
 		font-size: var(--type-secondary);
 		font-weight: 400;
 		color: var(--text-muted);
+		text-align: right;
 	}
 
 	.strong {

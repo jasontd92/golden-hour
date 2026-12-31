@@ -8,8 +8,7 @@ export type Correctable = 'reps' | 'seconds' | 'load';
 export interface CorrectableSet {
 	id: string;
 	title: string;
-	field: Correctable;
-	value: number;
+	fields: { field: Correctable; value: number }[];
 }
 
 const by: Record<Correctable, number> = { reps: 1, seconds: 1, load: 5 };
@@ -22,9 +21,12 @@ export function correctableSets(session: PlanSession, blockIndex: number, sets: 
 	return steps.flatMap((step, i) => {
 		const set = logged[i];
 		if (!set || step.blockIndex !== blockIndex) return [];
-		const field = step.enterLoad ? 'load' : step.hold ? 'seconds' : 'reps';
-		const value = set[field];
-		return value === undefined ? [] : [{ id: set.id, title: stepTitle(step), field, value }];
+		const asked: Correctable[] = step.enterLoad ? ['load'] : ['load', step.hold ? 'seconds' : 'reps'];
+		const fields = asked.flatMap((field) => {
+			const value = set[field];
+			return value === undefined ? [] : [{ field, value }];
+		});
+		return fields.length === 0 ? [] : [{ id: set.id, title: step.backOff ? `Back-off · ${step.setIndex + 1} of ${step.setCount}` : stepTitle(step), fields }];
 	});
 }
 
