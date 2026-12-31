@@ -1,0 +1,8 @@
+{
+	"at": "2026-12-31T22:57:48.028Z",
+	"what": "the phone could lock in the middle of a set, and once a rest ran over: only running clocks held the screen, and a committed test asserted it was let go while a set waited",
+	"found_by": "agent",
+	"should_have_caught": "oracle",
+	"introduced_in": 51,
+	"on": "none"
+}
