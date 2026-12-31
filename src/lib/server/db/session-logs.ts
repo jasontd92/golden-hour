@@ -8,7 +8,7 @@ const fromIncoming = Object.fromEntries(
 	Object.entries(updatable).map(([key, column]) => [key, sql.raw(`excluded.${column.name}`)])
 );
 
-export function toSessionRow({ kind, score, otherScores, run, splits, roundTimes, stationReps, ...record }: SessionRecord, receivedAt: string): SessionLogRow {
+export function toSessionRow({ kind, score, otherScores, run, splits, roundTimes, stationReps, intervalTimes, ...record }: SessionRecord, receivedAt: string): SessionLogRow {
 	return {
 		...record,
 		sessionId: record.sessionId ?? null,
@@ -22,6 +22,7 @@ export function toSessionRow({ kind, score, otherScores, run, splits, roundTimes
 		splits: splits === undefined ? null : JSON.stringify(splits),
 		roundTimes: roundTimes === undefined ? null : JSON.stringify(roundTimes),
 		stationReps: stationReps === undefined ? null : JSON.stringify(stationReps),
+		intervalTimes: intervalTimes === undefined ? null : JSON.stringify(intervalTimes),
 		note: record.note ?? null,
 		deletedAt: record.deletedAt ?? null,
 		receivedAt
@@ -29,7 +30,7 @@ export function toSessionRow({ kind, score, otherScores, run, splits, roundTimes
 }
 
 export function toSessionRecord(row: SessionLogRow): SessionRecord {
-	const { receivedAt, sessionId, scoreBlockIndex, scorePrescriptionIndex, scoreType, scoreValue, otherScores, runDistanceMi, runSeconds, splits, roundTimes, stationReps, note, deletedAt, ...required } = row;
+	const { receivedAt, sessionId, scoreBlockIndex, scorePrescriptionIndex, scoreType, scoreValue, otherScores, runDistanceMi, runSeconds, splits, roundTimes, stationReps, intervalTimes, note, deletedAt, ...required } = row;
 	const run = { ...(runDistanceMi === null ? {} : { distanceMi: runDistanceMi }), ...(runSeconds === null ? {} : { seconds: runSeconds }) };
 	const score = scoreType === null ? {} : { score: { blockIndex: scoreBlockIndex, prescriptionIndex: scorePrescriptionIndex, type: scoreType, value: scoreValue } };
 	return SessionRecord.parse({
@@ -40,6 +41,7 @@ export function toSessionRecord(row: SessionLogRow): SessionRecord {
 		...(splits === null ? {} : { splits: JSON.parse(splits) as unknown }),
 		...(roundTimes === null ? {} : { roundTimes: JSON.parse(roundTimes) as unknown }),
 		...(stationReps === null ? {} : { stationReps: JSON.parse(stationReps) as unknown }),
+		...(intervalTimes === null ? {} : { intervalTimes: JSON.parse(intervalTimes) as unknown }),
 		...(otherScores === null ? {} : { otherScores: JSON.parse(otherScores) as unknown }),
 		...(sessionId === null ? {} : { sessionId }),
 		...(note === null ? {} : { note }),

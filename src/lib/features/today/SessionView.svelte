@@ -9,7 +9,7 @@
 	import Disclosure from '#lib/ui/Disclosure.svelte';
 	import Mark, { type MarkKind } from '#lib/ui/Mark.svelte';
 	import ScreenHeader from '#lib/ui/ScreenHeader.svelte';
-	import { durationText, paceText } from '#lib/domain/run-text.ts';
+	import { durationText, paceText, runName } from '#lib/domain/run-text.ts';
 	import BlockRow from './BlockRow.svelte';
 
 	let {
@@ -78,7 +78,8 @@
 {#snippet ran(run: RunLog | undefined)}
 	{#if run}
 		{@const pace = paceText(run)}
-		{#if run.distanceMi !== undefined}{separator}<span class="num">{run.distanceMi}</span>&nbsp;mi{/if}{#if run.seconds !== undefined}{separator}<span class="num">{durationText(run.seconds)}</span>{/if}{#if pace}{separator}<span class="num">{pace}</span>&nbsp;min/mi{/if}
+		{@const label = runName(session)}
+		{separator}{#if label}{label}&nbsp;{/if}{#if run.distanceMi !== undefined}<span class="num">{run.distanceMi}</span>&nbsp;mi{/if}{#if run.distanceMi !== undefined && run.seconds !== undefined}{separator}{/if}{#if run.seconds !== undefined}<span class="num">{durationText(run.seconds)}</span>{/if}{#if pace}{separator}<span class="num">{pace}</span>&nbsp;min/mi{/if}
 	{/if}
 {/snippet}
 

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Button from '#lib/ui/Button.svelte';
+	import { beep } from '#lib/ui/beep.ts';
 	import { restCountdown } from './effects.svelte.ts';
 	import type { LogFlow } from './flow.svelte.ts';
 	import IntervalTimer from './IntervalTimer.svelte';
@@ -9,7 +10,7 @@
 
 	let { flow, piece, text, resting, result, why }: { flow: LogFlow; piece: Piece; text: string[]; resting?: Snippet<[number]>; result: Snippet; why?: string | undefined } = $props();
 
-	const countdown = restCountdown(() => (piece.kind === 'setup' ? flow.setupEndsAt : undefined));
+	const countdown = restCountdown(() => (piece.kind === 'setup' ? flow.setupEndsAt : undefined), () => beep(true));
 	const key = $derived(piece.kind === 'timed' ? pieceKey(flow.sessionDate, piece) : '');
 	let finished = $state(false);
 
@@ -57,9 +58,13 @@
 				{#each text as line, i (i)}<p>{line}</p>{/each}
 			</div>
 		{/if}
-		{#if finished || !flow.entering}
-			<IntervalTimer prescription={piece.prescription} runKey={key} notes={piece.notes} onfinish={finish} onreset={reset} {resting} />
-		{:else}
+		<!-- why: times can be typed mid-workout, and the intervals still running must still be heard -->
+		{#if finished || !flow.entering || piece.prescription.kind === 'intervals'}
+			<div class="timer" class:folded={flow.entering && !finished}>
+				<IntervalTimer prescription={piece.prescription} runKey={key} notes={piece.notes} onfinish={finish} onreset={reset} {resting} />
+			</div>
+		{/if}
+		{#if flow.entering && !finished}
 			<Button variant="quiet" onclick={() => flow.backToTimer()}>Timer</Button>
 		{/if}
 		{#if flow.entering}{@render result()}{/if}
@@ -71,7 +76,7 @@
 		{#if flow.entering}<p class="why" id="save-why">{why ?? ''}</p>{/if}
 		<Button variant="primary" disabled={flow.entering && why !== undefined} aria-describedby={flow.entering && why ? 'save-why' : 'next-up'} onclick={() => flow.passPiece()}>Next</Button>
 	{:else}
-		<Button variant="quiet" onclick={leave}>{scored ? 'Enter score' : 'Skip timer'}</Button>
+		<Button variant="quiet" onclick={leave}>{scored ? 'Enter score' : flow.result?.kind === 'intervals' ? 'Enter times' : 'Skip timer'}</Button>
 	{/if}
 </footer>
 
@@ -84,6 +89,14 @@
 		justify-content: center;
 		gap: var(--space-8);
 		padding: 0 var(--space-6);
+	}
+
+	.timer {
+		display: contents;
+	}
+
+	.timer.folded {
+		display: none;
 	}
 
 	.setup {

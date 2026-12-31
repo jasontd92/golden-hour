@@ -1,0 +1,1 @@
+ALTER TABLE `session_logs` ADD `interval_times` text;

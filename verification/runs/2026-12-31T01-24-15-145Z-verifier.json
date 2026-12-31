@@ -1,0 +1,9 @@
+{
+	"at": "2026-12-31T01:24:15.145Z",
+	"by": "verifier",
+	"result": "pass",
+	"caught": 5,
+	"tokens": 219275,
+	"minutes": 16,
+	"detail": "bundle budget over; Rest not cued after sets and holds, Work cued before no work; Enter times silenced a running timer; double tap on Next skipped a round; first Rest could lose its word"
+}

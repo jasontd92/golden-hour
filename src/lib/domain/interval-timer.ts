@@ -33,6 +33,9 @@ export const leadSeconds = 10;
 export const isTimed = (p: Prescription): p is TimedPrescription =>
 	p.kind === 'amrap' || p.kind === 'emom' || p.kind === 'forTime' || p.kind === 'intervals' || p.kind === 'steady';
 
+// why: stations done for a set time are scored by reps; any other interval workout is scored by how long each round took
+export const timesRounds = (p: Prescription): boolean => p.kind === 'intervals' && p.movements.some((m) => !('seconds' in m));
+
 export function timerPhases(p: TimedPrescription): Phase[] {
 	switch (p.kind) {
 		case 'amrap':
@@ -74,11 +77,44 @@ export function timerAt(phases: readonly Phase[], run: TimerRun, now: number): T
 	return { index: phases.length, phase: undefined, elapsed: 0, left: undefined, finished: true, total: Math.floor((start - run.startedAt) / 1000) - leadSeconds };
 }
 
+export type PhaseCue = 'work' | 'rest' | 'end' | 'mark';
+
+// why: only a change between work and rest is named; the next minute of an EMOM or the next station is still work
+export function phaseCue(from: TimerState, to: TimerState): PhaseCue | undefined {
+	if (from.index === to.index) return undefined;
+	if (to.finished) return 'end';
+	if (to.phase?.kind === 'rest') return 'rest';
+	return from.index === -1 || from.phase?.kind === 'rest' ? 'work' : 'mark';
+}
+
 // why: open, so a hold that breaks early keeps its time; a range is two phases, so the long beep sounds at its low end and again at its high end
 export const holdPhases = (seconds: number, secondsTo?: number): Phase[] =>
 	[seconds, ...(secondsTo === undefined ? [] : [secondsTo - seconds])].map((length) => ({ kind: 'work', open: true, seconds: length }));
 
 export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+
+// why: whole seconds passed, as the clock shows them; a rep's time is its work alone, from the end of the rest before it to the tap that ends it; a round still being worked has none yet
+export function intervalSplits(phases: readonly Phase[], run: TimerRun, now: number): number[] {
+	const splits: number[] = [];
+	let start = run.startedAt + leadSeconds * 1000;
+	let worked = 0;
+	let mark = 0;
+	for (const [i, phase] of phases.entries()) {
+		const capped = phase.seconds === undefined ? Infinity : start + phase.seconds * 1000;
+		const end = Math.min(capped, phase.open ? Math.max(run.marks[mark++] ?? Infinity, start) : Infinity);
+		if (now < end) break;
+		if (phase.kind === 'work') {
+			worked += end - start;
+			const next = phases[i + 1];
+			if (next?.kind !== 'work' || next.round !== phase.round) {
+				splits.push(Math.floor(worked / 1000));
+				worked = 0;
+			}
+		}
+		start = end;
+	}
+	return splits;
+}
 
 // why: an AMRAP, and a for-time workout of more than one round, is paced by rounds: the athlete taps each one done
 export const countsRounds = (p: TimedPrescription): boolean => p.kind === 'amrap' || (p.kind === 'forTime' && p.rounds > 1);

@@ -79,6 +79,16 @@ export const RoundTimes = z.strictObject({
 });
 export type RoundTimes = z.infer<typeof RoundTimes>;
 
+// why: the time of each round of an interval workout (4 x 800 m), in order; null is a round left blank
+export const IntervalTimes = z
+	.strictObject({
+		blockIndex: index,
+		prescriptionIndex: index,
+		seconds: z.array(z.int().positive().max(maxSplitSeconds).nullable()).min(1).max(maxRoundTimes)
+	})
+	.refine((times) => times.seconds.some((s) => s !== null), 'Interval times need at least one time.');
+export type IntervalTimes = z.infer<typeof IntervalTimes>;
+
 export const maxStationReps = 999;
 export const maxStationGrid = 12;
 
@@ -107,6 +117,8 @@ export const SessionLog = z.strictObject({
 	splits: Splits.optional(),
 	roundTimes: RoundTimes.optional(),
 	stationReps: StationReps.optional(),
+	// why: one entry per interval workout of the day, in plan order
+	intervalTimes: z.array(IntervalTimes).min(1).max(8).optional(),
 	note: note.optional(),
 	loggedAt,
 	deviceId

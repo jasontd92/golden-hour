@@ -1,5 +1,6 @@
 import { stationTotal, type DayLog } from '#lib/domain/log.ts';
 import { hasSets, isContingency, prescriptionRest, saysRestOrAlternation, type Block, type PercentSet, type Prescription } from '#lib/domain/plan.ts';
+import { durationText } from '#lib/domain/run-text.ts';
 import { formatScore } from '#lib/domain/score.ts';
 import { wendlerSet } from '#lib/domain/strength.ts';
 import { movementLabels } from '#lib/ui/movement-labels.ts';
@@ -121,6 +122,8 @@ export function loggedText(line: Line, blockIndex: number, log: DayLog): string 
 		const scores = [...(log.session?.score ? [log.session.score] : []), ...(log.session?.otherScores ?? [])];
 		const score = scores.find((s) => s.blockIndex === blockIndex && s.prescriptionIndex === prescriptionIndex);
 		if (score) return `✓ ${formatScore(score.value, score.type)}`;
+		const times = log.session?.intervalTimes?.find((t) => t.blockIndex === blockIndex && t.prescriptionIndex === prescriptionIndex);
+		if (times) return `✓ ${times.seconds.map((s) => (s === null ? '–' : durationText(s))).join(' · ')}`;
 		const stations = log.session?.stationReps;
 		return stations && stations.blockIndex === blockIndex && stations.prescriptionIndex === prescriptionIndex ? `✓ ${stationTotal(stations)} reps` : undefined;
 	}

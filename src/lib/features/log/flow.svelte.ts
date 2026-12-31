@@ -1,10 +1,10 @@
-import type { LogRecord, RoundTimes, RunLog, SessionRecord, SessionScore } from '#lib/domain/log.ts';
-import { clock, holdPhases, timerAt, timerPhases, type Phase, type TimerRun } from '#lib/domain/interval-timer.ts';
+import { maxSplitSeconds, type LogRecord, type RoundTimes, type RunLog, type SessionRecord, type SessionScore } from '#lib/domain/log.ts';
+import { clock, holdPhases, intervalSplits, timerAt, timerPhases, type Phase, type TimerRun } from '#lib/domain/interval-timer.ts';
 import { maxHoldSeconds, type PlanSession, type SessionId } from '#lib/domain/plan.ts';
 import { newLogEntry, newSessionLog } from './entry.ts';
 import { pieceLabel, sessionPieces, type Draft, type Piece, type PieceProgress, type TimedPiece } from './pieces.ts';
 import { wallClock, type Rest } from './rest.ts';
-import { asksForRun, emptyStationTexts, readStationRep, readStationReps, stationGrid, stationTexts, type StationGrid, durationText, readDistance, readDuration, hasCap, readRun, readScore, readSplit, readSplits, scoredPrescriptions, scoreText, splitsFor, splitsText, type ScoredPrescription } from './session-step.ts';
+import { asksForRun, emptyStationTexts, intervalSets, intervalTexts, readIntervalTimes, type IntervalSet, readStationRep, readStationReps, stationGrid, stationTexts, type StationGrid, durationText, readDistance, readDuration, hasCap, readRun, readScore, readSplit, readSplits, scoredPrescriptions, scoreText, splitsFor, splitsText, type ScoredPrescription } from './session-step.ts';
 import { canSkip, loggedAt, logSteps, nextLabel, passedOver, type LogStep } from './steps.ts';
 import type { LogStore } from './store.ts';
 
@@ -30,7 +30,7 @@ const loadStep = 5;
 
 const capFill = 'cap ';
 
-export type PieceResult = { kind: 'score' } | { kind: 'otherScore'; index: number } | { kind: 'run' } | { kind: 'stations' };
+export type PieceResult = { kind: 'score' } | { kind: 'otherScore'; index: number } | { kind: 'run' } | { kind: 'stations' } | { kind: 'intervals'; index: number };
 
 const isAt = (at: { blockIndex: number; prescriptionIndex: number } | undefined, piece: TimedPiece) => at?.blockIndex === piece.blockIndex && at.prescriptionIndex === piece.prescriptionIndex;
 
@@ -54,6 +54,7 @@ export class LogFlow {
 	duration = $state('');
 	splits = $state<string[]>([]);
 	stationTexts = $state<string[][]>([]);
+	intervalTexts = $state<string[][]>([]);
 	savedSession = $state<SessionRecord | undefined>();
 	ready = $state(false);
 	readonly sessionDate: string;
@@ -77,6 +78,7 @@ export class LogFlow {
 	readonly asksForRun: boolean;
 	readonly splitLabels: string[];
 	readonly stations: StationGrid | undefined;
+	readonly intervals: IntervalSet[];
 	capped = $state(false);
 	readonly #deps: FlowDeps;
 	#busy = false;
@@ -99,6 +101,8 @@ export class LogFlow {
 		this.splits = this.splitLabels.map(() => '');
 		this.stations = stationGrid(session);
 		this.stationTexts = emptyStationTexts(this.stations);
+		this.intervals = intervalSets(session);
+		this.intervalTexts = intervalTexts(this.intervals);
 		this.#deps = deps;
 		this.#show(0);
 	}
@@ -128,6 +132,8 @@ export class LogFlow {
 		const index = this.#others.findIndex((scored) => isAt(scored, piece));
 		if (index !== -1) return { kind: 'otherScore', index };
 		if (isAt(this.stations, piece)) return { kind: 'stations' };
+		const interval = this.intervals.findIndex((set) => isAt(set, piece));
+		if (interval !== -1) return { kind: 'intervals', index: interval };
 		// why: a session keeps one distance and duration for all its steady work, so they are asked for after the last of it
 		const steady = this.pieces.findLast((p) => p.kind === 'timed' && p.prescription.kind === 'steady');
 		return this.asksForRun && piece === steady ? { kind: 'run' } : undefined;
@@ -144,6 +150,8 @@ export class LogFlow {
 				return this.distance !== '' || this.duration !== '';
 			case 'stations':
 				return this.stationTexts.flat().some((text) => text !== '');
+			case 'intervals':
+				return this.intervalTexts[result.index]?.some((text) => text !== '') ?? false;
 			case undefined:
 				return false;
 		}
@@ -177,6 +185,10 @@ export class LogFlow {
 		return piece ? pieceLabel(piece) : (nextLabel(this.steps, this.index) ?? sessionStepLabel);
 	}
 
+	get setNext(): boolean {
+		return this.index + 1 < this.steps.length && !this.#pieceBefore(this.#passed, this.index + 1);
+	}
+
 	#pieceBefore(at: number, stepIndex: number): Piece | undefined {
 		const piece = this.pieces[at];
 		return piece && piece.before <= stepIndex ? piece : undefined;
@@ -191,7 +203,8 @@ export class LogFlow {
 			distance: this.distance,
 			duration: this.duration,
 			splits: [...this.splits],
-			stations: this.stationTexts.map((round) => [...round])
+			stations: this.stationTexts.map((round) => [...round]),
+			intervals: this.intervalTexts.map((times) => [...times])
 		};
 	}
 
@@ -205,6 +218,7 @@ export class LogFlow {
 		this.duration = draft.duration;
 		this.splits = this.splitLabels.map((_, i) => draft.splits[i] ?? '');
 		this.stationTexts = emptyStationTexts(this.stations).map((round, r) => round.map((_, i) => draft.stations[r]?.[i] ?? ''));
+		this.intervalTexts = this.intervals.map((set, s) => Array.from({ length: set.rounds }, (_, r) => draft.intervals[s]?.[r] ?? ''));
 	}
 
 	// why: storage holds one day's progress, so a day only opened to be read must not replace the day being trained
@@ -250,7 +264,11 @@ export class LogFlow {
 	// why: the saved clocks are the one record of what was timed; the fields follow them, except where the athlete typed something else
 	readTimers(): void {
 		if (this.savedSession || !(this.entering || (this.onSession && !this.piece))) return;
-		for (const piece of this.pieces.slice(0, this.entering ? this.#passed + 1 : undefined)) if (piece.kind === 'timed') this.#fillScore(piece);
+		for (const piece of this.pieces.slice(0, this.entering ? this.#passed + 1 : undefined)) {
+			if (piece.kind !== 'timed') continue;
+			this.#fillScore(piece);
+			this.#fillIntervals(piece);
+		}
 		if (!this.asksForRun) return;
 		const measured = this.#steadyText();
 		if (!this.#mayFill('duration', this.duration, measured)) return;
@@ -306,6 +324,23 @@ export class LogFlow {
 			this.otherScoreTexts[i] = text;
 		}
 		this.#keepFill(field, measured);
+	}
+
+	#fillIntervals(piece: TimedPiece): void {
+		const i = this.intervals.findIndex((set) => isAt(set, piece));
+		const texts = this.intervalTexts[i];
+		if (!texts) return;
+		const run = this.#deps.timerRun?.(piece);
+		const splits = run ? intervalSplits(timerPhases(piece.prescription), run, this.#now().getTime()) : [];
+		for (const [r, shown] of texts.entries()) {
+			const field = `${piece.blockIndex}:${piece.prescriptionIndex}:${r}`;
+			const split = splits[r] ?? 0;
+			// why: a clock left running past what a field takes would hold Save on a time nobody typed
+			const measured = split > 0 && split <= maxSplitSeconds ? durationText(split) : '';
+			if (!this.#mayFill(field, shown, measured)) continue;
+			texts[r] = measured;
+			this.#keepFill(field, measured);
+		}
 	}
 
 	// why: a for-time workout that hits its cap is scored in reps done by the cap, not a time
@@ -379,6 +414,14 @@ export class LogFlow {
 		return this.stations !== undefined && readStationReps(this.stationTexts, this.stations) === 'invalid';
 	}
 
+	intervalInvalid(set: number, round: number): boolean {
+		return readSplit(this.intervalTexts[set]?.[round] ?? '') === 'invalid';
+	}
+
+	get intervalsInvalid(): boolean {
+		return readIntervalTimes(this.intervalTexts, this.intervals) === 'invalid';
+	}
+
 	get splitsInvalid(): boolean {
 		return readSplits(this.splits) === 'invalid';
 	}
@@ -421,6 +464,7 @@ export class LogFlow {
 		this.duration = existing.run?.seconds === undefined ? '' : durationText(existing.run.seconds);
 		this.splits = this.splitLabels.map((_, i) => (existing.splits ? (splitsText(existing.splits)[i] ?? '') : ''));
 		this.stationTexts = stationTexts(this.stations, existing.stationReps);
+		this.intervalTexts = intervalTexts(this.intervals, existing.intervalTimes);
 	}
 
 	async resume(): Promise<void> {
@@ -602,7 +646,8 @@ export class LogFlow {
 		const run = this.run;
 		const splits = this.splitLabels.length > 0 ? readSplits(this.splits) : undefined;
 		const stationReps = this.stations ? readStationReps(this.stationTexts, this.stations) : undefined;
-		if (this.savedSession || score === 'invalid' || run === 'invalid' || splits === 'invalid' || stationReps === 'invalid' || this.otherScoresInvalid || rpe === undefined) return;
+		const intervalTimes = readIntervalTimes(this.intervalTexts, this.intervals);
+		if (this.savedSession || intervalTimes === 'invalid' || score === 'invalid' || run === 'invalid' || splits === 'invalid' || stationReps === 'invalid' || this.otherScoresInvalid || rpe === undefined) return;
 		const otherScores = this.#otherScores();
 		const roundTimes = this.#deps.roundTimes?.();
 		await this.#guarded(async () => {
@@ -618,6 +663,7 @@ export class LogFlow {
 					...(splits ? { splits } : {}),
 					...(roundTimes ? { roundTimes } : {}),
 					...(stationReps ? { stationReps } : {}),
+					...(intervalTimes.length > 0 ? { intervalTimes } : {}),
 					...(note ? { note } : {})
 				},
 				this.#deps.deviceId(),
