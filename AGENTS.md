@@ -4,7 +4,7 @@ The agent that implements a change does not write, choose or weaken the tests th
 
 ## Roles
 - **Implementer.** Writes code. May check its own work as much as it likes, but only in `*.local.spec.ts` and `*.local.e2e.ts` files, which git ignores. Its own checks are never committed and never the final word.
-- **Oracle.** A separate session: `pnpm oracle "<brief>"`, which runs `.claude/agents/oracle.md` with `ROLE=oracle`. Gets the intent, not a tour of the code. Writes the committed tests, named for the claim each proves, in commits with the trailer `Verified-by: oracle`.
+- **Oracle.** A separate session: `pnpm oracle "<brief>"`, which runs `.claude/agents/oracle.md` with `ROLE=oracle`. Gets the athlete's own words and the job to be done, not a tour of the code or a list of the mechanics chosen, which it would only confirm. Writes the committed tests, named for the claim each proves, in commits with the trailer `Verified-by: oracle`.
 - **Verifier / reviewer.** Fresh, after the implementation. Runs the tests and judges the gaps. Never the implementer.
 
 ## Enforced

@@ -23,6 +23,7 @@ Each principle is a question a reviewer asks of every screen. The sources are Ni
 9. **Feedback in place, at once.** A tap answers within 100 ms in the control itself, and a write shows its result where it was made. Errors say what happened and what to do next, beside the thing that failed. Prefer undo to confirm dialogs. *After every tap, is the new state visible without looking elsewhere?*
 10. **The plan's words and the app's fields agree.** If coach text asks the athlete to log something, the app has a field for it, or the text does not ask. *Does any instruction ask for input the screen cannot take?*
 11. **Every destination is reachable, on every device.** A screen with no path to it does not exist. Phone and desktop reach the same destinations under the same names; the desktop shows more at once, not different places. *Can each destination be reached in three taps or fewer from launch?*
+12. **The app keeps the athlete's pace.** Training has an order: get ready, work, record, rest. The app follows it, so nothing is asked before the athlete can know the answer, a sequence once started runs to its end without a tap between its parts, and a sound says only what is true at that moment. *From the end of one set to the start of the next, what must the athlete touch, answer or wait for, and does the work itself need it?*
 
 ## 2. Plan ahead with direct manipulation
 - What the athlete sets in advance (where they will be, days off) is set on the calendar itself: tap or drag across days, then pick from a short palette. No forms, no free text.
@@ -57,8 +58,9 @@ Where text stays, every word earns its place.
 ## 7. Reviewing a design
 Every PR that changes what is rendered:
 1. Attaches screenshots at 390 × 844, 1024 × 768 and 1440 × 900 of each screen it touches, in each state it touches.
-2. Reviews the flow, not just the screen: the step before, the step after, and the way back.
+2. Walks the flow, not just the screen: a real planned session, from the step before to the step after, through every set and rest between, and the way back. The pull request shows the walk as a list: each tap, each wait and each sound. Every tap or wait the training itself does not need is a finding.
 3. Answers each principle's question in one line, and says whether the change follows `DESIGN-SYSTEM.md` or changes it. A change to the system names the principle it serves better.
 4. Grades each finding **Critical** (blocks one of the three jobs), **High** (misleads about state), **Medium** (friction or inconsistency) or **Low** (polish), and either fixes it or records why it waits.
+5. Leaves to the athlete what only a person can judge, such as how a sound or a vibration feels. The pull request carries a sample of it, and a number standing in for it (a peak, a level) is not proof.
 
 Where a rule can be a check, it becomes one: a token, a type, a lint rule or an e2e assertion. These files are the fallback for what cannot.
