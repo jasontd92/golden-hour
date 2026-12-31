@@ -165,8 +165,8 @@ export const repsTarget = (step: LogStep) =>
 const setTarget = (step: LogStep, reps: number) =>
 	step.load !== undefined ? loadedSet(step.load, reps, step.amrap) : (repRange(step) ?? `${reps} ${step.name === undefined ? repsLabel(step.movement, reps) : 'reps'}`);
 
-export function nextLabel(steps: readonly LogStep[], index: number): string | undefined {
-	const next = steps[index + 1];
+export function nextLabel(steps: readonly LogStep[], index: number, to = index + 1): string | undefined {
+	const next = steps[to];
 	if (!next) return undefined;
 	if (next.setIndex === 0 || (next.reps === undefined && !next.hold)) return next.groupSummary;
 	const target = next.hold ? `${next.load === undefined ? '' : `${next.load} lb × `}${holdTarget(next.hold)}` : setTarget(next, next.reps ?? 0);

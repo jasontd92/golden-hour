@@ -60,6 +60,8 @@ export class LogFlow {
 	readonly steps: readonly LogStep[];
 	readonly pieces: readonly Piece[];
 	#passed = $state(0);
+	// why: a block marked done on Today is already recorded, so moving on goes past it; stopping there would save its sets twice
+	#recorded = $state.raw<readonly boolean[]>([]);
 	#setsEnded = false;
 	// why: what the timers last put in each field, so a value the athlete typed over it is told apart from it
 	#fills: Record<string, string> = {};
@@ -179,16 +181,21 @@ export class LogFlow {
 			return after ? pieceLabel(after) : (nextLabel(this.steps, this.index - 1) ?? sessionStepLabel);
 		}
 		if (this.onSession) return undefined;
-		const piece = this.#pieceBefore(this.#passed, this.index + 1);
-		return piece ? pieceLabel(piece) : (nextLabel(this.steps, this.index) ?? sessionStepLabel);
+		const piece = this.#pieceBefore(this.#passed, this.#following);
+		return piece ? pieceLabel(piece) : (nextLabel(this.steps, this.index, this.#following) ?? sessionStepLabel);
+	}
+
+	get #following(): number {
+		const open = this.steps.findIndex((_, i) => i > this.index && !this.#recorded[i]);
+		return open === -1 ? this.steps.length : open;
 	}
 
 	get setNext(): boolean {
-		return this.index + 1 < this.steps.length && !this.#pieceBefore(this.#passed, this.index + 1);
+		return this.#following < this.steps.length && !this.#pieceBefore(this.#passed, this.#following);
 	}
 
 	get waitsForStart(): boolean {
-		return this.setNext && this.steps[this.index + 1]?.hold !== undefined && this.#deps.past !== true;
+		return this.setNext && this.steps[this.#following]?.hold !== undefined && this.#deps.past !== true;
 	}
 
 	#pieceBefore(at: number, stepIndex: number): Piece | undefined {
@@ -474,6 +481,7 @@ export class LogFlow {
 		this.#existing = await store.sessionOn(this.sessionDate);
 		const sessionLog = this.#existing?.deletedAt ? undefined : this.#existing;
 		const logged = loggedAt(this.steps, records);
+		this.#recorded = logged.map((record) => record !== undefined);
 		const skipped = passedOver(this.steps, logged);
 		const firstOpen = logged.findIndex((record, i) => !record && !skipped[i]);
 		const lastIndex = (firstOpen === -1 ? this.steps.length : firstOpen) - 1;
@@ -588,7 +596,7 @@ export class LogFlow {
 	}
 
 	get holdFollows(): boolean {
-		return this.saved !== undefined && this.#deps.past !== true && holdFollows(this.steps, this.index);
+		return this.saved !== undefined && this.#deps.past !== true && this.#following === this.index + 1 && holdFollows(this.steps, this.index);
 	}
 
 	// why: the end of the rest is the get-ready count, so the next hold's clock starts from it; a rest skipped or run over still leaves the full count to get into position
@@ -746,8 +754,9 @@ export class LogFlow {
 	}
 
 	#next(): void {
-		if (this.index + 1 === this.steps.length) this.#showSession();
-		else this.#show(this.index + 1);
+		const following = this.#following;
+		if (following === this.steps.length) this.#showSession();
+		else this.#show(following);
 		this.#arrive();
 	}
 }
