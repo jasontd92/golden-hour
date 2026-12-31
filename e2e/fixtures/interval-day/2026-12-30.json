@@ -1,0 +1,46 @@
+{
+	"id": "evo5-w05-wed",
+	"date": "2026-12-30",
+	"week": 5,
+	"title": "800 m repeats",
+	"why": "Hinshaw's even-split intervals use the recent 4:05–4:10 repeats. Four slightly slower reps replace five because that session was rated 10; Seiler keeps this the week's only hard run.",
+	"label": "Intervals",
+	"rpe": 8,
+	"signedBy": [],
+	"location": "home",
+	"blocks": [
+		{
+			"name": "Run preparation",
+			"kind": "warmup",
+			"minutes": 12,
+			"hard": false,
+			"prescriptions": [
+				{ "kind": "steady", "movement": "run", "minutes": 9 },
+				{ "kind": "freeText", "text": "Then three relaxed 20-second strides, building toward interval pace, with easy walking between." }
+			],
+			"notes": "Prepare for the faster running without sprinting.",
+			"coach": "hinshaw"
+		},
+		{
+			"name": "4 x 800 m",
+			"kind": "conditioning",
+			"minutes": 26,
+			"hard": true,
+			"prescriptions": [
+				{ "kind": "intervals", "rounds": 4, "restSeconds": 150, "movements": [{ "movement": "run", "meters": 800 }] },
+				{ "kind": "freeText", "text": "Use the recovery intervals for an easy jog, approximately 400 m." }
+			],
+			"notes": "Target 4:10–4:15 per 800 m; match the first and last splits.",
+			"coach": "hinshaw"
+		},
+		{
+			"name": "Easy running",
+			"kind": "conditioning",
+			"minutes": 17,
+			"hard": false,
+			"prescriptions": [{ "kind": "steady", "movement": "run", "minutes": 17 }],
+			"notes": "Return to conversational effort; let breathing settle.",
+			"coach": "seiler"
+		}
+	]
+}
