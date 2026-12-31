@@ -20,6 +20,6 @@ export function rememberRest(rest: Rest | undefined, storage: Storage = localSto
 	else storage.removeItem(restKey);
 }
 
-export const restLeftSeconds = (endsAt: number, now: number) => Math.max(0, Math.ceil((endsAt - now) / 1000));
+export { restLeftSeconds } from '#lib/domain/interval-timer.ts';
 
 export const formatRest = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;

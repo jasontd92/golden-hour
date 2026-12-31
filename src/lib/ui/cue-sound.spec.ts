@@ -1,14 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+interface Ramp {
+	at: number;
+	value: number;
+	linear: boolean;
+}
+type Wave = (phase: number) => number;
 interface Tone {
 	hz: number;
 	start: number;
 	stop: number;
-	peak: number;
+	shape: string;
+	level: (at: number) => number;
+	wave: Wave;
 }
 
-// why: what beep() played before this change, in the units Web Audio multiplies a tone by
-const oldPeak = 0.25;
 const openedAt = 5;
 
 let tones: Tone[];
@@ -17,22 +23,36 @@ let state: 'running' | 'interrupted';
 let resume: () => Promise<void>;
 
 class Param {
-	peak = 0;
-	#value = 1;
-	get value() {
-		return this.#value;
-	}
-	set value(v: number) {
-		this.#value = v;
-		this.peak = Math.max(this.peak, v);
-	}
-	setValueAtTime = (v: number) => this.#to(v);
-	linearRampToValueAtTime = (v: number) => this.#to(v);
-	exponentialRampToValueAtTime = (v: number) => this.#to(v);
-	#to(v: number) {
-		this.peak = Math.max(this.peak, v);
+	value = 1;
+	ramps: Ramp[] = [];
+	setValueAtTime = (value: number, at: number) => this.#to({ at, value, linear: false });
+	linearRampToValueAtTime = (value: number, at: number) => this.#to({ at, value, linear: true });
+	exponentialRampToValueAtTime = (value: number, at: number) => this.#to({ at, value, linear: true });
+	#to(ramp: Ramp) {
+		this.ramps.push(ramp);
 		return this;
 	}
+	at(time: number): number {
+		const next = this.ramps.findIndex((r) => r.at > time);
+		const before = this.ramps[(next === -1 ? this.ramps.length : next) - 1];
+		const after = this.ramps[next];
+		if (!before) return this.value;
+		return after?.linear ? before.value + ((after.value - before.value) * (time - before.at)) / (after.at - before.at) : before.value;
+	}
+}
+
+const plain: Record<string, Wave> = {
+	sine: (x) => Math.sin(x),
+	square: (x) => Math.sign(Math.sin(x)),
+	sawtooth: (x) => 1 - (x % (2 * Math.PI)) / Math.PI,
+	triangle: (x) => (2 / Math.PI) * Math.asin(Math.sin(x))
+};
+
+// why: Web Audio scales a periodic wave to a peak of 1 unless told not to
+function periodic(real: Float32Array, imag: Float32Array, options?: { disableNormalization?: boolean }): Wave {
+	const raw: Wave = (x) => real.reduce((sum, a, n) => (n === 0 ? sum : sum + a * Math.cos(n * x) + imag[n]! * Math.sin(n * x)), 0);
+	const peak = options?.disableNormalization ? 1 : Math.max(...Array.from({ length: 2048 }, (_, i) => Math.abs(raw((i / 2048) * 2 * Math.PI))));
+	return (x) => raw(x) / peak;
 }
 
 class FakeAudioContext {
@@ -44,22 +64,79 @@ class FakeAudioContext {
 	resume = () => resume();
 	decodeAudioData = async (bytes: ArrayBuffer) => ({ word: new TextDecoder().decode(bytes) });
 	createGain = () => ({ gain: new Param(), connect: (to: unknown) => to });
+	createPeriodicWave = periodic;
 	createOscillator = () => {
 		const frequency = new Param();
 		let through: { gain?: Param } = {};
 		let start = 0;
-		return {
+		let custom: Wave | undefined;
+		const node = {
 			type: 'sine',
 			frequency,
+			setPeriodicWave: (wave: Wave) => void (custom = wave),
 			connect: (to: { gain?: Param }) => (through = to),
 			start: (at = openedAt) => void (start = at),
-			stop: (at: number) => void tones.push({ hz: frequency.value, start: start - openedAt, stop: at - openedAt, peak: through.gain?.peak ?? 1 })
+			stop: (at: number) =>
+				void tones.push({
+					hz: frequency.value,
+					start: start - openedAt,
+					stop: at - openedAt,
+					shape: custom ? 'custom' : node.type,
+					level: (time) => through.gain?.at(time + openedAt) ?? 1,
+					wave: custom ?? plain[node.type]!
+				})
 		};
+		return node;
 	};
 	createBufferSource = () => {
 		const source = { buffer: undefined as { word: string } | undefined, connect: (to: unknown) => to, start: () => void words.push(source.buffer!.word) };
 		return source;
 	};
+}
+
+const rate = 48_000;
+
+// why: what reaches the speakers, summed and clipped at full scale as the browser does, so two tones that overlap too loudly count as the buzz they make
+function rendered(heard: Tone[]): Float64Array {
+	const seconds = Math.max(...heard.map((t) => t.stop));
+	return Float64Array.from({ length: Math.ceil(seconds * rate) }, (_, i) => {
+		const time = i / rate;
+		const sum = heard.reduce((total, t) => (time < t.start || time >= t.stop ? total : total + t.level(time) * t.wave(2 * Math.PI * t.hz * (time - t.start))), 0);
+		return Math.max(-1, Math.min(1, sum));
+	});
+}
+
+const rms = (samples: Float64Array) => Math.sqrt(samples.reduce((sum, v) => sum + v * v, 0) / samples.length);
+
+function shareAbove(samples: Float64Array, hz: number): number {
+	const size = 2 ** Math.ceil(Math.log2(samples.length));
+	const re = new Float64Array(size);
+	re.set(samples);
+	const im = new Float64Array(size);
+	for (let i = 1, j = 0; i < size; i++) {
+		let bit = size >> 1;
+		for (; j & bit; bit >>= 1) j ^= bit;
+		j ^= bit;
+		if (i < j) [re[i], re[j]] = [re[j]!, re[i]!];
+	}
+	for (let span = 2; span <= size; span *= 2)
+		for (let k = 0; k < span / 2; k++) {
+			const [c, s] = [Math.cos((-2 * Math.PI * k) / span), Math.sin((-2 * Math.PI * k) / span)];
+			for (let a = k; a < size; a += span) {
+				const b = a + span / 2;
+				const [x, y] = [re[b]! * c - im[b]! * s, re[b]! * s + im[b]! * c];
+				[re[b], im[b]] = [re[a]! - x, im[a]! - y];
+				[re[a], im[a]] = [re[a]! + x, im[a]! + y];
+			}
+		}
+	let above = 0;
+	let total = 0;
+	for (let i = 0; i < size / 2; i++) {
+		const power = re[i]! ** 2 + im[i]! ** 2;
+		total += power;
+		if ((i * rate) / size > hz) above += power;
+	}
+	return above / total;
 }
 
 class BlockedAudioContext {
@@ -87,6 +164,15 @@ function played(): { tones: Tone[]; words: string[] } {
 	return heard;
 }
 
+const sounds = ['work', 'rest', 'end', 'long tone', 'countdown'] as const;
+async function hear(name: (typeof sounds)[number]) {
+	const { beep, cue } = await unlocked();
+	if (name === 'long tone') beep(true);
+	else if (name === 'countdown') beep();
+	else cue(name);
+	return played();
+}
+
 beforeEach(() => {
 	tones = [];
 	words = [];
@@ -103,36 +189,42 @@ afterEach(() => {
 	vi.resetModules();
 });
 
-describe('claim 5: loud, distinct cues', () => {
-	it('every tone of every cue and beep peaks at 4 times the old 0.25 (rules out raising only one cue, or a countdown left quiet)', async () => {
-		const { beep, cue } = await unlocked();
-		for (const sound of [() => beep(), () => beep(true), () => cue('work'), () => cue('rest'), () => cue('end')]) {
-			sound();
-			const heard = played();
-			expect(heard.tones.length).toBeGreaterThan(0);
-			for (const tone of heard.tones) expect(tone.peak).toBeGreaterThanOrEqual(4 * oldPeak);
+describe('claim 6: round, distinct cues, still louder than the first beep', () => {
+	it.each(sounds)('%s: every tone is at least twice the level of the first beep, a sine at 0.25 (rules out trading the shrillness for a cue lost under music, or one cue left quiet)', async (name) => {
+		const { tones: heard } = await hear(name);
+		expect(heard.length).toBeGreaterThan(0);
+		for (const tone of heard) {
+			const alone = rendered([{ ...tone, start: 0, stop: tone.stop - tone.start, level: (time) => tone.level(time + tone.start) }]);
+			expect(rms(alone)).toBeGreaterThan(2 * (0.25 / Math.SQRT2));
 		}
 	});
 
-	it('work and rest differ in tones and in word, and the finish, the long tone and the countdown beep each differ from both, wordless (rules out one tune with two words, or swapped words)', async () => {
-		const { beep, cue } = await unlocked();
-		const hear = (sound: () => void) => {
-			sound();
-			return played();
-		};
-		const [work, rest, end, long, short] = [hear(() => cue('work')), hear(() => cue('rest')), hear(() => cue('end')), hear(() => beep(true)), hear(() => beep())];
+	// why: 8% is under what the shrill cues carried: a square wave at their 800 to 1600 Hz has 10% to 19% of its energy above 3 kHz
+	it.each(sounds)('%s: no square or sawtooth, and under 8%% of the energy above 3 kHz as mixed and clipped at the speakers (rules out the shrill tone, one rebuilt from harmonics, or two tones that clip into a buzz)', async (name) => {
+		const { tones: heard } = await hear(name);
+		for (const tone of heard) expect(['square', 'sawtooth']).not.toContain(tone.shape);
+		expect(shareAbove(rendered(heard), 3000)).toBeLessThan(0.08);
+	});
+
+	it('the measure itself calls the old square cues shrill and a sine not (rules out a limit nothing can fail)', () => {
+		const tone = (hz: number, shape: string): Tone => ({ hz, start: 0, stop: 0.3, shape, level: () => 1, wave: plain[shape]! });
+		for (const hz of [800, 880, 1000, 1320, 1600]) expect(shareAbove(rendered([tone(hz, 'square')]), 3000), `${hz} Hz`).toBeGreaterThan(0.08);
+		expect(shareAbove(rendered([tone(1000, 'sine')]), 3000)).toBeLessThan(0.001);
+	});
+
+	it('work rises and rest falls, each with its word, and the finish, the long tone and the countdown beep each differ from both, wordless (rules out one tune with two words, or swapped words)', async () => {
+		const [work, rest, end, long, short] = [await hear('work'), await hear('rest'), await hear('end'), await hear('long tone'), await hear('countdown')];
 		expect([work, rest, end, long, short].map((s) => s.words)).toEqual([['Work'], ['Rest'], [], [], []]);
-		expect(new Set([work, rest, end, long, short].map((s) => JSON.stringify(s.tones))).size).toBe(5);
-		expect(work.tones.map((t) => t.hz)).not.toEqual(rest.tones.map((t) => t.hz));
+		expect(new Set([work, rest, end, long, short].map((s) => JSON.stringify(s.tones.map((t) => [t.hz, t.start, t.stop])))).size).toBe(5);
+		expect(work.tones.at(-1)!.hz).toBeGreaterThan(work.tones[0]!.hz);
+		expect(rest.tones.at(-1)!.hz).toBeLessThan(rest.tones[0]!.hz);
 		expect([long.tones.length, short.tones.length]).toEqual([1, 1]);
 		expect(long.tones[0]!.stop).toBeGreaterThan(2 * short.tones[0]!.stop);
 	});
 
 	it('when the spoken words cannot be fetched the tones still play (rules out a cue lost with its word when offline)', async () => {
 		vi.stubGlobal('fetch', () => Promise.reject(new TypeError('Failed to fetch')));
-		const { cue } = await unlocked();
-		cue('work');
-		const heard = played();
+		const heard = await hear('work');
 		expect(heard.tones.length).toBeGreaterThan(0);
 		expect(heard.words).toEqual([]);
 	});

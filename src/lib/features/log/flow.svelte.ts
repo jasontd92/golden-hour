@@ -1,12 +1,12 @@
 import { maxSplitSeconds, type LogRecord, type RoundTimes, type RunLog, type SessionRecord, type SessionScore } from '#lib/domain/log.ts';
-import { clock, holdPhases, intervalSplits, timerAt, timerPhases, type Phase, type TimerRun } from '#lib/domain/interval-timer.ts';
+import { clock, holdPhases, intervalSplits, leadSeconds, timerAt, timerPhases, type Phase, type TimerRun } from '#lib/domain/interval-timer.ts';
 import { maxHoldSeconds, type PlanSession, type SessionId } from '#lib/domain/plan.ts';
 import { newLogEntry, newSessionLog } from './entry.ts';
 import { pieceLabel, sessionPieces, type Draft, type Piece, type PieceProgress, type TimedPiece } from './pieces.ts';
 import { wallClock, type Rest } from './rest.ts';
 import { asksForRun, emptyStationTexts, intervalSets, intervalTexts, readIntervalTimes, type IntervalSet, readStationRep, readStationReps, stationGrid, stationTexts, type StationGrid, durationText, readDistance, readDuration, hasCap, readRun, readScore, readSplit, readSplits, scoredPrescriptions, scoreText, splitsFor, splitsText, type ScoredPrescription } from './session-step.ts';
-import { canSkip, loggedAt, logSteps, nextLabel, passedOver, type LogStep } from './steps.ts';
-import type { LogStore } from './store.ts';
+import { canSkip, holdFollows, loggedAt, logSteps, nextLabel, passedOver, type LogStep } from './steps.ts';
+import type { Amendment, LogStore } from './store.ts';
 
 export interface FlowDeps {
 	store: () => Promise<LogStore>;
@@ -41,8 +41,6 @@ export class LogFlow {
 	reps = $state(0);
 	seconds = $state(0);
 	holdRun = $state<TimerRun | undefined>();
-	// why: once a hold has been timed, its seconds are in the field and saving is the next step, not starting again
-	timed = $state(false);
 	load = $state<number | undefined>();
 	rpe = $state<number | undefined>();
 	note = $state('');
@@ -187,6 +185,10 @@ export class LogFlow {
 
 	get setNext(): boolean {
 		return this.index + 1 < this.steps.length && !this.#pieceBefore(this.#passed, this.index + 1);
+	}
+
+	get waitsForStart(): boolean {
+		return this.setNext && this.steps[this.index + 1]?.hold !== undefined && this.#deps.past !== true;
 	}
 
 	#pieceBefore(at: number, stepIndex: number): Piece | undefined {
@@ -439,7 +441,6 @@ export class LogFlow {
 		this.reps = saved?.reps ?? this.steps[index]?.reps ?? 0;
 		this.seconds = saved?.seconds ?? this.steps[index]?.hold?.seconds ?? 0;
 		this.holdRun = undefined;
-		this.timed = false;
 		this.load = saved?.load;
 		this.rpe = saved?.rpe;
 		this.note = saved?.note ?? '';
@@ -548,6 +549,20 @@ export class LogFlow {
 		this.#arrive();
 	}
 
+	// why: what was held is known only after the hold, so its seconds and its effort are corrected on the set just saved, while the rest runs
+	async amendHold(change: Pick<Amendment, 'rpe' | 'seconds'>): Promise<void> {
+		const { saved } = this;
+		if (!saved || !this.step?.hold || this.#busy) return;
+		this.saved = { ...saved, ...change };
+		await (await this.#deps.store()).amend(saved.id, change);
+		this.#deps.saved();
+	}
+
+	async holdLonger(by: number): Promise<void> {
+		const held = this.saved?.seconds;
+		if (held !== undefined) await this.amendHold({ seconds: Math.min(maxHoldSeconds, Math.max(0, held + by)) });
+	}
+
 	less(): void {
 		if (this.step?.hold) this.seconds = Math.max(0, this.seconds - 1);
 		else this.reps = Math.max(0, this.reps - 1);
@@ -572,6 +587,21 @@ export class LogFlow {
 		if (this.canTime && !this.holdRun) this.holdRun = { startedAt: this.#now().getTime(), marks: [] };
 	}
 
+	get holdFollows(): boolean {
+		return this.saved !== undefined && this.#deps.past !== true && holdFollows(this.steps, this.index);
+	}
+
+	// why: the end of the rest is the get-ready count, so the next hold's clock starts from it; a rest skipped or run over still leaves the full count to get into position
+	followHold(restRanOut = false): boolean {
+		const endsAt = this.restEndsAt;
+		if (!this.holdFollows || endsAt === undefined || this.#busy) return false;
+		const now = this.#now().getTime();
+		const ready = endsAt - leadSeconds * 1000;
+		this.advance();
+		this.holdRun = { startedAt: restRanOut || endsAt > now ? Math.min(now, ready) : now, marks: [] };
+		return true;
+	}
+
 	resetHold(): void {
 		this.holdRun = undefined;
 	}
@@ -587,13 +617,12 @@ export class LogFlow {
 		else await this.holdEnded(at.total);
 	}
 
-	// why: the rest starts when the hold ends, so the set saves itself with Undo in place; a set that asks for its effort waits for that answer
+	// why: the rest starts when the hold ends, so the set saves itself with Undo in place
 	async holdEnded(seconds: number): Promise<void> {
 		if (!this.holdRun) return;
 		this.holdRun = undefined;
 		this.seconds = seconds;
-		this.timed = true;
-		if (!this.step?.rateEffort) await this.done();
+		await this.done();
 	}
 
 	async #guarded(work: () => Promise<void>): Promise<void> {
@@ -697,8 +726,6 @@ export class LogFlow {
 		await this.#guarded(async () => {
 			await (await this.#deps.store()).undo(saved.id, this.#now());
 			this.#deps.keepRest(undefined);
-			// why: an undone hold is there to be corrected, also when the page was reloaded since it was timed
-			this.timed = 'seconds' in saved && saved.seconds !== undefined;
 			if (this.savedSession) {
 				this.#corrects = saved.id;
 				this.#keepPieces();
@@ -706,6 +733,8 @@ export class LogFlow {
 			this.saved = undefined;
 			this.savedSession = undefined;
 			this.restEndsAt = undefined;
+			// why: the step shows its target again, so that is what Done must save
+			if (this.canTime) this.seconds = this.step?.hold?.seconds ?? 0;
 			this.#deps.saved();
 		});
 	}

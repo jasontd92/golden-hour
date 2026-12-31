@@ -47,7 +47,7 @@ const vibrate = (pattern: number[]) => {
 
 export function beep(long = false): void {
 	vibrate(long ? [400] : [80]);
-	whenRunning((context, { sound }) => sound(context, long ? { hz: 1320, at: 0, seconds: 0.6 } : { hz: 880, at: 0, seconds: 0.15 }));
+	whenRunning((context, { sound }) => sound(context, long ? { hz: 880, at: 0, seconds: 0.6 } : { hz: 784, at: 0, seconds: 0.2 }));
 }
 
 export function cue(kind: Cue): void {

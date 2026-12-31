@@ -236,7 +236,7 @@ test('presses: Done into a timed rest says Rest, the end of the rest says Work w
 	await expect(stepTitle(page)).toHaveText('Transition');
 });
 
-test('an L-sit: its get-ready ends on Work, the clock ends it on Rest alone, and Stop does the same (rules out the finish cue on top of Rest, or a hold stopped by hand going into a silent rest)', async ({ page }) => {
+test('an L-sit: its get-ready ends on Work, the clock ends it on Rest alone, the rest ends on Work as the next hold runs, and Stop by hand says Rest alone (rules out the finish cue on top of Rest, or a hold stopped by hand going into a silent rest)', async ({ page }) => {
 	const first = logSteps(holds).findIndex((step) => step.hold);
 	const { restSeconds } = logSteps(holds)[first]!;
 	expect(restSeconds).toBeGreaterThan(10);
@@ -257,12 +257,9 @@ test('an L-sit: its get-ready ends on Work, the clock ends it on Rest alone, and
 	await expect(button(page, 'Undo')).toBeVisible();
 	await run(page, 1.2);
 	expect(await cuesSince(page)).toEqual(['rest']);
-	await run(page, restSeconds! + 2);
-	expect(await cuesSince(page)).toEqual(['work']);
-	await button(page, 'Next').click();
-	await button(page, 'Start').click();
-	await run(page, 20);
-	expect(await cuesSince(page)).toEqual(['work']);
+	await run(page, restSeconds! + 5);
+	await expect(stepTitle(page)).toHaveText('L-sit · 2 of 4');
+	expect(await cuesSince(page)).toEqual(['long', 'work']);
 	await button(page, 'Stop').click();
 	await expect(button(page, 'Undo')).toBeVisible();
 	await run(page, 1.2);
