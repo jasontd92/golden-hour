@@ -119,12 +119,14 @@ export function blockLines(block: Block, { inline = false }: { inline?: boolean 
 	return block.notes ? [...lines, quiet(block.notes)] : lines;
 }
 
-// why: the line beside it states the planned weight, so a set lifted at another says so
-function changedLoad(sets: DayLog['sets'], plan: number | undefined): string {
-	const loads = sets.map((set) => set.load ?? plan);
-	if (loads.every((load) => load === plan)) return '';
-	return ` at ${new Set(loads).size === 1 ? loads[0] : loads.map((load) => load ?? '–').join('/')} lb`;
-}
+const loadsText = (sets: DayLog['sets']): string => {
+	const loads = sets.map((set) => set.load ?? '–');
+	return `${new Set(loads).size === 1 ? loads[0] : loads.join('/')} lb`;
+};
+
+// why: the line beside it states the planned weight, so a set lifted at another says so; an older set with no weight on record is never given the plan's
+const changedLoad = (sets: DayLog['sets'], plan: number | undefined): string =>
+	sets.every((set) => set.load === undefined || set.load === plan) ? '' : ` at ${loadsText(sets)}`;
 
 export function loggedText(line: Line, blockIndex: number, log: DayLog): string | undefined {
 	if (!line.at) return undefined;
@@ -138,17 +140,16 @@ export function loggedText(line: Line, blockIndex: number, log: DayLog): string 
 		const stations = log.session?.stationReps;
 		return stations && stations.blockIndex === blockIndex && stations.prescriptionIndex === prescriptionIndex ? `✓ ${stationTotal(stations)} reps` : undefined;
 	}
-	const here = log.sets.findLast((r) => r.blockIndex === blockIndex && r.prescriptionIndex === prescriptionIndex);
-	if (enterLoad) {
-		const passed = log.session !== undefined || log.sets.some((r) => r.blockIndex > blockIndex || (r.blockIndex === blockIndex && r.prescriptionIndex > prescriptionIndex));
-		return here ? `✓ ${here.load} lb` : passed ? 'Skipped' : undefined;
-	}
 	const logged = setIndexes.flatMap((setIndex) => {
 		const set = log.sets.findLast(
 			(r) => r.blockIndex === blockIndex && r.prescriptionIndex === prescriptionIndex && r.setIndex === setIndex
 		);
 		return set ? [set] : [];
 	});
+	if (enterLoad) {
+		const passed = log.session !== undefined || log.sets.some((r) => r.blockIndex > blockIndex || (r.blockIndex === blockIndex && r.prescriptionIndex > prescriptionIndex));
+		return logged.length > 0 ? `✓ ${loadsText(logged)}` : passed ? 'Skipped' : undefined;
+	}
 	if (logged.length === 0) return undefined;
 	const changed = changedLoad(logged, load);
 	if (!hold) return `✓ ${logged.map((set) => set.reps).join('/')}${changed}`;
