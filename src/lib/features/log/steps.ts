@@ -116,9 +116,12 @@ function prescriptionSteps(p: Prescription, blockIndex: number, prescriptionInde
 }
 
 function blockSteps(block: Block, blockIndex: number): LogStep[] {
+	const rates = (p: Prescription) => hasSets(p) && p.rateEffort === true;
+	const pairRated = block.alternate === true && block.prescriptions.some(rates);
 	const byPrescription = block.prescriptions.map((p, i) => {
 		const rest = prescriptionRest(block, p);
-		const rate = hasSets(p) ? p.rateEffort : undefined;
+		// why: asked after only one of two alternated movements, an effort could be for that one or for the pair, so each is asked for its own
+		const rate = pairRated || rates(p);
 		const steps = prescriptionSteps(p, blockIndex, i).map((step) => ({
 			...step,
 			...(rate ? { rateEffort: true as const } : {}),
@@ -146,6 +149,13 @@ export const offTarget = (step: LogStep, reps: number) =>
 	step.reps !== undefined && (reps < step.reps || reps > (step.repsTo ?? step.reps));
 
 export const offHold = ({ seconds, secondsTo }: Hold, held: number) => held < seconds || held > (secondsTo ?? seconds);
+
+// why: the rest between two sets of one hold runs into the next, so the clock goes on without a tap; a new movement has to be set up first
+export const holdFollows = (steps: readonly LogStep[], index: number): boolean => {
+	const step = steps[index];
+	const next = steps[index + 1];
+	return step?.hold !== undefined && next?.hold !== undefined && step.restSeconds !== undefined && !step.noRest && next.blockIndex === step.blockIndex && next.prescriptionIndex === step.prescriptionIndex;
+};
 
 export const canSkip = (step: LogStep) => step.enterLoad === true || step.optional === true;
 

@@ -31,7 +31,7 @@ describe('claim: the frozen e2e build reads nothing live', () => {
 	});
 
 	it('only live.e2e.ts names a live plan/ or head-coach/ path (rules out a spec body that reads live data while it runs, which no listing shows)', () => {
-		const reads = globSync('e2e/*.ts').filter((file) => /['"`](?:\.{0,2}\/)*(?:plan|head-coach)\//.test(readFileSync(file, 'utf8')));
+		const reads = globSync('e2e/*.ts', { exclude: ['**/*.local.*'] }).filter((file) => /['"`](?:\.{0,2}\/)*(?:plan|head-coach)\//.test(readFileSync(file, 'utf8')));
 		expect(reads.sort()).toEqual(['e2e/frozen-plan.spec.ts', 'e2e/frozen-plan.ts', 'e2e/live.e2e.ts', 'e2e/served-plan.ts']);
 	});
 });

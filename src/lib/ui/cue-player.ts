@@ -15,17 +15,27 @@ const voiceUrls: Record<Voice, string> = { work: workVoice, rest: restVoice };
 // why: work rises and rest falls, so the two are told apart even when music covers the word
 const tunes: Record<Cue, Note[]> = {
 	work: [
-		{ hz: 1000, at: 0, seconds: 0.15 },
-		{ hz: 1600, at: 0.18, seconds: 0.35 }
+		{ hz: 784, at: 0, seconds: 0.2 },
+		{ hz: 1047, at: 0.18, seconds: 0.4 }
 	],
 	rest: [
-		{ hz: 1600, at: 0, seconds: 0.15 },
-		{ hz: 800, at: 0.18, seconds: 0.35 }
+		{ hz: 784, at: 0, seconds: 0.2 },
+		{ hz: 587, at: 0.18, seconds: 0.4 }
 	],
-	end: [0, 0.3, 0.6].map((at) => ({ hz: 1600, at, seconds: 0.2 }))
+	end: [0, 0.3, 0.6].map((at) => ({ hz: 1047, at, seconds: 0.25 }))
 };
 const wordAt = 0.6;
-const edge = 0.01;
+const attack = 0.012;
+const release = 0.1;
+
+const waves = new WeakMap<AudioContext, PeriodicWave>();
+
+// why: a full-scale square wave is only about 3 LU louder, and its overtones above 3 kHz are what made it shrill
+function roundTone(context: AudioContext): PeriodicWave {
+	const wave = waves.get(context) ?? context.createPeriodicWave(new Float32Array(4), new Float32Array([0, 1, 0, 0.25]));
+	waves.set(context, wave);
+	return wave;
+}
 
 const words = new Map<Voice, AudioBuffer>();
 
@@ -36,16 +46,15 @@ export async function loadVoices(context: AudioContext): Promise<void> {
 	}
 }
 
-// why: a full-scale square wave is the loudest tone Web Audio can make, and its overtones cut through music where a sine is masked
 export function sound(context: AudioContext, { hz, at, seconds }: Note): void {
 	const start = context.currentTime + at;
 	const tone = context.createOscillator();
 	const gain = context.createGain();
-	tone.type = 'square';
+	tone.setPeriodicWave(roundTone(context));
 	tone.frequency.value = hz;
 	gain.gain.setValueAtTime(0, start);
-	gain.gain.linearRampToValueAtTime(1, start + edge);
-	gain.gain.setValueAtTime(1, start + seconds - edge);
+	gain.gain.linearRampToValueAtTime(1, start + attack);
+	gain.gain.setValueAtTime(1, start + seconds - release);
 	gain.gain.linearRampToValueAtTime(0, start + seconds);
 	tone.connect(gain).connect(context.destination);
 	tone.start(start);

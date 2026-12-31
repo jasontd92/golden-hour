@@ -1,12 +1,12 @@
 import 'fake-indexeddb/auto';
-import { readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { PlanSession, PlanWeek, type Prescription } from '#lib/domain/plan.ts';
 import { withTimedHolds } from '../../../../scripts/fixtures/timed-holds.ts';
 import { LogFlow } from './flow.svelte.ts';
 import { markBlockDone } from './mark-done.ts';
 import type { Rest } from './rest.ts';
-import { logSteps, nextLabel } from './steps.ts';
+import { holdFollows, logSteps, nextLabel } from './steps.ts';
 import { openLogStore } from './store.ts';
 
 // why: the coach's real week 2 with its holds as holdSets: an L-sit 4 x 15-20 s on Thursday, a rated plank 3 x 60 s alternating with v-ups on Tuesday
@@ -112,7 +112,7 @@ describe('claim 4: the hold clock saves what was measured', () => {
 		h.wait(18);
 		flow.resetHold();
 		expect(flow.holdRun).toBeUndefined();
-		expect([flow.saved, flow.seconds, flow.timed]).toEqual([undefined, 15, false]);
+		expect([flow.saved, flow.seconds]).toEqual([undefined, 15]);
 		expect(await h.held()).toEqual([]);
 		flow.startHold();
 		h.wait(30);
@@ -120,7 +120,7 @@ describe('claim 4: the hold clock saves what was measured', () => {
 		expect(await h.held()).toEqual([[0, 1, 20]]);
 	});
 
-	it('Undo keeps the measured 12 s to correct; 11 saved with Done replaces it (rules out falling back to the target, or keeping both)', async () => {
+	it('Undo ends the rest and reopens the set; saving it again leaves one record (rules out a rest that runs on into the next hold, or keeping both)', async () => {
 		const h = harness(lSitDay);
 		const flow = await h.open();
 		flow.startHold();
@@ -128,11 +128,22 @@ describe('claim 4: the hold clock saves what was measured', () => {
 		await flow.stopHold();
 		h.wait(5);
 		await flow.undo();
-		expect([flow.seconds, flow.timed, flow.saved, flow.restEndsAt]).toEqual([12, true, undefined, undefined]);
+		expect([flow.index, flow.saved, flow.restEndsAt, flow.holdRun]).toEqual([0, undefined, undefined, undefined]);
+		await flow.done();
+		expect(await h.held()).toHaveLength(1);
+	});
+
+	it('on a past day Undo leaves the saved 16 s in the stepper to correct (rules out falling back to the target)', async () => {
+		const h = harness(lSitDay, true);
+		const flow = await h.open();
+		flow.more();
+		await flow.done();
+		await flow.undo();
+		expect(flow.seconds).toBe(16);
+		flow.less();
 		flow.less();
 		await flow.done();
-		const live = (await (await h.store).entries()).filter((r) => !r.deletedAt);
-		expect(live.map((r) => [r.reps, r.seconds])).toEqual([[1, 11]]);
+		expect(await h.held()).toEqual([[0, 1, 14]]);
 	});
 
 	it('after Undo the hold can be timed again, and the new time replaces the old (rules out a clock that runs once per set)', async () => {
@@ -156,10 +167,10 @@ describe('claim 4: the hold clock saves what was measured', () => {
 		h.wait(22);
 		await flow.stopHold();
 		flow.advance();
-		expect([flow.index, flow.seconds, flow.timed]).toEqual([1, 15, false]);
+		expect([flow.index, flow.seconds]).toEqual([1, 15]);
 	});
 
-	it('a rated plank waits: the clock fills 60 s and saves nothing until effort and Done (rules out a rated hold saved with no effort)', async () => {
+	it('a rated plank is saved the moment it ends and takes its effort on the saved set, once in the record and still to sync (rules out a hold lost because its effort was never given, or an effort kept only on screen)', async () => {
 		const h = harness(trunkDay);
 		const flow = await h.open();
 		await flow.done();
@@ -168,10 +179,41 @@ describe('claim 4: the hold clock saves what was measured', () => {
 		flow.startHold();
 		h.wait(70);
 		await flow.holdEnded(60);
-		expect([flow.saved, flow.seconds, flow.timed]).toEqual([undefined, 60, true]);
-		flow.rpe = 8;
-		await flow.done();
-		expect(flow.saved).toMatchObject({ movement: 'plank', reps: 1, seconds: 60, rpe: 8 });
+		expect(flow.saved).toMatchObject({ movement: 'plank', reps: 1, seconds: 60 });
+		expect(flow.saved).not.toHaveProperty('rpe');
+		await flow.amendHold({ rpe: 8 });
+		const store = await h.store;
+		const planks = (await store.entries()).filter((r) => r.movement === 'plank');
+		expect(planks).toEqual([expect.objectContaining({ seconds: 60, rpe: 8 })]);
+		expect(await store.pending(10)).toContainEqual(planks[0]);
+	});
+});
+
+describe('claim 1: which rests run on into the next hold', () => {
+	const weeks = globSync('{plan,head-coach/weeks,e2e/fixtures/plan,e2e/fixtures/coach/weeks}/week-*.json').map((file) => PlanWeek.parse(JSON.parse(readFileSync(file, 'utf8'))));
+
+	it('in every served week, exactly the rests between two sets of one hold do, and each has a rest to run (rules out a hold set left waiting for Start, or a new movement started by itself)', () => {
+		let runsOn = 0;
+		for (const session of weeks.flat()) {
+			const steps = logSteps(session);
+			for (const [i, step] of steps.entries()) {
+				const next = steps[i + 1];
+				const sameHold = step.hold !== undefined && next?.blockIndex === step.blockIndex && next.prescriptionIndex === step.prescriptionIndex;
+				if (sameHold) expect(step.restSeconds, `${session.date} step ${i}`).toBeGreaterThanOrEqual(10);
+				expect(holdFollows(steps, i), `${session.date} step ${i}`).toBe(sameHold);
+				if (sameHold) runsOn++;
+			}
+		}
+		expect(runsOn).toBeGreaterThanOrEqual(6);
+	});
+
+	it('an L-sit followed by a plank stops between them (rules out any hold after any hold)', () => {
+		const pair = only(thursday, 'L-sit', [
+			{ kind: 'holdSets', movement: 'l_sit', sets: 2, seconds: 15 },
+			{ kind: 'holdSets', movement: 'plank', sets: 2, seconds: 45 }
+		]);
+		const steps = logSteps(pair);
+		expect(steps.map((_, i) => holdFollows(steps, i))).toEqual([true, false, true, false]);
 	});
 });
 

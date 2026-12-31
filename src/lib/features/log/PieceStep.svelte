@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import { beep } from '#lib/ui/beep.ts';
-	import { restCountdown } from './effects.svelte.ts';
+	import { restCountdown } from '#lib/ui/timers.svelte.ts';
 	import type { LogFlow } from './flow.svelte.ts';
 	import IntervalTimer from './IntervalTimer.svelte';
 	import { pieceKey, type Piece } from './pieces.ts';

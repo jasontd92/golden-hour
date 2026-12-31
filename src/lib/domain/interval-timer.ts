@@ -91,6 +91,8 @@ export function phaseCue(from: TimerState, to: TimerState): PhaseCue | undefined
 export const holdPhases = (seconds: number, secondsTo?: number): Phase[] =>
 	[seconds, ...(secondsTo === undefined ? [] : [secondsTo - seconds])].map((length) => ({ kind: 'work', open: true, seconds: length }));
 
+export const restLeftSeconds = (endsAt: number, now: number) => Math.max(0, Math.ceil((endsAt - now) / 1000));
+
 export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
 // why: whole seconds passed, as the clock shows them; a rep's time is its work alone, from the end of the rest before it to the tap that ends it; a round still being worked has none yet

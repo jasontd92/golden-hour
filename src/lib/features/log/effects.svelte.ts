@@ -10,11 +10,8 @@ import { deviceId, saveSyncToken, syncToken } from './device.ts';
 import type { SyncLoop } from './effects.ts';
 import type { LogFlow } from './flow.svelte.ts';
 import { localLog } from './local.ts';
-import { phaseCue, timerAt, type Phase, type TimerRun, type TimerState } from '#lib/domain/interval-timer.ts';
 import { lastBefore, type LastScore, type PlanLastScores } from '#lib/domain/last-score.ts';
 import { formatScore } from '#lib/domain/score.ts';
-import { beep, cue, unlockAudio } from '#lib/ui/beep.ts';
-import { restLeftSeconds } from './rest.ts';
 // why: the sync client parses every record kind, so it loads after the first screen, not with it (scripts/budgets.ts)
 const syncClient = () => Promise.all([import('./sync.ts'), import('./effects.ts')]);
 
@@ -224,129 +221,6 @@ export function keepSyncing(): void {
 			document.removeEventListener('visibilitychange', pullWhenShown);
 		};
 	});
-}
-
-// why: a page reloaded mid-workout has no sound until a tap, and any tap will do
-function soundOnTap(): () => void {
-	document.addEventListener('click', unlockAudio);
-	return () => document.removeEventListener('click', unlockAudio);
-}
-
-export function restCountdown(endsAt: () => number | undefined, onEnd: () => void): { readonly left: number | undefined; readonly over: number | undefined } {
-	let now = $state(Date.now());
-	$effect(() => {
-		const end = endsAt();
-		if (end === undefined) return;
-		let announced = Math.ceil((end - Date.now()) / 1000);
-		const tick = () => {
-			now = Date.now();
-			const left = Math.ceil((end - now) / 1000);
-			if (left < announced && left >= 0 && announced - left === 1 && left <= 3) {
-				if (left === 0) onEnd();
-				else beep();
-			}
-			announced = Math.min(announced, left);
-		};
-		tick();
-		const timer = setInterval(tick, 250);
-		document.addEventListener('visibilitychange', tick);
-		const silence = soundOnTap();
-		return () => {
-			silence();
-			clearInterval(timer);
-			document.removeEventListener('visibilitychange', tick);
-		};
-	});
-	return {
-		get left() {
-			const end = endsAt();
-			return end === undefined ? undefined : restLeftSeconds(end, now);
-		},
-		get over() {
-			const end = endsAt();
-			return end === undefined || now < end ? undefined : Math.floor((now - end) / 1000);
-		}
-	};
-}
-
-export function timerTicker(
-	getRun: () => TimerRun | undefined,
-	getPhases: () => readonly Phase[],
-	onfinish: (seconds: number) => void,
-	// why: a hold that ends into a rest is followed by that rest's own cue
-	soundsEnd: () => boolean = () => true
-): { readonly now: number; sync: () => void } {
-	let now = $state(Date.now());
-	let finishedRun: number | undefined;
-	// why: a tap changes the run and starts this effect again, and the phase that tap ended must still be heard
-	let heard: { run: number; at: TimerState; when: number } | undefined;
-	$effect(() => {
-		const current = getRun();
-		const phases = getPhases();
-		if (!current) return;
-		let lock: WakeLockSentinel | undefined;
-		const keepAwake = async () => {
-			if (document.visibilityState === 'visible' && 'wakeLock' in navigator) lock = await navigator.wakeLock.request('screen').catch(() => undefined);
-		};
-		void keepAwake();
-		if (heard?.run !== current.startedAt) heard = { run: current.startedAt, at: timerAt(phases, current, Date.now()), when: Date.now() };
-		const tick = () => {
-			now = Date.now();
-			const seen = timerAt(phases, current, now);
-			const last = heard?.at ?? seen;
-			const recent = heard !== undefined && now - heard.when < 1500;
-			const change = phaseCue(last, seen);
-			const countdown = !change && seen.left !== undefined && last.left !== undefined && last.left - seen.left === 1 && seen.left <= 3;
-			if (recent) {
-				if (change === 'mark') beep(true);
-				else if (change && (change !== 'end' || soundsEnd())) cue(change);
-				else if (countdown) beep();
-			}
-			heard = { run: current.startedAt, at: seen, when: now };
-			if (seen.finished && finishedRun !== current.startedAt) {
-				finishedRun = current.startedAt;
-				onfinish(seen.total);
-			}
-		};
-		const timer = setInterval(tick, 200);
-		const silence = soundOnTap();
-		const onVisible = () => {
-			tick();
-			void keepAwake();
-		};
-		document.addEventListener('visibilitychange', onVisible);
-		return () => {
-			silence();
-			clearInterval(timer);
-			document.removeEventListener('visibilitychange', onVisible);
-			void lock?.release();
-		};
-	});
-	return {
-		get now() {
-			return now;
-		},
-		sync() {
-			now = Date.now();
-		}
-	};
-}
-
-export function briefly(ms: number): { readonly active: boolean; start: () => void } {
-	let since = $state<number | undefined>();
-	$effect(() => {
-		if (since === undefined) return;
-		const timer = setTimeout(() => (since = undefined), ms);
-		return () => clearTimeout(timer);
-	});
-	return {
-		get active() {
-			return since !== undefined;
-		},
-		start() {
-			since = Date.now();
-		}
-	};
 }
 
 export function resumeOnOpen(flow: LogFlow): void {

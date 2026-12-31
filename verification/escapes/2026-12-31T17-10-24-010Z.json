@@ -1,0 +1,12 @@
+{
+	"at": "2026-12-31T17:10:24.010Z",
+	"what": "timer cues were full-scale square waves: louder on paper, shrill to hear, and merged with nobody having listened",
+	"found_by": "athlete",
+	"should_have_caught": "reviewer",
+	"introduced_in": 131,
+	"on": "none",
+	"closed": {
+		"at": "2026-12-31T17:28:57.905Z",
+		"fixed_by": "fix/hold-flow, proven by src/lib/ui/cue-sound.spec.ts, and a sample sent to the athlete"
+	}
+}
