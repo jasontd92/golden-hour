@@ -74,6 +74,8 @@ export type Draft = z.infer<typeof Draft>;
 const PieceProgress = z.strictObject({
 	sessionDate: z.iso.date(),
 	passed: z.int().nonnegative(),
+	// why: the set step the athlete had reached; a block marked done ahead of them is on record too, so the records alone cannot tell where they were. An older build kept none
+	reached: z.int().nonnegative().optional(),
 	setupEndsAt: z.number().optional(),
 	setsEnded: z.literal(true).optional(),
 	fills: z.record(z.string(), z.string()),

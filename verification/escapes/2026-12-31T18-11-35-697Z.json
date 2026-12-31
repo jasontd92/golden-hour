@@ -1,0 +1,12 @@
+{
+	"at": "2026-12-31T18:11:35.697Z",
+	"what": "with a later block marked done, reopening the log lost the athlete's place: the running rest and its Undo, a setup or timed step not yet done, and open sets with typed weights",
+	"found_by": "oracle",
+	"should_have_caught": "oracle",
+	"introduced_in": 58,
+	"on": "none",
+	"closed": {
+		"at": "2026-12-31T18:11:35.789Z",
+		"fixed_by": "fix/logged-once, proven by logged-once.spec.ts: reopening keeps the place when later work is on record"
+	}
+}

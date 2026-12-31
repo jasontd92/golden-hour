@@ -165,12 +165,13 @@ export const repsTarget = (step: LogStep) =>
 const setTarget = (step: LogStep, reps: number) =>
 	step.load !== undefined ? loadedSet(step.load, reps, step.amrap) : (repRange(step) ?? `${reps} ${step.name === undefined ? repsLabel(step.movement, reps) : 'reps'}`);
 
-export function nextLabel(steps: readonly LogStep[], index: number): string | undefined {
-	const next = steps[index + 1];
+export function nextLabel(steps: readonly LogStep[], index: number, to = index + 1): string | undefined {
+	const next = steps[to];
 	if (!next) return undefined;
 	if (next.setIndex === 0 || (next.reps === undefined && !next.hold)) return next.groupSummary;
 	const target = next.hold ? `${next.load === undefined ? '' : `${next.load} lb × `}${holdTarget(next.hold)}` : setTarget(next, next.reps ?? 0);
-	return next.prescriptionIndex !== steps[index]?.prescriptionIndex ? `${stepTitle(next)} · ${target}` : target;
+	const from = steps[index];
+	return next.blockIndex !== from?.blockIndex || next.prescriptionIndex !== from.prescriptionIndex ? `${stepTitle(next)} · ${target}` : target;
 }
 
 export const isAt = (record: SetPosition, step: SetPosition) =>
@@ -180,7 +181,6 @@ export function loggedAt(steps: readonly LogStep[], records: readonly LogRecord[
 	return steps.map((step) => records.findLast((record) => isAt(record, step)));
 }
 
-export function passedOver(steps: readonly LogStep[], logged: readonly (LogRecord | undefined)[]): boolean[] {
-	const last = logged.findLastIndex((record) => record !== undefined);
-	return steps.map((step, i) => canSkip(step) && logged[i] === undefined && i < last);
+export function passedOver(steps: readonly LogStep[], logged: readonly (LogRecord | undefined)[], reached = logged.findLastIndex((record) => record !== undefined)): boolean[] {
+	return steps.map((step, i) => canSkip(step) && logged[i] === undefined && i < reached);
 }
