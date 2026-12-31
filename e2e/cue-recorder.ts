@@ -32,7 +32,8 @@ function record(): void {
 		currentTime = 0;
 		destination = {};
 		resume = () => Promise.resolve();
-		createGain = () => ({ gain: param(), connect: (to: unknown) => to });
+		createPeriodicWave = () => ({});
+		createGain = () =>({ gain: param(), connect: (to: unknown) => to });
 		decodeAudioData = (bytes: ArrayBuffer) => {
 			heard.decoded += 1;
 			return Promise.resolve({ bytes: bytes.byteLength });
@@ -41,6 +42,7 @@ function record(): void {
 			let start = 0;
 			return {
 				type: 'sine',
+				setPeriodicWave: () => undefined,
 				frequency: param(),
 				connect: (to: unknown) => to,
 				start: (at = 0) => void (start = at),
