@@ -3,5 +3,10 @@
 	"what": "after a block was marked done on Today, moving on in the log offered its first set again, and Done saved it twice",
 	"found_by": "verifier",
 	"should_have_caught": "oracle",
-	"on": "none"
+	"introduced_in": 58,
+	"on": "none",
+	"closed": {
+		"at": "2026-12-31T18:11:35.614Z",
+		"fixed_by": "fix/logged-once, proven by logged-once.spec.ts: every combination of blocks marked done leaves one record per set"
+	}
 }

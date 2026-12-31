@@ -1,0 +1,11 @@
+{
+	"at": "2026-12-31T18:08:23.222Z",
+	"by": "oracle",
+	"result": "pass",
+	"tokens": 2797425,
+	"usd": 2.87,
+	"minutes": 12.56,
+	"pr": 134,
+	"caught": 4,
+	"detail": "src/lib/features/log/flow.svelte.ts: reopening during the rest after a set drops that rest and its Undo when the next block is already recorded, and shows the next open step instead; src/lib/features/log/flow.svelte.ts: reopening on a setup or timed step (Dec 25 Transition or couplet) jumps to the session step when the sets after it are already recorded; src/lib/features/log/flow.svelte.ts: reopening on an open set with a typed weight (Dec 10 bench and rows) treats it and the rest of its block as skipped when a later block is recorded; src/lib/features/log/steps.ts: Next shows only a bare target (\"8-10 reps\", \"15 s\") without the exercise name when moving on crosses to another block whose first set is already recorded"
+}

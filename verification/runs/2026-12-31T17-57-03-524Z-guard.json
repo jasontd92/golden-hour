@@ -1,0 +1,6 @@
+{
+	"at": "2026-12-31T17:57:03.524Z",
+	"by": "guard",
+	"result": "blocked",
+	"detail": "this PR changes DESIGN.md, which only the athlete merges; leave it open for them to merge on GitHub"
+}
