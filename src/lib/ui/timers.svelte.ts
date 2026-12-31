@@ -12,9 +12,12 @@ function soundOnTap(): () => void {
 function keepAwake(): { check: () => void; release: () => void } {
 	let lock: WakeLockSentinel | undefined;
 	let released = false;
+	let asking = false;
 	const check = async () => {
-		if (released || document.visibilityState !== 'visible' || !('wakeLock' in navigator)) return;
+		if (released || asking || (lock && !lock.released) || document.visibilityState !== 'visible' || !('wakeLock' in navigator)) return;
+		asking = true;
 		const asked = await navigator.wakeLock.request('screen').catch(() => undefined);
+		asking = false;
 		if (released) void asked?.release();
 		else lock = asked;
 	};
@@ -26,6 +29,46 @@ function keepAwake(): { check: () => void; release: () => void } {
 			void lock?.release();
 		}
 	};
+}
+
+const forgottenAfter = 20 * 60_000;
+
+// why: a set has no clock of its own, so the whole mode holds the screen, not only its timers; a phone left open and untouched, with nothing moving on, may lock again
+export function stayAwake(during: () => boolean, moved: () => unknown): void {
+	let stir: () => void = () => undefined;
+	$effect(() => {
+		if (!during()) return;
+		let awake: ReturnType<typeof keepAwake> | undefined;
+		let forgotten: ReturnType<typeof setTimeout> | undefined;
+		stir = () => {
+			if (awake) awake.check();
+			else awake = keepAwake();
+			clearTimeout(forgotten);
+			forgotten = setTimeout(() => {
+				awake?.release();
+				awake = undefined;
+			}, forgottenAfter);
+		};
+		const onVisible = () => {
+			if (document.visibilityState === 'visible') stir();
+		};
+		stir();
+		document.addEventListener('visibilitychange', onVisible);
+		document.addEventListener('click', stir);
+		document.addEventListener('input', stir);
+		return () => {
+			document.removeEventListener('visibilitychange', onVisible);
+			document.removeEventListener('click', stir);
+			document.removeEventListener('input', stir);
+			clearTimeout(forgotten);
+			awake?.release();
+			stir = () => undefined;
+		};
+	});
+	$effect(() => {
+		moved();
+		untrack(() => stir());
+	});
 }
 
 export function restCountdown(endsAt: () => number | undefined, onEnd: () => void, onReady: () => void = () => undefined): { readonly left: number | undefined; readonly over: number | undefined } {

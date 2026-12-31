@@ -549,6 +549,7 @@ export class LogFlow {
 
 	finishEarly(): void {
 		if (this.#busy || this.holdRun) return;
+		void this.saveNote();
 		this.#leaveTimer();
 		this.#setsEnded = true;
 		this.entering = false;
@@ -720,6 +721,7 @@ export class LogFlow {
 
 	// why: a saved session stays open to a note, so marking it done never locks the athlete out of saying how it went
 	async saveNote(): Promise<void> {
+		if (this.saved) return this.#saveSetNote(this.saved);
 		const saved = this.savedSession;
 		if (!saved) return;
 		const note = this.note.trim();
@@ -729,6 +731,16 @@ export class LogFlow {
 			this.savedSession = this.#existing = await (await this.#deps.store()).saveSession({ ...log, ...(note ? { note } : {}) });
 			this.#deps.saved();
 		});
+	}
+
+	// why: shown at once and never waited for, so a note leaves the rest, and the hold that follows it, alone
+	async #saveSetNote(set: LogRecord): Promise<void> {
+		const note = this.note.trim() || undefined;
+		if (note === set.note) return;
+		const { note: _, ...rest } = set;
+		this.saved = note === undefined ? rest : { ...rest, note };
+		await (await this.#deps.store()).amend(set.id, { note });
+		this.#deps.saved();
 	}
 
 	async undo(): Promise<void> {
@@ -752,6 +764,7 @@ export class LogFlow {
 
 	advance(): void {
 		if (!this.saved || this.onSession) return;
+		void this.saveNote();
 		this.#deps.keepRest(undefined);
 		this.#next();
 	}

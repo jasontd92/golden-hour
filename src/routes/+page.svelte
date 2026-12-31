@@ -28,6 +28,9 @@
 
 <Viewport only="phone" page>
 	<Today plan={data.plan} today={clock.today} stateOn={(date, session) => loggedSessions.state(date, session, clock.today)} logOn={(date) => loggedSessions.on(date)} lastOn={(session) => loggedSessions.lastScores(session, data.lastScores)} markDone={(session, i) => dayRecords.markDone(session, i)} undoMark={(ids) => dayRecords.unmark(ids)}>
+		{#snippet correct(session, blockIndex)}
+			{#await import('#lib/features/log/CorrectSets.svelte') then { default: CorrectSets }}<CorrectSets {session} {blockIndex} log={loggedSessions.on(session.date)} />{/await}
+		{/snippet}
 		{#snippet under(date, session)}
 			<DayActions {date} {session} today={clock.today} part="secondary" />
 			<RecentDays plan={data.plan} today={clock.today} />
@@ -45,6 +48,7 @@
 	<Plan picked={found.split('~')[0]} plan={data.plan} today={clock.today} stateOf={(date, session) => loggedSessions.state(date, session, clock.today)} whereOf={(date, session) => loggedSessions.where(date, session)}>
 		{#snippet session(session, dayLabel)}
 			<SessionView {session} {dayLabel} state={loggedSessions.state(session.date, session, clock.today)} nested log={loggedSessions.on(session.date)} last={loggedSessions.lastScores(session, data.lastScores)} today={clock.today} markDone={(i) => dayRecords.markDone(session, i)} undoMark={(ids) => dayRecords.unmark(ids)}>
+				{#snippet correct(blockIndex)}{#await import('#lib/features/log/CorrectSets.svelte') then { default: CorrectSets }}<CorrectSets {session} {blockIndex} log={loggedSessions.on(session.date)} />{/await}{/snippet}
 				{#snippet under()}<DayActions date={session.date} {session} today={clock.today} start={data.startEnabled && session.date === clock.today} />{/snippet}
 			</SessionView>
 		{/snippet}

@@ -13,7 +13,7 @@ interface LogDb extends DBSchema {
 	records: { key: string; value: StoredRecord; indexes: { pending: number } };
 }
 
-export type Amendment = Partial<Pick<LogEntry, 'rpe' | 'note' | 'seconds'>>;
+export type Amendment = { [K in 'rpe' | 'note' | 'seconds' | 'reps' | 'load']?: LogEntry[K] | undefined };
 
 export type TimeOffChange = Partial<Pick<TimeOff, 'to' | 'gear' | 'note' | 'reason'>>;
 
@@ -25,7 +25,7 @@ export interface LogStore {
 	save(entry: LogEntry): Promise<LogRecord>;
 	saveSession(session: SessionLog): Promise<SessionRecord>;
 	undo(id: string, at?: Date): Promise<void>;
-	amend(id: string, amendment: Amendment): Promise<void>;
+	amend(id: string, amendment: Amendment | ((set: LogRecord) => Amendment)): Promise<void>;
 	saveTimeOff(timeOff: TimeOff): Promise<TimeOffRecord>;
 	saveActivity(activity: Activity): Promise<ActivityRecord>;
 	changeTimeOff(id: string, change: TimeOffChange): Promise<void>;
@@ -84,7 +84,7 @@ export async function openLogStore(name = 'golden-hour-log'): Promise<LogStore> 
 		save: async (entry) => add(LogRecord.parse(withoutUndefined({ ...LogEntry.parse(entry), revision: 1 }))),
 		saveSession,
 		undo: (id, at = new Date()) => revise(id, (record) => ({ ...record, deletedAt: at.toISOString() })),
-		amend: (id, amendment) => revise(id, (record) => ({ ...record, ...amendment })),
+		amend: (id, amendment) => revise(id, (record) => ({ ...record, ...(typeof amendment === 'function' ? amendment(LogRecord.parse(record)) : amendment) }) as AnyRecord),
 		saveTimeOff: async (timeOff) => add(TimeOffRecord.parse(withoutUndefined({ ...TimeOff.parse(timeOff), revision: 1 }))),
 		saveActivity: async (activity) => add(ActivityRecord.parse(withoutUndefined({ ...Activity.parse(activity), revision: 1 }))),
 		changeTimeOff: (id, change) => revise(id, (record) => ({ ...record, ...change })),

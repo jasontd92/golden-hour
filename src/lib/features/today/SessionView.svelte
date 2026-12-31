@@ -24,7 +24,8 @@
 		end,
 		dock,
 		markDone,
-		undoMark
+		undoMark,
+		correct
 	}: {
 		session: PlanSession;
 		dayLabel: string;
@@ -38,6 +39,7 @@
 		dock?: Snippet;
 		markDone?: (blockIndex: number) => Promise<string[]>;
 		undoMark?: (ids: string[]) => Promise<void>;
+		correct?: Snippet<[blockIndex: number]> | undefined;
 	} = $props();
 
 	const progress = $derived(log ? blockProgress(session, log) : undefined);
@@ -96,7 +98,7 @@
 	{#if under}<div class="under">{@render under()}</div>{/if}
 	<svelte:element this={nested ? 'div' : 'main'} class="blocks">
 		{#each session.blocks as block, i (i)}
-			<BlockRow {block} blockIndex={i} {log} mark={markOf(i)} group="{uid}-blocks" canMark={canMark(i)} {markDone} {undoMark} />
+			<BlockRow {block} blockIndex={i} {log} mark={markOf(i)} group="{uid}-blocks" canMark={canMark(i)} {markDone} {undoMark} {correct} />
 		{/each}
 		<div class="rule"></div>
 		<Disclosure class="why">

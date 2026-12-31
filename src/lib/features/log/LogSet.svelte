@@ -16,8 +16,8 @@
 	import { savedRun, saveRun } from './timer-run.ts';
 	import { estimatedOneRm } from '#lib/domain/strength.ts';
 	import { deviceId } from './device.ts';
-	import { briefly, restCountdown, timerTicker } from '#lib/ui/timers.svelte.ts';
-	import { followTimers, keepDrafts, logSync, requestSync, resumeOnOpen } from './effects.svelte.ts';
+	import { briefly, restCountdown, stayAwake, timerTicker } from '#lib/ui/timers.svelte.ts';
+	import { followTimers, keepDrafts, keepNote, logSync, requestSync, resumeOnOpen } from './effects.svelte.ts';
 	import { persistLocalLog } from './effects.ts';
 	import { LogFlow, sessionStepLabel } from './flow.svelte.ts';
 	import { localLog } from './local.ts';
@@ -57,6 +57,8 @@
 	resumeOnOpen(flow);
 	followTimers(flow);
 	keepDrafts(flow);
+	keepNote(flow);
+	stayAwake(() => !flow.savedSession, () => [flow.index, flow.piece, flow.saved, flow.restEndsAt, flow.entering]);
 	const runText = $derived(runLines(session).map(withoutRpe).filter(Boolean));
 	const timed = $derived(flow.timedBehind);
 	const pieceText = $derived.by(() => {
@@ -77,19 +79,30 @@
 		timerOpen = false;
 		flow.readTimers();
 	}
+	let noteOpen = $state(false);
+	let writing = $state(false);
+	function closeNote(): void {
+		noteOpen = false;
+		writing = false;
+	}
+	function next(): void {
+		closeNote();
+		flow.advance();
+	}
 	const rest = restCountdown(() => flow.restEndsAt, () => {
 		const waits = flow.waitsForStart;
-		// why: some browsers keep a hidden page's clock ticking, and a hold nobody can see must not start and log itself
-		const follows = document.visibilityState === 'visible' && flow.followHold(true);
+		// why: some browsers keep a hidden page's clock ticking, and a hold nobody can see, or starts while typing a note, must not start and log itself
+		const follows = document.visibilityState === 'visible' && !writing && flow.followHold(true);
 		if (follows) {
+			closeNote();
 			settle.start();
 			holdClock.sync();
 		}
 		// why: "Work" is a promise that work has begun, so it is not said while a clock still waits for Start
 		if (follows || (flow.setNext && !waits)) cue('work');
 		else beep(true);
-	}, () => flow.holdFollows && beep(true));
-	const readying = $derived(flow.holdFollows && rest.left !== undefined && rest.over === undefined && rest.left <= leadSeconds);
+	}, () => flow.holdFollows && !writing && beep(true));
+	const readying = $derived(flow.holdFollows && !writing && rest.left !== undefined && rest.over === undefined && rest.left <= leadSeconds);
 	const holdClock = timerTicker(() => flow.holdRun, () => flow.holdPhases, (seconds) => endHold(() => flow.holdEnded(seconds)), () => !flow.step?.restSeconds || flow.step.noRest === true);
 	const holdAt = $derived(flow.holdRun ? timerAt(flow.holdPhases, flow.holdRun, holdClock.now) : undefined);
 
@@ -106,7 +119,7 @@
 
 	function startHold(): void {
 		unlockAudio();
-		noteOpen = false;
+		closeNote();
 		flow.startHold();
 		holdClock.sync();
 	}
@@ -114,11 +127,11 @@
 	function skipRest(): void {
 		unlockAudio();
 		settle.start();
+		closeNote();
 		flow.followHold();
 		holdClock.sync();
 	}
 
-	let noteOpen = $state(false);
 	let changingAt = $state<number>();
 	const changingLoad = $derived(changingAt === flow.index);
 	const syncLabels = { offline: 'Offline', pending: 'Waiting to sync', failed: 'Not synced' } as const;
@@ -182,7 +195,7 @@
 		unlockAudio();
 		await flow.done();
 		cueRest();
-		noteOpen = false;
+		closeNote();
 	}
 </script>
 
@@ -202,7 +215,7 @@
 			{#if flow.savedSession}
 				<Button variant="quiet" href={resolve('/')}>Finish</Button>
 			{:else}
-				<Button variant="quiet" disabled={!flow.ready || holdAt !== undefined || (flow.onSession && !flow.piece)} onclick={() => ((noteOpen = false), flow.finishEarly())}>Finish</Button>
+				<Button variant="quiet" disabled={!flow.ready || holdAt !== undefined || (flow.onSession && !flow.piece)} onclick={() => (closeNote(), flow.finishEarly())}>Finish</Button>
 			{/if}
 		</span>
 	</header>
@@ -402,9 +415,9 @@
 				</div>
 			{/if}
 		</main>
-		{#if noteOpen && !flow.saved}
+		{#if noteOpen}
 			<div class="swap note" id="note" data-testid="note">
-				<textarea bind:value={flow.note} maxlength="500" rows="3" placeholder="Note" aria-label="Note"></textarea>
+				<textarea bind:value={flow.note} maxlength="500" rows="3" placeholder="Note" aria-label="Note" onfocus={() => (writing = true)} onblur={() => (writing = false)} onchange={() => flow.saveNote()}></textarea>
 			</div>
 		{/if}
 		<footer>
@@ -432,9 +445,12 @@
 				{#if flow.holdFollows}
 					<Button variant="primary" disabled={settle.active} aria-describedby="next-up" onclick={skipRest}>{rest.over === undefined ? 'Skip rest' : 'Start'}</Button>
 				{:else}
-					<Button variant="primary" disabled={settle.active} aria-describedby="next-up" onclick={() => flow.advance()}>Next</Button>
+					<Button variant="primary" disabled={settle.active} aria-describedby="next-up" onclick={next}>Next</Button>
 				{/if}
-				<Button variant="quiet" onclick={() => flow.undo()}>Undo</Button>
+				<div class="pair">
+					<Button variant="quiet" onclick={() => flow.undo()}>Undo</Button>
+					<Button variant="quiet" aria-expanded={noteOpen} aria-controls="note" onclick={() => (noteOpen = !noteOpen)}>{noteOpen ? 'Hide note' : flow.saved.note ? 'Edit note' : 'Add a note'}</Button>
+				</div>
 			{/if}
 		</footer>
 	{/if}
