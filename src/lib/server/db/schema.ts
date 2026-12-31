@@ -37,6 +37,7 @@ export const sessionLogs = sqliteTable('session_logs', {
 	splits: text('splits'),
 	roundTimes: text('round_times'),
 	stationReps: text('station_reps'),
+	intervalTimes: text('interval_times'),
 	note: text('note'),
 	loggedAt: text('logged_at').notNull(),
 	deviceId: text('device_id').notNull(),

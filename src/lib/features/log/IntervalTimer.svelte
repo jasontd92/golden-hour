@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { untrack, type Snippet } from 'svelte';
-	import { clock, countsRounds, roundSplits, timerAt, timerPhases, type TimedPrescription, type TimerRun } from '#lib/domain/interval-timer.ts';
+	import { clock, countsRounds, intervalSplits, roundSplits, timerAt, timerPhases, timesRounds, type TimedPrescription, type TimerRun } from '#lib/domain/interval-timer.ts';
 	import { unlockAudio } from '#lib/ui/beep.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import { movementLabels } from '#lib/ui/movement-labels.ts';
@@ -28,6 +28,7 @@
 	const totalRounds = $derived(prescription.kind === 'forTime' ? prescription.rounds : undefined);
 	const rounds = $derived(run?.rounds?.length ?? 0);
 	const splits = $derived(run ? roundSplits(run) : []);
+	const lastRep = $derived(run && timesRounds(prescription) ? intervalSplits(phases, run, ticker.now).at(-1) : undefined);
 	const lastRound = $derived(totalRounds !== undefined && rounds === totalRounds - 1);
 
 	function keep(next: TimerRun | undefined): void {
@@ -42,7 +43,11 @@
 	}
 
 	function mark(): void {
-		if (run) keep({ ...run, marks: [...run.marks, Date.now()] });
+		const now = Date.now();
+		// why: a double tap with sweaty hands would end the next phase as it starts
+		if (!run || now - (run.marks.at(-1) ?? 0) < 1000) return;
+		ticker.sync();
+		keep({ ...run, marks: [...run.marks, now] });
 	}
 
 	// why: the last round of a for-time workout is its finish, so that tap also stops the clock
@@ -111,6 +116,7 @@
 						{#if phase.round && phase.rounds}<span class="num">{phase.round}/{phase.rounds}</span>{/if}
 					</div>
 					{#if next && (next.kind === 'rest' || next.movement)}<div class="next">Next {next.kind === 'rest' ? 'rest' : phaseName(next)}</div>{/if}
+					{#if phase.kind === 'rest' && lastRep !== undefined}<div class="split" data-testid="last-interval">Last round <span class="num">{clock(lastRep)}</span></div>{/if}
 					{#if phase.kind === 'rest' && phase.round && resting}{@render resting(phase.round)}{/if}
 				{/if}
 			{/if}

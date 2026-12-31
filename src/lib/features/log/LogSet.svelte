@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { weekdayShort } from '#lib/domain/calendar.ts';
 	import type { PlanSession } from '#lib/domain/plan.ts';
-	import { unlockAudio } from '#lib/ui/beep.ts';
+	import { beep, cue, unlockAudio } from '#lib/ui/beep.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Mark from '#lib/ui/Mark.svelte';
 	import Segmented from '#lib/ui/Segmented.svelte';
@@ -21,7 +21,7 @@
 	import { LogFlow, sessionStepLabel } from './flow.svelte.ts';
 	import { localLog } from './local.ts';
 	import { formatRest, rememberedRest, rememberRest } from './rest.ts';
-	import { clockDigits, durationDigits, durationText, paceText, readStationReps, rpeScale, runLines, scoredName, scoreField, scoreText, splitsText, steadyName, withoutRpe } from './session-step.ts';
+	import { clockDigits, durationDigits, durationText, paceText, readStationReps, rpeScale, runLines, scoredName, scoreField, scoreText, splitsText, runName, withoutRpe } from './session-step.ts';
 	import { canSkip, holdTarget, offHold, offTarget, repRange, stepTitle, type Hold } from './steps.ts';
 
 	let { session, last = [], today }: { session: PlanSession; last?: LastScore[]; today: string } = $props();
@@ -76,17 +76,21 @@
 		timerOpen = false;
 		flow.readTimers();
 	}
-	const rest = restCountdown(() => flow.restEndsAt);
-	const holdClock = timerTicker(() => flow.holdRun, () => flow.holdPhases, (seconds) => endHold(() => flow.holdEnded(seconds)));
+	const rest = restCountdown(() => flow.restEndsAt, () => (flow.setNext ? cue('work') : beep(true)));
+	const holdClock = timerTicker(() => flow.holdRun, () => flow.holdPhases, (seconds) => endHold(() => flow.holdEnded(seconds)), () => flow.step?.rateEffort === true || !flow.step?.restSeconds || flow.step.noRest === true);
 	const holdAt = $derived(flow.holdRun ? timerAt(flow.holdPhases, flow.holdRun, holdClock.now) : undefined);
 	// why: the clock is the next step until the hold has been timed; then saving it is
 	const holdFirst = $derived(flow.canTime && !flow.timed);
+
+	function cueRest(): void {
+		if (flow.restEndsAt !== undefined && flow.restEndsAt > Date.now()) cue('rest');
+	}
 
 	// why: Next takes Stop's place the moment a hold ends, so a tap meant for Stop must not skip the rest
 	const settle = briefly(1000);
 	function endHold(end: () => Promise<void>): void {
 		settle.start();
-		void end();
+		void end().then(cueRest);
 	}
 
 	function startHold(): void {
@@ -107,7 +111,7 @@
 	});
 	// why: DESIGN.md §7, a disabled primary says why when the reason is not obvious
 	const fieldWhy = $derived(
-		flow.scoreInvalid || flow.otherScoresInvalid ? 'Fix the score' : flow.distanceInvalid ? 'Fix the distance' : flow.durationInvalid ? 'Fix the duration' : flow.splitsInvalid ? 'Fix the splits' : flow.stationsInvalid ? 'Fix the reps' : undefined
+		flow.scoreInvalid || flow.otherScoresInvalid ? 'Fix the score' : flow.distanceInvalid ? 'Fix the distance' : flow.durationInvalid ? 'Fix the duration' : flow.splitsInvalid ? 'Fix the splits' : flow.stationsInvalid ? 'Fix the reps' : flow.intervalsInvalid ? 'Fix the times' : undefined
 	);
 	const sessionWhy = $derived(fieldWhy ?? (flow.sessionRpe === undefined ? 'Pick an RPE' : undefined));
 	const pace = $derived.by(() => {
@@ -142,7 +146,13 @@
 
 	// why: with two scored tests on one day, or a score and a steady run, each field names its block ("400 · Time", "Grace · Time")
 	const named = $derived(flow.others.length > 0 || (flow.scored !== undefined && flow.asksForRun));
-	const steadyBlock = $derived(steadyName(session));
+	const runLabel = $derived(runName(session));
+
+	function typeInterval(set: number, round: number, event: Event & { currentTarget: HTMLInputElement }) {
+		const input = event.currentTarget;
+		input.value = clockDigits(input.value);
+		flow.intervalTexts[set]![round] = input.value;
+	}
 
 	function typeSplit(index: number, event: Event & { currentTarget: HTMLInputElement }) {
 		const input = event.currentTarget;
@@ -153,6 +163,7 @@
 	async function done() {
 		unlockAudio();
 		await flow.done();
+		cueRest();
 		noteOpen = false;
 	}
 </script>
@@ -205,12 +216,17 @@
 							<span>Rounds</span>&nbsp;{#each saved.roundTimes.seconds as time, i (i)}{#if i > 0}&nbsp;·&nbsp;{/if}<span class="num">{clock(time)}</span>{/each}
 						</div>
 					{/if}
+					{#each saved.intervalTimes ?? [] as times (`${times.blockIndex}:${times.prescriptionIndex}`)}
+						<div class="estimate split-summary" data-testid="interval-summary">
+							<span>{scoredName(session, times)}</span>&nbsp;{#each splitsText(times.seconds) as time, i (i)}{#if i > 0}&nbsp;·&nbsp;{/if}<span class="num">{time || '–'}</span>{/each}
+						</div>
+					{/each}
 					{#if saved.stationReps}
 						<div class="estimate" data-testid="station-summary">Total <span class="num">{stationTotal(saved.stationReps)}</span> reps</div>
 					{/if}
 					{#if saved.run}
 						<div class="estimate run-summary" data-testid="run-summary">
-							{#if named}{steadyBlock}&nbsp;{/if}{#if saved.run.distanceMi !== undefined}<span class="num">{saved.run.distanceMi}</span>&nbsp;mi{/if}{#if saved.run.distanceMi !== undefined && saved.run.seconds !== undefined}&nbsp;·&nbsp;{/if}{#if saved.run.seconds !== undefined}<span class="num">{durationText(saved.run.seconds)}</span>{/if}{#if savedPace}&nbsp;·&nbsp;<span class="num">{savedPace}</span>&nbsp;min/mi{/if}
+							{#if runLabel}{runLabel}&nbsp;{/if}{#if saved.run.distanceMi !== undefined}<span class="num">{saved.run.distanceMi}</span>&nbsp;mi{/if}{#if saved.run.distanceMi !== undefined && saved.run.seconds !== undefined}&nbsp;·&nbsp;{/if}{#if saved.run.seconds !== undefined}<span class="num">{durationText(saved.run.seconds)}</span>{/if}{#if savedPace}&nbsp;·&nbsp;<span class="num">{savedPace}</span>&nbsp;min/mi{/if}
 						</div>
 					{/if}
 				</div>
@@ -222,6 +238,7 @@
 					<IntervalTimer prescription={timed.prescription} runKey={pieceKey(session.date, timed)} notes={timed.notes} onfinish={timerFinished} onreset={() => flow.readTimers()} resting={flow.stations && timed.blockIndex === flow.stations.blockIndex && timed.prescriptionIndex === flow.stations.prescriptionIndex ? restReps : undefined} />
 				{/if}
 				<div class="swap session-fields">
+					{#each flow.intervals as set, i (`${set.blockIndex}:${set.prescriptionIndex}`)}{@render intervalFields(i)}{/each}
 					{#if !flow.scored}{@render runFields()}{/if}
 					{@render firstScore()}
 					{@render stationFields()}
@@ -494,17 +511,42 @@
 {/if}
 {/snippet}
 
+{#snippet intervalFields(set: number)}
+{@const interval = flow.intervals[set]}
+{#if interval}
+	<fieldset class="splits" data-testid="interval-times" style:--columns={interval.rounds <= 4 ? interval.rounds : 3}>
+		<legend>{scoredName(session, interval)} · Time</legend>
+		{#each flow.intervalTexts[set] as time, r (r)}
+			<label class="field">
+				<span>Round {r + 1}</span>
+				<input
+					class="num"
+					type="text"
+					inputmode="numeric"
+					autocomplete="off"
+					placeholder="0:00"
+					value={time}
+					aria-invalid={flow.intervalInvalid(set, r)}
+					aria-describedby={flow.intervalInvalid(set, r) ? 'save-why' : undefined}
+					oninput={(event) => typeInterval(set, r, event)}
+				/>
+			</label>
+		{/each}
+	</fieldset>
+{/if}
+{/snippet}
+
 {#snippet pieceResult()}
 {@const result = flow.result}
 <div class="swap session-fields" data-testid="piece-result">
-	{#if result?.kind === 'score'}{@render firstScore()}{:else if result?.kind === 'otherScore'}{@render otherScore(result.index)}{:else if result?.kind === 'stations'}{@render stationFields()}{:else if result?.kind === 'run'}{@render runFields()}{/if}
+	{#if result?.kind === 'score'}{@render firstScore()}{:else if result?.kind === 'otherScore'}{@render otherScore(result.index)}{:else if result?.kind === 'stations'}{@render stationFields()}{:else if result?.kind === 'intervals'}{@render intervalFields(result.index)}{:else if result?.kind === 'run'}{@render runFields()}{/if}
 </div>
 {/snippet}
 
 {#snippet runFields()}
 {#if flow.asksForRun}
-	<div class="run-group" role={named ? 'group' : undefined} aria-label={named ? steadyBlock : undefined}>
-		{#if named}<span class="count-label">{steadyBlock}</span>{/if}
+	<div class="run-group" role={runLabel ? 'group' : undefined} aria-label={runLabel}>
+		{#if runLabel}<span class="count-label">{runLabel}</span>{/if}
 		<div class="run-fields" data-testid="run-fields">
 			<div class="field">
 				<label for="run-distance">Distance<span class="visually-hidden"> in miles</span></label>

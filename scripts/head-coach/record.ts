@@ -20,6 +20,7 @@ export interface RecordBlock {
 	loggedSets: RecordSet[];
 	score?: string;
 	roundTimes?: string[];
+	intervalTimes?: (string | null)[];
 	stationRepsTotal?: number;
 }
 
@@ -92,16 +93,18 @@ function blocksOf(plan: PlanSession | undefined, sets: readonly LogRecord[], ses
 			const score = scores.find((s) => s.blockIndex === i);
 			const rounds = session?.roundTimes?.blockIndex === i ? session.roundTimes : undefined;
 			const stations = session?.stationReps?.blockIndex === i ? session.stationReps : undefined;
+			const intervals = session?.intervalTimes?.filter((t) => t.blockIndex === i).flatMap((t) => t.seconds) ?? [];
 			const entry: RecordBlock = {
 				block: block?.name ?? `block ${i + 1}`,
 				...(planned?.length ? { plannedSets: planned.reduce((a, b) => a + b, 0) } : {}),
 				loggedSets: logged.map((s) => ({ movement: s.movement, reps: s.reps, ...(s.seconds !== undefined ? { seconds: s.seconds } : {}), ...(s.load !== undefined ? { load: s.load } : {}), ...(s.rpe !== undefined ? { rpe: s.rpe } : {}) })),
 				...(score ? { score: `${formatScore(score.value, score.type)} (${score.type})` } : {}),
 				...(rounds ? { roundTimes: rounds.seconds.map(clock) } : {}),
+				...(intervals.length ? { intervalTimes: intervals.map((s) => (s === null ? null : clock(s))) } : {}),
 				...(stations ? { stationRepsTotal: stations.reps.flat().reduce<number>((sum, r) => sum + (r ?? 0), 0) } : {})
 			};
 			// why: a warm-up with nothing to log says nothing about the day; a block that asked for sets and got none is a miss worth showing
-			return entry.plannedSets !== undefined || entry.loggedSets.length > 0 || entry.score || entry.roundTimes || entry.stationRepsTotal !== undefined ? [entry] : [];
+			return entry.plannedSets !== undefined || entry.loggedSets.length > 0 || entry.score || entry.roundTimes || entry.intervalTimes || entry.stationRepsTotal !== undefined ? [entry] : [];
 		});
 }
 

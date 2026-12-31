@@ -1,10 +1,11 @@
-import { maxRunMiles, maxRunSeconds, maxSplitSeconds, maxStationReps, type RunLog, type SessionScore, type Splits, type StationReps } from '#lib/domain/log.ts';
+import { type IntervalTimes, maxRunMiles, maxRunSeconds, maxSplitSeconds, maxStationReps, type RunLog, type SessionScore, type Splits, type StationReps } from '#lib/domain/log.ts';
 import { movementLabels } from '#lib/ui/movement-labels.ts';
 import { isContingency, isRoutine, type PlanSession } from '#lib/domain/plan.ts';
-import { durationText } from '#lib/domain/run-text.ts';
+import { timesRounds } from '#lib/domain/interval-timer.ts';
+import { durationText, steadyName } from '#lib/domain/run-text.ts';
 import { formatScore, parseScore } from '#lib/domain/score.ts';
 
-export { durationText, paceText } from '#lib/domain/run-text.ts';
+export { durationText, paceText, runName, steadyName } from '#lib/domain/run-text.ts';
 
 export type ScoredType = 'time' | 'rounds_reps' | 'reps';
 
@@ -81,9 +82,6 @@ export const scoreField: Record<ScoredType, { label: string; placeholder: string
 export const asksForRun = (session: PlanSession): boolean =>
 	steadyName(session) !== undefined || (session.blocks.some((block) => block.kind === 'conditioning') && scoredPrescription(session) === undefined);
 
-// why: on a day that also has a score (a mile test, then an easy run), the distance and duration are the steady block's, so the fields carry its name
-export const steadyName = (session: PlanSession): string | undefined => session.blocks.find((block) => !isRoutine(block) && block.prescriptions.some((p) => p.kind === 'steady'))?.name;
-
 const miles = /^(\d{1,3})(\.\d{0,2})?$/;
 
 export function readDistance(text: string): number | undefined | 'invalid' {
@@ -150,6 +148,32 @@ export function readSplits(texts: readonly string[]): Splits | undefined | 'inva
 }
 
 export const splitsText = (splits: Splits): string[] => splits.map((s) => (s === null ? '' : durationText(s)));
+
+export interface IntervalSet {
+	blockIndex: number;
+	prescriptionIndex: number;
+	rounds: number;
+}
+
+export const intervalSets = (session: PlanSession): IntervalSet[] =>
+	session.blocks.flatMap((block, blockIndex) =>
+		isRoutine(block) ? [] : block.prescriptions.flatMap((p, prescriptionIndex) => (p.kind === 'intervals' && timesRounds(p) ? [{ blockIndex, prescriptionIndex, rounds: p.rounds }] : []))
+	);
+
+export function readIntervalTimes(texts: readonly (readonly string[])[], sets: readonly IntervalSet[]): IntervalTimes[] | 'invalid' {
+	const read = sets.map((_, i) => readSplits(texts[i] ?? []));
+	if (read.includes('invalid')) return 'invalid';
+	return sets.flatMap(({ blockIndex, prescriptionIndex }, i) => {
+		const seconds = read[i];
+		return seconds && seconds !== 'invalid' ? [{ blockIndex, prescriptionIndex, seconds }] : [];
+	});
+}
+
+export const intervalTexts = (sets: readonly IntervalSet[], saved: readonly IntervalTimes[] = []): string[][] =>
+	sets.map((set) => {
+		const times = saved.find((t) => t.blockIndex === set.blockIndex && t.prescriptionIndex === set.prescriptionIndex);
+		return Array.from({ length: set.rounds }, (_, r) => splitsText(times?.seconds ?? [])[r] ?? '');
+	});
 
 export interface StationGrid {
 	blockIndex: number;

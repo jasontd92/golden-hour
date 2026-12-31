@@ -65,7 +65,9 @@ const Draft = z.strictObject({
 	distance: z.string(),
 	duration: z.string(),
 	splits: z.array(z.string()),
-	stations: z.array(z.array(z.string()))
+	stations: z.array(z.array(z.string())),
+	// why: a draft an older build kept has none
+	intervals: z.array(z.array(z.string())).default([])
 });
 export type Draft = z.infer<typeof Draft>;
 
