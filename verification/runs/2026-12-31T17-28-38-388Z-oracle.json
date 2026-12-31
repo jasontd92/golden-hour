@@ -1,0 +1,10 @@
+{
+	"at": "2026-12-31T17:28:38.388Z",
+	"by": "oracle",
+	"result": "pass",
+	"tokens": 3374676,
+	"usd": 4.29,
+	"minutes": 17.57,
+	"caught": 2,
+	"detail": "src/lib/features/log/effects.svelte.ts: a rest that ends while the page is hidden but its clock still ticks starts the next hold and logs it; src/lib/features/log/flow.svelte.ts: after Undo on a hold, Done saves the undone seconds (12) while the screen shows the target (15)"
+}

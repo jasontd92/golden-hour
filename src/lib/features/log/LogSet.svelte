@@ -78,7 +78,8 @@
 	}
 	const rest = restCountdown(() => flow.restEndsAt, () => {
 		const waits = flow.waitsForStart;
-		const follows = flow.followHold(true);
+		// why: some browsers keep a hidden page's clock ticking, and a hold nobody can see must not start and log itself
+		const follows = document.visibilityState === 'visible' && flow.followHold(true);
 		if (follows) {
 			settle.start();
 			holdClock.sync();
@@ -825,6 +826,10 @@
 		align-items: center;
 		gap: 6px;
 		width: 100%;
+	}
+
+	.saved .effort {
+		margin-top: var(--space-6);
 	}
 
 	.session-fields {

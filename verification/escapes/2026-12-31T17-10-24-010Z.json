@@ -4,5 +4,9 @@
 	"found_by": "athlete",
 	"should_have_caught": "reviewer",
 	"introduced_in": 131,
-	"on": "none"
+	"on": "none",
+	"closed": {
+		"at": "2026-12-31T17:28:57.905Z",
+		"fixed_by": "fix/hold-flow, proven by src/lib/ui/cue-sound.spec.ts, and a sample sent to the athlete"
+	}
 }

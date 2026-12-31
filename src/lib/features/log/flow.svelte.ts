@@ -733,6 +733,8 @@ export class LogFlow {
 			this.saved = undefined;
 			this.savedSession = undefined;
 			this.restEndsAt = undefined;
+			// why: the step shows its target again, so that is what Done must save
+			if (this.canTime) this.seconds = this.step?.hold?.seconds ?? 0;
 			this.#deps.saved();
 		});
 	}
