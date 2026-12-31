@@ -63,6 +63,7 @@ export class LogFlow {
 	// why: a block marked done on Today is already recorded, so moving on goes past it; stopping there would save its sets twice
 	#recorded = $state.raw<readonly boolean[]>([]);
 	#setsEnded = false;
+	#reached: number | undefined;
 	// why: what the timers last put in each field, so a value the athlete typed over it is told apart from it
 	#fills: Record<string, string> = {};
 	setupEndsAt = $state<number | undefined>();
@@ -178,7 +179,7 @@ export class LogFlow {
 	get next(): string | undefined {
 		if (this.piece) {
 			const after = this.#pieceBefore(this.#passed + 1, this.index);
-			return after ? pieceLabel(after) : (nextLabel(this.steps, this.index - 1) ?? sessionStepLabel);
+			return after ? pieceLabel(after) : (nextLabel(this.steps, -1, this.index) ?? sessionStepLabel);
 		}
 		if (this.onSession) return undefined;
 		const piece = this.#pieceBefore(this.#passed, this.#following);
@@ -240,12 +241,14 @@ export class LogFlow {
 		const { setupEndsAt } = this;
 		const draft = this.#draft;
 		this.#keptDraft = JSON.stringify(draft);
-		this.#deps.keepPieces?.({ sessionDate: this.sessionDate, passed: this.#passed, fills: this.#fills, draft, ...(this.#corrects === undefined ? {} : { corrects: this.#corrects }), ...(setupEndsAt === undefined ? {} : { setupEndsAt }), ...(this.#setsEnded ? { setsEnded: true } : {}) });
+		this.#deps.keepPieces?.({ sessionDate: this.sessionDate, passed: this.#passed, ...(this.#reached === undefined ? {} : { reached: this.#reached }), fills: this.#fills, draft, ...(this.#corrects === undefined ? {} : { corrects: this.#corrects }), ...(setupEndsAt === undefined ? {} : { setupEndsAt }), ...(this.#setsEnded ? { setsEnded: true } : {}) });
 	}
 
 	// why: a setup counts down from the moment the work before it ends; one that opens the session has nothing to count from
 	#arrive(): void {
 		const piece = this.piece;
+		// why: ending the sets early passes over none of them, so reopening can still go back to the open one
+		if (!this.#setsEnded) this.#reached = this.index;
 		this.setupEndsAt = piece?.kind === 'setup' ? this.#now().getTime() + piece.minutes * 60_000 : undefined;
 		this.#keepPieces();
 	}
@@ -482,18 +485,17 @@ export class LogFlow {
 		const sessionLog = this.#existing?.deletedAt ? undefined : this.#existing;
 		const logged = loggedAt(this.steps, records);
 		this.#recorded = logged.map((record) => record !== undefined);
-		const skipped = passedOver(this.steps, logged);
-		const firstOpen = logged.findIndex((record, i) => !record && !skipped[i]);
-		const lastIndex = (firstOpen === -1 ? this.steps.length : firstOpen) - 1;
-		const last = logged[lastIndex];
 		const kept = this.#deps.recallPieces?.();
 		const progress = kept?.sessionDate === this.sessionDate ? kept : undefined;
+		this.#reached = progress?.reached;
+		const skipped = passedOver(this.steps, logged, this.#reached);
+		const firstOpen = logged.findIndex((record, i) => !record && !skipped[i]);
 		const lastLogged = logged.findLastIndex((record) => record !== undefined);
 		// why: with the sets ended early, timed work started since then holds the athlete's place, also once it is done; before that, reopening goes back to the open set
 		this.#setsEnded = progress?.setsEnded === true && this.pieces.some((piece) => piece.kind === 'timed' && piece.before > firstOpen && this.#deps.timerRun?.(piece) !== undefined);
 		const reached = firstOpen === -1 || this.#setsEnded ? this.steps.length : firstOpen;
-		// why: a set logged after a piece puts the piece behind the athlete, and a set still open keeps the pieces after it ahead
-		const behind = this.pieces.filter((piece) => piece.before <= lastLogged).length;
+		// why: a set still open keeps the pieces after it ahead; with no place kept, a set logged after a piece puts the piece behind the athlete
+		const behind = this.#reached === undefined ? this.pieces.filter((piece) => piece.before <= lastLogged).length : 0;
 		const ahead = this.pieces.filter((piece) => piece.before <= reached).length;
 		this.#passed = this.#existing ? this.pieces.length : Math.min(ahead, Math.max(behind, progress?.passed ?? 0));
 		if (progress?.draft) this.#restoreDraft(progress.draft);
@@ -501,8 +503,9 @@ export class LogFlow {
 		this.#fills = this.#existing || progress?.draft ? { ...progress?.fills } : {};
 		this.setupEndsAt = this.#passed === progress?.passed ? progress?.setupEndsAt : undefined;
 		const rest = this.#deps.recallRest();
-		const resting = last && rest?.entryId === last.id ? rest.endsAt : undefined;
-		if (last && resting !== undefined && !sessionLog) this.#show(lastIndex, last, resting);
+		const restingAt = rest ? logged.findIndex((record) => record?.id === rest.entryId) : -1;
+		const resting = firstOpen === -1 || restingAt < firstOpen ? logged[restingAt] : undefined;
+		if (rest && resting && !sessionLog) this.#show(restingAt, resting, rest.endsAt);
 		else if (reached === this.steps.length || sessionLog) this.#showSession();
 		else this.#show(Math.max(0, firstOpen));
 		this.#corrects = this.#existing?.deletedAt && progress?.corrects === this.#existing.id ? this.#existing.id : undefined;
