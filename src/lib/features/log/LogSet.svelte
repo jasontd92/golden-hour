@@ -16,7 +16,8 @@
 	import { savedRun, saveRun } from './timer-run.ts';
 	import { estimatedOneRm } from '#lib/domain/strength.ts';
 	import { deviceId } from './device.ts';
-	import { briefly, followTimers, keepDrafts, logSync, requestSync, restCountdown, resumeOnOpen, timerTicker } from './effects.svelte.ts';
+	import { briefly, restCountdown, timerTicker } from '#lib/ui/timers.svelte.ts';
+	import { followTimers, keepDrafts, logSync, requestSync, resumeOnOpen } from './effects.svelte.ts';
 	import { persistLocalLog } from './effects.ts';
 	import { LogFlow, sessionStepLabel } from './flow.svelte.ts';
 	import { localLog } from './local.ts';

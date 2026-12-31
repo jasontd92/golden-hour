@@ -4,7 +4,7 @@
 	import { unlockAudio } from '#lib/ui/beep.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import { movementLabels } from '#lib/ui/movement-labels.ts';
-	import { timerTicker } from './effects.svelte.ts';
+	import { timerTicker } from '#lib/ui/timers.svelte.ts';
 	import { saveRun, savedRun } from './timer-run.ts';
 	import Whiteboard from './Whiteboard.svelte';
 
