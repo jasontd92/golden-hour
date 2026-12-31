@@ -12,9 +12,12 @@ function soundOnTap(): () => void {
 function keepAwake(): { check: () => void; release: () => void } {
 	let lock: WakeLockSentinel | undefined;
 	let released = false;
+	let asking = false;
 	const check = async () => {
-		if (released || document.visibilityState !== 'visible' || !('wakeLock' in navigator)) return;
+		if (released || asking || (lock && !lock.released) || document.visibilityState !== 'visible' || !('wakeLock' in navigator)) return;
+		asking = true;
 		const asked = await navigator.wakeLock.request('screen').catch(() => undefined);
+		asking = false;
 		if (released) void asked?.release();
 		else lock = asked;
 	};
@@ -28,19 +31,51 @@ function keepAwake(): { check: () => void; release: () => void } {
 	};
 }
 
+const forgottenAfter = 120 * 60_000;
+
+// why: a set has no clock of its own, so the whole mode holds the screen, not its timers; the limit outlasts any workout left untapped, and spares the battery of a phone put away with the mode still open
+export function stayAwake(during: () => boolean): void {
+	$effect(() => {
+		if (!during()) return;
+		let awake: ReturnType<typeof keepAwake> | undefined;
+		let forgotten: ReturnType<typeof setTimeout> | undefined;
+		const stir = () => {
+			if (awake) awake.check();
+			else awake = keepAwake();
+			clearTimeout(forgotten);
+			forgotten = setTimeout(() => {
+				awake?.release();
+				awake = undefined;
+			}, forgottenAfter);
+		};
+		const onVisible = () => {
+			if (document.visibilityState === 'visible') stir();
+		};
+		stir();
+		document.addEventListener('visibilitychange', onVisible);
+		document.addEventListener('click', stir);
+		document.addEventListener('input', stir);
+		return () => {
+			document.removeEventListener('visibilitychange', onVisible);
+			document.removeEventListener('click', stir);
+			document.removeEventListener('input', stir);
+			clearTimeout(forgotten);
+			awake?.release();
+		};
+	});
+}
+
 export function restCountdown(endsAt: () => number | undefined, onEnd: () => void, onReady: () => void = () => undefined): { readonly left: number | undefined; readonly over: number | undefined } {
 	let now = $state(Date.now());
 	$effect(() => {
 		const end = endsAt();
 		if (end === undefined) return;
 		let announced = Math.ceil((end - Date.now()) / 1000);
-		const awake = announced > 0 ? keepAwake() : undefined;
 		const tick = () => {
 			now = Date.now();
 			const left = Math.ceil((end - now) / 1000);
 			const heard = announced - left === 1;
 			announced = Math.min(announced, left);
-			if (left <= 0) awake?.release();
 			if (!heard || left < 0) return;
 			if (left === 0) onEnd();
 			else if (left <= 3) beep();
@@ -48,17 +83,12 @@ export function restCountdown(endsAt: () => number | undefined, onEnd: () => voi
 		};
 		untrack(tick);
 		const timer = setInterval(tick, 250);
-		const onVisible = () => {
-			tick();
-			awake?.check();
-		};
-		document.addEventListener('visibilitychange', onVisible);
+		document.addEventListener('visibilitychange', tick);
 		const silence = soundOnTap();
 		return () => {
 			silence();
-			awake?.release();
 			clearInterval(timer);
-			document.removeEventListener('visibilitychange', onVisible);
+			document.removeEventListener('visibilitychange', tick);
 		};
 	});
 	return {
@@ -88,7 +118,6 @@ export function timerTicker(
 		const current = getRun();
 		const phases = getPhases();
 		if (!current) return;
-		const awake = keepAwake();
 		if (heard?.run !== current.startedAt) heard = { run: current.startedAt, at: timerAt(phases, current, Date.now()), when: Date.now() };
 		const tick = () => {
 			now = Date.now();
@@ -110,16 +139,11 @@ export function timerTicker(
 		};
 		const timer = setInterval(tick, 200);
 		const silence = soundOnTap();
-		const onVisible = () => {
-			tick();
-			awake.check();
-		};
-		document.addEventListener('visibilitychange', onVisible);
+		document.addEventListener('visibilitychange', tick);
 		return () => {
 			silence();
 			clearInterval(timer);
-			document.removeEventListener('visibilitychange', onVisible);
-			awake.release();
+			document.removeEventListener('visibilitychange', tick);
 		};
 	});
 	return {

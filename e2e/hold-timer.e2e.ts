@@ -8,6 +8,7 @@ import { servedSession } from './served-plan.ts';
 import { serverRows } from './server-db.ts';
 import { e2eSyncToken } from './sync-env.ts';
 import { expect, openDisclosure, test } from './test.ts';
+import { awake, recordWakeLock, setVisibility } from './wake-lock.ts';
 
 // why: the day the athlete met "1 rep": 2026-12-24, L-sit 4 x 15 s; the frozen week 2 adds a range on dip bars and a plank rated by effort
 const single = servedSession('L-sit 4 x 15 s', (s) => s.date === '2026-12-24' && s.blocks.some((b) => b.prescriptions.some((p) => p.kind === 'holdSets' && p.seconds === 15 && p.secondsTo === undefined)));
@@ -77,7 +78,7 @@ async function openLog(page: Page, session: Session, { today = session.date, log
 	await seedLog(page, logged);
 	await page.goto(`/log/${session.date}`);
 	await expect(footer(page).locator('button').first()).toBeVisible();
-	await page.clock.pauseAt(new Date(`${today}T09:30:00`));
+	await page.clock.pauseAt(new Date(`${today}T09:01:00`));
 }
 
 const run = (page: Page, seconds: number) => page.clock.runFor(seconds * 1000);
@@ -464,41 +465,21 @@ test.describe('claim 4: what stops the chain, and what it never does', () => {
 	});
 });
 
-test('claim 7: the screen is kept awake through the hold and every second of the rest after it, asked for again when the page comes back, and let go once a rest is over with nothing following (rules out a phone that locks mid-rest and drops the next hold, or a lock never released)', async ({ page }) => {
-	await page.addInitScript(() => {
-		const held = new Set<object>();
-		(window as unknown as { locks: Set<object> }).locks = held;
-		// why: as in a real browser, hiding the page drops every lock
-		document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && held.clear(), true);
-		Object.defineProperty(navigator, 'wakeLock', {
-			configurable: true,
-			value: {
-				request: async () => {
-					const lock = { release: async () => void held.delete(lock) };
-					held.add(lock);
-					return lock;
-				}
-			}
-		});
-	});
-	const awake = (page: Page) => page.evaluate(() => (window as unknown as { locks: Set<object> }).locks.size > 0);
-	const setVisibility = (state: string) =>
-		page.evaluate((value) => {
-			Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => value });
-			document.dispatchEvent(new Event('visibilitychange'));
-		}, state);
+// why: re-prescribed: this used to assert the screen was let go before the hold and once the last rest was over, while the athlete is still training (e2e/screen-awake.e2e.ts has the rest of the mode)
+test('claim 7: the screen is kept awake before the hold, through it, every second of its rest and past the end of the last one, asked for again when the page comes back, and let go on leaving (rules out a phone that locks mid-rest and drops the next hold, one that locks while a set waits, or a lock never released)', async ({ page }) => {
+	await recordWakeLock(page);
 	const first = firstHold(single);
 	await openLog(page, single, { logged: setsBefore(single, first + 2) });
 	await expect(title(page)).toHaveText('L-sit · 3 of 4');
-	expect(await awake(page)).toBe(false);
+	await expect.poll(() => awake(page), { message: 'before Start' }).toBe(true);
 	await holdFor(page, 5);
 	for (const left of [55, 30, 11, 2]) {
 		await restTo(page, left);
 		expect(await awake(page), `${left} s of rest left`).toBe(true);
 		if (left === 30) {
-			await setVisibility('hidden');
+			await setVisibility(page, 'hidden');
 			expect(await awake(page)).toBe(false);
-			await setVisibility('visible');
+			await setVisibility(page, 'visible');
 			await expect.poll(() => awake(page)).toBe(true);
 		}
 	}
@@ -509,8 +490,10 @@ test('claim 7: the screen is kept awake through the hold and every second of the
 	await expect(button(page, 'Undo')).toBeVisible();
 	await restTo(page, 20);
 	expect(await awake(page), 'the last rest').toBe(true);
-	await run(page, 25);
-	await expect.poll(() => awake(page)).toBe(false);
+	await run(page, 80);
+	expect(await awake(page), 'a minute past the last rest').toBe(true);
+	await page.getByRole('link', { name: 'Back to Today' }).click();
+	await expect.poll(async () => (await run(page, 0.1), awake(page)), { message: 'on Today' }).toBe(false);
 });
 
 test.describe('claims 3 and 5: the day shows the seconds', () => {

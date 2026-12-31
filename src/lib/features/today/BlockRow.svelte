@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import type { DayLog } from '#lib/domain/log.ts';
 	import type { Block } from '#lib/domain/plan.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -15,7 +16,8 @@
 		group,
 		canMark = false,
 		markDone,
-		undoMark
+		undoMark,
+		correct
 	}: {
 		block: Block;
 		blockIndex: number;
@@ -25,9 +27,11 @@
 		canMark?: boolean;
 		markDone?: (blockIndex: number) => Promise<string[]>;
 		undoMark?: (ids: string[]) => Promise<void>;
+		correct?: Snippet<[blockIndex: number]> | undefined;
 	} = $props();
 	let marked = $state<string[]>();
 	let markedOutside = $state(false);
+	let correcting = $state(false);
 	let busy = false;
 	async function act(work: () => Promise<void>): Promise<void> {
 		if (busy) return;
@@ -51,6 +55,9 @@
 	const partial = $derived(mark !== undefined && mark !== 'done');
 	const undoable = $derived(marked !== undefined && marked.length > 0 && undoMark !== undefined);
 	const outside = $derived(undoable ? markedOutside : partial);
+	// why: a hold logged before the app timed them has no number to correct
+	const correctable = $derived(correct !== undefined && log?.sets.some((set) => set.blockIndex === blockIndex && (set.seconds !== undefined || block.prescriptions[set.prescriptionIndex]?.kind !== 'holdSets')) === true);
+	const correctsOutside = $derived(undoable && markedOutside);
 	const lines = $derived(blockLines(block));
 	const ifs = $derived(contingencies(block));
 	const backOffStart = $derived(lines.findIndex((line) => line.at !== undefined && backOffAt(block, line.at.prescriptionIndex)));
@@ -58,9 +65,21 @@
 
 {#snippet markAction(here: boolean)}
 	{#if undoable}
-		<span class="action"><Button variant="quiet" flush onclick={undoIt}>Undo</Button></span>
+		<Button variant="quiet" flush onclick={undoIt}>Undo</Button>
 	{:else if canMark && markDone}
-		<span class="action"><Button variant="quiet" flush onclick={() => markIt(here)}>Mark done</Button></span>
+		<Button variant="quiet" flush onclick={() => markIt(here)}>Mark done</Button>
+	{/if}
+{/snippet}
+
+{#snippet actions(here: boolean)}
+	{@const marks = outside === here && (undoable || (canMark && markDone !== undefined))}
+	{@const corrects = correctable && correctsOutside === here}
+	{#if marks || corrects}
+		<div class="actions">
+			{#if marks}{@render markAction(here)}{/if}
+			{#if corrects}<Button variant="quiet" flush aria-expanded={correcting} onclick={() => (correcting = !correcting)}>{correcting ? 'Hide sets' : 'Correct sets'}</Button>{/if}
+		</div>
+		{#if corrects && correcting}{@render correct?.(blockIndex)}{/if}
 	{/if}
 {/snippet}
 
@@ -99,20 +118,20 @@
 				</div>
 			</Disclosure>
 		{/if}
-		{#if !outside}{@render markAction(false)}{/if}
+		{@render actions(false)}
 	</div>
 </Disclosure>
-{#if outside}<div class="outside">{@render markAction(true)}</div>{/if}
+{#if outside}<div class="outside">{@render actions(true)}</div>{/if}
 </div>
 
 <style>
 	.outside {
 		padding: 0 var(--space-2);
-		display: flex;
 	}
 
-	.action {
-		align-self: flex-start;
+	.actions {
+		display: flex;
+		gap: var(--space-6);
 	}
 
 	.parts {
@@ -176,6 +195,7 @@
 		font-size: var(--type-secondary);
 		font-weight: 400;
 		color: var(--text-muted);
+		text-align: right;
 	}
 
 	.strong {

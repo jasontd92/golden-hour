@@ -28,6 +28,7 @@
 		markDone={(i) => dayRecords.markDone(data.session, i)}
 		undoMark={(ids) => dayRecords.unmark(ids)}
 	>
+		{#snippet correct(blockIndex)}{#await import('#lib/features/log/CorrectSets.svelte') then { default: CorrectSets }}<CorrectSets session={data.session} {blockIndex} log={loggedSessions.on(date)} />{/await}{/snippet}
 		{#snippet under()}<DayActions {date} session={data.session} today={clock.today} part="secondary" />{/snippet}
 		{#snippet dock()}<DayActions {date} session={data.session} today={clock.today} part="primary" start={data.startEnabled && date === clock.today} />{/snippet}
 	</SessionView>

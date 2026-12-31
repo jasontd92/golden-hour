@@ -1,0 +1,11 @@
+{
+	"at": "2026-12-31T23:27:07.070Z",
+	"by": "oracle",
+	"result": "pass",
+	"tokens": 1552703,
+	"usd": 1.63,
+	"minutes": 3.95,
+	"pr": 138,
+	"caught": 2,
+	"detail": "src/lib/features/today/prescription-lines.ts: a set with no recorded weight is shown at the planned weight when another set on its line differs, for reps and for holds; src/lib/features/today/prescription-lines.ts: a line with two or more entered weights shows only the last one, hiding the others and any correction to them"
+}

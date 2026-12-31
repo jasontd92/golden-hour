@@ -20,7 +20,8 @@
 		logOn,
 		lastOn,
 		markDone,
-		undoMark
+		undoMark,
+		correct
 	}: {
 		plan: PlanSession[];
 		today: string;
@@ -32,6 +33,7 @@
 		lastOn?: (session: PlanSession) => LastScore[];
 		markDone?: (session: PlanSession, blockIndex: number) => Promise<string[]>;
 		undoMark?: (ids: string[]) => Promise<void>;
+		correct?: Snippet<[session: PlanSession, blockIndex: number]>;
 	} = $props();
 
 	const pick = $derived(pickToday(plan, today));
@@ -49,6 +51,7 @@
 	{#snippet dayUnder()}{@render under?.(date, session)}{/snippet}
 	{#snippet dayEnd()}{@render end?.(date, session)}{/snippet}
 	{#snippet dayDock()}{@render dock?.(date, session)}{/snippet}
+	{#snippet dayCorrect(blockIndex: number)}{@render correct?.(session, blockIndex)}{/snippet}
 	{#key date}
 		<SessionView
 			{session}
@@ -59,6 +62,7 @@
 			{today}
 			markDone={markDone && ((i: number) => markDone(session, i))}
 			{undoMark}
+			correct={correct && dayCorrect}
 			under={under && dayUnder}
 			end={end && dayEnd}
 			dock={dock && dayDock}

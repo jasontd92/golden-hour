@@ -5,6 +5,7 @@ import { activitiesOn, dayState, type Activity, type ActivityRecord, type DayRec
 import type { PlanSession } from '#lib/domain/plan.ts';
 import type { Away, AwayRecord } from '#lib/domain/away.ts';
 import { awayOn, whereabouts, type Whereabouts } from '#lib/domain/where.ts';
+import type { Correctable } from './correct.ts';
 import type { AwayChange, TimeOffChange } from './store.ts';
 import { deviceId, saveSyncToken, syncToken } from './device.ts';
 import type { SyncLoop } from './effects.ts';
@@ -74,6 +75,11 @@ export const dayRecords = {
 	async unmark(ids: readonly string[]): Promise<void> {
 		const store = await localLog();
 		for (const id of ids) await store.undo(id).catch(() => undefined);
+		changed();
+	},
+	async correct(id: string, field: Correctable, direction: 1 | -1): Promise<void> {
+		const { correctSet } = await import('./correct.ts');
+		await correctSet(await localLog(), id, field, direction);
 		changed();
 	},
 	async addTimeOff(timeOff: TimeOff): Promise<TimeOffRecord> {
@@ -240,4 +246,19 @@ export function followTimers(flow: LogFlow): void {
 
 export function keepDrafts(flow: LogFlow): void {
 	$effect(() => flow.keepDraft());
+}
+
+// why: a phone put down or a screen left does not always blur the field, so what was typed is saved then too
+export function keepNote(flow: LogFlow): void {
+	$effect(() => {
+		const save = () => void flow.saveNote();
+		const onHidden = () => {
+			if (document.visibilityState === 'hidden') save();
+		};
+		document.addEventListener('visibilitychange', onHidden);
+		return () => {
+			document.removeEventListener('visibilitychange', onHidden);
+			save();
+		};
+	});
 }

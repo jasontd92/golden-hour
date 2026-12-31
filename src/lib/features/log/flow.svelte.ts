@@ -83,6 +83,7 @@ export class LogFlow {
 	capped = $state(false);
 	readonly #deps: FlowDeps;
 	#busy = false;
+	#noteUnsent = false;
 	#existing: SessionRecord | undefined;
 
 	constructor(session: PlanSession, deps: FlowDeps) {
@@ -549,6 +550,7 @@ export class LogFlow {
 
 	finishEarly(): void {
 		if (this.#busy || this.holdRun) return;
+		void this.saveNote();
 		this.#leaveTimer();
 		this.#setsEnded = true;
 		this.entering = false;
@@ -720,6 +722,12 @@ export class LogFlow {
 
 	// why: a saved session stays open to a note, so marking it done never locks the athlete out of saying how it went
 	async saveNote(): Promise<void> {
+		if (this.saved) {
+			await this.typeNote();
+			if (this.#noteUnsent) this.#deps.saved();
+			this.#noteUnsent = false;
+			return;
+		}
 		const saved = this.savedSession;
 		if (!saved) return;
 		const note = this.note.trim();
@@ -729,6 +737,17 @@ export class LogFlow {
 			this.savedSession = this.#existing = await (await this.#deps.store()).saveSession({ ...log, ...(note ? { note } : {}) });
 			this.#deps.saved();
 		});
+	}
+
+	// why: kept on the phone at every keystroke, since a reload gives no time to save, and synced once the athlete is done; it never holds up the rest or the hold that follows it
+	async typeNote(): Promise<void> {
+		const set = this.saved;
+		const note = this.note.trim() || undefined;
+		if (!set || note === set.note) return;
+		this.#noteUnsent = true;
+		const { note: _, ...rest } = set;
+		this.saved = note === undefined ? rest : { ...rest, note };
+		await (await this.#deps.store()).amend(set.id, { note });
 	}
 
 	async undo(): Promise<void> {
@@ -752,6 +771,7 @@ export class LogFlow {
 
 	advance(): void {
 		if (!this.saved || this.onSession) return;
+		void this.saveNote();
 		this.#deps.keepRest(undefined);
 		this.#next();
 	}

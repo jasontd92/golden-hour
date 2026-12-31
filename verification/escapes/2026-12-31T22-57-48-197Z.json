@@ -1,0 +1,12 @@
+{
+	"at": "2026-12-31T22:57:48.197Z",
+	"what": "a set on record could not be put right once passed, so a set that fell short in a block marked done stayed recorded at its planned reps",
+	"found_by": "agent",
+	"should_have_caught": "oracle",
+	"introduced_in": 58,
+	"on": "none",
+	"closed": {
+		"at": "2026-12-31T23:23:01.379Z",
+		"fixed_by": "#138, proven by e2e/correct-set.e2e.ts"
+	}
+}
