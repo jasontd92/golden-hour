@@ -130,7 +130,7 @@ test('days later, on the day itself, a set logged in Session keeps its effort, n
 });
 
 // why: Session lets a prescribed weight be changed and records it, with − and + named Lighter and Heavier; the same action keeps the same verb (DESIGN.md §6)
-test('a deadlift block marked done at 240 lb whose top set was really pulled at 230 is put right in weight, its reps kept (rules out a loaded set whose weight, the number its strength is worked out from, stays wrong for good)', async ({ page }) => {
+test('a deadlift block marked done at 240 lb whose top set was really pulled at 230 is put right in weight, its reps kept (rules out a loaded set whose weight, the number its strength is worked out from, stays wrong for good, or a block line that still reads as 240)', async ({ page }) => {
 	await openOn(page, deadlifts.date);
 	const { block } = await openBlock(page, /^Deadlift/);
 	await button(block, 'Mark done').click();
@@ -139,8 +139,11 @@ test('a deadlift block marked done at 240 lb whose top set was really pulled at 
 	await expect(top).toBeVisible();
 	const before = await inBlock(page, deadlifts, 2);
 	await expect(top, 'the weight on record can be seen').toContainText('240');
+	await expect(block.getByText('✓ 5', { exact: true }), 'as planned, the lines name no weight').toHaveCount(3);
 	for (let i = 0; i < 2; i++) await button(top, 'Lighter').click();
 	await expect(top).toContainText('230');
+	await expect(block.getByText('✓ 5 at 230 lb', { exact: true }), 'the line says what was lifted, at once').toBeVisible();
+	await expect(block.getByText('✓ 5', { exact: true })).toHaveCount(2);
 	const after = await inBlock(page, deadlifts, 2);
 	expect(after.map((r) => [r.record.load, r.record.reps])).toEqual([[180, 5], [210, 5], [230, 5], [180, 5], [180, 5], [180, 5]]);
 	expect(after.map((r) => untouched(r, 'load'))).toEqual(before.map((r) => untouched(r, 'load')));
