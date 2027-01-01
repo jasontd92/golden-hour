@@ -1,0 +1,399 @@
+[
+	{
+		"id": "evo5-w06-mon",
+		"date": "2027-01-04",
+		"week": 6,
+		"title": "Squat TM check",
+		"why": "Wendler checks the squat TM before travel. Three FSL sets replace five to leave room for Wednesday's run and Friday's Diane.",
+		"label": "Squat TM check",
+		"rpe": 8,
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Squat preparation",
+				"kind": "warmup",
+				"minutes": 8,
+				"hard": false,
+				"restSeconds": 45,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "box_jump", "sets": 4, "reps": 3, "caption": "20-inch box; step down" },
+					{ "kind": "freeText", "text": "Squat 95 lb for 5, 125 lb for 5 and 145 lb for 3." }
+				],
+				"coach": "wendler"
+			},
+			{
+				"name": "Squat TM check",
+				"kind": "strength",
+				"minutes": 15,
+				"hard": true,
+				"restSeconds": 120,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "back_squat",
+						"trainingMax": 225,
+						"sets": [
+							{ "pct": 0.7, "reps": 5, "amrap": false },
+							{ "pct": 0.8, "reps": 5, "amrap": false },
+							{ "pct": 0.9, "reps": 5, "amrap": false }
+						]
+					},
+					{
+						"kind": "percentSets",
+						"lift": "back_squat",
+						"trainingMax": 225,
+						"sets": [
+							{ "pct": 1, "reps": 3, "amrap": true }
+						],
+						"rateEffort": true
+					},
+					{
+						"kind": "percentSets",
+						"lift": "back_squat",
+						"trainingMax": 225,
+						"sets": [
+							{ "pct": 0.7, "reps": 5, "amrap": false },
+							{ "pct": 0.7, "reps": 5, "amrap": false },
+							{ "pct": 0.7, "reps": 5, "amrap": false }
+						],
+						"restSeconds": 60
+					}
+				],
+				"notes": "160, 180, 205 and 225 lb; FSL 160 lb. Aim for 3–5 clean reps at the TM, leaving one in reserve.",
+				"coach": "wendler"
+			},
+			{
+				"name": "Push-ups and ring rows",
+				"kind": "strength",
+				"minutes": 14,
+				"hard": true,
+				"alternate": true,
+				"restSeconds": 75,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "push_up", "name": "Plate-loaded push-up", "sets": 4, "reps": 10, "repsTo": 12, "load": 35, "rateEffort": true },
+					{ "kind": "fixedSets", "movement": "ring_row", "sets": 4, "reps": 10, "repsTo": 12, "rateEffort": true }
+				],
+				"notes": "Keep 1–2 clean reps in reserve; use a consistent, challenging ring-row angle.",
+				"coach": "bare"
+			},
+			{
+				"name": "L-sit compression",
+				"kind": "skill",
+				"minutes": 8,
+				"hard": false,
+				"restSeconds": 60,
+				"prescriptions": [
+					{ "kind": "holdSets", "movement": "l_sit", "name": "Hanging L-sit", "sets": 4, "seconds": 12, "caption": "Hang from pull-up bar" }
+				],
+				"notes": "Lift straight legs toward horizontal without swinging; keep shoulders active.",
+				"coach": "glassman"
+			},
+			{
+				"name": "Easy bike",
+				"kind": "conditioning",
+				"minutes": 12,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "steady", "movement": "bike", "minutes": 12 }
+				],
+				"notes": "Conversational throughout.",
+				"coach": "seiler"
+			}
+		]
+	},
+	{
+		"id": "evo5-w06-tue",
+		"date": "2027-01-05",
+		"week": 6,
+		"title": "Press TM check + easy run",
+		"why": "Wendler checks the press TM before travel. FIRST's easy run maintains frequency; Seiler's conversational intensity takes priority over FIRST's faster tempo.",
+		"label": "Press TM check",
+		"rpe": 7,
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Press preparation",
+				"kind": "warmup",
+				"minutes": 7,
+				"hard": false,
+				"restSeconds": 45,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "box_jump", "sets": 4, "reps": 3, "caption": "20-inch box; step down" },
+					{ "kind": "freeText", "text": "Press 45 lb for 5, 65 lb for 5 and 85 lb for 3." }
+				],
+				"coach": "wendler"
+			},
+			{
+				"name": "Press TM check",
+				"kind": "strength",
+				"minutes": 15,
+				"hard": true,
+				"restSeconds": 120,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "shoulder_press",
+						"trainingMax": 140,
+						"sets": [
+							{ "pct": 0.7, "reps": 5, "amrap": false },
+							{ "pct": 0.8, "reps": 5, "amrap": false },
+							{ "pct": 0.9, "reps": 5, "amrap": false }
+						]
+					},
+					{
+						"kind": "percentSets",
+						"lift": "shoulder_press",
+						"trainingMax": 140,
+						"sets": [
+							{ "pct": 1, "reps": 3, "amrap": true }
+						],
+						"rateEffort": true
+					},
+					{
+						"kind": "percentSets",
+						"lift": "shoulder_press",
+						"trainingMax": 140,
+						"sets": [
+							{ "pct": 0.7, "reps": 5, "amrap": false },
+							{ "pct": 0.7, "reps": 5, "amrap": false },
+							{ "pct": 0.7, "reps": 5, "amrap": false }
+						],
+						"restSeconds": 60
+					}
+				],
+				"notes": "97.5, 112.5, 125 and 140 lb; FSL 97.5 lb. Aim for 3–5 clean reps at the TM, leaving one in reserve.",
+				"coach": "wendler"
+			},
+			{
+				"name": "Strict pull-ups",
+				"kind": "strength",
+				"minutes": 10,
+				"hard": false,
+				"restSeconds": 75,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "pull_up", "sets": 5, "reps": 6 }
+				],
+				"notes": "Dead hang to chin over bar; maintain the same standard each set.",
+				"coach": "glassman"
+			},
+			{
+				"name": "Easy run",
+				"kind": "conditioning",
+				"minutes": 25,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "steady", "movement": "run", "minutes": 25 }
+				],
+				"notes": "Start gently; around 10:15–11:00 per mile, with full-sentence conversation taking priority.",
+				"coach": "first"
+			}
+		]
+	},
+	{
+		"id": "evo5-w06-wed",
+		"date": "2027-01-06",
+		"week": 6,
+		"title": "Two-mile tempo",
+		"why": "FIRST gives the quality run a sustained-pace purpose. Hinshaw uses the 10k result and recent two-mile effort to set a controlled gear; this and Diane are the week's hard conditioning sessions.",
+		"label": "Tempo",
+		"rpe": 7,
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Run preparation",
+				"kind": "warmup",
+				"minutes": 11,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Run 0.75 mile easy, then perform three relaxed 20-second strides building toward tempo pace." }
+				],
+				"coach": "hinshaw"
+			},
+			{
+				"name": "Two-mile tempo",
+				"kind": "conditioning",
+				"minutes": 18,
+				"hard": true,
+				"prescriptions": [
+					{
+						"kind": "forTime",
+						"rounds": 1,
+						"movements": [
+							{ "movement": "run", "meters": 3218.688 }
+						]
+					}
+				],
+				"notes": "Hold 8:30–8:40 per mile, about 17:00–17:20 total; keep the two mile splits even.",
+				"coach": "hinshaw"
+			},
+			{
+				"name": "Easy running",
+				"kind": "conditioning",
+				"minutes": 8,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "steady", "movement": "run", "minutes": 8 }
+				],
+				"notes": "Return to a comfortable conversational pace.",
+				"coach": "seiler"
+			}
+		]
+	},
+	{
+		"id": "evo5-w06-thu",
+		"date": "2027-01-07",
+		"week": 6,
+		"title": "Clean technique + pulling",
+		"why": "Glassman practises clean coordination and builds strict pulling. Upper-body volume stays focused on pulling so Friday's Diane has fresh pressing; no conditioning is added before its deadlifts.",
+		"rpe": 6,
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Clean preparation",
+				"kind": "warmup",
+				"minutes": 5,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Practise the empty-bar front rack, then 5 hang muscle cleans and 5 hang power cleans at 45 lb." }
+				],
+				"coach": "glassman"
+			},
+			{
+				"name": "Hang power clean technique",
+				"kind": "skill",
+				"minutes": 10,
+				"hard": false,
+				"restSeconds": 75,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "power_clean", "name": "Hang power clean", "sets": 5, "reps": 3, "load": 65 }
+				],
+				"notes": "Keep the bar close and turn the elbows quickly into a stable front rack.",
+				"coach": "glassman"
+			},
+			{
+				"name": "Strict pull-ups",
+				"kind": "strength",
+				"minutes": 10,
+				"hard": false,
+				"restSeconds": 75,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "pull_up", "sets": 5, "reps": 6 }
+				],
+				"notes": "Dead hang to chin over bar; controlled reps throughout.",
+				"coach": "glassman"
+			},
+			{
+				"name": "Barbell rows",
+				"kind": "strength",
+				"minutes": 10,
+				"hard": true,
+				"restSeconds": 90,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "weighted_row", "name": "Barbell row", "sets": 4, "reps": 8, "repsTo": 10, "load": 115, "rateEffort": true }
+				],
+				"notes": "Keep the torso angle consistent and finish with 1–2 clean reps in reserve.",
+				"coach": "bare"
+			},
+			{
+				"name": "L-sit compression",
+				"kind": "skill",
+				"minutes": 8,
+				"hard": false,
+				"restSeconds": 60,
+				"prescriptions": [
+					{ "kind": "holdSets", "movement": "l_sit", "name": "Hanging L-sit", "sets": 4, "seconds": 12, "caption": "Hang from pull-up bar" }
+				],
+				"notes": "Lift straight legs toward horizontal without swinging; keep shoulders active.",
+				"coach": "glassman"
+			}
+		]
+	},
+	{
+		"id": "evo5-w06-fri",
+		"date": "2027-01-08",
+		"week": 6,
+		"title": "Diane",
+		"why": "Glassman's Diane gets its own benchmark session for comparability. The planned Wendler deadlift work is dropped rather than added to the test; the TM check remains for next week.",
+		"label": "Diane",
+		"tests": [
+			"diane"
+		],
+		"rpe": 9,
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Diane preparation",
+				"kind": "warmup",
+				"minutes": 15,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Bike easily for 4 minutes. Deadlift 95 lb for 5, 135 lb for 5, 185 lb for 3 and 225 lb for 2. Practise 3 strict or kipping handstand push-ups, then 3 deadlifts at 225 lb and 3 handstand push-ups." }
+				],
+				"notes": "Set the handstand standard and floor markers before the test.",
+				"coach": "glassman"
+			},
+			{
+				"name": "Diane",
+				"kind": "metcon",
+				"minutes": 20,
+				"hard": true,
+				"prescriptions": [
+					{
+						"kind": "forTime",
+						"rounds": 1,
+						"timeCapMinutes": 20,
+						"movements": [
+							{ "movement": "deadlift", "load": 225, "reps": 21 },
+							{ "movement": "hspu", "reps": 21 },
+							{ "movement": "deadlift", "load": 225, "reps": 15 },
+							{ "movement": "hspu", "reps": 15 },
+							{ "movement": "deadlift", "load": 225, "reps": 9 },
+							{ "movement": "hspu", "reps": 9 }
+						]
+					}
+				],
+				"notes": "Complete 21-15-9 deadlifts and handstand push-ups. Record time and the handstand standard used.",
+				"coach": "glassman"
+			},
+			{
+				"name": "Easy bike",
+				"kind": "cooldown",
+				"minutes": 8,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "steady", "movement": "bike", "minutes": 8 }
+				],
+				"notes": "Ease down until breathing is conversational.",
+				"coach": "seiler"
+			}
+		]
+	},
+	{
+		"id": "evo5-w06-sat",
+		"date": "2027-01-09",
+		"week": 6,
+		"title": "Long easy run",
+		"why": "FIRST's long run builds running-specific endurance. Seiler's conversational intensity overrides FIRST's faster long-run pace; the distance stays near the completed 5.98-mile run.",
+		"label": "Long run",
+		"rpe": 4,
+		"signedBy": [],
+		"location": "home",
+		"blocks": [
+			{
+				"name": "Long easy run",
+				"kind": "conditioning",
+				"minutes": 64,
+				"hard": false,
+				"prescriptions": [
+					{ "kind": "freeText", "text": "Run 6 miles, beginning gently. Target approximately 10:15–11:00 per mile and keep conversation comfortable throughout." }
+				],
+				"coach": "first"
+			}
+		]
+	}
+]
