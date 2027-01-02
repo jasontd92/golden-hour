@@ -427,23 +427,103 @@
 		"id": "evo5-w05-sat",
 		"date": "2027-01-02",
 		"week": 5,
-		"title": "Long easy run",
-		"why": "FIRST's long-run purpose is running-specific endurance. Seiler's easy effort overrides FIRST's faster long-run pace; 65 minutes stays near the recent six-mile prescription while the last Saturday's result is unknown.",
-		"label": "Long run",
-		"rpe": 4,
+		"title": "Deadlift + upper assistance",
+		"why": "Wendler's missed deadlift takes priority; the long run and triplet are dropped rather than added to catch up. The deadlift TM stays at 280 lb because the previous heavy session was missed.",
+		"label": "Deadlift",
+		"rpe": 7,
 		"signedBy": [],
 		"location": "home",
 		"blocks": [
 			{
-				"name": "Long easy run",
+				"name": "Deadlift preparation",
+				"kind": "warmup",
+				"minutes": 8,
+				"hard": false,
+				"restSeconds": 45,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "box_jump", "sets": 4, "reps": 3, "caption": "20-inch box; step down" },
+					{ "kind": "freeText", "text": "Deadlift 95 lb for 5, 135 lb for 5 and 165 lb for 3." }
+				],
+				"coach": "wendler"
+			},
+			{
+				"name": "Deadlift",
+				"kind": "strength",
+				"minutes": 15,
+				"hard": true,
+				"restSeconds": 120,
+				"prescriptions": [
+					{
+						"kind": "percentSets",
+						"lift": "deadlift",
+						"trainingMax": 280,
+						"sets": [
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.75, "reps": 5, "amrap": false }
+						]
+					},
+					{
+						"kind": "percentSets",
+						"lift": "deadlift",
+						"trainingMax": 280,
+						"sets": [
+							{ "pct": 0.85, "reps": 5, "amrap": true }
+						],
+						"rateEffort": true
+					},
+					{
+						"kind": "percentSets",
+						"lift": "deadlift",
+						"trainingMax": 280,
+						"sets": [
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false },
+							{ "pct": 0.65, "reps": 5, "amrap": false }
+						],
+						"restSeconds": 60
+					}
+				],
+				"notes": "Working loads 180, 210 and 240 lb; FSL 180 lb. Reset each rep and leave one clean rep in reserve on the PR set.",
+				"coach": "wendler"
+			},
+			{
+				"name": "Push-ups and rows",
+				"kind": "strength",
+				"minutes": 14,
+				"hard": true,
+				"alternate": true,
+				"restSeconds": 75,
+				"prescriptions": [
+					{ "kind": "fixedSets", "movement": "push_up", "name": "Plate-loaded push-up", "sets": 4, "reps": 8, "repsTo": 12, "load": 35, "rateEffort": true },
+					{ "kind": "fixedSets", "movement": "weighted_row", "name": "Barbell row", "sets": 4, "reps": 8, "repsTo": 10, "load": 115, "rateEffort": true }
+				],
+				"notes": "Aim for 1–2 clean reps in reserve; keep the row torso angle consistent.",
+				"coach": "bare"
+			},
+			{
+				"name": "Ring support",
+				"kind": "strength",
+				"minutes": 7,
+				"hard": false,
+				"restSeconds": 60,
+				"prescriptions": [
+					{ "kind": "holdSets", "movement": "l_sit", "name": "Tuck support on low rings", "sets": 4, "seconds": 10, "caption": "Rings set for supported tuck" }
+				],
+				"notes": "Press the rings down, hold the torso upright and lift the knees.",
+				"coach": "glassman"
+			},
+			{
+				"name": "Easy assault bike",
 				"kind": "conditioning",
-				"minutes": 65,
+				"minutes": 15,
 				"hard": false,
 				"prescriptions": [
-					{ "kind": "steady", "movement": "run", "minutes": 65 }
+					{ "kind": "steady", "movement": "bike", "minutes": 15 }
 				],
-				"notes": "Start gently; approximately 10:15–11:00 per mile. Keep conversation comfortable and record distance.",
-				"coach": "first"
+				"notes": "Conversational throughout; record distance.",
+				"coach": "seiler"
 			}
 		]
 	}
